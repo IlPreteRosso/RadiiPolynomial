@@ -6,7 +6,9 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Carrier
 
 Registers the standard frame of `WeightedScalar 𝕜 w` as a `FiberTrivialization` and the
 submultiplicative-weight class `lpOneAlgWeightMul` and the independent
-unit normalization `lpOneAlgWeightNormalized` of that frame.
+unit normalization `lpOneAlgWeightNormalized` of that frame. On this frame a weight-preserving
+index map satisfies the frame-weight bound `weight_map_le_of_eq` (the hypothesis of
+`lpOneAlg.autMap`).
 
 Separating these instances from `WeightedL1/Scalar.lean` keeps `WeightedScalar` as a
 self-contained weighted-scalar module, independent of `lpOneAlg`. Files that build
@@ -36,6 +38,13 @@ variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*} {w : M → ℝ} [PosWeigh
     FiberTrivialization.weight (E := WeightedScalar 𝕜 w) m = w m := by
   show ‖(1 : 𝕜)‖ * w m = w m
   rw [norm_one, one_mul]
+
+/-- A weight-preserving index map `τ` (`w (τ m) = w m`) satisfies the frame-weight bound
+`ω_(τ m) ≤ ω_m` of the standard frame. -/
+theorem weight_map_le_of_eq {τ : M → M} (hτ : ∀ m, w (τ m) = w m) (m : M) :
+    FiberTrivialization.weight (E := WeightedScalar 𝕜 w) (τ m)
+      ≤ FiberTrivialization.weight (E := WeightedScalar 𝕜 w) m := by
+  simp only [fiberTrivialization_weight, hτ, le_refl]
 
 end WeightedScalar
 

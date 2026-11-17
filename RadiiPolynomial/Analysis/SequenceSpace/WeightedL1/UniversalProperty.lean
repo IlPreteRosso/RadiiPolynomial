@@ -27,6 +27,14 @@ Over an additive commutative index group with complete fibers and a symmetric we
 the contraction `norm_refl_le`, the involution `refl_refl`, the coefficient face `toRealSeq_refl`
 (`(refl x)_k = x_(−k)`) and, over `RCLike` scalars, the commutation `coeffConj_refl` with the
 coefficient conjugation.
+
+Over an additive commutative index monoid with complete fibers, an additive automorphism `e` of
+the index that does not increase the weight (`he : ∀ m, ω_(e m) ≤ ω_m`) gives the index
+automorphism `autMap e he : lpOneAlg M E →A[𝕜] lpOneAlg M E`, the algebra lift of `m ↦ e_(e m)`
+at constant `1`, with its atom computation `autMap_single`. On an additive commutative index
+group with a symmetric weight, `refl` is the case `e = AddEquiv.neg`: `autMap_neg_eq_refl`.
+Consumed by the second-coordinate automorphism `autSnd` of the product carrier
+(`WeightedL1/Product`).
 -/
 
 open scoped BigOperators
@@ -50,16 +58,8 @@ variable {B : Type*} [NormedAddCommGroup B] [NormedSpace 𝕜 B]
 weighted ℓ¹ space agreeing on the unit singles are equal — the uniqueness
 half of the universal property. -/
 theorem continuousLinearMap_ext ⦃ψ₁ ψ₂ : lpOneAlg M E →L[𝕜] B⦄
-    (h : ∀ m, ψ₁ (single m 1) = ψ₂ (single m 1)) : ψ₁ = ψ₂ := by
-  ext f
-  have h₁ := hasSum_single_mapCLM ψ₁ f
-  have h₂ := hasSum_single_mapCLM ψ₂ f
-  have hfun : (fun m => ψ₁ (single m (toRealSeq f m)))
-      = fun m => ψ₂ (single m (toRealSeq f m)) := by
-    funext m
-    rw [single_smul, map_smul, map_smul, h m]
-  rw [hfun] at h₁
-  exact h₁.unique h₂
+    (h : ∀ m, ψ₁ (single m 1) = ψ₂ (single m 1)) : ψ₁ = ψ₂ :=
+  ContinuousLinearMap.ext_on dense_span_single (by rintro _ ⟨m, rfl⟩; exact h m)
 
 
 end Ext
@@ -500,6 +500,53 @@ theorem toRealSeq_refl (x : lpOneAlg M E) (k : M) :
   · rw [ite_eq_right (fun h => hm (by rw [h, neg_neg])), ite_eq_right hm, mul_zero]
 
 end Reflection
+
+/-! ### Index automorphisms -/
+
+section IndexAut
+
+variable {𝕜 : Type*} [NormedField 𝕜]
+variable {M : Type*} [AddCommMonoid M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
+variable [∀ m, NormedSpace 𝕜 (E m)] [∀ m, CompleteSpace (E m)] [FiberTrivialization 𝕜 M E]
+variable [DecidableEq M] [lpOneAlgConvCompat 𝕜 M E]
+
+/-- **The index automorphism** of an additive automorphism `e : M ≃+ M` that does not increase
+the weight (`he : ∀ m, ω_(e m) ≤ ω_m`): the algebra lift of `m ↦ e_(e m)` at constant `1`. On an
+additive commutative index group with a symmetric weight, the reflection `refl` is the case
+`e = AddEquiv.neg` (`autMap_neg_eq_refl`). -/
+def autMap (e : M ≃+ M)
+    (he : ∀ m, FiberTrivialization.weight (E := E) (e m) ≤ FiberTrivialization.weight (E := E) m) :
+    lpOneAlg M E →A[𝕜] lpOneAlg M E :=
+  liftAlgHom (fun m => (single (e m) (1 : 𝕜) : lpOneAlg M E)) 1
+    (fun m => by rw [norm_single, norm_one, one_mul, one_mul]; exact he m)
+    (by rw [map_zero, ← one_eq_single_zero])
+    (fun m n => by rw [single_mul_single, one_mul, map_add])
+
+/-- Atom computation of the index automorphism: `autMap e he e_m = e_(e m)`. -/
+@[simp] theorem autMap_single (e : M ≃+ M)
+    (he : ∀ m, FiberTrivialization.weight (E := E) (e m) ≤ FiberTrivialization.weight (E := E) m)
+    (m : M) : autMap (𝕜 := 𝕜) e he (single m 1) = single (e m) 1 :=
+  liftAlgHom_single _ _ _ _ _ m
+
+end IndexAut
+
+section IndexAutNeg
+
+variable {𝕜 : Type*} [NormedField 𝕜]
+variable {M : Type*} [AddCommGroup M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
+variable [∀ m, NormedSpace 𝕜 (E m)] [∀ m, CompleteSpace (E m)] [FiberTrivialization 𝕜 M E]
+variable [DecidableEq M] [lpOneAlgConvCompat 𝕜 M E]
+
+/-- For a symmetric weight (`hw : ∀ m, ω_(−m) ≤ ω_m`), the index automorphism of the negation
+`AddEquiv.neg M` is the reflection: `autMap (AddEquiv.neg M) _ = refl hw`. The hypothesis of
+`autMap` is `hw` read through `AddEquiv.neg_apply`. -/
+theorem autMap_neg_eq_refl
+    (hw : ∀ m, FiberTrivialization.weight (E := E) (-m) ≤ FiberTrivialization.weight (E := E) m) :
+    autMap (𝕜 := 𝕜) (AddEquiv.neg M) (fun m => by rw [AddEquiv.neg_apply]; exact hw m)
+      = refl hw :=
+  continuousAlgHom_ext fun m => by rw [autMap_single, refl_single, AddEquiv.neg_apply]
+
+end IndexAutNeg
 
 section ReflectionConj
 

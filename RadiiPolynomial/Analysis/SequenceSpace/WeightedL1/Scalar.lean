@@ -21,6 +21,11 @@ positive weight function. This provides a single parameterized fiber type that u
 - `SubMulWeightBase w`: positive submultiplicative weight (→ ring and normed-ring
   structure on lpOneAlg, through `WeightedScalar.instLpOneAlgWeightMul`)
 - `NormalizedWeight w`: independent normalization `w 0 = 1` (adds a norm-one unit)
+- `prodWeight u v`: the product weight `(m, n) ↦ u m * v n` on `M × N` (`prodWeight_apply`;
+  `prodWeight_snd`: invariance under `id × τ` for a `v`-preserving automorphism `τ`),
+  with the instances `prodPosWeight` (positive factors) and `prodSubMulWeight` (positive
+  submultiplicative factors on additive commutative monoids); no normalization instance.
+  Consumed by the weighted product carrier `WeightedL1/Product`.
 
 The lower bound `∀ m, 1 ≤ w m` is independent of positivity and submultiplicativity.
 Pointwise coefficient estimates can use it with the weighted norm identity
@@ -58,6 +63,39 @@ class SubMulWeightBase {M : Type*} [AddCommMonoid M] (w : M → ℝ) extends Pos
 /-- Unit normalization of a weight. Neither positivity nor submultiplicativity is assumed. -/
 class NormalizedWeight {M : Type*} [Zero M] (w : M → ℝ) : Prop where
   weight_zero : w 0 = 1
+
+/-! ### Product weights -/
+
+/-- The product weight `(m, n) ↦ u m * v n` on the product index `M × N`. -/
+def prodWeight {M N : Type*} (u : M → ℝ) (v : N → ℝ) (p : M × N) : ℝ := u p.1 * v p.2
+
+@[simp] theorem prodWeight_apply {M N : Type*} (u : M → ℝ) (v : N → ℝ) (m : M) (n : N) :
+    prodWeight u v (m, n) = u m * v n := rfl
+
+/-- A weight-preserving additive automorphism `τ` of the second index (`hτ : ∀ n, v (τ n) = v n`)
+gives the weight-preserving automorphism `id × τ` of the product index. -/
+theorem prodWeight_snd {M N : Type*} [AddZeroClass M] [AddZeroClass N] (u : M → ℝ) (v : N → ℝ)
+    (τ : N ≃+ N) (hτ : ∀ n, v (τ n) = v n) (p : M × N) :
+    prodWeight u v (AddEquiv.prodCongr (AddEquiv.refl M) τ p) = prodWeight u v p := by
+  show u p.1 * v (τ p.2) = u p.1 * v p.2
+  rw [hτ]
+
+/-- The product of two positive weights is positive. -/
+instance prodPosWeight {M N : Type*} (u : M → ℝ) (v : N → ℝ) [PosWeight u] [PosWeight v] :
+    PosWeight (prodWeight u v) where
+  weight_pos p := mul_pos (PosWeight.weight_pos (w := u) p.1) (PosWeight.weight_pos (w := v) p.2)
+
+/-- The product of two positive submultiplicative weights on additive commutative monoids is
+positive and submultiplicative on the product monoid. No normalization is assumed. -/
+instance prodSubMulWeight {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
+    (u : M → ℝ) (v : N → ℝ) [SubMulWeightBase u] [SubMulWeightBase v] :
+    SubMulWeightBase (prodWeight u v) where
+  toPosWeight := prodPosWeight u v
+  submul p q :=
+    (mul_le_mul (SubMulWeightBase.submul (w := u) p.1 q.1)
+      (SubMulWeightBase.submul (w := v) p.2 q.2) (PosWeight.weight_nonneg (w := v) _)
+      (mul_nonneg (PosWeight.weight_nonneg (w := u) _)
+        (PosWeight.weight_nonneg (w := u) _))).trans_eq (mul_mul_mul_comm _ _ _ _)
 
 /-! ### WeightedScalar Type -/
 

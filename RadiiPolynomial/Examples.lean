@@ -32,6 +32,9 @@ import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Comparison
 import RadiiPolynomial.Examples.Fourier.Duffing.Even.Analytic
 import RadiiPolynomial.Examples.Fourier.Riccati.Analytic
 import RadiiPolynomial.Examples.Fourier.Exponential.Analytic
+import RadiiPolynomial.Examples.Characters.DiskAnnulus
+import RadiiPolynomial.Examples.BBM.TaylorSource
+import RadiiPolynomial.Examples.BBM.Dilation
 
 
 /-! Production examples included in the default project build. -/

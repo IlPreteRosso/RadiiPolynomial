@@ -20,6 +20,8 @@ import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry
 import RadiiPolynomial.Analysis.Norm.FiniteSum
 import RadiiPolynomial.Analysis.Norm.Exponential
 import RadiiPolynomial.Analysis.Calculus.ScalarSeries
+import RadiiPolynomial.Analysis.NormedAlgebra.AnchoredPrimitive
+import RadiiPolynomial.Analysis.NormedAlgebra.ScalarCharacter
 import RadiiPolynomial.Analysis.Norm.InfiniteSum
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 import RadiiPolynomial.Core
@@ -48,6 +50,8 @@ import RadiiPolynomial.Applications.Fourier.Quadratic
 import RadiiPolynomial.Applications.Fourier.Duffing
 import RadiiPolynomial.Applications.Fourier.Transfer
 import RadiiPolynomial.Applications.Fourier.Eigenpair
+import RadiiPolynomial.Applications.BBM.Residual
+import RadiiPolynomial.Applications.BBM.Operators
 import RadiiPolynomial.Certification.Fourier.Quadratic
 import RadiiPolynomial.Examples
 

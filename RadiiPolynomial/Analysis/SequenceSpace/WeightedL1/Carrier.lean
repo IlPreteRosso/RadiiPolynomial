@@ -30,6 +30,8 @@ and no convolution. The convolution ring structure is in `WeightedL1/Algebra.lea
 * The scalar singles `single m x = fiberSingle m (θ_m x)` (coefficient atom
   `toRealSeq_single_eq_piSingle`), the mode expansion `hasSum_single`, coordinate evaluation
   `evalCLM`, and the column-norm bounds `norm_le_of_cols`, `finsum_norm_le_of_cols`.
+* Atom-span density `dense_span_single`: the span of the unit singles `single m 1` is dense in
+  `lpOneAlg M E`, from the mode expansion; no weight condition and no completeness.
 * Over `RCLike` scalars with any index and frame: the coefficient conjugation
   `coeffConj : lpOneAlg M E ≃ₗᵢ⋆[𝕜] lpOneAlg M E`, `(κ x)_m = conj x_m` (`toRealSeq_coeffConj`),
   a conjugate-linear isometric equivalence; its ring part on a convolution algebra is
@@ -437,6 +439,16 @@ theorem single_smul (j : M) (x : 𝕜) :
   show fiberSingleₗᵢ (𝕜 := 𝕜) j (FiberTrivialization.equiv j x) =
     x • fiberSingleₗᵢ (𝕜 := 𝕜) j (FiberTrivialization.equiv j 1)
   rw [← map_smul, ← map_smul, smul_eq_mul, mul_one]
+
+/-- **Density of the atoms.** The span of the unit singles is dense in `lpOneAlg M E`. -/
+theorem dense_span_single :
+    Dense (Submodule.span 𝕜 (Set.range fun m : M => single (E := E) m (1 : 𝕜)) :
+      Set (lpOneAlg M E)) := by
+  refine fun x => mem_closure_of_tendsto (hasSum_single x)
+    (Filter.Eventually.of_forall fun s => ?_)
+  refine Submodule.sum_mem _ fun m _ => ?_
+  rw [single_smul]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨m, rfl⟩)
 
 end Single
 

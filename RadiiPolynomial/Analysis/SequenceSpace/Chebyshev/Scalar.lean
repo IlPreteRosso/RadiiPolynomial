@@ -9,7 +9,9 @@ All instances (NormedAddCommGroup, NormedSpace, etc.) flow from `WeightedScalar`
 This file owns the bilateral weight `k ↦ ν^|k|` and its instances, so it also holds the
 weight-level faces: the fiber over any normed field `geomFiberZ 𝕜 ν` (with
 `ScaledRealZ ν = geomFiberZ ℝ ν` definitionally) and its fiber weight `geomFiberZ_weight`,
-used by the Fourier carrier `lpOneAlg ℤ (geomFiberZ 𝕜 ν)`, and the real fiber-norm bridge
+used by the Fourier carrier `lpOneAlg ℤ (geomFiberZ 𝕜 ν)`, with the symmetry
+`geomFiberZ_weight_neg` and its `≤` form `geomFiberZ_weight_neg_le` (`ω_(−m) ≤ ω_m`, the
+hypothesis that `lpOneAlg.refl` takes), and the real fiber-norm bridge
 `ScaledRealZ.norm_equiv_apply` of the standard frame.
 -/
 
@@ -70,6 +72,12 @@ theorem geomFiberZ_weight_neg (ν : PosReal) (k : ℤ) :
     (ν : ℝ) ^ (-k).natAbs = (ν : ℝ) ^ k.natAbs := by
   rw [Int.natAbs_neg]
 
+/-- The frame weight `ν^|m|` of `geomFiberZ 𝕜 ν` satisfies `ω_(−m) ≤ ω_m` (any normed field,
+any `ν > 0`): the hypothesis of the reflection `lpOneAlg.refl` on this algebra. -/
+theorem geomFiberZ_weight_neg_le {𝕜 : Type*} [NormedField 𝕜] (ν : PosReal) (m : ℤ) :
+    FiberTrivialization.weight (E := geomFiberZ 𝕜 ν) (-m)
+      ≤ FiberTrivialization.weight (E := geomFiberZ 𝕜 ν) m := by
+  rw [geomFiberZ_weight, geomFiberZ_weight, Int.natAbs_neg]
 
 /-! ### Fiber-norm bridge -/
 
