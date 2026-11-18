@@ -13,8 +13,18 @@ radius `1/20` around the rational candidate `ybar = (v̄, λ̄)` of `Eigenpair/N
 bordered map is invertible there, and it is unique in the closed ball (`duffing_eigenpair`).
 `duffing_eigenpair_enclosure`: `|λ − λ̄| < 1/20`, `4 < λ`, `v ≠ 0`. The data `duffEigen`
 (`EigenData` at `μ`, `S = headF 10`, `q = −2 u*`), the rational-to-real bridges and the four bounds
-`duff_Y0_le`, `duff_Z0_le`, `duff_Z1_le`, `duff_Z2_le` feed `existsUnique_eigenpair`; each bound is
-one check call of `Eigenpair/Numbers`.
+`duff_Y0_sharp_le`, `duff_Z0_le`, `duff_Z1_le`, `duff_Z2_le` feed `existsUnique_eigenpair`; each
+bound is one check call of `Eigenpair/Numbers`, the sharper `Y₀` one further `decide +kernel` call
+(`checks_Y0_sharp`).
+
+The defect bound `duff_Y0_sharp_le` is an upper ENCLOSURE `YsharpQ ≈ 0.00347821` of
+`‖G(ȳ)‖`, not its value. It is built from `YfinQ`, a bound for the nominal finite residual at the
+finite potential `q̄ = −2ā`, and from the potential uncertainty `‖q − q̄‖ ≤ ρ_q`, which enters
+through `v̄` acting as a finite `ℓ¹_m` convolution multiplier: `‖(q − q̄) ⋆ v̄‖ ≤ ρ_q · nv1Q`, where
+`nv1Q`, the weighted sum of the absolute real and imaginary parts of the coefficients of `v̄`, is a
+rational upper bound for `‖v̄‖_{ℓ¹_m}` (`norm_potential_conv_vbarX_le`). With the same `Z` bounds
+the radii polynomial is negative at `r = 1/200`, so the eigenpair of `duffing_eigenpair` lies in the
+ball of radius `1/200` (`duffing_eigenpair_small`, `duffing_eigenpair_mem_small`).
 -/
 
 open scoped ENNReal NNReal DiscreteConvolution ComplexConjugate
@@ -67,7 +77,7 @@ open RadiiPolynomial.Certification.Fourier.Quadratic (idx idx2 leakRowsQ leakCol
   cscale cconj cnormSq cinv csum qsum qabs reim toC toC_zero toC_cadd toC_csub toC_cmul toC_cscale
   toC_cinv toC_cconj toC_csum toC_re toC_im sq_norm_toC cast_qsum sum_eq_list sum_headF_eq_list
   mem_idx mem_idx2 nodup_idx nodup_idx2 nodup_leakRowsQ nodup_leakColsQ leakRows_eq leakCols_eq
-  mem_leakRows_iff mem_leakCols_iff qabs_eq)
+  mem_leakRows_iff mem_leakCols_iff qabs_eq norm_le_reim)
 open FourierDuffing.Certificate (duffing_eq_toC)
 
 /-! ### Numeral forms of the head and index memberships (local to this consumer) -/
@@ -331,9 +341,6 @@ theorem norm_head_toC_le (f : ℤ → ℚ × ℚ) (B : ℚ) (hB0 : 0 ≤ B)
     ‖Polynomial.Certificate.head fun n => toC (f n)‖ ≤ (B : ℝ) :=
   norm_le_of_qsum _ (headF 10) (idx 10) (nodup_idx 10) mem_headF10_iff_idx
     (fun _ hn => coeff_head_eq_zero _ hn) f (fun _ hn => coeff_head_of_mem _ hn) B hB0 hB
-
-theorem norm_vbarX_le (hB0 : 0 ≤ nvQ) (hB : nvSqQ ≤ nvQ ^ 2) : ‖vbarX‖ ≤ (nvQ : ℝ) :=
-  norm_head_toC_le vbarQ nvQ hB0 hB
 
 theorem norm_mvX_le (hB0 : 0 ≤ smQ) (hB : mvSqQ ≤ smQ ^ 2) : ‖mvX‖ ≤ (smQ : ℝ) :=
   norm_head_toC_le mvQ smQ hB0 hB
@@ -666,15 +673,77 @@ end Bridges
 
 section Y0
 
-theorem duff_Y0_le :
-    ‖eigenMap polyWeight_neg one_le_polyWeight polyRowBound duffEigen ybar‖ ≤ (Y0eQ : ℝ) := by
-  obtain ⟨hg1, hg2, hY0, hrow, hcol, hsq, hR0, hC0, hs0, hpsi, hpsi0, hnv, hnv0, hY⟩ := checks_Y0
-  refine (norm_eigenMap_le polyWeight_neg one_le_polyWeight polyRowBound duffEigen qbarX ybar
-    (norm_eigenFst_bar_le hg1 hY0) (abs_eigenSnd_bar_le hg2)
+/-- The candidate `v̄` as a finite symbol of `ℓ¹_m` (head `|n| ≤ 10`). -/
+def vbarSymbol : lpOneAlg ℤ (WeightedScalar ℂ polyWeight) :=
+  ofRaw (coeff vbarX) (summable_of_ne_finset_zero (s := headF 10) fun n hn => by
+    rw [coeff_vbarX, vbarQ_eq_zero hn, toC_zero, norm_zero, zero_mul])
+
+/-- The `ℓ¹_m` norm of `v̄` is at most its rational mass `Σ (|Re v̄ₙ| + |Im v̄ₙ|) mₙ`. -/
+theorem norm_vbarSymbol_le :
+    ‖vbarSymbol‖ ≤ ((qsum (idx 10) fun k => reim (vbarQ k) * Numbers.weightQ k : ℚ) : ℝ) := by
+  rw [norm_symbol_eq, show rawSymbol vbarSymbol = coeff vbarX from rawSymbol_ofRaw _ _,
+    tsum_eq_sum (s := headF 10) fun n hn => by
+      rw [coeff_vbarX, vbarQ_eq_zero hn, toC_zero, norm_zero, zero_mul],
+    cast_qsum, ← sum_headF_eq_list]
+  refine Finset.sum_le_sum fun n _ => ?_
+  change ‖coeff vbarX n‖ * polyWeight n ≤ _
+  rw [coeff_vbarX, Polynomial.Certificate.weight_cast]
+  push_cast
+  exact mul_le_mul_of_nonneg_right (norm_le_reim _) (by
+    exact_mod_cast (show (0 : ℚ) ≤ Numbers.weightQ n from sq_nonneg _))
+
+/-- **The potential uncertainty through the multiplier `v̄`**: `‖(q − q̄) ⋆ v̄‖` is at most `ρ_q`
+times the rational sum `Σ (|Re v̄ₙ| + |Im v̄ₙ|) mₙ` (equal to `nv1Q` by `checks_Y0_sharp`).
+The finite candidate acts on the `ℓ²_m` perturbation `q − q̄` as the convolution symbol
+`vbarSymbol`, whose action has norm at most `‖vbarSymbol‖` (`polyModerate`, constant `1`); the
+intermediate bound `ρ_q ‖vbarSymbol‖` is sharper, and `norm_vbarSymbol_le` bounds `‖vbarSymbol‖`
+by the rational sum. -/
+theorem norm_potential_conv_vbarX_le :
+    ‖convCLM polyRowBound (duffEigen.q - qbarX) vbarX‖ ≤
+      (rhoqQ : ℝ) * ((qsum (idx 10) fun k => reim (vbarQ k) * Numbers.weightQ k : ℚ) : ℝ) := by
+  rw [convCLM_comm polyRowBound, convCLM_eq_symbolAction₀ polyRowBound polyModerate
+    (show rawSymbol vbarSymbol = coeff vbarX from rawSymbol_ofRaw _ _)]
+  have hOp : ‖symbolAction₀ (p := 2) polyModerate vbarSymbol‖ ≤
+      ((qsum (idx 10) fun k => reim (vbarQ k) * Numbers.weightQ k : ℚ) : ℝ) :=
+    ((symbolAction₀ (p := 2) polyModerate).le_of_opNorm_le
+      (norm_symbolAction₀_le polyModerate) vbarSymbol).trans (by simpa using norm_vbarSymbol_le)
+  rw [mul_comm]
+  exact ((symbolAction₀ (p := 2) polyModerate vbarSymbol).le_opNorm _).trans
+    (mul_le_mul hOp norm_potential_sub_qbarX_le (norm_nonneg _) ((norm_nonneg _).trans hOp))
+
+/-- Rational upper bound for `‖vbarSymbol‖`, equal to the weighted sum
+`Σ (|Re v̄ₙ| + |Im v̄ₙ|) mₙ` of the absolute real and imaginary parts of its coefficients
+(`norm_vbarSymbol_le`, `checks_Y0_sharp`). -/
+def nv1Q : ℚ := 19149503823 / 3125000000
+
+/-- The sharper `Y₀` constant, the exact rational value of
+`YfinQ + max (max sMQ tQ) spsiQ * (rhoqQ * nv1Q)` (`checks_Y0_sharp`); it is an upper enclosure of
+`‖G(ȳ)‖`, not its value. -/
+def YsharpQ : ℚ := 54347087664792412969861 / 15625000000000000000000000
+
+/-- **The certificate call** for the sharper `Y₀`: the mass of `v̄`, the face constant, the
+comparison with `Y0eQ` and the radii inequality at `r = 1/200`; one `decide +kernel`. -/
+theorem checks_Y0_sharp :
+    qsum (idx 10) (fun k => reim (vbarQ k) * Numbers.weightQ k) = nv1Q ∧
+      YfinQ + max (max sMQ tQ) spsiQ * (rhoqQ * nv1Q) = YsharpQ ∧
+      YsharpQ ≤ Y0eQ ∧
+      Z2eQ * (1 / 200) ^ 2 - (1 - Z0eQ - Z1eQ) * (1 / 200) + YsharpQ < 0 := by
+  decide +kernel
+
+/-- **The sharper `Y₀` bound** `‖G(ȳ)‖ ≤ YsharpQ`: one call of the family face
+`norm_eigenMap_le_of_product`, the finite residual at `q̄` plus
+`max (max ‖M_v‖ t) ‖ψ‖ · ‖(q − q̄) ⋆ v̄‖`, the product bounded by `norm_potential_conv_vbarX_le`.
+An enclosure of the defect, not its exact value (the potential `q = −2 u*` is known only within
+`ρ_q` of `q̄`). -/
+theorem duff_Y0_sharp_le :
+    ‖eigenMap polyWeight_neg one_le_polyWeight polyRowBound duffEigen ybar‖ ≤ (YsharpQ : ℝ) := by
+  obtain ⟨hg1, hg2, hY0, hrow, hcol, hsq, hR0, hC0, hs0, hpsi, hpsi0, -⟩ := checks_Y0
+  obtain ⟨hv1, hY, -⟩ := checks_Y0_sharp
+  rw [← hv1] at hY
+  exact (norm_eigenMap_le_of_product polyWeight_neg one_le_polyWeight polyRowBound duffEigen qbarX
+    ybar (norm_eigenFst_bar_le hg1 hY0) (abs_eigenSnd_bar_le hg2)
     (norm_MvOp_le_of hR0 hC0 hs0 hrow hcol hsq) norm_tailSymbol_duffEigen_le
-    (norm_psiX_le hpsi0 hpsi) norm_potential_sub_qbarX_le (norm_vbarX_le hnv0 hnv)).trans ?_
-  rw [KcQ] at hY
-  exact_mod_cast hY
+    (norm_psiX_le hpsi0 hpsi) norm_potential_conv_vbarX_le).trans_eq (by exact_mod_cast hY)
 
 end Y0
 
@@ -853,6 +922,28 @@ theorem duff_radii_neg :
 
 theorem duff_Z0_lt_one : (Z0eQ : ℝ) < 1 := by exact_mod_cast checks_radii.2.2
 
+/-- The radii inequality with the sharper `Y₀` at `r₀ = 1/20`, from `duff_radii_neg` and
+`YsharpQ ≤ Y0eQ`. -/
+theorem duff_radii_sharp_neg :
+    generalRadiiPolynomial (YsharpQ : ℝ) (Z0eQ : ℝ) (Z1eQ : ℝ) (fun _ => (Z2eQ : ℝ)) (1 / 20) < 0 :=
+    by
+  have h := duff_radii_neg
+  have hY : (YsharpQ : ℝ) ≤ (Y0eQ : ℝ) := by exact_mod_cast checks_Y0_sharp.2.2.1
+  have h20 : ((r0Q : ℚ) : ℝ) = 1 / 20 := by rw [r0Q]; norm_num
+  rw [h20] at h
+  simp only [generalRadiiPolynomial] at h ⊢
+  linarith
+
+/-- The radii inequality with the sharper `Y₀` at `r = 1/200` (with `Y0eQ` it fails there). -/
+theorem duff_radii_small_neg :
+    generalRadiiPolynomial (YsharpQ : ℝ) (Z0eQ : ℝ) (Z1eQ : ℝ) (fun _ => (Z2eQ : ℝ)) (1 / 200) < 0 :=
+    by
+  have h : ((Z2eQ * (1 / 200) ^ 2 - (1 - Z0eQ - Z1eQ) * (1 / 200) + YsharpQ : ℚ) : ℝ) < 0 := by
+    exact_mod_cast checks_Y0_sharp.2.2.2
+  push_cast at h
+  simp only [generalRadiiPolynomial]
+  linarith
+
 end Z2
 
 end Bounds
@@ -886,6 +977,34 @@ theorem duff_E1_iff (y : ↥(realSub polyWeight_neg) × ℝ) :
 
 /-! ### The end theorem -/
 
+/-- The eigenpair statement at every radius `r` where the radii polynomial of the sharper `Y₀` and
+the `Z` bounds is negative (the one certificate behind both radii). -/
+private theorem duffing_eigenpair_of_radii {r : ℝ} (hr : 0 < r)
+    (hp : generalRadiiPolynomial (YsharpQ : ℝ) (Z0eQ : ℝ) (Z1eQ : ℝ) (fun _ => (Z2eQ : ℝ)) r < 0) :
+    ∃ y ∈ Metric.ball ybar r,
+      ((∀ n : ℤ, duffing (1/10) 4 n * coeff (y.1 : X) n
+          - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (y.1 : X)) n - (y.2 : ℂ) * coeff (y.1 : X) n =
+              0) ∧
+        pairing one_le_polyWeight (y.1 : X) (y.1 : X) = 1) ∧
+      (ContinuousLinearMap.restrictScalars ℝ
+        (quadDeriv (LG polyWeight_neg one_le_polyWeight polyRowBound duffEigen)
+          (BilG polyWeight_neg one_le_polyWeight duffEigen) y)).IsInvertible ∧
+      ∀ z ∈ Metric.closedBall ybar r,
+        ((∀ n : ℤ, duffing (1/10) 4 n * coeff (z.1 : X) n
+            - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (z.1 : X)) n - (z.2 : ℂ) * coeff (z.1 : X) n =
+                0) ∧
+          pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) → z = y := by
+  obtain ⟨y, hy, hG, hinv, huniq⟩ := existsUnique_eigenpair polyWeight_neg one_le_polyWeight
+    polyRowBound duffEigen
+    (B₀ := eigenB0 polyWeight_neg one_le_polyWeight polyRowBound duffEigen qbarX qbarX_mem_realSub
+      vbarR)
+    hr duff_Y0_sharp_le duff_Z0_le duff_Z1_le duff_Z2_le hp
+  have hE := (eigenMap_eq_zero_iff polyWeight_neg one_le_polyWeight polyRowBound duffEigen
+    (duffing_ne_ofReal lbar_lt) headProj_mvX duffEigen_borderInj y).1 hG
+  refine ⟨y, hy, ⟨(duff_E1_iff y).1 hE.1, hE.2⟩, hinv, fun z hz hzE => huniq z hz ?_⟩
+  exact eigenMap_eq_zero_of_eigen polyWeight_neg one_le_polyWeight polyRowBound duffEigen
+    (duffing_ne_ofReal lbar_lt) z ((duff_E1_iff z).2 hzE.1) hzE.2
+
 /-- **The eigenpair endpoint.** The right eigenpair `(v, λ)` of the Duffing linearization at `u* =
 xPoly`
 exists in the ball of radius `1/20` around `(v̄, λ̄)`, solves (E1) and (E2), the real derivative of
@@ -903,19 +1022,43 @@ theorem duffing_eigenpair :
         ((∀ n : ℤ, duffing (1/10) 4 n * coeff (z.1 : X) n
             - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (z.1 : X)) n - (z.2 : ℂ) * coeff (z.1 : X) n =
                 0) ∧
-          pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) → z = y := by
-  have h20 : ((r0Q : ℚ) : ℝ) = 1 / 20 := by rw [r0Q]; norm_num
-  obtain ⟨y, hy, hG, hinv, huniq⟩ := existsUnique_eigenpair polyWeight_neg one_le_polyWeight
-    polyRowBound duffEigen
-    (B₀ := eigenB0 polyWeight_neg one_le_polyWeight polyRowBound duffEigen qbarX qbarX_mem_realSub
-      vbarR)
-    (by norm_num : (0 : ℝ) < 1 / 20) duff_Y0_le duff_Z0_le duff_Z1_le duff_Z2_le
-    (h20 ▸ duff_radii_neg)
-  have hE := (eigenMap_eq_zero_iff polyWeight_neg one_le_polyWeight polyRowBound duffEigen
-    (duffing_ne_ofReal lbar_lt) headProj_mvX duffEigen_borderInj y).1 hG
-  refine ⟨y, hy, ⟨(duff_E1_iff y).1 hE.1, hE.2⟩, hinv, fun z hz hzE => huniq z hz ?_⟩
-  exact eigenMap_eq_zero_of_eigen polyWeight_neg one_le_polyWeight polyRowBound duffEigen
-    (duffing_ne_ofReal lbar_lt) z ((duff_E1_iff z).2 hzE.1) hzE.2
+          pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) → z = y :=
+  duffing_eigenpair_of_radii (by norm_num) duff_radii_sharp_neg
+
+/-- **The eigenpair in the small ball.** The same certificate at `r = 1/200`: an eigenpair exists
+in the ball of radius `1/200`, solves (E1) and (E2), the real derivative is invertible there, and it
+is unique in the closed ball of radius `1/200`. -/
+theorem duffing_eigenpair_small :
+    ∃ y ∈ Metric.ball ybar (1 / 200 : ℝ),
+      ((∀ n : ℤ, duffing (1/10) 4 n * coeff (y.1 : X) n
+          - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (y.1 : X)) n - (y.2 : ℂ) * coeff (y.1 : X) n =
+              0) ∧
+        pairing one_le_polyWeight (y.1 : X) (y.1 : X) = 1) ∧
+      (ContinuousLinearMap.restrictScalars ℝ
+        (quadDeriv (LG polyWeight_neg one_le_polyWeight polyRowBound duffEigen)
+          (BilG polyWeight_neg one_le_polyWeight duffEigen) y)).IsInvertible ∧
+      ∀ z ∈ Metric.closedBall ybar (1 / 200 : ℝ),
+        ((∀ n : ℤ, duffing (1/10) 4 n * coeff (z.1 : X) n
+            - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (z.1 : X)) n - (z.2 : ℂ) * coeff (z.1 : X) n =
+                0) ∧
+          pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) → z = y :=
+  duffing_eigenpair_of_radii (by norm_num) duff_radii_small_neg
+
+/-- **The location.** Every solution of (E1) and (E2) in the closed ball of radius `1/20` (by
+`duffing_eigenpair` there is exactly one) lies in the ball of radius `1/200`. -/
+theorem duffing_eigenpair_mem_small :
+    ∀ z ∈ Metric.closedBall ybar (1 / 20 : ℝ),
+      ((∀ n : ℤ, duffing (1/10) 4 n * coeff (z.1 : X) n
+          - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (z.1 : X)) n - (z.2 : ℂ) * coeff (z.1 : X) n =
+              0) ∧
+        pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) →
+      z ∈ Metric.ball ybar (1 / 200 : ℝ) := by
+  obtain ⟨s, hs, hsE, -⟩ := duffing_eigenpair_small
+  obtain ⟨w, -, -, -, huniq⟩ := duffing_eigenpair
+  intro z hz hzE
+  rw [huniq z hz hzE, ← huniq s (Metric.ball_subset_closedBall
+    (Metric.ball_subset_ball (by norm_num) hs)) hsE]
+  exact hs
 
 /-! ### The enclosure and non-vacuity -/
 

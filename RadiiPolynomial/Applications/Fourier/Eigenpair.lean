@@ -14,9 +14,10 @@ bordered head inverse `(Mv, mv, ψ, c)` (`EigenData`), the bordered map
 `borderInj_of_eigenB0`), its zeros are the normalized eigenpairs: (E1) `μₙvₙ + (q ⋆ v)ₙ − λvₙ = 0`,
 (E2) `pairing v v = 1` (`eigenMap_eq_zero_iff`; tail nonresonance `hres` and the head support
 `hmvS` of `mv` are hypotheses there). `existsUnique_eigenpair` is the radii-polynomial existence and
-local uniqueness theorem; the `Y₀`, `Z₀`, `Z₁`, `Z₂` faces (`norm_eigenMap_le`,
+local uniqueness theorem; the `Y₀`, `Z₀`, `Z₁`, `Z₂` faces (`norm_eigenMap_le_of_product`,
 `norm_id_sub_eigenB0_le`, `norm_eigenB0_sub_quadDeriv_le`, `norm_quadComp_BilG_add_flip_le`) bound
-its hypotheses from a finite potential `q̄` and a potential split `‖q − q̄‖ ≤ ρ_q`. The index `M` is
+its hypotheses from a finite potential `q̄`: the `Y₀` face from a bound `δ` of the potential product
+`‖(q − q̄) ⋆ v̄‖`, the `Z₁` face from a potential split `‖q − q̄‖ ≤ ρ_q`. The index `M` is
 generic; only the reality structure is the Fourier one.
 -/
 
@@ -791,21 +792,18 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := WeightedScalar ℂ w)) 2 Kc)
 
 /-- **The `Y₀` face.** The residual at `ȳ` is the finite residual at `q̄` plus the potential
-split `(Mv P_S + T_t, b(ψ, P_S ·)) ((q - q̄) ⋆ v̄)`. -/
-theorem norm_eigenMap_le (D : EigenData hw) (qbar : X) (ybar : realSub hw × ℝ)
-    {Yfin sM t sψ ρq nv : ℝ}
+split `(Mv P_S + T_t, b(ψ, P_S ·)) ((q - q̄) ⋆ v̄)`; `δ` is an upper bound of the norm
+`‖(q - q̄) ⋆ v̄‖` of the potential product, supplied by the consumer. -/
+theorem norm_eigenMap_le_of_product (D : EigenData hw) (qbar : X) (ybar : realSub hw × ℝ)
+    {Yfin sM t sψ δ : ℝ}
     (hfin₁ : ‖eigenFst h1 h (D.toEigenRaw.withPot qbar) (ybar.1 : X) ybar.2‖ ≤ Yfin)
     (hfin₂ : |eigenSnd h1 h (D.toEigenRaw.withPot qbar) (ybar.1 : X) ybar.2| ≤ Yfin)
     (hMv : ‖D.Mv‖ ≤ sM)
     (ht : ∀ n, ‖tailSymbol (↑D.S : Set M) (fun n => D.μ n - (D.lbar : ℂ)) n‖ ≤ t)
-    (hψn : ‖D.ψ‖ ≤ sψ) (hδq : ‖D.q - qbar‖ ≤ ρq) (hv : ‖(ybar.1 : X)‖ ≤ nv) :
-    ‖eigenMap hw h1 h D ybar‖ ≤ Yfin + max (max sM t) sψ * (Kc * ρq * nv) := by
+    (hψn : ‖D.ψ‖ ≤ sψ) (hδ : ‖convCLM h (D.q - qbar) (ybar.1 : X)‖ ≤ δ) :
+    ‖eigenMap hw h1 h D ybar‖ ≤ Yfin + max (max sM t) sψ * δ := by
   have hmax0 : 0 ≤ max (max sM t) sψ :=
     ((norm_nonneg _).trans hMv).trans ((le_max_left _ _).trans (le_max_left _ _))
-  have hδ :=
-    (norm_convCLM_apply_le h _ _).trans (mul_le_mul
-      (mul_le_mul_of_nonneg_left hδq (RowBound.nonneg h)) hv (norm_nonneg _)
-      (mul_nonneg (RowBound.nonneg h) ((norm_nonneg _).trans hδq)))
   rw [Prod.norm_def]
   refine max_le ?_ ?_
   · rw [← Submodule.norm_coe, coe_eigenMap_fst,

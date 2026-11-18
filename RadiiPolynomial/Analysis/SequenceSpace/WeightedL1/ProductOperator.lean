@@ -88,27 +88,16 @@ theorem norm_tensorOp_le : ‖tensorOp u v T₁ T₂‖ ≤ ‖T₁‖ * ‖T₂
 /-- **Pure-tensor rule**: `(T₁ ⊗ T₂)(ι₁ b * ι₂ c) = ι₁ (T₁ b) * ι₂ (T₂ c)`. -/
 theorem tensorOp_embFst_mul_embSnd (b : lpOneAlg M (WeightedScalar 𝕜 u))
     (c : lpOneAlg N (WeightedScalar 𝕜 v)) :
-    tensorOp u v T₁ T₂ (embFst u v b * embSnd u v c) = embFst u v (T₁ b) * embSnd u v (T₂ c) := by
-  have hb : ∀ n : N, tensorOp u v T₁ T₂ (embFst u v b * embSnd u v (single n 1))
-      = embFst u v (T₁ b) * embSnd u v (T₂ (single n 1)) := by
-    intro n
-    have hL : (tensorOp u v T₁ T₂).comp
-        ((mulRightCLM (𝕜 := 𝕜) (embSnd u v (single n 1))).comp
-          (embFst (𝕜 := 𝕜) u v).toContinuousLinearMap)
-        = (mulRightCLM (𝕜 := 𝕜) (embSnd u v (T₂ (single n 1)))).comp
-          ((embFst (𝕜 := 𝕜) u v).toContinuousLinearMap.comp T₁) := by
-      refine continuousLinearMap_ext fun m => ?_
-      show tensorOp u v T₁ T₂ (embFst u v (single m 1) * embSnd u v (single n 1))
-        = embFst u v (T₁ (single m 1)) * embSnd u v (T₂ (single n 1))
-      rw [embFst_single_mul_embSnd_single, tensorOp_single]
-    exact DFunLike.congr_fun hL b
-  have hL : (tensorOp u v T₁ T₂).comp
-      ((mulLeftCLM (𝕜 := 𝕜) (embFst u v b)).comp
-        (embSnd (𝕜 := 𝕜) u v).toContinuousLinearMap)
-      = (mulLeftCLM (𝕜 := 𝕜) (embFst u v (T₁ b))).comp
-        ((embSnd (𝕜 := 𝕜) u v).toContinuousLinearMap.comp T₂) :=
-    continuousLinearMap_ext fun n => hb n
-  exact DFunLike.congr_fun hL c
+    tensorOp u v T₁ T₂ (embFst u v b * embSnd u v c) = embFst u v (T₁ b) * embSnd u v (T₂ c) :=
+  DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (tensorOp u v T₁ T₂).comp ((mulLeftCLM
+    (embFst u v b)).comp (embSnd (𝕜 := 𝕜) u v).toContinuousLinearMap)) (ψ₂ := (mulLeftCLM
+    (embFst u v (T₁ b))).comp ((embSnd (𝕜 := 𝕜) u v).toContinuousLinearMap.comp T₂)) fun n =>
+    DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (tensorOp u v T₁ T₂).comp ((mulRightCLM
+      (embSnd u v (single n 1))).comp (embFst (𝕜 := 𝕜) u v).toContinuousLinearMap))
+      (ψ₂ := (mulRightCLM (embSnd u v (T₂ (single n 1)))).comp
+        ((embFst (𝕜 := 𝕜) u v).toContinuousLinearMap.comp T₁)) fun m =>
+      (congrArg (tensorOp u v T₁ T₂) (embFst_single_mul_embSnd_single u v m n)).trans
+        (tensorOp_single u v T₁ T₂ m n)) b) c
 
 /-- Homogeneity in the second slot: `T₁ ⊗ (r • T₂) = r • (T₁ ⊗ T₂)`. -/
 theorem tensorOp_smul_right (r : 𝕜) : tensorOp u v T₁ (r • T₂) = r • tensorOp u v T₁ T₂ :=

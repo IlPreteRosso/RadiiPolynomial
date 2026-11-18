@@ -27,8 +27,8 @@ Contents (namespace `RadiiPolynomial.BBM`):
 * Existence and uniqueness of a zero in a closed ball, as corollaries of
   `quadratic_radii_theorem_local`: `existsUnique_zero_residual` (the four bounds of the radii
   theorem), `existsUnique_zero_residual_of_comp` (`Z₂` bounds `‖A ∘ K‖`), and with the identity as
-  approximate inverse `norm_id_sub_residualDeriv_le`, `existsUnique_zero_residual_id`,
-  `norm_residual_self_le` and `existsUnique_zero_residual_self` (centre `b`).
+  approximate inverse `norm_id_sub_residualDeriv_le` and `existsUnique_zero_residual_id` (the
+  defect bound `‖residual K b ā‖ ≤ Y₀` is the consumer's hypothesis).
 * Transport under a supplied map: for `Φ` preserving addition and multiplication (a
   `NonUnitalRingHomClass`; additivity gives `Φ ((1/2) • x) = (1/2) • Φ x`) and operators with
   `K' (Φ x) = Φ (K x)`, `residual_map` (`residual K' (Φ b) (Φ a) = Φ (residual K b a)`); if
@@ -167,23 +167,6 @@ theorem norm_id_sub_residualDeriv_le {K : X →L[𝕜] X} {κ : ℝ} (hK : ‖K�
 
 end QuadraticBound
 
-section Centre
-
-variable {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
-  [NonUnitalSeminormedRing X] [NormedSpace 𝕜 X]
-
-/-- `Y₀` at the centre `b`: `‖residual K b b‖ ≤ κ (‖b‖ + ‖b‖²/2)` when `‖K‖ ≤ κ`. -/
-theorem norm_residual_self_le {K : X →L[𝕜] X} {κ : ℝ} (hK : ‖K‖ ≤ κ) (b : X) :
-    ‖residual K b b‖ ≤ κ * (‖b‖ + ‖b‖ ^ 2 / 2) := by
-  have hκ : 0 ≤ κ := (norm_nonneg K).trans hK
-  rw [residual, sub_self, zero_sub, norm_neg]
-  refine (K.le_opNorm _).trans (mul_le_mul hK ?_ (norm_nonneg _) hκ)
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_smul, norm_one_div_two]
-  nlinarith [norm_mul_le b b]
-
-end Centre
-
 section Radii
 
 /-! The compatibility `IsScalarTower ℝ 𝕜 X` that `quadratic_radii_theorem_local` takes is supplied
@@ -235,14 +218,6 @@ theorem existsUnique_zero_residual_id {K : X →L[𝕜] X} {b aBar : X} {κ Y₀
     (by rw [ContinuousLinearMap.id_comp]; exact hK) ?_ fun _ _ h => h
   unfold generalRadiiPolynomial
   linarith
-
-/-- At the centre `b`: if `‖K‖ ≤ κ`, `0 < r` and
-`κ (‖b‖ + ‖b‖²/2) + (κ (1 + ‖b‖) - 1) r + κ r² < 0`, then `residual K b` has exactly one zero in
-`closedBall b r`. -/
-theorem existsUnique_zero_residual_self {K : X →L[𝕜] X} {b : X} {κ r : ℝ} (hK : ‖K‖ ≤ κ)
-    (hr : 0 < r) (hrad : κ * (‖b‖ + ‖b‖ ^ 2 / 2) + (κ * (1 + ‖b‖) - 1) * r + κ * r ^ 2 < 0) :
-    ∃! a ∈ closedBall b r, residual K b a = 0 :=
-  existsUnique_zero_residual_id hK hr (norm_residual_self_le hK b) hrad
 
 end Radii
 

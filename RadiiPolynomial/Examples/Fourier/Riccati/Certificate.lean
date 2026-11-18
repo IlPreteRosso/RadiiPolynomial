@@ -8,12 +8,15 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 The quadratic Fourier family (`Applications/Fourier/Quadratic.lean`) at the first-order symbol
 `μₙ = 1 + i n`, the head `F = Icc (−2) 2`, the forcing `g_{±2} = 1/200` and the diagonal head
 inverse `M = diag (1_F μ⁻¹)` with centre `ā = M g`, on `X₂ ℂ ν`, `ν = 6/5`. The tail symbol is
-compared with the first-order symbol data `ik` of `Applications/Fourier/IkData.lean`. The four
-bounds `Y₀ = 1/1000`, `Z₀ = 1/20`, `Z₁ = 1/10`, `Z₂ = 8` satisfy the radii inequality at
-`r₀ = 1/100`, so the raw Fourier map `rawF μ g a = (1 + i n) aₙ − (a ⋆ a)ₙ − gₙ` has a unique
-zero in the closed ball (`raw_existsUnique`), which is conjugate-symmetric
-(`raw_existsUnique_real`). Only the generic family is used: no Duffing symbol, forcing,
-certificate or endpoint.
+compared with the first-order symbol data `ik` of `Applications/Fourier/IkData.lean`. The
+defect is computed: `ā` sits on the modes `±2`, `G(ā)` on the modes `0, ±4`, and
+`‖G(ā)‖² = 7480433 / 66406250000000000` (`norm_sq_defect`), so `Y₀ = 11/10⁶`. With
+`Z₀ = 1/20`, `Z₁ = 1/10`, `Z₂ = 8` the radii inequality holds at `r₀ = 1/100` and at
+`r₀ = 1/70000`, so the raw Fourier map `rawF μ g a = (1 + i n) aₙ − (a ⋆ a)ₙ − gₙ` has a unique
+zero in the closed ball of radius `1/100` (`raw_existsUnique`), which is conjugate-symmetric
+(`raw_existsUnique_real`) and lies in the closed ball of radius `1/70000`
+(`zero_mem_small_ball`, `coefficient_ball_small`). Only the generic family is used: no Duffing
+symbol, forcing, certificate or endpoint.
 -/
 open scoped ENNReal NNReal
 open RadiiPolynomial RadiiPolynomial.WeightedLp
@@ -97,16 +100,10 @@ lemma coeff_g (n : ℤ) : coeff g n = gc n := by
   · simp [hn]
   · have hns : ¬(n = 2 ∨ n = -2) := by rw [F, Finset.mem_Icc] at hn; omega
     simp [hn, gc, hns]
-lemma norm_g : ‖g‖ ≤ (9 / 625 : ℝ) := by
-  apply (pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 9 / 625) two_ne_zero).mp
-  rw [norm_sq_X₂, tsum_eq_sum (s := F) (fun n hn => by simp [hg n hn])]
-  norm_num [F_eq, coeff_g, gc, coe_ν]
 
 def abar : X₂ ℂ ν := M g
 lemma abar_supp : ∀ n ∉ F, coeff abar n = 0 := fun n hn => by
   simp [abar, M, coeff_diagCLM, d, hn]
-lemma norm_abar : ‖abar‖ ≤ (9 / 625 : ℝ) :=
-  (M.le_opNorm g).trans (by nlinarith [normM, norm_g, norm_nonneg g])
 lemma coeff_abar_le (n : ℤ) : ‖coeff abar n‖ ≤ ‖gc n‖ := by
   rw [abar, M, coeff_diagCLM, coeff_g, norm_mul]
   exact mul_le_of_le_one_left (norm_nonneg _) (hd1 n)
@@ -189,36 +186,43 @@ lemma Z2_le :
   norm_num only [show (3 : ℝ) ^ 2 + 1 = 10 by norm_num]
   linarith
 
-lemma headDiag_abar : headDiag F μ abar = g := by
-  apply ext_coeff; funext n
-  rw [coeff_headDiag, abar, M, coeff_diagCLM]
+/-- The centre defect coefficientwise: `ā = M g` solves the linear head equation exactly, so
+`G(ā)ₙ = −μₙ⁻¹ (ā ⋆ ā)ₙ` with `āⱼ = dⱼ gⱼ`, on the head and on the tail alike. -/
+lemma coeff_defect (n : ℤ) : coeff (G F μ hs M g abar) n =
+    -((μ n)⁻¹ * ∑ j ∈ F, (d j * gc j) * (d (n - j) * gc (n - j))) := by
+  have hb (k : ℤ) : coeff abar k = d k * gc k := by rw [abar, M, coeff_diagCLM, coeff_g]
+  have hraw : rawF μ g abar n = -(convCoeff abar abar n) := by
+    rw [rawF, hb, coeff_g, d]
+    by_cases hn : n ∈ F
+    · rw [ite_eq_left hn, ← mul_assoc, mul_inv_cancel₀ (μ_ne n), one_mul]
+      abel
+    · simp [(coeff_g n).symm.trans (hg n hn)]
+  rw [congrFun (coeff_G F μ hs M g hg (fun k _ => μ_ne k) abar) n, rawA, M, coeff_diagCLM,
+    coeff_headOfRaw, hraw, convCoeff_eq_sum F abar_supp abar n]
+  simp_rw [hb]
   by_cases hn : n ∈ F
-  · simp [hn, d, ← mul_assoc, mul_inv_cancel₀ (μ_ne n)]
-  · simp [hn, hg n hn]
-lemma tail_abar : tailProj (𝕜 := ℂ) F abar = 0 := by
-  apply ext_coeff; funext n
-  rw [coeff_tailProj, coeff_zero]
-  by_cases hn : n ∈ F <;> simp [hn, abar_supp n]
-lemma G_abar :
-    G F μ hs M g abar = -AY F M (F : Set ℤ) μ hs (prodCLM (geomSubmul ν) abar abar) := by
-  rw [G, headDiag_abar, tail_abar, AY]
-  simp only [map_sub, add_apply, ContinuousLinearMap.comp_apply]
-  abel
-lemma AY_norm : ‖AY F M (F : Set ℤ) μ hs‖ ≤ (4 : ℝ) := by
-  refine (norm_AY_le_sqrt_tsum F M μ hs hPM).trans ?_
-  have hsq : ‖M ∘L headReal F‖ ^ 2 + ∑' n, ‖tailSymbol (F : Set ℤ) μ n‖ ^ 2 ≤ (10 : ℝ) := by
-    nlinarith [U_le, tailT2, norm_nonneg (M ∘L headReal F)]
-  exact (Real.sqrt_le_sqrt hsq).trans (by norm_num [Real.sqrt_le_iff])
-lemma Y0_le : ‖G F μ hs M g abar‖ ≤ (1 / 1000 : ℝ) := by
-  rw [G_abar, norm_neg]
-  have h1 := (AY F M (F : Set ℤ) μ hs).le_opNorm (prodCLM (geomSubmul ν) abar abar)
-  have h2 := norm_prodCLM_apply_le (geomSubmul ν) abar abar
-  have h3 : ‖prodCLM (geomSubmul ν) abar abar‖ ≤ (9 / 625 : ℝ) * (9 / 625) :=
-    h2.trans (mul_le_mul norm_abar norm_abar (norm_nonneg _) (by norm_num))
-  exact h1.trans ((mul_le_mul AY_norm h3 (norm_nonneg _) (by norm_num)).trans (by norm_num))
+  · simp [d, hn, tailSymbol_of_mem (Finset.mem_coe.2 hn)]
+  · simp [d, hn, tailSymbol_of_notMem (fun h => hn (Finset.mem_coe.1 h))]
+/-- **The computed defect**: the forcing and the centre occupy the modes `±2`, the quadratic
+residual the modes `0, ±4`, and `‖G(ā)‖² = 10⁻¹⁰ + (6/5)⁸ / (34 · 10¹⁰)` exactly (the finite `Y₀`
+face `norm_sq_G_abar`). -/
+lemma norm_sq_defect : ‖G F μ hs M g abar‖ ^ 2 = (7480433 : ℝ) / 66406250000000000 := by
+  have hsupp : F ∪ F.image₂ (· + ·) F = ({-4, -3, -2, -1, 0, 1, 2, 3, 4} : Finset ℤ) := by
+    decide
+  rw [norm_sq_G_abar F μ hs M g hPM abar_supp, hsupp]
+  simp_rw [coeff_defect, norm_neg, Complex.sq_norm]
+  norm_num [F_eq, d, gc, μ, coe_ν, Complex.normSq_apply, Complex.inv_re, Complex.inv_im,
+    Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im]
+lemma Y0_le_defect : ‖G F μ hs M g abar‖ ≤ (11 / 1000000 : ℝ) := by
+  apply (pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 11 / 1000000)
+    two_ne_zero).mp
+  rw [norm_sq_defect]
+  norm_num
 
-lemma radii_neg : generalRadiiPolynomial (1 / 1000 : ℝ) (1 / 20) (1 / 10)
+lemma radii_neg_ball : generalRadiiPolynomial (11 / 1000000 : ℝ) (1 / 20) (1 / 10)
     (fun _ => 8) (1 / 100) < 0 := by norm_num [generalRadiiPolynomial]
+lemma radii_neg_small : generalRadiiPolynomial (11 / 1000000 : ℝ) (1 / 20) (1 / 10)
+    (fun _ => 8) (1 / 70000) < 0 := by norm_num [generalRadiiPolynomial]
 
 /-- Explicit coefficient meaning of the first-order equation and forcing. -/
 theorem equation_semantics : (ν : ℝ) = 6 / 5 ∧
@@ -229,7 +233,23 @@ theorem equation_semantics : (ν : ℝ) = 6 / 5 ∧
 /-- The generic Fourier face validates a raw coefficient zero near the candidate. -/
 theorem raw_existsUnique : ∃! x ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g x = 0 :=
   existsUnique_rawF F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
-    (by norm_num) Y0_le Z0_le Z1_le Z2_le radii_neg
+    (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_ball
+
+/-- The same certificate at the existence radius `1/70000` that the computed defect allows. -/
+theorem raw_existsUnique_small :
+    ∃! x ∈ Metric.closedBall abar (1 / 70000 : ℝ), rawF μ g x = 0 :=
+  existsUnique_rawF F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
+    (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_small
+
+/-- **Two radii, one zero**: a raw zero in the closed ball of radius `1/100` lies in the closed
+ball of radius `1/70000` (uniqueness in the larger ball identifies it with the zero of
+`raw_existsUnique_small`). -/
+theorem zero_mem_small_ball {x : X₂ ℂ ν} (hx : x ∈ Metric.closedBall abar (1 / 100 : ℝ))
+    (hz : rawF μ g x = 0) : x ∈ Metric.closedBall abar (1 / 70000 : ℝ) := by
+  obtain ⟨y, ⟨hy, hy0⟩, -⟩ := raw_existsUnique_small
+  rw [raw_existsUnique.unique ⟨hx, hz⟩
+    ⟨Metric.closedBall_subset_closedBall (by norm_num) hy, hy0⟩]
+  exact hy
 
 lemma μ_sym (n : ℤ) : μ (-n) = (starRingEnd ℂ) (μ n) := by
   apply Complex.ext <;> simp [μ]
@@ -268,6 +288,9 @@ private lemma a_spec : a ∈ Metric.closedBall abar (1 / 100 : ℝ) ∧
   exact ⟨h.1, h.2.1, h.2.2.1⟩
 theorem coefficient_ball : a ∈ Metric.closedBall abar (1 / 100 : ℝ) := a_spec.1
 theorem coefficient_zero : rawF μ g a = 0 := a_spec.2.1
+/-- The certified zero `a` lies in the closed ball of radius `1/70000`. -/
+theorem coefficient_ball_small : a ∈ Metric.closedBall abar (1 / 70000 : ℝ) :=
+  zero_mem_small_ball coefficient_ball coefficient_zero
 theorem coefficient_reality : conjRefl a = a := a_spec.2.2
 theorem coefficient_error (n : ℤ) :
     ‖coeff a n - coeff abar n‖ ≤ (1 / 100 : ℝ) / (ν : ℝ) ^ n.natAbs := by

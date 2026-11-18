@@ -29,7 +29,8 @@ and no convolution. The convolution ring structure is in `WeightedL1/Algebra.lea
   `norm_eq_bilatFinSum`, `norm_eq_natFinSum_of_finSupp`.
 * The scalar singles `single m x = fiberSingle m (θ_m x)` (coefficient atom
   `toRealSeq_single_eq_piSingle`), the mode expansion `hasSum_single`, coordinate evaluation
-  `evalCLM`, and the column-norm bounds `norm_le_of_cols`, `finsum_norm_le_of_cols`.
+  `evalCLM` and its scalar reading `coeffCLM` (`coeffCLM m f = toRealSeq f m`), and the
+  column-norm bounds `norm_le_of_cols`, `finsum_norm_le_of_cols`.
 * Atom-span density `dense_span_single`: the span of the unit singles `single m 1` is dense in
   `lpOneAlg M E`, from the mode expansion; no weight condition and no completeness.
 * Over `RCLike` scalars with any index and frame: the coefficient conjugation
@@ -466,6 +467,13 @@ def evalCLM (m : M) : lpOneAlg M E →L[𝕜] E m :=
       map_smul' := fun _ _ => rfl }
     1 (fun f => by rw [one_mul]; exact norm_apply_le_norm f m)
 
+/-- The scalar coordinate at `m` as a continuous `𝕜`-linear functional: the frame inverse
+`θ_m⁻¹` after the fiber evaluation `evalCLM m`. -/
+def coeffCLM [FiberTrivialization 𝕜 M E] (m : M) : lpOneAlg M E →L[𝕜] 𝕜 :=
+  ((FiberTrivialization.equivL (E := E) m).symm : E m →L[𝕜] 𝕜).comp (evalCLM m)
+
+@[simp] theorem coeffCLM_apply [FiberTrivialization 𝕜 M E] (m : M) (f : lpOneAlg M E) :
+    coeffCLM (𝕜 := 𝕜) m f = toRealSeq f m := rfl
 
 end EvalCLM
 

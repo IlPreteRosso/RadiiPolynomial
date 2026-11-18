@@ -20,9 +20,9 @@ Contents (namespace `RadiiPolynomial.lpOneAlg`):
   atom laws `chebSlice_single` (`e_(m,j) ↦ T_j(σ) • e_m`, every real `s`) and
   `chebSlice_single_of_mem` (`e_(m,j) ↦ T_j(s) • e_m`, `s ∈ [-1, 1]`).
 * Pure tensors (additive commutative monoid `M`, positive submultiplicative `u`, the classes of
-  the factor embeddings), `s ∈ [-1, 1]`: `chebSlice_embFst_single_mul_embSnd`
-  (`ι₁ e_m * ι₂ c ↦ chebEval μ c s • e_m`) and `chebSlice_embFst_mul_embSnd`
-  (`ι₁ b * ι₂ c ↦ chebEval μ c s • b`), with the bilateral evaluation `chebEval` of
+  the factor embeddings), `s ∈ [-1, 1]`: `chebSlice_embFst_mul_embSnd`
+  (`ι₁ b * ι₂ c ↦ chebEval μ c s • b`) and its atom case `chebSlice_embFst_single_mul_embSnd`
+  (`ι₁ e_m * ι₂ c ↦ chebEval μ c s • e_m`), with the bilateral evaluation `chebEval` of
   `Chebyshev/ComplexEvaluation`.
 
 Consumer: the slice law `chebSlice_comp_affineSubstProd` of `CrossGeometry/AffineProduct`.
@@ -68,37 +68,35 @@ section ChebSliceTensor
 variable {M : Type*} [AddCommMonoid M] [DecidableEq M] (u : M → ℝ) [SubMulWeightBase u]
 variable (μ : PosReal) [Fact (1 ≤ (μ : ℝ))]
 
+/-- **Pure tensors**, `s ∈ [-1, 1]`: `chebSlice (ι₁ b * ι₂ c) = chebEval μ c s • b`. -/
+theorem chebSlice_embFst_mul_embSnd {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
+    (b : lpOneAlg M (WeightedScalar ℂ u)) (c : lpOneAlg ℤ (geomFiberZ ℂ μ)) :
+    chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) b
+        * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) c) = chebEval μ c s • b :=
+  DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (chebSlice u μ s).comp ((mulRightCLM (𝕜 := ℂ)
+    (embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) c)).comp
+    (embFst (𝕜 := ℂ) u (fun k : ℤ => (μ : ℝ) ^ k.natAbs)).toContinuousLinearMap))
+    (ψ₂ := chebEval μ c s • ContinuousLinearMap.id ℂ (lpOneAlg M (WeightedScalar ℂ u))) fun m => by
+      have h := DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (chebSlice u μ s).comp
+        ((mulLeftCLM (𝕜 := ℂ) (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1))).comp
+        (embSnd (𝕜 := ℂ) u (fun k : ℤ => (μ : ℝ) ^ k.natAbs)).toContinuousLinearMap))
+        (ψ₂ := (chebEvalAtCLM μ hs).smulRight (single m 1 : lpOneAlg M (WeightedScalar ℂ u)))
+        fun n => by
+          show chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1)
+              * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single n 1))
+            = chebEvalAtCLM μ hs (single n 1) • single m 1
+          rw [embFst_single_mul_embSnd_single, chebSlice_single_of_mem u μ hs, chebEvalAtCLM_apply,
+            chebEval_single]) c
+      rwa [ContinuousLinearMap.smulRight_apply, chebEvalAtCLM_apply] at h) b
+
 /-- Pure tensors with an atom in the first factor, `s ∈ [-1, 1]`:
 `chebSlice (ι₁ e_m * ι₂ c) = chebEval μ c s • e_m`. -/
 theorem chebSlice_embFst_single_mul_embSnd {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1) (m : M)
     (c : lpOneAlg ℤ (geomFiberZ ℂ μ)) :
     chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1)
         * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) c)
-      = chebEval μ c s • single m 1 := by
-  have hL : (chebSlice u μ s).comp ((mulLeftCLM (𝕜 := ℂ)
-      (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1))).comp
-        (embSnd (𝕜 := ℂ) u (fun k : ℤ => (μ : ℝ) ^ k.natAbs)).toContinuousLinearMap)
-      = (chebEvalAtCLM μ hs).smulRight (single m 1 : lpOneAlg M (WeightedScalar ℂ u)) :=
-    continuousLinearMap_ext fun n => by
-      show chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1)
-          * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single n 1))
-        = chebEvalAtCLM μ hs (single n 1) • single m 1
-      rw [embFst_single_mul_embSnd_single, chebSlice_single_of_mem u μ hs, chebEvalAtCLM_apply,
-        chebEval_single]
-  have h := DFunLike.congr_fun hL c
-  rwa [ContinuousLinearMap.smulRight_apply, chebEvalAtCLM_apply] at h
-
-/-- **Pure tensors**, `s ∈ [-1, 1]`: `chebSlice (ι₁ b * ι₂ c) = chebEval μ c s • b`. -/
-theorem chebSlice_embFst_mul_embSnd {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
-    (b : lpOneAlg M (WeightedScalar ℂ u)) (c : lpOneAlg ℤ (geomFiberZ ℂ μ)) :
-    chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) b
-        * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) c) = chebEval μ c s • b := by
-  have hL : (chebSlice u μ s).comp ((mulRightCLM (𝕜 := ℂ)
-      (embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) c)).comp
-        (embFst (𝕜 := ℂ) u (fun k : ℤ => (μ : ℝ) ^ k.natAbs)).toContinuousLinearMap)
-      = chebEval μ c s • ContinuousLinearMap.id ℂ (lpOneAlg M (WeightedScalar ℂ u)) :=
-    continuousLinearMap_ext fun m => chebSlice_embFst_single_mul_embSnd u μ hs m c
-  exact DFunLike.congr_fun hL b
+      = chebEval μ c s • single m 1 :=
+  chebSlice_embFst_mul_embSnd u μ hs (single m 1) c
 
 end ChebSliceTensor
 

@@ -139,43 +139,23 @@ theorem embFst_single_mul_embSnd_single (m : M) (n : N) :
 theorem toRealSeq_embFst_mul_embSnd (b : lpOneAlg M (WeightedScalar 𝕜 u))
     (c : lpOneAlg N (WeightedScalar 𝕜 v)) (m : M) (n : N) :
     toRealSeq (embFst u v b * embSnd u v c) (m, n) = toRealSeq b m * toRealSeq c n := by
-  let cP : l1Product 𝕜 u v →L[𝕜] 𝕜 :=
-    ((FiberTrivialization.equivL (E := WeightedScalar 𝕜 (prodWeight u v)) (m, n)).symm :
-      _ →L[𝕜] 𝕜).comp (evalCLM (m, n))
-  let cM : lpOneAlg M (WeightedScalar 𝕜 u) →L[𝕜] 𝕜 :=
-    ((FiberTrivialization.equivL (E := WeightedScalar 𝕜 u) m).symm : _ →L[𝕜] 𝕜).comp
-      (evalCLM m)
-  let cN : lpOneAlg N (WeightedScalar 𝕜 v) →L[𝕜] 𝕜 :=
-    ((FiberTrivialization.equivL (E := WeightedScalar 𝕜 v) n).symm : _ →L[𝕜] 𝕜).comp
-      (evalCLM n)
-  have hatom : ∀ (m' : M) (n' : N),
-      toRealSeq (embFst (𝕜 := 𝕜) u v (single m' 1) * embSnd u v (single n' 1)) (m, n)
-        = toRealSeq (E := WeightedScalar 𝕜 u) (single m' (1 : 𝕜)) m
-          * toRealSeq (E := WeightedScalar 𝕜 v) (single n' (1 : 𝕜)) n := by
-    intro m' n'
-    rw [embFst_single_mul_embSnd_single, toRealSeq_single, toRealSeq_single, toRealSeq_single]
-    by_cases hm : m = m' <;> by_cases hn : n = n' <;> simp [hm, hn]
-  have hb : ∀ n' : N,
-      toRealSeq (embFst u v b * embSnd u v (single n' 1)) (m, n)
-        = toRealSeq b m * toRealSeq (E := WeightedScalar 𝕜 v) (single n' (1 : 𝕜)) n := by
-    intro n'
-    have hL : cP.comp ((mulRightCLM (embSnd u v (single n' 1))).comp
-          (embFst (𝕜 := 𝕜) u v).toContinuousLinearMap)
-        = toRealSeq (E := WeightedScalar 𝕜 v) (single n' (1 : 𝕜)) n • cM := by
-      refine continuousLinearMap_ext fun m' => ?_
-      rw [_root_.smul_apply, smul_eq_mul, mul_comm]
-      exact hatom m' n'
-    have h := DFunLike.congr_fun hL b
-    rw [_root_.smul_apply, smul_eq_mul] at h
-    exact h.trans (mul_comm _ _)
-  have hL : cP.comp ((mulLeftCLM (embFst u v b)).comp (embSnd (𝕜 := 𝕜) u v).toContinuousLinearMap)
-      = toRealSeq b m • cN := by
-    refine continuousLinearMap_ext fun n' => ?_
-    rw [_root_.smul_apply, smul_eq_mul]
-    exact hb n'
-  have h := DFunLike.congr_fun hL c
-  rw [_root_.smul_apply, smul_eq_mul] at h
-  exact h
+  let cP : l1Product 𝕜 u v →L[𝕜] 𝕜 := coeffCLM (m, n)
+  let cM : lpOneAlg M (WeightedScalar 𝕜 u) →L[𝕜] 𝕜 := coeffCLM m
+  let cN : lpOneAlg N (WeightedScalar 𝕜 v) →L[𝕜] 𝕜 := coeffCLM n
+  have hb n' : cP (embFst u v b * embSnd u v (single n' 1))
+      = toRealSeq (E := WeightedScalar 𝕜 v) (single n' (1 : 𝕜)) n * toRealSeq b m :=
+    DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := cP.comp ((mulRightCLM
+      (embSnd u v (single n' 1))).comp (embFst (𝕜 := 𝕜) u v).toContinuousLinearMap))
+      (ψ₂ := toRealSeq (E := WeightedScalar 𝕜 v) (single n' (1 : 𝕜)) n • cM) fun m' => by
+        show toRealSeq (embFst (𝕜 := 𝕜) u v (single m' 1) * embSnd u v (single n' 1)) (m, n)
+          = toRealSeq (E := WeightedScalar 𝕜 v) (single n' (1 : 𝕜)) n
+            * toRealSeq (E := WeightedScalar 𝕜 u) (single m' (1 : 𝕜)) m
+        rw [embFst_single_mul_embSnd_single, toRealSeq_single, toRealSeq_single,
+          toRealSeq_single]
+        by_cases hm : m = m' <;> by_cases hn : n = n' <;> simp [hm, hn]) b
+  exact DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := cP.comp ((mulLeftCLM (embFst u v b)).comp
+    (embSnd (𝕜 := 𝕜) u v).toContinuousLinearMap)) (ψ₂ := toRealSeq b m • cN)
+    fun n' => (hb n').trans (mul_comm _ _)) c
 
 /-- **Norm of a pure tensor**: `‖ι₁ b * ι₂ c‖ = ‖b‖ * ‖c‖`, with no normalization of the
 weights. -/

@@ -291,33 +291,6 @@ variable [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] [Decidab
 variable [lpOneAlgConvCompat 𝕜 M E]
 variable {B : Type*} [NormedRing B] [NormedAlgebra 𝕜 B] [CompleteSpace B]
 
-/-- Right multiplication by a fixed element of the target algebra as a
-continuous linear map (avoids `ContinuousLinearMap.mul`, which needs a
-nontrivially normed field). -/
-private def mulRightTarget (c : B) : B →L[𝕜] B :=
-  LinearMap.mkContinuous
-    { toFun := fun y => y * c
-      map_add' := fun y z => add_mul y z c
-      map_smul' := fun r y => smul_mul_assoc r y c }
-    ‖c‖ (fun y => by rw [mul_comm ‖c‖ ‖y‖]; exact norm_mul_le y c)
-
-omit [CompleteSpace B] in
-private theorem mulRightTarget_apply (c y : B) :
-    mulRightTarget (𝕜 := 𝕜) c y = y * c := rfl
-
-/-- Left multiplication by a fixed element of the target algebra as a
-continuous linear map. -/
-private def mulLeftTarget (c : B) : B →L[𝕜] B :=
-  LinearMap.mkContinuous
-    { toFun := fun y => c * y
-      map_add' := fun y z => mul_add c y z
-      map_smul' := fun r y => mul_smul_comm r c y }
-    ‖c‖ (fun y => norm_mul_le c y)
-
-omit [CompleteSpace B] in
-private theorem mulLeftTarget_apply (c y : B) :
-    mulLeftTarget (𝕜 := 𝕜) c y = c * y := rfl
-
 variable (b : M → B) (C : ℝ)
     (hb : ∀ m, ‖b m‖ ≤ C * FiberTrivialization.weight (E := E) m)
 
@@ -330,27 +303,17 @@ theorem liftCLM_one (hb0 : b 0 = 1) : liftCLM b C hb 1 = 1 := by
 determination principle (`continuousLinearMap_ext`) twice. -/
 theorem liftCLM_mul (hbmul : ∀ m n, b (m + n) = b m * b n) (f g : lpOneAlg M E) :
     liftCLM b C hb (f * g) = liftCLM b C hb f * liftCLM b C hb g := by
-  have step1 : ∀ n : M, (liftCLM b C hb).comp (mulRightCLM (single n 1))
-      = (mulRightTarget (b n)).comp (liftCLM b C hb) := by
-    intro n
-    apply continuousLinearMap_ext
-    intro m
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-      mulRightCLM_apply, single_mul_single, one_mul, liftCLM_single, liftCLM_single,
-      one_smul, one_smul, mulRightTarget_apply, hbmul]
-  have step2 : (liftCLM b C hb).comp (mulLeftCLM f)
-      = (mulLeftTarget (liftCLM b C hb f)).comp (liftCLM b C hb) := by
-    apply continuousLinearMap_ext
-    intro n
-    have h1 := DFunLike.congr_fun (step1 n) f
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-      mulRightCLM_apply, mulRightTarget_apply] at h1
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-      mulLeftCLM_apply, mulLeftTarget_apply, h1, liftCLM_single, one_smul]
-  have h2 := DFunLike.congr_fun step2 g
-  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-    mulLeftCLM_apply, mulLeftTarget_apply] at h2
-  exact h2
+  have h1 n : liftCLM b C hb (f * single n 1) = liftCLM b C hb f * b n :=
+    DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (liftCLM b C hb).comp (mulRightCLM _))
+      (ψ₂ := ⟨LinearMap.mulRight 𝕜 (b n) ∘ₗ (liftCLM b C hb).toLinearMap,
+        (continuous_mul_const _).comp (liftCLM b C hb).continuous⟩)
+      fun m => show liftCLM b C hb (single m 1 * single n 1) = liftCLM b C hb (single m 1) * b n
+        by simp [single_mul_single, liftCLM_single, hbmul]) f
+  exact DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (liftCLM b C hb).comp (mulLeftCLM f))
+    (ψ₂ := ⟨LinearMap.mulLeft 𝕜 (liftCLM b C hb f) ∘ₗ (liftCLM b C hb).toLinearMap,
+      (continuous_const_mul _).comp (liftCLM b C hb).continuous⟩)
+    fun n => show _ = liftCLM b C hb f * liftCLM b C hb (single n 1) by
+      simpa [liftCLM_single] using h1 n) g
 
 /-- **The algebra lift** (introduction face). A weight-dominated monoid map
 `b : M → B` into a Banach algebra induces the continuous algebra
