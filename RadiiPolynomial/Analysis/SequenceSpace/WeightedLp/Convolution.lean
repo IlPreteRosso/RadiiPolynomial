@@ -75,7 +75,7 @@ convergence of the fibre series uses a complete scalar field.
 open scoped ENNReal NNReal DiscreteConvolution
 open _root_.DiscreteConvolution (addFiber mem_addFiber addRingConvolution_apply
   single_addRingConvolution addRingConvolution_single addRingConvolution_comm)
-open RadiiPolynomial.DiscreteConvolution (sigmaAddFiberEquiv addFiberEquiv
+open RadiiPolynomial.DiscreteConvolution (sigmaAddFiberEquiv addRingConvolution_apply_sub
   single_addRingConvolution_single)
 
 noncomputable section
@@ -473,11 +473,7 @@ theorem convCLM_eq_symbolAction₀ (h : RowBound (FiberTrivialization.weight (E 
     {b : lpOneAlg M (WeightedScalar 𝕜 v)} (hb : rawSymbol b = coeff a) (x : WeightedLp M E p) :
     convCLM h a x = symbolAction₀ hC b x := by
   refine ext_coeff (funext fun n => ?_)
-  rw [coeff_convCLM, symbolAction₀_apply, coeff_symbolSeries, hb, addRingConvolution_apply,
-    ← ((Equiv.subLeft n).trans (addFiberEquiv n)).tsum_eq]
-  exact tsum_congr fun l => by
-    show coeff a (n - (n - l)) * coeff x (n - l) = coeff a l * coeff x (n - l)
-    rw [sub_sub_cancel]
+  rw [coeff_convCLM, symbolAction₀_apply, coeff_symbolSeries, hb, addRingConvolution_apply_sub]
 
 end Coherence
 

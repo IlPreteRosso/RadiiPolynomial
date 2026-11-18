@@ -360,7 +360,7 @@ lemma coeff_G (x : X) : coeff (G x) = rawA (rawF x) := by
     ring
 lemma conv_finite (x : X) (n : ℤ) :
     (coeff abar ⋆ᵣ₊ coeff x) n = ∑ k ∈ S, coeff abar k * coeff x (n-k) := by
-  rw [conv_apply]
+  rw [DiscreteConvolution.addRingConvolution_apply_sub]
   exact tsum_eq_sum (fun k hk => by rw [abar_supp k hk, zero_mul])
 lemma conv_abar (n : ℤ) : (coeff abar ⋆ᵣ₊ coeff abar) n = toC (leaf.convQ n) := by
   rw [conv_finite, QuadFourierLeafQ.convQ, toC_csum, sum_headF_eq_list]

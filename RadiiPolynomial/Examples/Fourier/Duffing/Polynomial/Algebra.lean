@@ -16,28 +16,15 @@ producer of the services consumed by the second-carrier certificate:
   action of the derivative at the centre, and its raw-weight form `polyModerate_raw`, for the
   bounded product `X → X → ℓ^∞_m` of the curvature bound.
 
-The reciprocal-mass embedding into unweighted ℓ¹ is not used. The convolution coordinates are
-read in the convention `(f ⋆ g)_n = ∑_k f_k g_{n−k}` of the bilateral consumer (`conv_apply`).
+The reciprocal-mass embedding into unweighted ℓ¹ is not used.
 -/
-
-open scoped DiscreteConvolution
 
 noncomputable section
 
 namespace FourierDuffing.Polynomial
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp
-open _root_.DiscreteConvolution (addFiber addRingConvolution_apply)
 open RadiiPolynomial.DiscreteConvolution (addFiberEquiv)
-
-/-! ### The convolution coordinates on `ℤ` -/
-
-/-- The additive-index ring convolution on `ℤ` in the convention `∑_k f_k g_{n−k}`. -/
-theorem conv_apply (f g : ℤ → ℂ) (n : ℤ) : (f ⋆ᵣ₊ g) n = ∑' k, f k * g (n - k) := by
-  rw [addRingConvolution_apply, ← ((Equiv.subLeft n).trans (addFiberEquiv n)).tsum_eq]
-  exact tsum_congr fun k => by
-    show f (n - (n - k)) * g (n - k) = f k * g (n - k)
-    rw [sub_sub_cancel]
 
 /-! ### Polynomial weight estimates -/
 

@@ -298,7 +298,9 @@ family of `a`, the product with `a` is the symbol action of `β` followed by the
 theorem prodCLM_eq_incl_symbolAction₀ {β : lpOneAlg ℤ (geomFiberZ ℂ ν)} {a : X₂ ℂ ν}
     (hβ : rawSymbol β = coeff a) (h : X₂ ℂ ν) :
     prodCLM (geomSubmul ν) a h = incl (symbolAction₀ (p := 2) Fourier.moderate_geomFiberZ β h) :=
-  ext_coeff <| funext fun k => by rw [coeff_prodCLM, coeff_incl_symbolAction₀, convCoeff, hβ]
+  ext_coeff <| funext fun k => by
+    rw [coeff_prodCLM, coeff_incl_symbolAction₀, convCoeff,
+      RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub, hβ]
 
 omit [Fact (1 ≤ (ν : ℝ))] in
 /-- A finitely supported raw coefficient family, doubled, lies in `ℓ¹_m`. -/

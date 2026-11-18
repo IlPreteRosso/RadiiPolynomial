@@ -1,3 +1,4 @@
+import RadiiPolynomial.Algebra.Convolution.Basic
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Carrier
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
 import Mathlib.Analysis.MeanInequalities
@@ -6,40 +7,41 @@ import Mathlib.Analysis.Complex.Norm
 
 /-! Bounded convolution X_w×X_w→Y_w, `X_w = WeightedLp ℤ (WeightedScalar 𝕜 w) 2`, `Y_w = WeightedLp ℤ (WeightedScalar 𝕜 w) ∞`, for every positive submultiplicative weight `w` (`[PosWeight w]`, `Moderate w w 1`; no `w ≥ 1`; the geometric weight `ν ^ |k|` at `ν ≥ 1` through `geomSubmul`). Absolute convergence uses complete scalars; operator-norm packaging uses nontrivially normed scalars. No product X_w×X_w→X_w or convolution ring on X_w is asserted. The reflection `(refl a)ₙ = a₋ₙ` (any normed field, any positive ν) is an isometry of X₂ and commutes with the raw product. -/
 
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal DiscreteConvolution
 
 noncomputable section
 
 namespace RadiiPolynomial.WeightedLp.Bilateral
 
+open RadiiPolynomial.DiscreteConvolution (addRingConvolution_apply_sub)
+
 section RawAndMagnitudes
 
 variable {𝕜 : Type*} [NormedField 𝕜] {w : ℤ → ℝ} [PosWeight w]
 
-/-- The raw product coefficient `∑' j, coeff x j * coeff y (k - j)` of
-`x, y ∈ WeightedLp ℤ (WeightedScalar 𝕜 w) 2` at `k` (a `tsum`: `0` when the series is not
-summable). -/
-def convCoeff (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) : 𝕜 :=
-  ∑' j : ℤ, coeff x j * coeff y (k - j)
+/-- The raw product coefficients of `x, y ∈ WeightedLp ℤ (WeightedScalar 𝕜 w) 2`: the
+additive-index ring convolution `coeff x ⋆ᵣ₊ coeff y` of the raw coefficient families, typed on
+the carrier. In coordinates, `convCoeff x y k = ∑' j, coeff x j * coeff y (k - j)`
+(`addRingConvolution_apply_sub`; a `tsum`: `0` when the series is not summable). -/
+def convCoeff (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) : (k : ℤ) → 𝕜 :=
+  coeff x ⋆ᵣ₊ coeff y
 
-/-- The raw product coefficient is symmetric (reindexing by the reflection `j ↦ k - j`). -/
+/-- The raw product coefficient is symmetric. -/
 theorem convCoeff_comm (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) :
     convCoeff x y k = convCoeff y x k :=
-  ((Equiv.subLeft k).tsum_eq fun j => coeff x j * coeff y (k - j)).symm.trans <|
-    tsum_congr fun j => by
-      simp only [Equiv.subLeft_apply, sub_sub_cancel]
-      exact mul_comm _ _
+  congrFun (_root_.DiscreteConvolution.addRingConvolution_comm _ _) k
 
 /-- The raw product coefficient is homogeneous in the left factor. -/
 theorem convCoeff_smul_left (c : 𝕜) (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) :
     convCoeff (c • x) y k = c * convCoeff x y k := by
-  simp only [convCoeff, coeff_smul, Pi.smul_apply, smul_eq_mul, mul_assoc]
+  simp only [convCoeff, addRingConvolution_apply_sub, coeff_smul, Pi.smul_apply, smul_eq_mul,
+    mul_assoc]
   exact tsum_mul_left
 
 /-- The raw product coefficient is homogeneous in the right factor. -/
 theorem convCoeff_smul_right (c : 𝕜) (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) :
     convCoeff x (c • y) k = c * convCoeff x y k := by
-  simp only [convCoeff, coeff_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [convCoeff, addRingConvolution_apply_sub, coeff_smul, Pi.smul_apply, smul_eq_mul]
   rw [← tsum_mul_left]
   exact tsum_congr fun j => mul_left_comm _ _ _
 
@@ -110,6 +112,7 @@ omit [CompleteSpace 𝕜] in
 submultiplicative weight): `‖convCoeff x y k‖ * w k ≤ ‖x‖ * ‖y‖`. -/
 theorem normMag_convCoeff_le (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) :
     ‖convCoeff x y k‖ * w k ≤ ‖x‖ * ‖y‖ := by
+  rw [convCoeff, addRingConvolution_apply_sub]
   have hw : 0 < w k := PosWeight.weight_pos k
   have h := tsum_of_norm_bounded (f := fun j => coeff x j * coeff y (k - j))
     ((summable_normMag_mul x y k).hasSum.div_const _) fun j =>
@@ -130,13 +133,13 @@ theorem memℓp_top_convCoeff (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) :
 /-- The raw product coefficient is additive in the left factor. -/
 theorem convCoeff_add_left (x₁ x₂ y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) :
     convCoeff (x₁ + x₂) y k = convCoeff x₁ y k + convCoeff x₂ y k := by
-  simp only [convCoeff, coeff_add, Pi.add_apply, add_mul]
+  simp only [convCoeff, addRingConvolution_apply_sub, coeff_add, Pi.add_apply, add_mul]
   exact (summable_conv_term hsub x₁ y k).tsum_add (summable_conv_term hsub x₂ y k)
 
 /-- The raw product coefficient is additive in the right factor. -/
 theorem convCoeff_add_right (x y₁ y₂ : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) :
     convCoeff x (y₁ + y₂) k = convCoeff x y₁ k + convCoeff x y₂ k := by
-  simp only [convCoeff, coeff_add, Pi.add_apply, mul_add]
+  simp only [convCoeff, addRingConvolution_apply_sub, coeff_add, Pi.add_apply, mul_add]
   exact (summable_conv_term hsub x y₁ k).tsum_add (summable_conv_term hsub x y₂ k)
 
 /-- The product as a bilinear map
@@ -245,7 +248,7 @@ theorem isometry_refl : Isometry (refl : X₂ 𝕜 ν → X₂ 𝕜 ν) :=
 `j ↦ −j`; no summability). -/
 theorem convCoeff_refl (x y : X₂ 𝕜 ν) (n : ℤ) :
     convCoeff (refl x) (refl y) n = convCoeff x y (-n) := by
-  rw [convCoeff, convCoeff]
+  rw [convCoeff, convCoeff, addRingConvolution_apply_sub, addRingConvolution_apply_sub]
   refine (tsum_congr fun j => ?_).trans
     ((Equiv.neg ℤ).tsum_eq fun j => coeff x j * coeff y (-n - j))
   rw [coeff_refl, coeff_refl, Equiv.neg_apply, show -(n - j) = -n - -j by ring]

@@ -367,7 +367,8 @@ section Bridges
 theorem coeff_convCLM_qbarX_of_head (x : X) (hx : ∀ n ∉ headF 10, coeff x n = 0) (n : ℤ) :
     coeff (convCLM polyRowBound qbarX x) n =
       ∑ j ∈ headF 10, toC (qbarQ (n - j)) * coeff x j := by
-  rw [convCLM_comm polyRowBound qbarX x, coeff_convCLM, FourierDuffing.Polynomial.conv_apply,
+  rw [convCLM_comm polyRowBound qbarX x, coeff_convCLM,
+    RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub,
     tsum_eq_sum (s := headF 10) fun j hj => by rw [hx j hj, zero_mul]]
   exact Finset.sum_congr rfl fun j _ => by rw [coeff_qbarX, mul_comm]
 

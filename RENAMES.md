@@ -5853,3 +5853,30 @@ compatibility aliases.
 | `FourierRiccati.{Y0_le, radii_neg, AY_norm, norm_abar, norm_g, G_abar, headDiag_abar, tail_abar}` | `FourierRiccati.{Y0_le_defect, radii_neg_ball}` (the computed defect `norm_sq_defect`) | `Examples/Fourier/Riccati/Certificate.lean` | deleted (item `riccati` of the same unit): the generic `Y₀ = 1/1000` chain; no remaining use |
 | — | `RadiiPolynomial.lpOneAlg.coeffCLM {𝕜 : Type*} [NormedField 𝕜] {M : Type*} {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] (m : M) : lpOneAlg M E →L[𝕜] 𝕜` | `Analysis/SequenceSpace/WeightedL1/Carrier.lean` (section `EvalCLM`) | added (COORD-1): the scalar coordinate at `m`, the frame inverse `θ_m⁻¹` after `evalCLM m`; the hypotheses of `evalCLM` plus the frame; consumed by `lpOneAlg.toRealSeq_embFst_mul_embSnd` (`WeightedL1/Product.lean`) |
 | — | `RadiiPolynomial.lpOneAlg.coeffCLM_apply {𝕜 : Type*} [NormedField 𝕜] {M : Type*} {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] (m : M) (f : lpOneAlg M E) : coeffCLM (𝕜 := 𝕜) m f = toRealSeq f m` (`@[simp]`, `rfl`) | idem | added (COORD-1): the law of `coeffCLM`, aligned with `WeightedLp.coeffCLM_apply` |
+
+## CONV one convention for the bilateral product (2026-11-18, RUN 12 dev branch)
+
+`Bilateral.convCoeff` keeps its name, its type `WeightedLp ℤ (WeightedScalar 𝕜 w) 2 →
+WeightedLp ℤ (WeightedScalar 𝕜 w) 2 → ℤ → 𝕜` and its explicit argument names `x`, `y`, `k` (the
+result type is spelled `(k : ℤ) → 𝕜`, so `convCoeff (k := i) x y` still elaborates), and is now
+defined as Mathlib's additive-index ring convolution of the raw coefficients, so `convCoeff x y = coeff x ⋆ᵣ₊ coeff y` holds by `rfl`. Only
+its generated equation `convCoeff.eq_1` changes. The coordinate formula is one new raw-level
+theorem in the shared convolution layer (not `simp`). Every other declaration keeps its type and
+axiom set. Proofs rebased (statements unchanged): in `Bilateral/Product`, `convCoeff_comm` (now
+Mathlib's `addRingConvolution_comm`), `convCoeff_smul_left`, `convCoeff_smul_right`,
+`normMag_convCoeff_le`, `convCoeff_add_left`, `convCoeff_add_right` and `convCoeff_refl`;
+`Bilateral.prodCLM_eq_incl_symbolAction₀`; `Bilateral.incl_convCLM_eq_prodCLM` (the coefficient
+comparison is `rfl`); `WeightedLp.convCLM_eq_symbolAction₀`; `Fourier.Quadratic.convCoeff_eq_sum`
+and `Fourier.Quadratic.convCoeff_conjRefl`; the private `Fourier.realization_secondOrder_coeff`
+(through the weight-`1` product rule `realization_addRingConvolution`, no intermediate weight);
+the example proofs `FourierDuffing.Combined.Analytic.rawF_eq_toX₂`, the private
+`FourierDuffing.Polynomial.raw_embed`, the two `conv_finite` and
+`FourierDuffing.Polynomial.Eigenpair.coeff_convCLM_qbarX_of_head`. The unit removes one public
+declaration, with no remaining use in the tracked Lean files (`git grep -w`). No compatibility
+alias.
+
+| old | new | file | reason |
+|---|---|---|---|
+| `RadiiPolynomial.WeightedLp.Bilateral.convCoeff (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) (k : ℤ) : 𝕜 := ∑' j : ℤ, coeff x j * coeff y (k - j)` | `RadiiPolynomial.WeightedLp.Bilateral.convCoeff (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) : (k : ℤ) → 𝕜 := coeff x ⋆ᵣ₊ coeff y` (same elaborated type and binder names) | `Analysis/SequenceSpace/WeightedLp/Bilateral/Product.lean` | definition changed (ledger CONV-1): the typed spelling of the raw product; the old body is `addRingConvolution_apply_sub` |
+| — | `RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub {M : Type*} {R : Type*} [AddCommGroup M] [NonUnitalNonAssocSemiring R] [TopologicalSpace R] (f g : M → R) (n : M) : (f ⋆ᵣ₊ g) n = ∑' j, f j * g (n - j)` | `Algebra/Convolution/Basic.lean` | added: the coordinates of `⋆ᵣ₊` over an additive commutative group (the fiber reindexed by `j ↦ (j, n - j)`; no summability, no commutativity of `R`); not `simp`: `rw` or `simp only` reaches the subtraction-indexed sum, plain `simp` goes to the fiber sum through Mathlib's `addRingConvolution_apply` |
+| `FourierDuffing.Polynomial.conv_apply (f g : ℤ → ℂ) (n : ℤ) : (f ⋆ᵣ₊ g) n = ∑' k, f k * g (n - k)` | `RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub` at `M = ℤ`, `R = ℂ` | `Examples/Fourier/Duffing/Polynomial/Algebra.lean` | deleted: its case of the library theorem; its uses (`Polynomial/Certificate.conv_finite`, `Combined/Certificate.conv_finite`, `Polynomial/Eigenpair/Certificate.coeff_convCLM_qbarX_of_head`, the two inline `hconv`) migrated or became `rfl` |

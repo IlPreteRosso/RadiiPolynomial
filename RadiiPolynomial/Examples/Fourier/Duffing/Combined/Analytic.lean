@@ -55,7 +55,6 @@ namespace FourierDuffing.Combined.Analytic
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
 open RadiiPolynomial.Fourier.Duffing (duffing forcing rawF_duffing)
 open FourierDuffing.Certificate (ν₆₅ coe_ν₆₅)
-open FourierDuffing.Polynomial (conv_apply)
 open FourierDuffing.Combined.Certificate (xC abar rawF xC_ball xC_zero unique_eq_xC)
 
 theorem one_lt_ν₆₅ : 1 < (ν₆₅ : ℝ) := by
@@ -73,9 +72,7 @@ theorem coeff_toX₂_xC : coeff (toX₂ xC) = coeff xC := funext fun n => coeff_
 /-- The combined raw map at `x` is the generic Duffing raw map at `toX₂ x`. -/
 theorem rawF_eq_toX₂ (x : X) (n : ℤ) :
     rawF x n = Fourier.Quadratic.rawF (duffing (1 / 10) 4) (forcing 1) (toX₂ x) n := by
-  have hconv : (coeff x ⋆ᵣ₊ coeff x) n = convCoeff (toX₂ x) (toX₂ x) n := by
-    simp only [conv_apply, convCoeff, coeff_toX₂]
-  rw [rawF, Fourier.Quadratic.rawF, hconv, Certificate.coeff_g_eq_forcing, coeff_toX₂]
+  rw [rawF, Fourier.Quadratic.rawF, convCoeff, funext (coeff_toX₂ x), Certificate.coeff_g_eq_forcing]
 
 /-- **The real solution** `u(t) = ∑ xCₙ e^{int}`. -/
 def solution : ℝ → ℝ := Fourier.realRealization (coeff xC)

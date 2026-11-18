@@ -73,9 +73,7 @@ private theorem embed_center : embed FourierDuffing.Certificate.abar = Certifica
 
 private theorem raw_embed (x : X₂ ℂ ν₆₅) (n : ℤ) :
     Certificate.rawF (embed x) n = rawF (duffing (1 / 10) 4) (forcing 1) x n := by
-  have hconv : (coeff (embed x) ⋆ᵣ₊ coeff (embed x)) n = convCoeff x x n := by
-    simp only [conv_apply, convCoeff, coeff_embed]
-  rw [Certificate.rawF, RadiiPolynomial.Fourier.Quadratic.rawF, coeff_embed, hconv,
+  rw [Certificate.rawF, RadiiPolynomial.Fourier.Quadratic.rawF, convCoeff, funext (coeff_embed x),
     Certificate.coeff_g, coeff_forcing_eq]
 
 private theorem embed_aTilde_ball :

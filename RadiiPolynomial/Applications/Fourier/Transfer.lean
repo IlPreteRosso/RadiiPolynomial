@@ -65,22 +65,14 @@ private theorem realization_secondOrder_coeff (hν : 1 < (ν : ℝ)) (a : X₂ �
       c₁ * realization (derivCoeff (coeff a)) t + c₀ * realization (coeff a) t -
         realization (coeff a) t ^ 2 = realization b t := by
   obtain ⟨h0, h1, h2⟩ := summable_norm_derivCoeff_X₂ hν a
-  -- the product through the circle lift at an intermediate weight `1 < ν' < ν`
-  let ν' : PosReal := ⟨(1 + ν) / 2, by have := ν.coe_pos; positivity⟩
-  have hν'1 : (1 : ℝ) ≤ ν' := by show (1 : ℝ) ≤ (1 + ν) / 2; linarith
-  have hν' : (ν' : ℝ) < ν := by show (1 + (ν : ℝ)) / 2 < ν; linarith
-  have : Fact (1 ≤ (ν' : ℝ)) := ⟨hν'1⟩
-  have hLL : toRealSeq (toL1 hν' (incl a) * toL1 hν' (incl a)) = convCoeff a a :=
-    funext fun n => (toRealSeq_mul_tsum _ _ n).trans (tsum_congr fun i => mul_comm _ _)
-  have hq : Summable fun n => ‖convCoeff a a n‖ := hLL ▸ Bilateral.summable_norm_toRealSeq ν' _
-  have hsq : realization (convCoeff a a) t = realization (coeff a) t ^ 2 := by
-    rw [← hLL, realization_mul, sq]
-    rfl
-  -- the series of `b` is the combination of the four absolutely convergent series
+  rw [convCoeff] at h
+  -- the series of `b` is the combination of the four absolutely convergent series; the product
+  -- through the weight-`1` product rule
   have H := ((((hasSum_realization h2 t).mul_left (c₂ : ℂ)).add
     ((hasSum_realization h1 t).mul_left (c₁ : ℂ))).add
-    ((hasSum_realization h0 t).mul_left (c₀ : ℂ))).sub (hasSum_realization hq t)
-  rw [← hsq]
+    ((hasSum_realization h0 t).mul_left (c₀ : ℂ))).sub
+    (hasSum_realization (DiscreteConvolution.summable_norm_addRingConvolution h0 h0) t)
+  rw [sq, ← realization_addRingConvolution h0 h0]
   exact (H.congr_fun fun n => by
     simp only [derivCoeff]
     linear_combination (-Complex.exp (n * t * I)) * h n -

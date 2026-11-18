@@ -30,7 +30,7 @@ open scoped ENNReal NNReal DiscreteConvolution
 open RadiiPolynomial RadiiPolynomial.WeightedLp
 open RadiiPolynomial.Fourier.IkData RadiiPolynomial.Fourier.Duffing FourierDuffing.Numbers
 open FourierDuffing.Certificate (control_hN duffing_eq_toC coeff_forcing_eq ν₆₅)
-open FourierDuffing.Polynomial (conv_apply polyWeight)
+open FourierDuffing.Polynomial (polyWeight)
 open RadiiPolynomial.Certification.Fourier.Quadratic (QuadFourierLeafQ toC toC_zero toC_cmul toC_csub
   toC_cscale toC_cinv norm_le_reim sq_norm_toC toC_csum cast_qsum qsum_append sum_eq_list mem_idx
   nodup_idx2 nodup_leakColsQ nodup_leakRowsQ sum_headF_eq_list mem_leakCols_iff leakCols_eq
@@ -362,7 +362,7 @@ lemma coeff_G (x : X) : coeff (G x) = rawA (rawF x) := by
     ring
 lemma conv_finite (x : X) (n : ℤ) :
     (coeff abar ⋆ᵣ₊ coeff x) n = ∑ k ∈ S, coeff abar k * coeff x (n-k) := by
-  rw [conv_apply]
+  rw [DiscreteConvolution.addRingConvolution_apply_sub]
   exact tsum_eq_sum (fun k hk => by rw [abar_supp k hk, zero_mul])
 lemma conv_abar (n : ℤ) : (coeff abar ⋆ᵣ₊ coeff abar) n = toC (leaf.convQ n) := by
   rw [conv_finite, QuadFourierLeafQ.convQ, toC_csum, sum_headF_eq_list]

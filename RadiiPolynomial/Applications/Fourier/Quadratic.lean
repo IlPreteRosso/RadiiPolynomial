@@ -78,6 +78,7 @@ namespace RadiiPolynomial.Fourier.Quadratic
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp
 open RadiiPolynomial.WeightedLp.Bilateral
+open RadiiPolynomial.DiscreteConvolution (addRingConvolution_apply_sub)
 
 /-- The moderate constant `C = 1` of the geometric carrier weight against itself (`ν ≥ 1`). -/
 local notation "hC" => Fourier.moderate_geomFiberZ
@@ -147,8 +148,9 @@ def rawA (f : ℤ → ℂ) (n : ℤ) : ℂ :=
 omit [Fact (1 ≤ (ν : ℝ))] in
 /-- The raw product with a head-supported left factor is a finite sum. -/
 theorem convCoeff_eq_sum {x : X₂ ℂ ν} (hx : ∀ k ∉ F, coeff x k = 0) (y : X₂ ℂ ν) (n : ℤ) :
-    convCoeff x y n = ∑ j ∈ F, coeff x j * coeff y (n - j) :=
-  tsum_eq_sum (s := F) fun j hj => by rw [hx j hj, zero_mul]
+    convCoeff x y n = ∑ j ∈ F, coeff x j * coeff y (n - j) := by
+  rw [convCoeff, addRingConvolution_apply_sub]
+  exact tsum_eq_sum (s := F) fun j hj => by rw [hx j hj, zero_mul]
 
 /-- **The coefficient identity** `coeff (G a) = A_raw (F_raw a)`: the head part
 reads the forcing through `supp g ⊆ F`, the tail part inverts `μ` off `F`. -/
@@ -390,7 +392,8 @@ def conjRefl (a : X₂ ℂ ν) : X₂ ℂ ν :=
 reindex `j ↦ −j`). -/
 theorem convCoeff_conjRefl (a : X₂ ℂ ν) (n : ℤ) :
     convCoeff (conjRefl a) (conjRefl a) n = starRingEnd ℂ (convCoeff a a (-n)) := by
-  rw [convCoeff, convCoeff, Complex.conj_tsum]
+  rw [convCoeff, convCoeff, addRingConvolution_apply_sub, addRingConvolution_apply_sub,
+    Complex.conj_tsum]
   refine (tsum_congr fun j => ?_).trans
     ((Equiv.neg ℤ).tsum_eq fun j => starRingEnd ℂ (coeff a j * coeff a (-n - j)))
   rw [coeff_conjRefl, coeff_conjRefl, Equiv.neg_apply, map_mul,

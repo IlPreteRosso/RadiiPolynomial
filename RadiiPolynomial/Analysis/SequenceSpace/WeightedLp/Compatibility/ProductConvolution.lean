@@ -21,9 +21,6 @@ noncomputable section
 
 namespace RadiiPolynomial.WeightedLp.Bilateral
 
-open _root_.DiscreteConvolution (addRingConvolution_apply)
-open RadiiPolynomial.DiscreteConvolution (addFiberEquiv)
-
 section ProductConvolution
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {w : ℤ → ℝ} [PosWeight w]
@@ -38,11 +35,8 @@ theorem incl_convCLM_eq_prodCLM
     (hsub : Moderate w w 1) (x y : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) :
     incl (convCLM h x y) = prodCLM hsub x y :=
   ext_coeff <| funext fun k => by
-    rw [coeff_incl, coeff_prodCLM, coeff_convCLM, convCoeff, addRingConvolution_apply,
-      ← ((Equiv.subLeft k).trans (addFiberEquiv k)).tsum_eq]
-    exact tsum_congr fun j => by
-      show coeff x (k - (k - j)) * coeff y (k - j) = coeff x j * coeff y (k - j)
-      rw [sub_sub_cancel]
+    rw [coeff_incl, coeff_prodCLM, coeff_convCLM]
+    rfl
 
 end ProductConvolution
 
