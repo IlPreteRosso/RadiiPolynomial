@@ -1,5 +1,7 @@
 # Refactoring Log: BlockDiag Witness Layer + Namespace Rename
 
+Historical (March 2026); paths refer to a superseded layout.
+
 **Date**: 2026-03-17
 **Build**: 2958 jobs, all passing
 
