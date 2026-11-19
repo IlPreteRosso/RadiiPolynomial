@@ -1,0 +1,99 @@
+# RadiiPolynomial
+
+RadiiPolynomial is a Lean library for certifying zeros in Banach spaces. For initial-value and Fourier problems, realization theorems identify the functions represented by the certified coefficients. The [library guide](docs/library-guide.md) gives theorem names and proof details.
+
+## 1. A worked problem: Example 8.1
+
+**The question.** What does Lean prove about $\dot x = x^2 - x$, $x(0) = \tfrac12$, solved by a Taylor series about $t = 0$ (folder [`RadiiPolynomial/Examples/IVP/Taylor/Example81/`](RadiiPolynomial/Examples/IVP/Taylor/Example81/)), and where does each number come from?
+
+**A coefficient zero.** [`Example81.Cert.main_theorem`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Certificate.lean). In $\ell^1_\nu(\mathbb N)$ with $\|a\| = \sum_n |a_n|\,\nu^n$ and $\nu = 1$, let
+
+$$
+F(a)_0 = a_0 - \tfrac12,\qquad F(a)_{n+1} = (n+1)\,a_{n+1} - (a*a - a)_n,\qquad G = A \circ F,
+$$
+
+with $*$ the Cauchy product and $A$ the example's approximate inverse. Exactly one $\tilde x$ in the closed ball of radius $1/10$ about the center $\bar a$ satisfies $G(\tilde x) = 0$.
+
+**An IVP solution.** [`Example81.Cert.analytic_existsUnique`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Analytic.lean). There is $u$ with $u(0) = \tfrac12$, $u' = u^2 - u$ and $|u(t)| \le R$ for every $t \in (-1, 1)$, where $R = \|\bar a\| + \tfrac1{10}$; every $v$ with these three properties equals $u$ on $(-1, 1)$. The series $\sum_n\tilde x_n t^n$ supplies such a solution (`Example81.Cert.x_analytic_isBallSolution`) and is [real analytic on the interval](RadiiPolynomial/Examples/IVP/Taylor/Example81/Analyticity.lean) (`Example81.Cert.logistic_analyticOnNhd`).
+
+| Where it comes from | Value | Source |
+|---|---|---|
+| Initial condition | `x₀` $= 1/2$ at $t = 0$, with the equation `f_cpoly`, the syntax of $x^2 - x$ | the example, [`Algebra.lean`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Algebra.lean) |
+| Coefficient radius | `r_minus` $= 1/10$ | the example, [`Numbers.lean`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Numbers.lean) |
+| Weight | `ν_val` $= 1$ | the example, [`Algebra.lean`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Algebra.lean) |
+| Interval $(-1, 1)$ | the library's solution class `IVP.IsBallSolution` turns the weight into $(-\nu, \nu)$ | the library |
+| Trajectory radius $R = \lVert\bar a\rVert + r_0$ | fixed by the family theorem; the example only names it `R_traj` | the library |
+
+```mermaid
+flowchart TD
+  C["finite inequalities between rationals<br/>(4 by decide +kernel, 1 by native_decide)"]
+  B["the four bounds Y₀, Z₀, Z₁, Z₂ on G"]
+  Z["coefficient zero: one x̃ with G(x̃) = 0 in the ball"]
+  F["F(x̃) = 0"]
+  S["u(t) = Σ x̃ₙ tⁿ solves the problem on (−1, 1)"]
+  U["every ball solution equals u on (−1, 1)"]
+  C -->|"1. soundness: a rational check implies the real bound"| B
+  B -->|"2. radii-polynomial theorem of §2, with p(1/10) < 0 (by norm_num)"| Z
+  Z -->|"3. finite-block injectivity and nonzero tail diagonals recover the raw equations"| F
+  F -->|"4. termwise differentiation and polynomial evaluation give the IVP"| S
+  S -->|"5. the field is Lipschitz on the trajectory ball: ODE uniqueness"| U
+```
+
+**The statement to call next.** For a new polynomial initial value problem with a Taylor expansion, call the family theorem `IVP.StdIVPData.analytic_existsUnique_of_compPoly_of_radii` in [`RadiiPolynomial/Applications/IVP/Taylor/Analytic.lean`](RadiiPolynomial/Applications/IVP/Taylor/Analytic.lean). It runs arrows 2 to 5 and gives the function-level statement. You supply a bundle `d : IVP.StdIVPData ν L N` of rational data, a system of type `Fin L → CompPoly L`, $x_0$, $r_0 > 0$, and four bounds together with $p(r_0)<0$:
+
+$$
+\begin{aligned}
+\|G(\bar a)\| &\le Y_0, &\qquad \|(I-AA^\dagger)_N\| &\le Z_0,\\
+\|B-DG(\bar a)\| &\le Z_1, & \|DG(c)-DG(\bar a)\| &\le Z_2(r_0)\,r_0 .
+\end{aligned}
+$$
+
+The last bound holds for every $c$ in the coefficient ball. Here $A^\dagger$ is the example's approximate derivative and $B = AA^\dagger$. With $f = G$, the identity as operator and $B$ in place of the theorem's $A^\dagger$, the first, third and fourth bounds give (Y), (Z1) and (Z2) of §2. The second bounds the finite block of the defect, from which (Z0), $\|I - B\| \le Z_0$, follows (`IVP.StdIVPData.Z₀_le`). `IVP.StdIVPData.existsUnique_of_compPoly` takes the same inputs and gives **only the coefficient zero**. The [library guide](docs/library-guide.md) lists the counterparts for Chebyshev and Fourier.
+
+Taylor and Chebyshev have function-level uniqueness theorems. The Duffing and Riccati examples realize periodic solutions and prove uniqueness in coefficient balls. The [guide](docs/library-guide.md) gives the precise solution classes.
+
+## 2. The radii-polynomial theorem
+
+`RadiiPolynomial.general_radii_polynomial_theorem` in [`RadiiPolynomial/Core/Theorem.lean`](RadiiPolynomial/Core/Theorem.lean), a module that imports Mathlib only, is a corollary of a local form in the same file. Let $E$ be a real Banach space, $V$ a real normed space, $f : E \to V$ differentiable, $\bar x \in E$ and $r_0 > 0$. Let $A : V \to E$ be bounded, linear and injective, and $A^\dagger : E \to V$ bounded and linear. Assume (Y) $\|Af(\bar x)\| \le Y_0$, (Z0) $\|I - AA^\dagger\| \le Z_0$, (Z1) $\|A(A^\dagger - Df(\bar x))\| \le Z_1$, (Z2) $\|A(Df(c) - Df(\bar x))\| \le Z_2(r_0)\,r_0$ for every $c \in \bar B_{r_0}(\bar x)$, and (P) $p(r_0) = Z_2(r_0)\,r_0^2 - (1 - Z_0 - Z_1)\,r_0 + Y_0 < 0$. Then exactly one $\tilde x \in \bar B_{r_0}(\bar x)$ satisfies $f(\tilde x) = 0$.
+
+For the IVPs the zero theorem uses the identity as its operator on the preconditioned map $G$. A separate injectivity argument recovers the original coefficient equations from $G(\tilde x) = 0$. The power-series family applies the theorem to its own map $x \mapsto P(x) - b$, with its real approximate inverse as operator, whose injectivity it proves from the $Z_0$ check (`PolyZeroData.existsUnique`). The quadratic Fourier families on weighted $\ell^2$ and the BBM family (`BBM.existsUnique_zero_residual`) use the quadratic local forms in [`RadiiPolynomial/Core/Quadratic.lean`](RadiiPolynomial/Core/Quadratic.lean).
+
+## 3. What else the library holds
+
+**Coefficient lifts.** A family with $\|v_m\|\le C\omega_m$ in a Banach space defines the unique bounded linear map from weighted $\ell^1$ taking the atom $e_m$ to $v_m$ (`lpOneAlg.liftCLM`). If the target is a Banach algebra and the family satisfies the unit and product laws, the lift is an algebra homomorphism (`lpOneAlg.liftAlgHom`). With scalars in a complete normed field and a positive submultiplicative weight on a commutative additive monoid, `lpOneAlg.weightedCharEquiv` identifies scalar algebra homomorphisms with weight-bounded characters. Taylor and Fourier evaluation send $e_n$ to $t^n$ and $e_k$ to $e^{ik\theta}$, respectively, for $|t|\le\nu$ in the Taylor weight $\nu^n$ and on the unit circle for Fourier weight $\nu^{|k|}$ with $\nu\ge1$.
+
+**Where the zero lives.** For Taylor in $L$ copies of $\ell^1_{\nu^n}(\mathbb N)$ (`XL1 ν L`), and for Chebyshev in $L$ copies of $\ell^1_{\nu^{|k|}}(\mathbb Z)$ (`XCheb ν L`). The Duffing certificate locates a zero in weighted $\ell^2$ (`X₂ ℂ ν`). Weighted $\ell^1$ acts on that space by convolution. The exponential Fourier example, by contrast, finds its zero in complex $\ell^1$. The zero of Example 2.4.5 is a real number. The BBM coefficients have a Fourier index for space and a Taylor or Chebyshev index for time.
+
+**Product carrier and affine transport.** On a [product index](RadiiPolynomial/Analysis/SequenceSpace/WeightedL1/Product.lean), the weight is $u_m v_n$. A weight-bounded family on the second index gives a bounded linear evaluation into the first factor (`lpOneAlg.evalSnd`). [Affine substitution](RadiiPolynomial/Analysis/SequenceSpace/CrossGeometry/Affine.lean) changes Taylor time to Chebyshev time and intertwines their integration operators. The BBM example uses it to transport a coefficient zero.
+
+**The BBM family.** For the periodic Benjamin–Bona–Mahony equation $u_t+u_x+uu_x-u_{xxt}=0$ with initial data $\cos x$, Fourier expansion in space and integration in time lead to $a=b+K(a+\tfrac12 a^2)$. The [BBM certificate](RadiiPolynomial/Applications/BBM/) proves existence and uniqueness in a ball of Taylor coefficients. The Chebyshev result transports that zero. The formal conclusions concern coefficients and their time slices.
+
+**Polynomial interpretation.** One syntax `CompPoly` gives both the vector field and the coefficient nonlinearity; evaluation commutes with it (`MvPolyBridge.eval_evalBanach`, in [`RadiiPolynomial/Algebra/`](RadiiPolynomial/Algebra/)).
+
+**Operator estimates.** Finite-plus-tail block-diagonal operators on $(\ell^1_\nu)^L$ live in [`RadiiPolynomial/Operators/`](RadiiPolynomial/Operators/) (`SystemBlockDiagData.norm_toCLM_le`: operator norm at most finite block norm plus tail bound). Operators on weighted $\ell^p$ live in [`RadiiPolynomial/Analysis/SequenceSpace/WeightedLp/Operators/`](RadiiPolynomial/Analysis/SequenceSpace/WeightedLp/Operators/) (`WeightedLp.blockMap`, `WeightedLp.norm_diagCLM_le`). Multiplication operators are `lpOneAlg.mulLeftCLM` and `WeightedLp.convCLM`.
+
+**Rational-to-real soundness.** [`RadiiPolynomial/Certification/`](RadiiPolynomial/Certification/) proves that rational checks imply the real bounds, for example `IVP.StdIVPDataQ.Y₀_sound`.
+
+Taylor and Chebyshev share the coefficient algebra, polynomial syntax and finite-plus-tail block estimates. The [guide](docs/library-guide.md) identifies the family theorems and the operators each expansion uses.
+
+## 4. Verification
+
+The examples verify finite numerical conditions, and soundness theorems convert them into analytic bounds. `decide +kernel` evaluates a decision in the kernel. `native_decide` uses compiled evaluation; `#print axioms` shows which native checks a particular theorem depends on. Each such check enters the proof as its own axiom, so accepting it means trusting the compiler for that check. Example 8.1 checks $Y_0$ by `native_decide`; Example 14.2.1 uses kernel evaluation for its finite certificate checks.
+
+## 5. Examples with a different kind of output
+
+| Example (under [`RadiiPolynomial/Examples/`](RadiiPolynomial/Examples/)) | Final statement |
+|---|---|
+| [`FiniteDimensional/Example245`](RadiiPolynomial/Examples/FiniteDimensional/Example245) | `Example245.Cert.sqrt2`: exactly one $x$ with $x^2 = 2$ and $\lvert x - 13/10\rvert \le 3/20$ |
+| [`PowerSeries/Example77`](RadiiPolynomial/Examples/PowerSeries/Example77) | `Example77.Cert.x_analytic_sq_eq`: an analytic branch, $u(t)^2 = \lambda_0 + t$ for $\lvert t\rvert \le \nu$ |
+| [`Fourier/Duffing`](RadiiPolynomial/Examples/Fourier/Duffing) | `FourierDuffing.Certificate.duffing_analytic_solution`: a real-analytic $2\pi$-periodic solution of $u'' + u'/10 + 4u - u^2 = \cos t$, holomorphic on $\lvert\operatorname{Im} z\rvert < \log(6/5)$ |
+| [`Fourier/Duffing/Combined`](RadiiPolynomial/Examples/Fourier/Duffing/Combined) | `FourierDuffing.Combined.Enclosure.certified_closed_strip_error`: the combined-weight Duffing estimate bounds the reconstruction error on a whole closed complex strip |
+| [`Fourier/Duffing/Polynomial/Eigenpair`](RadiiPolynomial/Examples/Fourier/Duffing/Polynomial/Eigenpair) | `FourierDuffing.Polynomial.Eigenpair.duffing_eigenfunction_analytic`: an eigenvalue $\lambda > 4$ with a real-analytic periodic eigenfunction |
+| [`Fourier/Riccati`](RadiiPolynomial/Examples/Fourier/Riccati) | `FourierRiccati.coefficient_error`: $\lvert a_n - \bar a_n\rvert \le \tfrac1{100}\,\nu^{-\lvert n\rvert}$ |
+| [`Galerkin/Fisher`](RadiiPolynomial/Examples/Galerkin/Fisher.lean) | `ExampleFisher.norm_A_fderiv_fisherGalerkin_sub_le`: a $Z_2$ bound alone |
+| [`BBM/TaylorSource`](RadiiPolynomial/Examples/BBM/TaylorSource.lean) | `BBMDilation.existsUnique_zero_T` certifies exactly one Fourier–Taylor coefficient zero in the closed ball of radius $1/4$ about the initial cosine coefficients, for final time $1/5$. |
+| [`BBM/Dilation`](RadiiPolynomial/Examples/BBM/Dilation.lean) | For $\mu\ge1$, $\beta>0$ and $\beta(1+\mu)\le1$, `BBMDilation.dilation_zero` transports that zero to reflection-symmetric Chebyshev coefficients for final time $2\beta/5$. |
+
+Tighter residual estimates locate the same zero inside the larger uniqueness ball. BBM computes the residual norm (radius $1/5$ inside $1/4$), Riccati computes its square ($1/70000$ inside $1/100$), and the Duffing eigenpair bounds the effect of uncertainty in the potential ($1/200$ inside $1/20$).
+
+The same logistic equation is also solved by a Chebyshev series anchored at $u(-1) = \tfrac12$ on $[-1, 1]$ (`Example1421.Cert.analytic_solution_existsUnique_radius_one`). The [library guide](docs/library-guide.md) compares the two expansions row by row.
