@@ -24,7 +24,7 @@ coordinate series. `kernelCLM` takes both hypotheses, with its coefficient formu
 
 The proof uses `lp.holderL` on the factors `κ^(1/q)` and `κ^(1/p) * ‖x j‖`, then aggregates
 over finite sets of rows using the column hypothesis. No multiplication on the state carrier or
-operation on the index is assumed. The bounded diagonal and Laurent kernel/series identification are included for the Fourier consumer.
+operation on the index is assumed. The bounded diagonal, the Laurent kernel/series identification and the Schur bound of one symbol action (`norm_symbolAction₀_apply_le_schur`) are included for the Fourier consumer.
 No endpoint-only column principle or test-vector specialization is exported.
 -/
 
@@ -550,6 +550,37 @@ theorem kernelCLM_laurent_eq_symbolSeries :
 
 
 end LaurentComparison
+
+section LaurentSymbol
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  {M : Type*} [AddCommGroup M]
+  {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)]
+  [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {v : M → ℝ} [PosWeight v] {Cm R C : ℝ}
+
+/-- **The Schur bound of one symbol action.** For a Hölder conjugate `q`, the action of a fixed
+symbol `a ∈ ℓ¹_v` on `WeightedLp M E p` is bounded by the Schur constant `R^(1/q) C^(1/p)` of its
+Laurent kernel `K n k = rawSymbol a (n - k)`, from the row hypothesis where `p ≠ 1` and the column
+hypothesis where `p ≠ ∞` (at `p = 2` the constant is `√(R C)`). `norm_symbolAction₀_le` bounds the
+whole map from symbols to operators by the moderation constant `Cm`, hence each action by
+`Cm ‖a‖`; here `R` and `C` are the row and column constants of the one symbol `a`, which can be
+smaller. -/
+theorem norm_symbolAction₀_apply_le_schur
+    (hC : Moderate (FiberTrivialization.weight (E := E)) v Cm)
+    (a : lpOneAlg M (WeightedScalar 𝕜 v)) (q : ℝ≥0∞) [p.HolderConjugate q]
+    (hrow : p ≠ 1 → RowSum (FiberTrivialization.weight (E := E))
+      (FiberTrivialization.weight (E := E)) (laurentKernel (rawSymbol a)) R)
+    (hcol : p ≠ ∞ → ColSum (FiberTrivialization.weight (E := E))
+      (FiberTrivialization.weight (E := E)) (laurentKernel (rawSymbol a)) C)
+    (x : WeightedLp M E p) :
+    ‖symbolAction₀ (p := p) hC a x‖ ≤ R ^ (1 / q.toReal) * C ^ (1 / p.toReal) * ‖x‖ := by
+  obtain ⟨-, hm, hle⟩ := schur_bound_of (F := E) q hrow hcol x
+  refine le_of_eq_of_le (congrArg norm (ext_coeff (funext fun n => ?_))) hle
+  rw [symbolAction₀_apply, ← kernelCLM_laurent_eq_symbolSeries (memL1v_rawSymbol a) hC,
+    kernelCLM_apply_coeff]
+  exact (coeff_mk_equiv (E := E) _ hm n).symm
+
+end LaurentSymbol
 
 end RadiiPolynomial.WeightedLp
 

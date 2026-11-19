@@ -17,14 +17,18 @@ bordered map is invertible there, and it is unique in the closed ball (`duffing_
 bound is one check call of `Eigenpair/Numbers`, the sharper `Y₀` one further `decide +kernel` call
 (`checks_Y0_sharp`).
 
-The defect bound `duff_Y0_sharp_le` is an upper ENCLOSURE `YsharpQ ≈ 0.00347821` of
+The defect bound `duff_Y0_sharp_le` is an upper ENCLOSURE `YsharpQ ≈ 0.00238398` of
 `‖G(ȳ)‖`, not its value. It is built from `YfinQ`, a bound for the nominal finite residual at the
 finite potential `q̄ = −2ā`, and from the potential uncertainty `‖q − q̄‖ ≤ ρ_q`, which enters
-through `v̄` acting as a finite `ℓ¹_m` convolution multiplier: `‖(q − q̄) ⋆ v̄‖ ≤ ρ_q · nv1Q`, where
-`nv1Q`, the weighted sum of the absolute real and imaginary parts of the coefficients of `v̄`, is a
-rational upper bound for `‖v̄‖_{ℓ¹_m}` (`norm_potential_conv_vbarX_le`). With the same `Z` bounds
-the radii polynomial is negative at `r = 1/200`, so the eigenpair of `duffing_eigenpair` lies in the
-ball of radius `1/200` (`duffing_eigenpair_small`, `duffing_eigenpair_mem_small`).
+through `v̄` acting as a finite `ℓ¹_m` convolution symbol on `X`: `‖(q − q̄) ⋆ v̄‖ ≤ ρ_q · svQ`
+(`norm_potential_conv_vbarX_le_schur`). The constant `svQ = 21/5 ≥ √(RvQ · CvQ)` is Schur's test
+(`norm_symbolAction₀_apply_le_schur`) on the Laurent kernel of `v̄`: set `bₖ = |Re v̄ₖ| + |Im v̄ₖ|`. Each weighted row sum
+is at most `Σₖ bₖ mᵢ / m_{i−k} ≤ RvQ = 287/100`, checked for `|i| ≤ 50` and bounded off the
+head by `(Σₖ bₖ) (26/21)²` using `weightQ_div_le_tail`. The column sums are at most
+`CvQ = 613/100`, a bound for
+`‖v̄‖_{ℓ¹_m}` (`schurBound_vbarSymbol`). With the same `Z` bounds the radii polynomial is negative
+at `r = 1/350`, so the eigenpair of `duffing_eigenpair` lies in the ball of radius `1/350`
+(`duffing_eigenpair_small`, `duffing_eigenpair_mem_small`).
 -/
 
 open scoped ENNReal NNReal DiscreteConvolution ComplexConjugate
@@ -77,7 +81,7 @@ open RadiiPolynomial.Certification.Fourier.Quadratic (idx idx2 leakRowsQ leakCol
   cscale cconj cnormSq cinv csum qsum qabs reim toC toC_zero toC_cadd toC_csub toC_cmul toC_cscale
   toC_cinv toC_cconj toC_csum toC_re toC_im sq_norm_toC cast_qsum sum_eq_list sum_headF_eq_list
   mem_idx mem_idx2 nodup_idx nodup_idx2 nodup_leakRowsQ nodup_leakColsQ leakRows_eq leakCols_eq
-  mem_leakRows_iff mem_leakCols_iff qabs_eq norm_le_reim)
+  mem_leakRows_iff mem_leakCols_iff qabs_eq norm_le_reim qsum_eq_sum)
 open FourierDuffing.Certificate (duffing_eq_toC)
 
 /-! ### Numeral forms of the head and index memberships (local to this consumer) -/
@@ -693,58 +697,146 @@ theorem norm_vbarSymbol_le :
   exact mul_le_mul_of_nonneg_right (norm_le_reim _) (by
     exact_mod_cast (show (0 : ℚ) ≤ Numbers.weightQ n from sq_nonneg _))
 
-/-- **The potential uncertainty through the multiplier `v̄`**: `‖(q − q̄) ⋆ v̄‖` is at most `ρ_q`
-times the rational sum `Σ (|Re v̄ₙ| + |Im v̄ₙ|) mₙ` (equal to `nv1Q` by `checks_Y0_sharp`).
-The finite candidate acts on the `ℓ²_m` perturbation `q − q̄` as the convolution symbol
-`vbarSymbol`, whose action has norm at most `‖vbarSymbol‖` (`polyModerate`, constant `1`); the
-intermediate bound `ρ_q ‖vbarSymbol‖` is sharper, and `norm_vbarSymbol_le` bounds `‖vbarSymbol‖`
-by the rational sum. -/
-theorem norm_potential_conv_vbarX_le :
-    ‖convCLM polyRowBound (duffEigen.q - qbarX) vbarX‖ ≤
-      (rhoqQ : ℝ) * ((qsum (idx 10) fun k => reim (vbarQ k) * Numbers.weightQ k : ℚ) : ℝ) := by
-  rw [convCLM_comm polyRowBound, convCLM_eq_symbolAction₀ polyRowBound polyModerate
-    (show rawSymbol vbarSymbol = coeff vbarX from rawSymbol_ofRaw _ _)]
-  have hOp : ‖symbolAction₀ (p := 2) polyModerate vbarSymbol‖ ≤
-      ((qsum (idx 10) fun k => reim (vbarQ k) * Numbers.weightQ k : ℚ) : ℝ) :=
-    ((symbolAction₀ (p := 2) polyModerate).le_of_opNorm_le
-      (norm_symbolAction₀_le polyModerate) vbarSymbol).trans (by simpa using norm_vbarSymbol_le)
-  rw [mul_comm]
-  exact ((symbolAction₀ (p := 2) polyModerate vbarSymbol).le_opNorm _).trans
-    (mul_le_mul hOp norm_potential_sub_qbarX_le (norm_nonneg _) ((norm_nonneg _).trans hOp))
+/-- The weighted row sum of the Laurent kernel of `v̄` at the row `i`, with the coefficient
+majorants `|Re v̄ₖ| + |Im v̄ₖ|`: `Σ_{|k| ≤ 10} (|Re v̄ₖ| + |Im v̄ₖ|) mᵢ / m_{i−k}`. -/
+def vbarRowQ (i : ℤ) : ℚ :=
+  qsum (idx 10) fun k => reim (vbarQ k) * Numbers.weightQ i / Numbers.weightQ (i - k)
 
-/-- Rational upper bound for `‖vbarSymbol‖`, equal to the weighted sum
-`Σ (|Re v̄ₙ| + |Im v̄ₙ|) mₙ` of the absolute real and imaginary parts of its coefficients
-(`norm_vbarSymbol_le`, `checks_Y0_sharp`). -/
-def nv1Q : ℚ := 19149503823 / 3125000000
+/-- The row constant of the Schur bound of `v̄` (`vbarRowQ_le`). -/
+def RvQ : ℚ := 287 / 100
+
+/-- The column constant of the Schur bound of `v̄`, an upper bound for its weighted mass
+`Σ (|Re v̄ₙ| + |Im v̄ₙ|) mₙ` (`norm_vbarSymbol_le`). -/
+def CvQ : ℚ := 613 / 100
+
+/-- The Schur constant of `v̄`: `RvQ * CvQ ≤ svQ ^ 2`. -/
+def svQ : ℚ := 21 / 5
 
 /-- The sharper `Y₀` constant, the exact rational value of
-`YfinQ + max (max sMQ tQ) spsiQ * (rhoqQ * nv1Q)` (`checks_Y0_sharp`); it is an upper enclosure of
+`YfinQ + max (max sMQ tQ) spsiQ * (rhoqQ * svQ)` (`checks_Y0_sharp`); it is an upper enclosure of
 `‖G(ȳ)‖`, not its value. -/
-def YsharpQ : ℚ := 54347087664792412969861 / 15625000000000000000000000
+def YsharpQ : ℚ := 59599540023847 / 25000000000000000
 
-/-- **The certificate call** for the sharper `Y₀`: the mass of `v̄`, the face constant, the
-comparison with `Y0eQ` and the radii inequality at `r = 1/200`; one `decide +kernel`. -/
+/-- **The certificate call** for the sharper `Y₀`: the head rows `|i| ≤ 50` and the tail row bound
+of the Laurent kernel of `v̄`, its column bound, the Schur constant, the face constant, the
+comparison with `Y0eQ` and the radii inequality at `r = 1/350`; one `decide +kernel`. -/
 theorem checks_Y0_sharp :
-    qsum (idx 10) (fun k => reim (vbarQ k) * Numbers.weightQ k) = nv1Q ∧
-      YfinQ + max (max sMQ tQ) spsiQ * (rhoqQ * nv1Q) = YsharpQ ∧
+    (∀ i ∈ idx 50, vbarRowQ i ≤ RvQ) ∧
+      qsum (idx 10) (fun k => reim (vbarQ k)) * ((50 + 2) / (50 + 2 - 10)) ^ 2 ≤ RvQ ∧
+      qsum (idx 10) (fun k => reim (vbarQ k) * Numbers.weightQ k) ≤ CvQ ∧
+      0 ≤ RvQ ∧ 0 ≤ CvQ ∧ 0 ≤ svQ ∧ RvQ * CvQ ≤ svQ ^ 2 ∧
+      YfinQ + max (max sMQ tQ) spsiQ * (rhoqQ * svQ) = YsharpQ ∧
       YsharpQ ≤ Y0eQ ∧
-      Z2eQ * (1 / 200) ^ 2 - (1 - Z0eQ - Z1eQ) * (1 / 200) + YsharpQ < 0 := by
+      Z2eQ * (1 / 350) ^ 2 - (1 - Z0eQ - Z1eQ) * (1 / 350) + YsharpQ < 0 := by
   decide +kernel
+
+/-- **The tail ratio of the weight** `mₙ = (1 + |n|)²`. For a band `|k| ≤ K` with
+`K ≤ H + 1` and a row `|i| > H` off the head, `mᵢ / m_{i−k} ≤ ((H + 2) / (H + 2 − K))²`; the
+unsquared ratio `(1 + |i|) / (1 + |i − k|)` attains `(H + 2) / (H + 2 − K)` at `i = H + 1`,
+`k = K`. -/
+theorem weightQ_div_le_tail {H K : ℕ} (hKH1 : K ≤ H + 1) {i k : ℤ} (hi : H < i.natAbs)
+    (hk : k.natAbs ≤ K) :
+    Numbers.weightQ i / Numbers.weightQ (i - k) ≤ (((H : ℚ) + 2) / ((H : ℚ) + 2 - K)) ^ 2 := by
+  have ht : i.natAbs ≤ (i - k).natAbs + K :=
+    ((sub_add_cancel i k ▸ Int.natAbs_add_le (i - k) k).trans (Nat.add_le_add_left hk _))
+  have hi' : (H : ℚ) + 1 ≤ i.natAbs := by exact_mod_cast hi
+  have ht' : (i.natAbs : ℚ) ≤ (i - k).natAbs + K := by exact_mod_cast ht
+  have hKH1' : (K : ℚ) ≤ H + 1 := by exact_mod_cast hKH1
+  have hb : (0 : ℚ) ≤ (i - k).natAbs + K - i.natAbs := by linarith
+  have ha : (0 : ℚ) ≤ i.natAbs - H - 1 := by linarith
+  rw [Numbers.weightQ, Numbers.weightQ, ← div_pow]
+  refine pow_le_pow_left₀ (by positivity) ((div_le_div_iff₀ (by positivity) (by linarith)).2 ?_) 2
+  linarith [mul_nonneg (by positivity : (0 : ℚ) ≤ H + 2) hb,
+    mul_nonneg (Nat.cast_nonneg (α := ℚ) K) ha]
+
+/-- **The rows of the Laurent kernel of `v̄`**: every weighted row sum is at most `RvQ`, by the
+head check on `|i| ≤ 50` and, off the head, the unweighted mass `Σ (|Re v̄ₖ| + |Im v̄ₖ|)` times the
+squared tail ratio of `weightQ_div_le_tail` at `H = 50`, `K = 10`. -/
+theorem vbarRowQ_le (hhead : ∀ i ∈ idx 50, vbarRowQ i ≤ RvQ)
+    (htail : qsum (idx 10) (fun k => reim (vbarQ k)) * ((50 + 2) / (50 + 2 - 10)) ^ 2 ≤ RvQ)
+    (i : ℤ) : vbarRowQ i ≤ RvQ := by
+  by_cases hi : i ∈ idx 50
+  · exact hhead i hi
+  refine le_trans ?_ htail
+  rw [mem_idx] at hi
+  rw [vbarRowQ, qsum_eq_sum, ← sum_headF_eq_list, qsum_eq_sum, ← sum_headF_eq_list, Finset.sum_mul]
+  refine Finset.sum_le_sum fun k hk => ?_
+  rw [Finset.mem_Icc] at hk
+  rw [mul_div_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ (by rw [reim, qabs_eq, qabs_eq]; positivity)
+  simpa only [Nat.cast_ofNat] using
+    weightQ_div_le_tail (H := 50) (K := 10) (by norm_num) (by omega) (by omega)
+
+/-- **The Schur bound of `v̄`** on the frame weight `m` of `X`: the Laurent kernel
+`K i j = v̄_{i−j}` has weighted rows at most `RvQ` (`vbarRowQ_le`) and weighted columns at most
+`CvQ` (every weighted column sum is at most `‖v̄‖_{ℓ¹_m}`, `schurBound_laurent`, bounded by
+`norm_vbarSymbol_le`). -/
+theorem schurBound_vbarSymbol :
+    SchurBound (FiberTrivialization.weight (E := WeightedScalar ℂ polyWeight))
+      (FiberTrivialization.weight (E := WeightedScalar ℂ polyWeight))
+      (laurentKernel (rawSymbol vbarSymbol)) (RvQ : ℝ) (CvQ : ℝ) := by
+  obtain ⟨hhead, htail, hcol, hR0, hC0, -⟩ := checks_Y0_sharp
+  have hL := schurBound_laurent FiberTrivialization.weight_pos polyModerate
+    (memL1v_rawSymbol vbarSymbol)
+  have hraw : rawSymbol vbarSymbol = coeff vbarX := rawSymbol_ofRaw _ _
+  refine
+    { row_nonneg := Rat.cast_nonneg.2 hR0
+      row_summable := hL.row_summable
+      row_le := fun i => ?_
+      col_nonneg := Rat.cast_nonneg.2 hC0
+      col_summable := hL.col_summable
+      col_le := fun j => (hL.col_le j).trans ?_ }
+  · rw [← (Equiv.subLeft i).tsum_eq, tsum_eq_sum (s := headF 10) fun k hk => by
+      rw [Equiv.subLeft_apply, schurEntry, laurentKernel, sub_sub_cancel, hraw, coeff_vbarX,
+        vbarQ_eq_zero hk, toC_zero, norm_zero, zero_mul, zero_div]]
+    refine (Finset.sum_le_sum (g := fun k =>
+        ((reim (vbarQ k) * Numbers.weightQ i / Numbers.weightQ (i - k) : ℚ) : ℝ))
+      fun k _ => ?_).trans ?_
+    · rw [Equiv.subLeft_apply, schurEntry, laurentKernel, sub_sub_cancel, hraw, coeff_vbarX,
+        WeightedScalar.fiberTrivialization_weight, WeightedScalar.fiberTrivialization_weight]
+      exact Polynomial.Certificate.weighted_le_reim _ i (i - k)
+    · rw [sum_headF_eq_list, ← cast_qsum]
+      exact_mod_cast vbarRowQ_le hhead htail i
+  · rw [one_mul, ← norm_symbol_eq_normL1v]
+    exact norm_vbarSymbol_le.trans (by exact_mod_cast hcol)
+
+/-- **The action of `v̄` on `X`** by Schur's test at `p = 2`: `‖v̄ ⋆ x‖ ≤ svQ ‖x‖`, from
+`norm_symbolAction₀_apply_le_schur` with the constants of `schurBound_vbarSymbol`
+(`√(RvQ CvQ) ≤ svQ`). -/
+theorem norm_symbolAction₀_vbarSymbol_le (x : X) :
+    ‖symbolAction₀ (p := 2) polyModerate vbarSymbol x‖ ≤ (svQ : ℝ) * ‖x‖ := by
+  obtain ⟨-, -, -, hR0, hC0, hs0, hsq, -⟩ := checks_Y0_sharp
+  refine (norm_symbolAction₀_apply_le_schur polyModerate vbarSymbol 2
+    (fun _ => schurBound_vbarSymbol.toRowSum) (fun _ => schurBound_vbarSymbol.toColSum) x).trans
+    (mul_le_mul_of_nonneg_right ?_ (norm_nonneg x))
+  rw [← Real.mul_rpow (Rat.cast_nonneg.2 hR0) (Rat.cast_nonneg.2 hC0), ENNReal.toReal_ofNat,
+    ← Real.sqrt_eq_rpow]
+  exact (Real.sqrt_le_sqrt (by exact_mod_cast hsq)).trans_eq (Real.sqrt_sq (Rat.cast_nonneg.2 hs0))
+
+/-- **The potential uncertainty through the multiplier `v̄`**: `‖(q − q̄) ⋆ v̄‖ ≤ ρ_q svQ`. The
+finite candidate acts on the `ℓ²_m` perturbation `q − q̄` as the convolution symbol `vbarSymbol`,
+whose action is bounded by Schur's test (`norm_symbolAction₀_vbarSymbol_le`). -/
+theorem norm_potential_conv_vbarX_le_schur :
+    ‖convCLM polyRowBound (duffEigen.q - qbarX) vbarX‖ ≤ (rhoqQ : ℝ) * (svQ : ℝ) := by
+  obtain ⟨-, -, -, -, -, hs0, -⟩ := checks_Y0_sharp
+  rw [convCLM_comm polyRowBound, convCLM_eq_symbolAction₀ polyRowBound polyModerate
+    (show rawSymbol vbarSymbol = coeff vbarX from rawSymbol_ofRaw _ _), mul_comm]
+  exact (norm_symbolAction₀_vbarSymbol_le _).trans (mul_le_mul_of_nonneg_left
+    norm_potential_sub_qbarX_le (Rat.cast_nonneg.2 hs0))
 
 /-- **The sharper `Y₀` bound** `‖G(ȳ)‖ ≤ YsharpQ`: one call of the family face
 `norm_eigenMap_le_of_product`, the finite residual at `q̄` plus
-`max (max ‖M_v‖ t) ‖ψ‖ · ‖(q − q̄) ⋆ v̄‖`, the product bounded by `norm_potential_conv_vbarX_le`.
-An enclosure of the defect, not its exact value (the potential `q = −2 u*` is known only within
-`ρ_q` of `q̄`). -/
+`max (max ‖M_v‖ t) ‖ψ‖ · ‖(q − q̄) ⋆ v̄‖`, the product bounded by
+`norm_potential_conv_vbarX_le_schur`. An enclosure of the defect, not its exact value (the
+potential `q = −2 u*` is known only within `ρ_q` of `q̄`). -/
 theorem duff_Y0_sharp_le :
     ‖eigenMap polyWeight_neg one_le_polyWeight polyRowBound duffEigen ybar‖ ≤ (YsharpQ : ℝ) := by
   obtain ⟨hg1, hg2, hY0, hrow, hcol, hsq, hR0, hC0, hs0, hpsi, hpsi0, -⟩ := checks_Y0
-  obtain ⟨hv1, hY, -⟩ := checks_Y0_sharp
-  rw [← hv1] at hY
+  obtain ⟨-, -, -, -, -, -, -, hY, -⟩ := checks_Y0_sharp
   exact (norm_eigenMap_le_of_product polyWeight_neg one_le_polyWeight polyRowBound duffEigen qbarX
     ybar (norm_eigenFst_bar_le hg1 hY0) (abs_eigenSnd_bar_le hg2)
     (norm_MvOp_le_of hR0 hC0 hs0 hrow hcol hsq) norm_tailSymbol_duffEigen_le
-    (norm_psiX_le hpsi0 hpsi) norm_potential_conv_vbarX_le).trans_eq (by exact_mod_cast hY)
+    (norm_psiX_le hpsi0 hpsi) norm_potential_conv_vbarX_le_schur).trans_eq (by exact_mod_cast hY)
 
 end Y0
 
@@ -929,18 +1021,20 @@ theorem duff_radii_sharp_neg :
     generalRadiiPolynomial (YsharpQ : ℝ) (Z0eQ : ℝ) (Z1eQ : ℝ) (fun _ => (Z2eQ : ℝ)) (1 / 20) < 0 :=
     by
   have h := duff_radii_neg
-  have hY : (YsharpQ : ℝ) ≤ (Y0eQ : ℝ) := by exact_mod_cast checks_Y0_sharp.2.2.1
+  obtain ⟨-, -, -, -, -, -, -, -, hY', -⟩ := checks_Y0_sharp
+  have hY : (YsharpQ : ℝ) ≤ (Y0eQ : ℝ) := by exact_mod_cast hY'
   have h20 : ((r0Q : ℚ) : ℝ) = 1 / 20 := by rw [r0Q]; norm_num
   rw [h20] at h
   simp only [generalRadiiPolynomial] at h ⊢
   linarith
 
-/-- The radii inequality with the sharper `Y₀` at `r = 1/200` (with `Y0eQ` it fails there). -/
+/-- The radii inequality with the sharper `Y₀` at `r = 1/350` (with `Y0eQ` it fails there). -/
 theorem duff_radii_small_neg :
-    generalRadiiPolynomial (YsharpQ : ℝ) (Z0eQ : ℝ) (Z1eQ : ℝ) (fun _ => (Z2eQ : ℝ)) (1 / 200) < 0 :=
+    generalRadiiPolynomial (YsharpQ : ℝ) (Z0eQ : ℝ) (Z1eQ : ℝ) (fun _ => (Z2eQ : ℝ)) (1 / 350) < 0 :=
     by
-  have h : ((Z2eQ * (1 / 200) ^ 2 - (1 - Z0eQ - Z1eQ) * (1 / 200) + YsharpQ : ℚ) : ℝ) < 0 := by
-    exact_mod_cast checks_Y0_sharp.2.2.2
+  obtain ⟨-, -, -, -, -, -, -, -, -, hr⟩ := checks_Y0_sharp
+  have h : ((Z2eQ * (1 / 350) ^ 2 - (1 - Z0eQ - Z1eQ) * (1 / 350) + YsharpQ : ℚ) : ℝ) < 0 := by
+    exact_mod_cast hr
   push_cast at h
   simp only [generalRadiiPolynomial]
   linarith
@@ -1026,11 +1120,11 @@ theorem duffing_eigenpair :
           pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) → z = y :=
   duffing_eigenpair_of_radii (by norm_num) duff_radii_sharp_neg
 
-/-- **The eigenpair in the small ball.** The same certificate at `r = 1/200`: an eigenpair exists
-in the ball of radius `1/200`, solves (E1) and (E2), the real derivative is invertible there, and it
-is unique in the closed ball of radius `1/200`. -/
+/-- **The eigenpair in the small ball.** The same certificate at `r = 1/350`: an eigenpair exists
+in the ball of radius `1/350`, solves (E1) and (E2), the real derivative is invertible there, and it
+is unique in the closed ball of radius `1/350`. -/
 theorem duffing_eigenpair_small :
-    ∃ y ∈ Metric.ball ybar (1 / 200 : ℝ),
+    ∃ y ∈ Metric.ball ybar (1 / 350 : ℝ),
       ((∀ n : ℤ, duffing (1/10) 4 n * coeff (y.1 : X) n
           - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (y.1 : X)) n - (y.2 : ℂ) * coeff (y.1 : X) n =
               0) ∧
@@ -1038,7 +1132,7 @@ theorem duffing_eigenpair_small :
       (ContinuousLinearMap.restrictScalars ℝ
         (quadDeriv (LG polyWeight_neg one_le_polyWeight polyRowBound duffEigen)
           (BilG polyWeight_neg one_le_polyWeight duffEigen) y)).IsInvertible ∧
-      ∀ z ∈ Metric.closedBall ybar (1 / 200 : ℝ),
+      ∀ z ∈ Metric.closedBall ybar (1 / 350 : ℝ),
         ((∀ n : ℤ, duffing (1/10) 4 n * coeff (z.1 : X) n
             - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (z.1 : X)) n - (z.2 : ℂ) * coeff (z.1 : X) n =
                 0) ∧
@@ -1046,14 +1140,14 @@ theorem duffing_eigenpair_small :
   duffing_eigenpair_of_radii (by norm_num) duff_radii_small_neg
 
 /-- **The location.** Every solution of (E1) and (E2) in the closed ball of radius `1/20` (by
-`duffing_eigenpair` there is exactly one) lies in the ball of radius `1/200`. -/
+`duffing_eigenpair` there is exactly one) lies in the ball of radius `1/350`. -/
 theorem duffing_eigenpair_mem_small :
     ∀ z ∈ Metric.closedBall ybar (1 / 20 : ℝ),
       ((∀ n : ℤ, duffing (1/10) 4 n * coeff (z.1 : X) n
           - 2 * (coeff Certificate.xPoly ⋆ᵣ₊ coeff (z.1 : X)) n - (z.2 : ℂ) * coeff (z.1 : X) n =
               0) ∧
         pairing one_le_polyWeight (z.1 : X) (z.1 : X) = 1) →
-      z ∈ Metric.ball ybar (1 / 200 : ℝ) := by
+      z ∈ Metric.ball ybar (1 / 350 : ℝ) := by
   obtain ⟨s, hs, hsE, -⟩ := duffing_eigenpair_small
   obtain ⟨w, -, -, -, huniq⟩ := duffing_eigenpair
   intro z hz hzE

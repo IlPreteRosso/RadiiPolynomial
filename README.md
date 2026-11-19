@@ -94,6 +94,6 @@ The examples verify finite numerical conditions, and soundness theorems convert 
 | [`BBM/TaylorSource`](RadiiPolynomial/Examples/BBM/TaylorSource.lean) | `BBMDilation.existsUnique_zero_T` certifies exactly one Fourier–Taylor coefficient zero in the closed ball of radius $1/4$ about the initial cosine coefficients, for final time $1/5$. |
 | [`BBM/Dilation`](RadiiPolynomial/Examples/BBM/Dilation.lean) | For $\mu\ge1$, $\beta>0$ and $\beta(1+\mu)\le1$, `BBMDilation.dilation_zero` transports that zero to reflection-symmetric Chebyshev coefficients for final time $2\beta/5$. |
 
-Tighter residual estimates locate the same zero inside the larger uniqueness ball. BBM computes the residual norm (radius $1/5$ inside $1/4$), Riccati computes its square ($1/70000$ inside $1/100$), and the Duffing eigenpair bounds the effect of uncertainty in the potential ($1/200$ inside $1/20$).
+Tighter residual estimates locate the same zero inside the larger uniqueness ball. BBM computes the residual norm (radius $1/5$ inside $1/4$), Riccati computes its square ($1/70000$ inside $1/100$), and the Duffing eigenpair bounds the effect of uncertainty in the potential by Schur's test ($1/350$ inside $1/20$).
 
 The same logistic equation is also solved by a Chebyshev series anchored at $u(-1) = \tfrac12$ on $[-1, 1]$ (`Example1421.Cert.analytic_solution_existsUnique_radius_one`). The [library guide](docs/library-guide.md) compares the two expansions row by row.
