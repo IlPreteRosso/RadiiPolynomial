@@ -4,7 +4,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.HeadProj
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Fourier.ConvolutionAction
 
-/-! Quadratic smoothing T∘q with q:X₂×X₂→Y and T:Y→X₂. The return services (the tail diagonal `tailInf`, the finite-head realization `headReal`, the inclusion `incl` with its identities `tailInf_comp_incl`, `headReal_comp_incl`, the operator `AY` with its pointwise disjoint-output identity and upper operator-norm bounds, and the `U_row` head bound `norm_comp_headReal_le_urow`) hold at every positive weight `w` (`X_w = WeightedLp ℤ (WeightedScalar 𝕜 w) 2`, `Y_w = … ∞`). The geometry-specific product and smoothing bounds supply the quadratic theorem in Core. -/
+/-! Quadratic smoothing T∘q with q:X₂×X₂→Y and T:Y→X₂. The return services (the tail diagonal `tailInf`, the finite-head realization `headReal`, the inclusion `incl` with its identities `tailInf_comp_incl`, `headReal_comp_incl`, the operator `AY` with its pointwise disjoint-output identity and upper operator-norm bounds, and the `U_row` head bound `norm_comp_headReal_le_urow`) hold at every positive weight `w` (`X_w = WeightedLp ℤ (WeightedScalar 𝕜 w) 2`, `Y_w = … ∞`). The quadratic composite `quadCLM hw T = T ∘ prodCLM hw` and the bridge `2 q(a, ·) = ι ∘ symbolAction₀ (2a)` (`two_smul_prodCLM_eq_incl_symbolAction₀`) hold at every positive weight `w` with `hw : Moderate w w 1` (the geometric carrier passes `geomSubmul ν`); the symbol `betaOf` of the bridge needs positivity only. They supply the quadratic theorem in Core. -/
 
 open scoped ENNReal NNReal
 
@@ -233,29 +233,36 @@ end URow
 
 section Quadratic
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {ν : PosReal}
-variable [Fact (1 ≤ (ν : ℝ))] (T : Y 𝕜 ν →L[𝕜] X₂ 𝕜 ν)
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {w : ℤ → ℝ} [PosWeight w]
+variable (hw : Moderate w w 1)
+  (T : WeightedLp ℤ (WeightedScalar 𝕜 w) ∞ →L[𝕜] WeightedLp ℤ (WeightedScalar 𝕜 w) 2)
 
 /-- **The quadratic composite**
-`quadCLM T = T ∘ prodCLM (geomSubmul ν) : X₂ 𝕜 ν →L X₂ 𝕜 ν →L X₂ 𝕜 ν` for a bounded
-`T : Y 𝕜 ν → X₂ 𝕜 ν` (`quadCLM T a b = T (a ⋆ b)`). -/
-def quadCLM : X₂ 𝕜 ν →L[𝕜] X₂ 𝕜 ν →L[𝕜] X₂ 𝕜 ν :=
-  (ContinuousLinearMap.compL 𝕜 (X₂ 𝕜 ν) (Y 𝕜 ν) (X₂ 𝕜 ν) T).comp (prodCLM (geomSubmul ν))
+`quadCLM hw T = T ∘ prodCLM hw : X_w →L X_w →L X_w` for a positive weight `w` with
+`Moderate w w 1` and a bounded `T : Y_w → X_w` (`quadCLM hw T a b = T (a ⋆ b)`; the geometric
+carrier passes `geomSubmul ν`). -/
+def quadCLM : WeightedLp ℤ (WeightedScalar 𝕜 w) 2 →L[𝕜] WeightedLp ℤ (WeightedScalar 𝕜 w) 2 →L[𝕜]
+    WeightedLp ℤ (WeightedScalar 𝕜 w) 2 :=
+  (ContinuousLinearMap.compL 𝕜 (WeightedLp ℤ (WeightedScalar 𝕜 w) 2)
+    (WeightedLp ℤ (WeightedScalar 𝕜 w) ∞) (WeightedLp ℤ (WeightedScalar 𝕜 w) 2) T).comp
+    (prodCLM hw)
 
-theorem quadCLM_apply (a b : X₂ 𝕜 ν) : quadCLM T a b = T (prodCLM (geomSubmul ν) a b) := rfl
+theorem quadCLM_apply (a b : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) :
+    quadCLM hw T a b = T (prodCLM hw a b) := rfl
 
 /-- The composite is symmetric (`prodCLM_comm`). -/
-theorem quadCLM_comm (a b : X₂ 𝕜 ν) : quadCLM T a b = quadCLM T b a := by
-  rw [quadCLM_apply, quadCLM_apply, prodCLM_comm (geomSubmul ν)]
+theorem quadCLM_comm (a b : WeightedLp ℤ (WeightedScalar 𝕜 w) 2) :
+    quadCLM hw T a b = quadCLM hw T b a := by
+  rw [quadCLM_apply, quadCLM_apply, prodCLM_comm hw]
 
-/-- `‖quadCLM T‖ ≤ ‖T‖` (`‖compL T‖ ≤ ‖T‖` and `‖prodCLM (geomSubmul ν)‖ ≤ 1`,
-`norm_prodCLM_le`). -/
-theorem norm_quadCLM_le : ‖quadCLM T‖ ≤ ‖T‖ := by
-  have hT : ‖ContinuousLinearMap.compL 𝕜 (X₂ 𝕜 ν) (Y 𝕜 ν) (X₂ 𝕜 ν) T‖ ≤ ‖T‖ :=
+/-- `‖quadCLM hw T‖ ≤ ‖T‖` (`‖compL T‖ ≤ ‖T‖` and `‖prodCLM hw‖ ≤ 1`, `norm_prodCLM_le`). -/
+theorem norm_quadCLM_le : ‖quadCLM hw T‖ ≤ ‖T‖ := by
+  have hT : ‖ContinuousLinearMap.compL 𝕜 (WeightedLp ℤ (WeightedScalar 𝕜 w) 2)
+      (WeightedLp ℤ (WeightedScalar 𝕜 w) ∞) (WeightedLp ℤ (WeightedScalar 𝕜 w) 2) T‖ ≤ ‖T‖ :=
     ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg T) fun g =>
       ContinuousLinearMap.opNorm_comp_le T g
   exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    ((mul_le_mul hT (norm_prodCLM_le (𝕜 := 𝕜) (geomSubmul ν))
+    ((mul_le_mul hT (norm_prodCLM_le (𝕜 := 𝕜) hw)
       (ContinuousLinearMap.opNorm_nonneg _) (ContinuousLinearMap.opNorm_nonneg T)).trans_eq
       (mul_one _))
 
@@ -285,49 +292,51 @@ end AYNormTail
 
 section BetaBridge
 
-variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))]
+variable {w : ℤ → ℝ} [PosWeight w]
 
-/-- The included operator-series action has raw convolution coefficients. -/
-theorem coeff_incl_symbolAction₀ (β : lpOneAlg ℤ (geomFiberZ ℂ ν)) (h : X₂ ℂ ν) (k : ℤ) :
-    coeff (incl (symbolAction₀ (p := 2) Fourier.moderate_geomFiberZ β h)) k = ∑' j, rawSymbol β j * coeff h (k - j) := by
+/-- The included operator-series action has raw convolution coefficients (the frame-form
+moderation of `symbolAction₀` is `Moderate.weightedScalar_iff.mpr hw`). -/
+theorem coeff_incl_symbolAction₀ (hw : Moderate w w 1) (β : lpOneAlg ℤ (WeightedScalar ℂ w))
+    (h : WeightedLp ℤ (WeightedScalar ℂ w) 2) (k : ℤ) :
+    coeff (incl (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hw) β h)) k =
+      ∑' j, rawSymbol β j * coeff h (k - j) := by
   rw [coeff_incl, symbolAction₀_apply]
   exact coeff_symbolSeries _ _ h k
 
 /-- **The bridge `q(a, h) = ι (symbolAction₀ β h)`**: when the raw symbol of `β` is the raw coefficient
 family of `a`, the product with `a` is the symbol action of `β` followed by the inclusion. -/
-theorem prodCLM_eq_incl_symbolAction₀ {β : lpOneAlg ℤ (geomFiberZ ℂ ν)} {a : X₂ ℂ ν}
-    (hβ : rawSymbol β = coeff a) (h : X₂ ℂ ν) :
-    prodCLM (geomSubmul ν) a h = incl (symbolAction₀ (p := 2) Fourier.moderate_geomFiberZ β h) :=
+theorem prodCLM_eq_incl_symbolAction₀ (hw : Moderate w w 1) {β : lpOneAlg ℤ (WeightedScalar ℂ w)}
+    {a : WeightedLp ℤ (WeightedScalar ℂ w) 2} (hβ : rawSymbol β = coeff a)
+    (h : WeightedLp ℤ (WeightedScalar ℂ w) 2) :
+    prodCLM hw a h = incl (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hw) β h) :=
   ext_coeff <| funext fun k => by
-    rw [coeff_prodCLM, coeff_incl_symbolAction₀, convCoeff,
+    rw [coeff_prodCLM, coeff_incl_symbolAction₀ hw, convCoeff,
       RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub, hβ]
 
-omit [Fact (1 ≤ (ν : ℝ))] in
-/-- A finitely supported raw coefficient family, doubled, lies in `ℓ¹_m`. -/
-theorem memL1v_two_coeff (F : Finset ℤ) (a : X₂ ℂ ν) (hF : ∀ k ∉ F, coeff a k = 0) :
-    MemL1v (fun k : ℤ => (ν : ℝ) ^ k.natAbs) (fun k => 2 * coeff a k) :=
+/-- A finitely supported raw coefficient family, doubled, lies in `ℓ¹_w`. -/
+theorem memL1v_two_coeff (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2)
+    (hF : ∀ k ∉ F, coeff a k = 0) : MemL1v w (fun k => 2 * coeff a k) :=
   summable_of_ne_finset_zero (s := F) fun k hk => by
     beta_reduce
     rw [hF k hk, mul_zero, norm_zero, zero_mul]
 
-omit [Fact (1 ≤ (ν : ℝ))] in
-/-- **The symbol `β = 2a`** of a finitely supported `a ∈ X₂ ℂ ν`, as an element of `ℓ¹_m`. -/
-def betaOf (F : Finset ℤ) (a : X₂ ℂ ν) (hF : ∀ k ∉ F, coeff a k = 0) :
-    lpOneAlg ℤ (geomFiberZ ℂ ν) :=
+/-- **The symbol `β = 2a`** of a finitely supported `a ∈ X_w`, as an element of `ℓ¹_w`. -/
+def betaOf (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2) (hF : ∀ k ∉ F, coeff a k = 0) :
+    lpOneAlg ℤ (WeightedScalar ℂ w) :=
   ofRaw (fun k => 2 * coeff a k) (memL1v_two_coeff F a hF)
 
-omit [Fact (1 ≤ (ν : ℝ))] in
-@[simp] theorem rawSymbol_betaOf (F : Finset ℤ) (a : X₂ ℂ ν) (hF : ∀ k ∉ F, coeff a k = 0) :
-    rawSymbol (betaOf F a hF) = fun k => 2 * coeff a k :=
+@[simp] theorem rawSymbol_betaOf (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2)
+    (hF : ∀ k ∉ F, coeff a k = 0) : rawSymbol (betaOf F a hF) = fun k => 2 * coeff a k :=
   rawSymbol_ofRaw _ _
 
 /-- **The bridge `2 q(a, h) = ι (symbolAction₀ β h)` at `β = 2a`** (finitely supported `a`). -/
-theorem two_smul_prodCLM_eq_incl_symbolAction₀ (F : Finset ℤ) (a : X₂ ℂ ν) (hF : ∀ k ∉ F, coeff a k = 0)
-    (h : X₂ ℂ ν) : (2 : ℂ) • prodCLM (geomSubmul ν) a h =
-      incl (symbolAction₀ (p := 2) Fourier.moderate_geomFiberZ (betaOf F a hF) h) := by
-  rw [show (2 : ℂ) • prodCLM (geomSubmul ν) a h = prodCLM (geomSubmul ν) ((2 : ℂ) • a) h by
+theorem two_smul_prodCLM_eq_incl_symbolAction₀ (hw : Moderate w w 1) (F : Finset ℤ)
+    (a : WeightedLp ℤ (WeightedScalar ℂ w) 2) (hF : ∀ k ∉ F, coeff a k = 0)
+    (h : WeightedLp ℤ (WeightedScalar ℂ w) 2) : (2 : ℂ) • prodCLM hw a h =
+      incl (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hw) (betaOf F a hF) h) := by
+  rw [show (2 : ℂ) • prodCLM hw a h = prodCLM hw ((2 : ℂ) • a) h by
     rw [map_smul, smul_apply]]
-  exact prodCLM_eq_incl_symbolAction₀ (funext fun k => by
+  exact prodCLM_eq_incl_symbolAction₀ hw (funext fun k => by
     rw [rawSymbol_betaOf, coeff_smul, Pi.smul_apply, smul_eq_mul]) h
 
 end BetaBridge

@@ -1,21 +1,20 @@
 import RadiiPolynomial.Examples.Fourier.Duffing.Numbers
 
 /-!
-# Book §10.1 Helmholtz–Duffing on the polynomial carrier: the numerical clauses
+# Book §10.1 Helmholtz–Duffing on the polynomial carrier: the rational leaf
 
 The second carrier of the same Duffing problem: the physical amplitude weight
-`m_n = (1 + |n|)²` (mass `ω_n = (1 + |n|)⁴`) on `ℓ²(ℤ; ℂ)`, with no renormalization. The centre
-`ā` and the head matrix `M` are the shipped exact rational leaf `leaf` of
-`Examples/Fourier/Duffing/Numbers.lean`, read through the leaf-parametric mirror of the
-rational-leaf adapter `Certification/Fourier/Quadratic.lean` without copies; only the weight
-changes.
+`m_n = (1 + |n|)²` (mass `ω_n = (1 + |n|)⁴`) on `ℓ²(ℤ; ℂ)`, with no renormalization. The leaf
+`polyLeaf` of the rational-leaf adapter `Certification/Fourier/Quadratic.lean` is the Duffing leaf
+`leaf` of `Examples/Fourier/Duffing/Numbers.lean` (candidate, head matrix, symbol and forcing
+mirrors, index chunks and the tail constants `t2Q`, `tailInvSqQ`) with the weight `weightQ`, the
+constants of record and the bounds of the `Y₀` and `U_row²` parts replaced.
 
-This module is finite arithmetic only. The bound constants are `Y₀ = 71/10⁶`, `Z₀ = 1/1000`,
-`H = 7/1000`, `‖2ā‖ ≤ 103/10`, tail `≤ 1/117`, `Z₁ = 9/100`, radius `1/10000` and `Z₂ = 36`;
-`Z₂` comes from the exact squared row majorant `UsqQ` of the head matrix `M` and the tail sum
-bound `t2Q = 484/287469` through `4 (UsqQ + t2Q) ≤ Z₂²` (`CurvCheck`, one `decide +kernel`).
-Every clause of `Checks` is consumed by `Polynomial/Certificate.lean`; the whole bundle is ONE
-`native_decide`.
+The constants of record are `Y₀ = 71/10⁶`, `Z₀ = 1/1000`, `Z₁ = 9/100`, `Z₂ = 36`, the row and
+column bounds `R_z = 1/2000`, `C_z = 3/2000`, `R_h = C_h = 7/1000`, the symbol-norm bound
+`‖2ā‖ ≤ 103/10` and the radius `1/10000`. The leaf obligations `checks` are one `decide +kernel`,
+the per-chunk obligations `chunk_checks` one `native_decide`; the symbol-norm bound and the radii
+inequality are one `decide +kernel` each.
 -/
 
 namespace FourierDuffing.Polynomial.Numbers
@@ -25,100 +24,71 @@ open FourierDuffing.Numbers RadiiPolynomial.Certification.Fourier.Quadratic
 /-- Polynomial amplitude weight `(1 + |n|)²`; the `ℓ²` mass is its square. -/
 def weightQ (n : ℤ) : ℚ := (1 + (n.natAbs : ℚ)) ^ 2
 
-/-- Exact squared weighted residual summand, from the shipped preconditioned residual `GQ`. -/
-def yTermQ (n : ℤ) : ℚ := cnormSq (leaf.GQ n) * weightQ n ^ 2
-
-/-- The residual support `{|n| ≤ 20}` is covered by the three `Y₀` chunks of the leaf. -/
-theorem idx2_eq_chunks : idx2 10 = y0Chunk 0 ++ y0Chunk 1 ++ y0Chunk 2 := by decide +kernel
-
-/-- The three residual chunks of the shipped arithmetic mirror. -/
-def yPartQ (k : ℕ) : ℚ := qsum (y0Chunk k) yTermQ
-
-def ySquaredQ : ℚ := yPartQ 0 + yPartQ 1 + yPartQ 2
-
-/-- Weighted rows/columns of the finite defect `I − M DF`. -/
-def zRowQ (i : ℤ) : ℚ :=
-  qsum (idx 10) fun j => reim (leaf.EQ i j) * weightQ i / weightQ j
-
-def zColQ (j : ℤ) : ℚ :=
-  qsum (idx 10) fun i => reim (leaf.EQ i j) * weightQ i / weightQ j
-
-/-- Weighted rows/columns after composing the finite inverse and the leakage. -/
-def hRowQ (i : ℤ) : ℚ :=
-  qsum (leakColsQ 10 7) fun k => reim (leaf.KMQ i k) * weightQ i / weightQ k
-
-def hColQ (k : ℤ) : ℚ :=
-  qsum (idx 10) fun i => reim (leaf.KMQ i k) * weightQ i / weightQ k
-
-/-- Weighted rows of `M` (amplitude ratios `m_i / m_j`), for its `U_row` head bound. -/
-def aRowQ (i : ℤ) : ℚ :=
-  qsum (idx 10) fun j => reim (leaf.MQ i j) * weightQ i / weightQ j
-
-/-- The exact squared row majorant `∑_{|i| ≤ 10} aRowQ(i)²` of the `U_row` head bound. -/
-def UsqQ : ℚ := qsum (idx 10) fun i => aRowQ i ^ 2
-
-/-- Fixed-centre weighted-`ℓ¹` symbol majorant of `2ā`. -/
-def betaBoundQ : ℚ := qsum (idx 10) fun k => 2 * reim (leaf.abarQ k) * weightQ k
-
+/-- The `Y₀` constant of record. -/
 def Y0Q : ℚ := 71 / 10 ^ 6
+/-- The `Z₀` constant of record. -/
 def Z0Q : ℚ := 1 / 1000
-def HQ : ℚ := 7 / 1000
+/-- The bound of record of the symbol norm `‖2ā‖` (`check_beta`). -/
 def betaQ : ℚ := 103 / 10
-def tailQ : ℚ := 1 / 117
-/-- The tail sum bound `∑ ‖dₙ‖² ≤ 4 / (21 (11 − 4/11)²) = 484/287469`. -/
-def t2Q : ℚ := 484 / 287469
+/-- The `Z₁` constant of record. -/
 def Z1Q : ℚ := 9 / 100
+/-- The `Z₂` constant of record. -/
 def Z2Q : ℚ := 36
+/-- The radius of the certified ball. -/
 def radiusQ : ℚ := 1 / 10000
 
+/-- The upper bound of the normalized `Z₀` row sums. -/
 def RzQ : ℚ := 1 / 2000
+/-- The upper bound of the normalized `Z₀` column sums. -/
 def CzQ : ℚ := 3 / 2000
+/-- The upper bound of the composed-kernel row sums. -/
 def RhQ : ℚ := 7 / 1000
+/-- The upper bound of the composed-kernel column sums. -/
 def ChQ : ℚ := 7 / 1000
 
-def Y0Check : Prop := ySquaredQ ≤ Y0Q ^ 2
+/-- The bounds of the three `Y₀` parts: the exact part values `qsum (y0Chunk k) polyLeaf.y0Term`
+rounded UPWARD at 15 significant digits. -/
+def YpartQ : ℕ → ℚ
+  | 0 => 239323065081435 / 10 ^ 23
+  | 1 => 169358187966449 / 10 ^ 24
+  | _ => 239323065081435 / 10 ^ 23
 
-def Z0Check : Prop :=
-  (∀ i ∈ idx 10, zRowQ i ≤ RzQ) ∧
-  (∀ j ∈ idx 10, zColQ j ≤ CzQ) ∧ RzQ * CzQ ≤ Z0Q ^ 2
+/-- The bounds of the three `U_row²` parts: the exact part values
+`qsum (rowChunk k) fun i => polyLeaf.urowRowQ i ^ 2` rounded UPWARD at 15 significant digits. -/
+def UpartQ : ℕ → ℚ
+  | 0 => 884355012151162 / 10 ^ 15
+  | 1 => 318610879472918 / 10 ^ 12
+  | _ => 884355012151162 / 10 ^ 15
 
-def HCheck : Prop :=
-  (∀ i ∈ idx 10, hRowQ i ≤ RhQ) ∧
-  (∀ k ∈ leakColsQ 10 7, hColQ k ≤ ChQ) ∧ RhQ * ChQ ≤ HQ ^ 2
+/-- **The rational leaf** of the polynomial carrier: the Duffing leaf `leaf` with the weight
+`weightQ`, the constants of record and the bounds of the `Y₀` and `U_row²` parts. -/
+abbrev polyLeaf : QuadFourierLeafQ :=
+  { leaf with
+    wQ := weightQ
+    Y0c := Y0Q
+    Z0c := Z0Q
+    Z1c := Z1Q
+    Z2c := Z2Q
+    RzC := RzQ
+    CzC := CzQ
+    RmC := RhQ
+    CmC := ChQ
+    y0Parts := [(y0Chunk 0, YpartQ 0), (y0Chunk 1, YpartQ 1), (y0Chunk 2, YpartQ 2)]
+    uParts := [(rowChunk 0, UpartQ 0), (rowChunk 1, UpartQ 1), (rowChunk 2, UpartQ 2)] }
 
-def BetaCheck : Prop := betaBoundQ ≤ betaQ
+/-- **The leaf obligations** of `polyLeaf`: the band and the reality of the centre, the chunk
+coverage, the four combinations of record and the nonnegativity of the constants. -/
+theorem checks : polyLeaf.Checks := by decide +kernel
 
-def Z1Check : Prop := HQ ^ 2 + (tailQ * betaQ) ^ 2 ≤ Z1Q ^ 2
+/-- **The per-chunk obligations** of `polyLeaf`: the `Y₀` and `U_row²` parts and the normalized
+rows and columns of every chunk. -/
+theorem chunk_checks : polyLeaf.ChunkChecks := by native_decide
 
-def RadiiCheck : Prop :=
-  0 < radiusQ ∧ Z2Q * radiusQ ^ 2 - (1 - Z0Q - Z1Q) * radiusQ + Y0Q < 0
+/-- The computed symbol-norm majorant is at most the bound of record `betaQ`. -/
+theorem check_beta : polyLeaf.betaQ ≤ betaQ := by decide +kernel
 
-/-- The finite-arithmetic bundle; no semantic assumption is hidden here. -/
-def Checks : Prop :=
-  Y0Check ∧ Z0Check ∧ HCheck ∧ BetaCheck ∧ Z1Check ∧ RadiiCheck
-
-instance : Decidable Checks := by
-  unfold Checks Y0Check Z0Check HCheck BetaCheck Z1Check RadiiCheck
-  infer_instance
-
-/-- **The certificate call**: the whole bundle by one `native_decide`. -/
-theorem checks : Checks := by native_decide
-
-theorem check_Y0 : Y0Check := checks.1
-theorem check_Z0 : Z0Check := checks.2.1
-theorem check_H : HCheck := checks.2.2.1
-theorem check_beta : BetaCheck := checks.2.2.2.1
-theorem check_Z1 : Z1Check := checks.2.2.2.2.1
-theorem check_radii : RadiiCheck := checks.2.2.2.2.2
-
-/-- The curvature check `4 (UsqQ + t2Q) ≤ Z₂²`, implying `2 √(UsqQ + t2Q) ≤ Z₂ = 36`. -/
-def CurvCheck : Prop := 4 * (UsqQ + t2Q) ≤ Z2Q ^ 2
-
-instance : Decidable CurvCheck := by
-  unfold CurvCheck
-  infer_instance
-
-/-- **The curvature call**: `CurvCheck` by one `decide +kernel`. -/
-theorem check_curv : CurvCheck := by decide +kernel
+/-- The radii inequality at `radiusQ`. -/
+theorem check_radii : Z2Q * radiusQ ^ 2 - (1 - Z0Q - Z1Q) * radiusQ + Y0Q < 0 := by
+  decide +kernel
 
 end FourierDuffing.Polynomial.Numbers

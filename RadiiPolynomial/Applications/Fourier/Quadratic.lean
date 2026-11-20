@@ -9,13 +9,19 @@ import RadiiPolynomial.Core.Transport
 The family is the raw Fourier coefficient map of a semilinear quadratic periodic equation with
 symbol `μ`, square nonlinearity and forcing `g`:
 `rawF μ g a n = μₙ aₙ − (a ⋆ a)ₙ − gₙ`.
-Its scope is the bilateral geometric complex carrier `X = X₂ ℂ ν = ℓ²_m(ℤ; ℂ)`
-(`m_k = ν ^ |k|`; the moderate-weight services assume `ν ≥ 1`) with an arbitrary symbol
-`μ : ℤ → ℂ`, a finite head `F : Finset ℤ`, a forcing `g : X` and an approximate head inverse
-`M : X →L[ℂ] X`. It is not an API for every exponent, weight, scalar field or polynomial degree.
-The consumers are the book §10.1 Helmholtz–Duffing family (`Applications/Fourier/Duffing.lean`,
-`μₙ = −n² + i c₁ n + c₂`, with its examples `Examples/Fourier/Duffing/`) and the forced Riccati
-equation (`Examples/Fourier/Riccati/Certificate.lean`, `μₙ = 1 + i n`).
+Its scope is the bilateral weighted complex carrier `X = WeightedLp ℤ (WeightedScalar ℂ m) 2 =
+ℓ²_m(ℤ; ℂ)` (and `Y = ℓ^∞_m`) for every positive weight `m : ℤ → ℝ` (`[PosWeight m]`) that is
+moderate with respect to itself with constant `1` (`hm : Moderate m m 1`, i.e.
+`m (j + l) ≤ m l · m j`; the product `X × X → Y` and the symbol action take it; the frame form
+`Moderate.weightedScalar_iff.mpr hm` is derived from it), with an arbitrary symbol `μ : ℤ → ℂ`, a
+finite head `F : Finset ℤ`, a forcing `g : X` and an approximate head inverse `M : X →L[ℂ] X`.
+No product on `X` itself, no symmetry and no normalization of `m` is assumed. The geometric
+carrier `X₂ ℂ ν` is the instance `m_k = ν ^ |k|` with `hm = geomSubmul ν` (`ν ≥ 1`); the
+conjugate reflection (section E) is stated on it. It is not an API for every exponent, scalar
+field or polynomial degree. The consumers are the book §10.1 Helmholtz–Duffing family
+(`Applications/Fourier/Duffing.lean`, `μₙ = −n² + i c₁ n + c₂`, with its examples
+`Examples/Fourier/Duffing/`) and the forced Riccati equation
+(`Examples/Fourier/Riccati/Certificate.lean`, `μₙ = 1 + i n`).
 
 ## The maps
 
@@ -24,9 +30,10 @@ With projections `P = headProj F`, `Q = tailProj F`, the square-summable tail sy
 realization `H_F = headReal F` and the cross-exponent tail diagonal `T∞ = tailInf ↑F μ hs`:
 * `rawF μ g a : ℤ → ℂ` is a RAW coefficient family (no typed codomain; it need not lie in
   `ℓ^∞_m`), and so is the raw preconditioner `rawA F μ M f n = coeff (M (headOfRaw F f)) n + dₙ fₙ`;
+  neither takes `hm`;
 * `G(a) = M (Λ_H a − H_F (a ⋆ a) − g) + Q a − T∞ (a ⋆ a)` is the BOUNDED preconditioned residual,
   a self-map of `X`; its Newton map is `a ↦ a − G a`. It is the canonical quadratic map of
-  `Core/Quadratic.lean` (`G_eq`), with derivative `DG(a) = M Λ_H + Q − 2 • quadCLM A_Y a`,
+  `Core/Quadratic.lean` (`G_eq`), with derivative `DG(a) = M Λ_H + Q − 2 • quadCLM hm A_Y a`,
   `A_Y = M H_F + T∞` (`DG_eq`);
 * the coefficient identity `coeff (G a) = rawA (rawF a)` (`coeff_G`) is the statement relating
   them (support `supp g ⊆ F`, `μₙ ≠ 0` off `F`); the typed composition `G = A_Y ∘ F_raw` is not
@@ -40,14 +47,14 @@ realization `H_F = headReal F` and the cross-exponent tail diagonal `T∞ = tail
   (`Operators/FiniteBlock.lean`), the defect is the tail defect of
   `Operators/TailDefect.lean`: `DG(ā) − B₀ = −(M P L_β Q + T₂ L_β)` (`DG_sub_B0`).
 * **The four bound faces.** `Y₀`: the exact finite residual
-  `‖G ā‖² = ∑_{n ∈ F ∪ (F + F)} ‖coeff (G ā) n‖² ν^{2|n|}` (`norm_sq_G_abar`; the head range of
+  `‖G ā‖² = ∑_{n ∈ F ∪ (F + F)} ‖coeff (G ā) n‖² m_n²` (`norm_sq_G_abar`; the head range of
   `M` confines `M g`, no support of `g` is assumed); `Z₀`: `I − B₀ = P − M K_H` lives on the
   block `F × F` (`headProj_comp_id_sub_blockMap_comp_headProj`); `Z₁`: the tail-defect bound
   (`norm_DG_sub_B0_le`, UPPER);
   `Z₂`: the symmetrized bilinear norm is at most `2 √(U² + T2)`
   (`norm_quadComp_add_flip_le_of_bounds` with the weight-generic `U_row` head certificate
   `Bilateral.norm_comp_headReal_le_urow`, UPPER).
-* **The head certificate.** `Cert F μ ν` packages a candidate supported in `F`, a head matrix
+* **The head certificate.** `Cert F μ hm` packages a candidate supported in `F`, a head matrix
   with `P M = M` and the three head numbers `Z₀`, `H`, `U` with their operator bounds; the forcing,
   tail and radius hypotheses stay with the consuming theorem.
 * **Existence and transfer of zeros.** One application of `quadratic_radii_theorem_local`
@@ -60,14 +67,15 @@ realization `H_F = headReal F` and the cross-exponent tail diagonal `T∞ = tail
   (`WeightedLp.eq_zero_iff_of_coeff_eq_headSolve`), and the unique zero of `G` transports to a
   unique raw zero in the ball (`existsUnique_rawF`, through `existsUnique_zero_transport` at the
   identity isometry).
-* **Conjugate reflection and reflection.** `(R a)ₙ = conj (a₋ₙ)` (`conjRefl`, any positive `ν`;
-  the geometric specialization of `WeightedLp.conjReflL`) is an additive isometry of `X`
-  (`isometry_conjRefl`; a real structure, not a complex-linear map), and
-  `(R a ⋆ R a)ₙ = conj ((a ⋆ a)₋ₙ)` (`convCoeff_conjRefl`, the diagonal square identity). The raw
-  map is `R`-equivariant, `F(R a)ₙ = conj (F(a)₋ₙ)`, for a conjugate-symmetric symbol and forcing
-  (`rawF_conjRefl`), and equivariant under the plain reflection `refl` of `WeightedLp.Bilateral`,
-  `F(refl a)ₙ = F(a)₋ₙ`, for an even symbol and forcing (`rawF_refl`). The symmetry of a
-  particular symbol and forcing is the consumer's hypothesis.
+* **Conjugate reflection and reflection (geometric carrier).** On `X₂ ℂ ν`,
+  `(R a)ₙ = conj (a₋ₙ)` (`conjRefl`, any positive `ν`; the geometric specialization of
+  `WeightedLp.conjReflL`) is an additive isometry (`isometry_conjRefl`; a real structure, not a
+  complex-linear map), and `(R a ⋆ R a)ₙ = conj ((a ⋆ a)₋ₙ)` (`convCoeff_conjRefl`, the diagonal
+  square identity). The raw map is `R`-equivariant, `F(R a)ₙ = conj (F(a)₋ₙ)`, for a
+  conjugate-symmetric symbol and forcing (`rawF_conjRefl`), and equivariant under the plain
+  reflection `refl` of `WeightedLp.Bilateral`, `F(refl a)ₙ = F(a)₋ₙ`, for an even symbol and
+  forcing (`rawF_refl`). The symmetry of a particular symbol and forcing is the consumer's
+  hypothesis.
 -/
 
 open scoped ENNReal NNReal
@@ -80,83 +88,79 @@ open RadiiPolynomial RadiiPolynomial.WeightedLp
 open RadiiPolynomial.WeightedLp.Bilateral
 open RadiiPolynomial.DiscreteConvolution (addRingConvolution_apply_sub)
 
-/-- The moderate constant `C = 1` of the geometric carrier weight against itself (`ν ≥ 1`). -/
-local notation "hC" => Fourier.moderate_geomFiberZ
+/-- The carrier `ℓ²_m(ℤ; ℂ)` of a weight `m`. -/
+local notation "X[" m "]" => WeightedLp ℤ (WeightedScalar ℂ m) 2
+
+variable {m : ℤ → ℝ} [PosWeight m] (hm : Moderate m m 1)
 
 /-! ### A. The maps and the coefficient identity -/
 
 section Maps
 
-variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))] (F : Finset ℤ) (μ : ℤ → ℂ)
-  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X₂ ℂ ν →L[ℂ] X₂ ℂ ν)
-  (g : X₂ ℂ ν)
+variable (F : Finset ℤ) (μ : ℤ → ℂ)
+  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X[m] →L[ℂ] X[m]) (g : X[m])
 
 /-- **The bounded self-map** `G(a) = M (Λ_H a − H_F (a ⋆ a) − g) + Q a − T∞ (a ⋆ a)`. -/
-def G (a : X₂ ℂ ν) : X₂ ℂ ν :=
-  M (headDiag F μ a - headReal F (prodCLM (geomSubmul ν) a a) - g) + tailProj (𝕜 := ℂ) F a -
-    tailInf (F : Set ℤ) μ hs (prodCLM (geomSubmul ν) a a)
+def G (a : X[m]) : X[m] :=
+  M (headDiag F μ a - headReal F (prodCLM hm a a) - g) + tailProj (𝕜 := ℂ) F a -
+    tailInf (F : Set ℤ) μ hs (prodCLM hm a a)
 
-/-- `G` is the canonical quadratic map, with bilinear part `-quadCLM A_Y`. -/
-theorem G_eq (a : X₂ ℂ ν) :
-    G F μ hs M g a = quadMap (-M g)
+/-- `G` is the canonical quadratic map, with bilinear part `-quadCLM hm A_Y`. -/
+theorem G_eq (a : X[m]) :
+    G hm F μ hs M g a = quadMap (-M g)
       (M ∘L headDiag F μ + tailProj (𝕜 := ℂ) F)
-      (-quadCLM (AY F M (F : Set ℤ) μ hs)) a := by
+      (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) a := by
   simp only [G, quadMap, quadCLM_apply, AY, add_apply, ContinuousLinearMap.comp_apply,
     neg_apply, map_sub]
   abel
 
 /-- The derivative in the symmetric product representation used by the head defect. -/
-def DG (a : X₂ ℂ ν) : X₂ ℂ ν →L[ℂ] X₂ ℂ ν :=
-  M ∘L headDiag F μ + tailProj (𝕜 := ℂ) F - (2 : ℂ) • quadCLM (AY F M (F : Set ℤ) μ hs) a
+def DG (a : X[m]) : X[m] →L[ℂ] X[m] :=
+  M ∘L headDiag F μ + tailProj (𝕜 := ℂ) F - (2 : ℂ) • quadCLM hm (AY F M (F : Set ℤ) μ hs) a
 
 /-- The derivative expression agrees with the canonical quadratic derivative. -/
-theorem DG_eq (a : X₂ ℂ ν) : DG F μ hs M a =
+theorem DG_eq (a : X[m]) : DG hm F μ hs M a =
     quadDeriv (M ∘L headDiag F μ + tailProj (𝕜 := ℂ) F)
-      (-quadCLM (AY F M (F : Set ℤ) μ hs)) a := by
+      (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) a := by
   ext h
   simp only [DG, quadDeriv, sub_apply, smul_apply, two_smul, add_apply,
     neg_apply, ContinuousLinearMap.flip_apply]
-  rw [quadCLM_comm _ h a]
+  rw [quadCLM_comm _ _ h a]
   abel_nf
 
 /-- **The raw Fourier map** `F_raw(a)ₙ = μₙ aₙ − (a ⋆ a)ₙ − gₙ` (raw codomain, no typed space). -/
-def rawF (a : X₂ ℂ ν) (n : ℤ) : ℂ := μ n * coeff a n - convCoeff a a n - coeff g n
+def rawF (a : X[m]) (n : ℤ) : ℂ := μ n * coeff a n - convCoeff a a n - coeff g n
 
-omit [Fact (1 ≤ (ν : ℝ))] in
-/-- A raw family restricted to the finite head is an element of `X₂ ℂ ν`. -/
+/-- A raw family restricted to the finite head is an element of `X`. -/
 theorem memℓp_headOfRaw (f : ℤ → ℂ) :
-    Memℓp (fun k => FiberTrivialization.equiv (E := geomFiberZ ℂ ν) k
+    Memℓp (fun k => FiberTrivialization.equiv (E := WeightedScalar ℂ m) k
       (if k ∈ F then f k else 0)) 2 :=
-  memℓp_two_of_summable _ (summable_of_ne_finset_zero (s := F) fun k hk => by
-    simp only [ite_eq_right hk, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      zero_mul])
+  memℓp_gen (summable_of_ne_finset_zero (s := F) fun k hk => by
+    rw [ite_eq_right hk, map_zero, norm_zero, ENNReal.toReal_ofNat, Real.zero_rpow two_ne_zero])
 
 /-- **The head realization of a raw family**: the element with coefficients `1_F f`. -/
-def headOfRaw (f : ℤ → ℂ) : X₂ ℂ ν :=
-  ofCoeff (fun k => if k ∈ F then f k else 0) (memℓp_headOfRaw (ν := ν) F f)
+def headOfRaw (f : ℤ → ℂ) : X[m] := ⟨_, memℓp_headOfRaw F f⟩
 
-omit [Fact (1 ≤ (ν : ℝ))] in
 /-- The head realization in coordinates. -/
 @[simp] theorem coeff_headOfRaw (f : ℤ → ℂ) (k : ℤ) :
-    coeff (headOfRaw (ν := ν) F f) k = if k ∈ F then f k else 0 :=
-  coeff_ofCoeff _ _ k
+    coeff (headOfRaw (m := m) F f) k = if k ∈ F then f k else 0 :=
+  coeff_mk_equiv _ _ k
 
 /-- **The raw preconditioner** `A_raw f = M (J_F f) + d f` (raw output). -/
 def rawA (f : ℤ → ℂ) (n : ℤ) : ℂ :=
   coeff (M (headOfRaw F f)) n + tailSymbol (F : Set ℤ) μ n * f n
 
-omit [Fact (1 ≤ (ν : ℝ))] in
 /-- The raw product with a head-supported left factor is a finite sum. -/
-theorem convCoeff_eq_sum {x : X₂ ℂ ν} (hx : ∀ k ∉ F, coeff x k = 0) (y : X₂ ℂ ν) (n : ℤ) :
+theorem convCoeff_eq_sum {x : X[m]} (hx : ∀ k ∉ F, coeff x k = 0) (y : X[m]) (n : ℤ) :
     convCoeff x y n = ∑ j ∈ F, coeff x j * coeff y (n - j) := by
   rw [convCoeff, addRingConvolution_apply_sub]
   exact tsum_eq_sum (s := F) fun j hj => by rw [hx j hj, zero_mul]
 
 /-- **The coefficient identity** `coeff (G a) = A_raw (F_raw a)`: the head part
 reads the forcing through `supp g ⊆ F`, the tail part inverts `μ` off `F`. -/
-theorem coeff_G (hg : ∀ k ∉ F, coeff g k = 0) (hμ : ∀ k ∉ F, μ k ≠ 0) (a : X₂ ℂ ν) :
-    coeff (G F μ hs M g a) = rawA F μ M (rawF μ g a) := by
-  have hH : headOfRaw F (rawF μ g a) = headDiag F μ a - headReal F (prodCLM (geomSubmul ν) a a) - g :=
+theorem coeff_G (hg : ∀ k ∉ F, coeff g k = 0) (hμ : ∀ k ∉ F, μ k ≠ 0) (a : X[m]) :
+    coeff (G hm F μ hs M g a) = rawA F μ M (rawF μ g a) := by
+  have hH : headOfRaw F (rawF μ g a) = headDiag F μ a - headReal F (prodCLM hm a a) - g :=
     ext_coeff <| funext fun k => by
       rw [coeff_headOfRaw, coeff_sub, coeff_sub, Pi.sub_apply, Pi.sub_apply, coeff_headDiag,
         coeff_headReal, coeff_prodCLM]
@@ -179,37 +183,40 @@ end Maps
 
 section Centre
 
-variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))] (F : Finset ℤ) (μ : ℤ → ℂ)
-  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X₂ ℂ ν →L[ℂ] X₂ ℂ ν)
-
+variable (F : Finset ℤ) (μ : ℤ → ℂ)
+  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X[m] →L[ℂ] X[m])
 
 /-- **The derivative of the quadratic at the centre**: for `supp ā ⊆ F` and `β = 2ā`,
-`2 • quadCLM A_Y ā = M P L_β + T₂ L_β` (the `β`-bridge and the bridges `H_F ι = P`, `T∞ ι = T₂`). -/
-theorem two_smul_quadCLM_AY_abar {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0) :
-    (2 : ℂ) • quadCLM (AY F M (F : Set ℤ) μ hs) ā =
-      M ∘L headProj (𝕜 := ℂ) F ∘L symbolAction₀ (p := 2) hC (betaOf F ā hā) +
-        tailDiag (E := geomFiberZ ℂ ν) (p := 2) (F : Set ℤ) μ (bddAbove_of_summable_sq hs) ∘L
-          symbolAction₀ (p := 2) hC (betaOf F ā hā) := by
+`2 • quadCLM hm A_Y ā = M P L_β + T₂ L_β` (the `β`-bridge and the bridges `H_F ι = P`,
+`T∞ ι = T₂`). -/
+theorem two_smul_quadCLM_AY_abar {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) :
+    (2 : ℂ) • quadCLM hm (AY F M (F : Set ℤ) μ hs) ā =
+      M ∘L headProj (𝕜 := ℂ) F ∘L
+          symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) +
+        tailDiag (E := WeightedScalar ℂ m) (p := 2) (F : Set ℤ) μ (bddAbove_of_summable_sq hs) ∘L
+          symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) := by
   have hAι : AY F M (F : Set ℤ) μ hs ∘L incl =
-      M ∘L headProj (𝕜 := ℂ) F + tailDiag (E := geomFiberZ ℂ ν) (p := 2) (F : Set ℤ) μ
+      M ∘L headProj (𝕜 := ℂ) F + tailDiag (E := WeightedScalar ℂ m) (p := 2) (F : Set ℤ) μ
         (bddAbove_of_summable_sq hs) := by
     rw [AY, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_assoc, headReal_comp_incl,
       tailInf_comp_incl]
   refine ContinuousLinearMap.ext fun h => ?_
-  have e := DFunLike.congr_fun hAι (symbolAction₀ (p := 2) hC (betaOf F ā hā) h)
+  have e := DFunLike.congr_fun hAι
+    (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) h)
   rw [smul_apply, quadCLM_apply, ← map_smul,
-    two_smul_prodCLM_eq_incl_symbolAction₀ F ā hā h]
+    two_smul_prodCLM_eq_incl_symbolAction₀ hm F ā hā h]
   exact e
 
 /-- **The defect identity** `DG(ā) − B₀ = −(M P L_β Q + T₂ L_β)`: the full shared-input
 tail defect at a head-supported centre, with `L_β` supplied by the operator series. -/
-theorem DG_sub_B0 {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0) :
-    DG F μ hs M ā - blockMap F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā)) M =
-      -tailDefect hC (betaOf F ā hā) F M (tailSymbol (F : Set ℤ) μ)
-        (bddAbove_of_summable_sq hs) := by
+theorem DG_sub_B0 {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) :
+    DG hm F μ hs M ā - blockMap F μ
+        (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M =
+      -tailDefect (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) F M
+        (tailSymbol (F : Set ℤ) μ) (bddAbove_of_summable_sq hs) := by
   refine ContinuousLinearMap.ext fun h => ?_
-  simp only [DG, two_smul_quadCLM_AY_abar F μ hs M hā, blockMap, headBlock, tailDefect, tailProj_eq_id_sub_headProj,
-    tailDiag, sub_apply, add_apply,
+  simp only [DG, two_smul_quadCLM_AY_abar hm F μ hs M hā, blockMap, headBlock, tailDefect,
+    tailProj_eq_id_sub_headProj, tailDiag, sub_apply, add_apply,
     ContinuousLinearMap.comp_apply, neg_apply, ContinuousLinearMap.id_apply, map_sub]
   abel
 
@@ -219,46 +226,52 @@ end Centre
 
 section Bounds
 
-variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))] (F : Finset ℤ) (μ : ℤ → ℂ)
-  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X₂ ℂ ν →L[ℂ] X₂ ℂ ν)
-  (g : X₂ ℂ ν)
+variable (F : Finset ℤ) (μ : ℤ → ℂ)
+  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X[m] →L[ℂ] X[m]) (g : X[m])
 
 /-- **The `Z₁` face** (UPPER): the tail-defect bound `norm_tailDefect_le` at the composed head
 bound `H` and a tail bound `R` of the tail symbol (`C = 1`; `0 ≤ R` follows from `hR`). The two
 defect terms share the input, so no exactness is claimed. -/
-theorem norm_DG_sub_B0_le {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0)
-    (hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) F ∘L M = M) {H R : ℝ}
-    (hH : ‖M ∘L headProj (𝕜 := ℂ) F ∘L symbolAction₀ (p := 2) hC (betaOf F ā hā) ∘L tailProj (𝕜 := ℂ) F‖ ≤ H)
+theorem norm_DG_sub_B0_le {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
+    (hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M) {H R : ℝ}
+    (hH : ‖M ∘L headProj (𝕜 := ℂ) F ∘L
+      symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) ∘L
+        tailProj (𝕜 := ℂ) F‖ ≤ H)
     (hR : ∀ k, ‖tailSymbol (F : Set ℤ) μ k‖ ≤ R) :
-    ‖DG F μ hs M ā - blockMap F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā)) M‖ ≤
+    ‖DG hm F μ hs M ā - blockMap F μ
+        (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M‖ ≤
       √(H ^ 2 + (R * 1 * ‖betaOf F ā hā‖) ^ 2) := by
-  rw [DG_sub_B0 F μ hs M hā, norm_neg]
-  exact norm_tailDefect_le hC (betaOf F ā hā) F M (tailSymbol (F : Set ℤ) μ)
-    (bddAbove_of_summable_sq hs) hPM (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk)) hH
-    (norm_tail_term_le_of_bound hC (betaOf F ā hā) _ _ hR ((norm_nonneg _).trans (hR 0)))
+  rw [DG_sub_B0 hm F μ hs M hā, norm_neg]
+  exact norm_tailDefect_le (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) F M
+    (tailSymbol (F : Set ℤ) μ) (bddAbove_of_summable_sq hs) hPM
+    (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk)) hH
+    (norm_tail_term_le_of_bound (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā) _ _ hR
+      ((norm_nonneg _).trans (hR 0)))
 
 /-- The curvature socket for the canonical quadratic map, from the geometry bounds. -/
 theorem norm_quadComp_add_flip_le_of_bounds
-    (hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) F ∘L M = M) {U T2 : ℝ}
+    (hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M) {U T2 : ℝ}
     (hU : ‖M ∘L headReal F‖ ≤ U) (hT2 : ∑' k, ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2 ≤ T2) :
-    ‖quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν)) (-quadCLM (AY F M (F : Set ℤ) μ hs)) +
-      (quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν))
-        (-quadCLM (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ 2 * √(U ^ 2 + T2) := by
+    ‖quadComp (ContinuousLinearMap.id ℂ X[m]) (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) +
+      (quadComp (ContinuousLinearMap.id ℂ X[m])
+        (-quadCLM hm (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ 2 * √(U ^ 2 + T2) := by
   refine (norm_quadComp_add_flip_le _ _).trans
     (mul_le_mul_of_nonneg_left ?_ zero_le_two)
-  have hid : quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν))
-      (-quadCLM (AY F M (F : Set ℤ) μ hs)) = -quadCLM (AY F M (F : Set ℤ) μ hs) := by
+  have hid : quadComp (ContinuousLinearMap.id ℂ X[m])
+      (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) = -quadCLM hm (AY F M (F : Set ℤ) μ hs) := by
     ext z h
     rfl
   rw [hid, ContinuousLinearMap.opNorm_neg]
-  exact (norm_quadCLM_le _).trans ((norm_AY_le_sqrt_tsum F M μ hs hPM).trans
+  exact (norm_quadCLM_le hm _).trans ((norm_AY_le_sqrt_tsum F M μ hs hPM).trans
     (Real.sqrt_le_sqrt (add_le_add (pow_le_pow_left₀ (norm_nonneg _) hU 2) hT2)))
 
 /-- **Finite support of the residual**: `G ā` vanishes off `F ∪ (F + F)` (`P M = M`,
 `supp ā ⊆ F`). -/
-theorem coeff_G_abar_eq_zero (hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) F ∘L M = M)
-    {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0) {n : ℤ} (hn : n ∉ F ∪ F.image₂ (· + ·) F) :
-    coeff (G F μ hs M g ā) n = 0 := by
+theorem coeff_G_abar_eq_zero
+    (hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M)
+    {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) {n : ℤ}
+    (hn : n ∉ F ∪ F.image₂ (· + ·) F) :
+    coeff (G hm F μ hs M g ā) n = 0 := by
   have hnF : n ∉ F := fun h => hn (Finset.mem_union_left _ h)
   have hconv : convCoeff ā ā n = 0 := by
     rw [convCoeff_eq_sum F hā]
@@ -269,14 +282,17 @@ theorem coeff_G_abar_eq_zero (hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ 
     coeff_prodCLM, hconv, mul_zero, ite_eq_right hnF, hā n hnF,
     coeff_eq_zero_of_headProj_comp F M hPM _ hnF, add_zero, sub_zero]
 
-/-- **The `Y₀` face, exact**: `‖G ā‖² = ∑_{n ∈ F ∪ (F + F)} ‖coeff (G ā) n‖² ν^{2|n|}`, a finite
-sum (the library-carrier norm law `norm_sq_X₂`). -/
-theorem norm_sq_G_abar (hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) F ∘L M = M)
-    {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0) :
-    ‖G F μ hs M g ā‖ ^ 2 = ∑ n ∈ F ∪ F.image₂ (· + ·) F,
-      ‖coeff (G F μ hs M g ā) n‖ ^ 2 * (ν : ℝ) ^ (2 * n.natAbs) := by
-  rw [norm_sq_X₂, tsum_eq_sum fun n hn => by
-    rw [coeff_G_abar_eq_zero F μ hs M g hPM hā hn, norm_zero, sq, zero_mul, zero_mul]]
+/-- **The `Y₀` face, exact**: `‖G ā‖² = ∑_{n ∈ F ∪ (F + F)} ‖coeff (G ā) n‖² m_n²`, a finite
+sum (the ℓ² norm law `norm_sq_eq_tsum` with `‖x n‖ = ‖coeff x n‖ m_n`). -/
+theorem norm_sq_G_abar (hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M)
+    {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) :
+    ‖G hm F μ hs M g ā‖ ^ 2 = ∑ n ∈ F ∪ F.image₂ (· + ·) F,
+      ‖coeff (G hm F μ hs M g ā) n‖ ^ 2 * m n ^ 2 := by
+  rw [norm_sq_eq_tsum, tsum_eq_sum fun n hn => by
+    rw [norm_apply_eq, coeff_G_abar_eq_zero hm F μ hs M g hPM hā hn, norm_zero, zero_mul, sq,
+      zero_mul]]
+  exact Finset.sum_congr rfl fun n _ => by
+    rw [norm_apply_eq, WeightedScalar.fiberTrivialization_weight, mul_pow]
 
 end Bounds
 
@@ -284,14 +300,15 @@ end Bounds
 
 section Certificate
 
-/-- **The head certificate** (book Theorem 10.1.3's data, any finite head `F` and symbol `μ`):
-the candidate `ā` supported in `F`, the head matrix `M` with `P M = M`, and the three numerical
-head hypotheses `Z₀` (head block), `H` (composed leakage) and `U` (`U_row`). -/
-structure Cert (F : Finset ℤ) (μ : ℤ → ℂ) (ν : PosReal) [Fact (1 ≤ (ν : ℝ))] where
+/-- **The head certificate** (book Theorem 10.1.3's data, any finite head `F`, symbol `μ` and
+weight `m` with `hm : Moderate m m 1`): the candidate `ā` supported in `F`, the head matrix `M`
+with `P M = M`, and the three numerical head hypotheses `Z₀` (head block), `H` (composed leakage)
+and `U` (`U_row`). -/
+structure Cert (F : Finset ℤ) (μ : ℤ → ℂ) {m : ℤ → ℝ} [PosWeight m] (hm : Moderate m m 1) where
   /-- The candidate. -/
-  abar : X₂ ℂ ν
+  abar : X[m]
   /-- The head matrix. -/
-  M : X₂ ℂ ν →L[ℂ] X₂ ℂ ν
+  M : X[m] →L[ℂ] X[m]
   /-- The `Z₀` number. -/
   Z₀ : ℝ
   /-- The composed-leakage number of `Z₁`. -/
@@ -299,10 +316,11 @@ structure Cert (F : Finset ℤ) (μ : ℤ → ℂ) (ν : PosReal) [Fact (1 ≤ (
   /-- The `U_row` number of `Z₂`. -/
   U : ℝ
   abar_supp : ∀ k ∉ F, coeff abar k = 0
-  hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) F ∘L M = M
-  hZ₀ : ‖headProj F - M ∘L headBlock F μ (symbolAction₀ (p := 2) hC (betaOf F abar abar_supp))‖ ≤ Z₀
-  hH : ‖M ∘L headProj F ∘L symbolAction₀ (p := 2) hC (betaOf F abar abar_supp) ∘L
-    tailProj F‖ ≤ H
+  hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M
+  hZ₀ : ‖headProj F - M ∘L headBlock F μ (symbolAction₀ (p := 2)
+    (Moderate.weightedScalar_iff.mpr hm) (betaOf F abar abar_supp))‖ ≤ Z₀
+  hH : ‖M ∘L headProj F ∘L symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
+    (betaOf F abar abar_supp) ∘L tailProj F‖ ≤ H
   hU : ‖M ∘L headReal F‖ ≤ U
 
 end Certificate
@@ -311,45 +329,50 @@ end Certificate
 
 section Existence
 
-variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))] (F : Finset ℤ) (μ : ℤ → ℂ)
-  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X₂ ℂ ν →L[ℂ] X₂ ℂ ν)
-  (g : X₂ ℂ ν)
+variable (F : Finset ℤ) (μ : ℤ → ℂ)
+  (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X[m] →L[ℂ] X[m]) (g : X[m])
 
 /-- A unique zero of `G` from the canonical quadratic radii theorem. -/
-theorem existsUnique_G {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ}
-    (hr₀ : 0 < r₀) (hY₀ : ‖G F μ hs M g ā‖ ≤ Y₀)
-    (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā))‖ ≤ Z₀)
-    (hZ₁ : ‖DG F μ hs M ā - blockMap F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā)) M‖ ≤ Z₁)
-    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν)) (-quadCLM (AY F M (F : Set ℤ) μ hs)) +
-      (quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν))
-        (-quadCLM (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ Z₂)
+theorem existsUnique_G {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ}
+    (hr₀ : 0 < r₀) (hY₀ : ‖G hm F μ hs M g ā‖ ≤ Y₀)
+    (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ ≤ Z₀)
+    (hZ₁ : ‖DG hm F μ hs M ā - blockMap F μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M‖ ≤ Z₁)
+    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℂ X[m]) (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) +
+      (quadComp (ContinuousLinearMap.id ℂ X[m])
+        (-quadCLM hm (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ Z₂)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
-    ∃! a ∈ Metric.closedBall ā r₀, G F μ hs M g a = 0 := by
-  simp_rw [G_eq F μ hs M g] at hY₀ ⊢
+    ∃! a ∈ Metric.closedBall ā r₀, G hm F μ hs M g a = 0 := by
+  simp_rw [G_eq hm F μ hs M g] at hY₀ ⊢
   refine quadratic_radii_theorem_local
-    (A := ContinuousLinearMap.id ℂ (X₂ ℂ ν))
-    (A_dagger := blockMap F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā)) M) hr₀ hY₀ ?_ ?_ hZ₂ hrad
-    fun _ _ h => h
+    (A := ContinuousLinearMap.id ℂ X[m])
+    (A_dagger :=
+      blockMap F μ (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M)
+    hr₀ hY₀ ?_ ?_ hZ₂ hrad fun _ _ h => h
   · rwa [ContinuousLinearMap.id_comp, id_sub_blockMap]
   · rwa [ContinuousLinearMap.id_comp, ← DG_eq, norm_sub_rev]
 
-/-- **A unique raw zero of the Fourier map in the ball** (generic `F`, `μ`): the zero of `G` from
-`existsUnique_G`, transferred through `Z₀ < 1` (from `p(r₀) < 0`): head injectivity
+/-- **A unique raw zero of the Fourier map in the ball** (generic `F`, `μ`, `m`): the zero of `G`
+from `existsUnique_G`, transferred through `Z₀ < 1` (from `p(r₀) < 0`): head injectivity
 (`eq_zero_of_headProj_eq_of_norm_lt_one`), the raw-zero equivalence of the solver identity
 `coeff_G` (`eq_zero_iff_of_coeff_eq_headSolve`) and `existsUnique_zero_transport` at the identity
 isometry. -/
-theorem existsUnique_rawF {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0)
-    (hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) F ∘L M = M) (hg : ∀ k ∉ F, coeff g k = 0)
-    (hμ : ∀ k ∉ F, μ k ≠ 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} (hr₀ : 0 < r₀) (hY₀ : ‖G F μ hs M g ā‖ ≤ Y₀)
-    (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā))‖ ≤ Z₀)
-    (hZ₁ : ‖DG F μ hs M ā - blockMap F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā)) M‖ ≤ Z₁)
-    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν)) (-quadCLM (AY F M (F : Set ℤ) μ hs)) +
-      (quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν))
-        (-quadCLM (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ Z₂)
+theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
+    (hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M)
+    (hg : ∀ k ∉ F, coeff g k = 0)
+    (hμ : ∀ k ∉ F, μ k ≠ 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} (hr₀ : 0 < r₀) (hY₀ : ‖G hm F μ hs M g ā‖ ≤ Y₀)
+    (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ ≤ Z₀)
+    (hZ₁ : ‖DG hm F μ hs M ā - blockMap F μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M‖ ≤ Z₁)
+    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℂ X[m]) (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) +
+      (quadComp (ContinuousLinearMap.id ℂ X[m])
+        (-quadCLM hm (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ Z₂)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
     ∃! a ∈ Metric.closedBall ā r₀, rawF μ g a = 0 := by
-  have hlt : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ (symbolAction₀ (p := 2) hC (betaOf F ā hā))‖ <
-      1 := by
+  have hlt : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ < 1 := by
     have hY0 : 0 ≤ Y₀ := (norm_nonneg _).trans hY₀
     have hZ10 : 0 ≤ Z₁ := (norm_nonneg _).trans hZ₁
     have hZ20 : 0 ≤ Z₂ := (ContinuousLinearMap.opNorm_nonneg _).trans hZ₂
@@ -359,14 +382,14 @@ theorem existsUnique_rawF {ā : X₂ ℂ ν} (hā : ∀ k ∉ F, coeff ā k = 0)
   have hinj := eq_zero_of_headProj_eq_of_norm_lt_one F
     (by rw [← ContinuousLinearMap.comp_assoc, headProj_comp_headBlock]) hlt
   refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_)
-    (existsUnique_G F μ hs M g hā hr₀ hY₀ hZ₀ hZ₁ hZ₂ hrad)
+    (existsUnique_G hm F μ hs M g hā hr₀ hY₀ hZ₀ hZ₁ hZ₂ hrad)
   exact (eq_zero_iff_of_coeff_eq_headSolve F M (tailSymbol (F : Set ℤ) μ) (coeff_headOfRaw F)
     (by rw [← ContinuousLinearMap.comp_assoc, hPM]) hinj
     (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk))
     (fun k hk => by
       rw [tailSymbol_of_notMem (fun h => hk (Finset.mem_coe.1 h))]
       exact inv_ne_zero (hμ k hk))
-    (fun a k => congrFun (coeff_G F μ hs M g hg hμ a) k) a).symm
+    (fun a k => congrFun (coeff_G hm F μ hs M g hg hμ a) k) a).symm
 
 
 end Existence

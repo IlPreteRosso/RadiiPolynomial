@@ -67,13 +67,6 @@ theorem normMag_le_norm_Y {w : ℤ → ℝ} [PosWeight w] (c : WeightedLp ℤ (W
     rw [norm_apply_eq, WeightedScalar.fiberTrivialization_weight]).symm.trans_le
     (norm_apply_le_norm c k)
 
-variable (𝕜 ν) in
-/-- The raw unit atom `e_k ∈ X₂ 𝕜 ν`: raw coefficient `1` at `k`, `0` elsewhere. -/
-def atom (k : ℤ) : X₂ 𝕜 ν := single k 1
-
-/-- The raw coefficients of a raw unit atom of `X₂ 𝕜 ν`: `coeff e_k = Pi.single k 1`. -/
-theorem coeff_atom (k : ℤ) : coeff (atom 𝕜 ν k) = Pi.single k 1 := coeff_single k 1
-
 /-- A raw coefficient family `f` with summable `‖f k‖ ^ 2 * ν ^ (2 |k|)` defines an element of
 `X₂ 𝕜 ν`. -/
 theorem memℓp_two_of_summable (f : ℤ → 𝕜)

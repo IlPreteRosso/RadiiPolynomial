@@ -171,24 +171,25 @@ lemma U_le : ‖M ∘L headReal F‖ ≤ (3 : ℝ) := by
         nlinarith [hd1 i, norm_nonneg (d i)]
       _ = 5 := by norm_num [F_eq]
   exact (Real.sqrt_le_sqrt hsum).trans (by norm_num [Real.sqrt_le_iff])
-lemma Z1_le : ‖DG F μ hs M abar - blockMap F μ LB M‖ ≤ (1 / 10 : ℝ) := by
-  refine (norm_DG_sub_B0_le F μ hs M abar_supp hPM H_le tail_norm_le).trans ?_
+lemma Z1_le : ‖DG (geomSubmul ν) F μ hs M abar - blockMap F μ LB M‖ ≤ (1 / 10 : ℝ) := by
+  refine (norm_DG_sub_B0_le (geomSubmul ν) F μ hs M abar_supp hPM H_le tail_norm_le).trans ?_
   apply (Real.sqrt_le_iff).mpr
   constructor
   · norm_num
   · nlinarith [normβ, norm_nonneg β]
 lemma Z2_le :
-    ‖quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν)) (-quadCLM (AY F M (F : Set ℤ) μ hs)) +
+    ‖quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν))
+        (-quadCLM (geomSubmul ν) (AY F M (F : Set ℤ) μ hs)) +
       (quadComp (ContinuousLinearMap.id ℂ (X₂ ℂ ν))
-        (-quadCLM (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ (8 : ℝ) := by
-  refine (norm_quadComp_add_flip_le_of_bounds F μ hs M hPM U_le tailT2).trans ?_
+        (-quadCLM (geomSubmul ν) (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ (8 : ℝ) := by
+  refine (norm_quadComp_add_flip_le_of_bounds (geomSubmul ν) F μ hs M hPM U_le tailT2).trans ?_
   have h : Real.sqrt 10 ≤ 4 := by norm_num [Real.sqrt_le_iff]
   norm_num only [show (3 : ℝ) ^ 2 + 1 = 10 by norm_num]
   linarith
 
 /-- The centre defect coefficientwise: `ā = M g` solves the linear head equation exactly, so
 `G(ā)ₙ = −μₙ⁻¹ (ā ⋆ ā)ₙ` with `āⱼ = dⱼ gⱼ`, on the head and on the tail alike. -/
-lemma coeff_defect (n : ℤ) : coeff (G F μ hs M g abar) n =
+lemma coeff_defect (n : ℤ) : coeff (G (geomSubmul ν) F μ hs M g abar) n =
     -((μ n)⁻¹ * ∑ j ∈ F, (d j * gc j) * (d (n - j) * gc (n - j))) := by
   have hb (k : ℤ) : coeff abar k = d k * gc k := by rw [abar, M, coeff_diagCLM, coeff_g]
   have hraw : rawF μ g abar n = -(convCoeff abar abar n) := by
@@ -197,8 +198,8 @@ lemma coeff_defect (n : ℤ) : coeff (G F μ hs M g abar) n =
     · rw [ite_eq_left hn, ← mul_assoc, mul_inv_cancel₀ (μ_ne n), one_mul]
       abel
     · simp [(coeff_g n).symm.trans (hg n hn)]
-  rw [congrFun (coeff_G F μ hs M g hg (fun k _ => μ_ne k) abar) n, rawA, M, coeff_diagCLM,
-    coeff_headOfRaw, hraw, convCoeff_eq_sum F abar_supp abar n]
+  rw [congrFun (coeff_G (geomSubmul ν) F μ hs M g hg (fun k _ => μ_ne k) abar) n, rawA, M,
+    coeff_diagCLM, coeff_headOfRaw, hraw, convCoeff_eq_sum F abar_supp abar n]
   simp_rw [hb]
   by_cases hn : n ∈ F
   · simp [d, hn, tailSymbol_of_mem (Finset.mem_coe.2 hn)]
@@ -206,14 +207,15 @@ lemma coeff_defect (n : ℤ) : coeff (G F μ hs M g abar) n =
 /-- **The computed defect**: the forcing and the centre occupy the modes `±2`, the quadratic
 residual the modes `0, ±4`, and `‖G(ā)‖² = 10⁻¹⁰ + (6/5)⁸ / (34 · 10¹⁰)` exactly (the finite `Y₀`
 face `norm_sq_G_abar`). -/
-lemma norm_sq_defect : ‖G F μ hs M g abar‖ ^ 2 = (7480433 : ℝ) / 66406250000000000 := by
+lemma norm_sq_defect :
+    ‖G (geomSubmul ν) F μ hs M g abar‖ ^ 2 = (7480433 : ℝ) / 66406250000000000 := by
   have hsupp : F ∪ F.image₂ (· + ·) F = ({-4, -3, -2, -1, 0, 1, 2, 3, 4} : Finset ℤ) := by
     decide
-  rw [norm_sq_G_abar F μ hs M g hPM abar_supp, hsupp]
+  rw [norm_sq_G_abar (geomSubmul ν) F μ hs M g hPM abar_supp, hsupp]
   simp_rw [coeff_defect, norm_neg, Complex.sq_norm]
   norm_num [F_eq, d, gc, μ, coe_ν, Complex.normSq_apply, Complex.inv_re, Complex.inv_im,
     Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im]
-lemma Y0_le_defect : ‖G F μ hs M g abar‖ ≤ (11 / 1000000 : ℝ) := by
+lemma Y0_le_defect : ‖G (geomSubmul ν) F μ hs M g abar‖ ≤ (11 / 1000000 : ℝ) := by
   apply (pow_le_pow_iff_left₀ (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 11 / 1000000)
     two_ne_zero).mp
   rw [norm_sq_defect]
@@ -232,13 +234,13 @@ theorem equation_semantics : (ν : ℝ) = 6 / 5 ∧
 
 /-- The generic Fourier face validates a raw coefficient zero near the candidate. -/
 theorem raw_existsUnique : ∃! x ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g x = 0 :=
-  existsUnique_rawF F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
+  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
     (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_ball
 
 /-- The same certificate at the existence radius `1/70000` that the computed defect allows. -/
 theorem raw_existsUnique_small :
     ∃! x ∈ Metric.closedBall abar (1 / 70000 : ℝ), rawF μ g x = 0 :=
-  existsUnique_rawF F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
+  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
     (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_small
 
 /-- **Two radii, one zero**: a raw zero in the closed ball of radius `1/100` lies in the closed

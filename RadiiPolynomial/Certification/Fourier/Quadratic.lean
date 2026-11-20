@@ -5,33 +5,37 @@ import RadiiPolynomial.Applications.Fourier.IkData
 # Rational-leaf adapter for the quadratic Fourier family on `ℓ²`
 
 A certificate of the quadratic Fourier family `Applications/Fourier/Quadratic.lean` at a finite
-head `headF N = Icc (−N) N`, a band `headF B` of `β = 2ā`, a weight `ν` and a symbol `μ` is, on the
-numerical side, an exact rational leaf: the candidate `ā` and the head matrix `M` as integer pairs
-over a common denominator `D`, rational mirrors `muQ`, `forcQ` of the symbol and the forcing, and
+head `headF N = Icc (−N) N`, a band `headF B` of `β = 2ā`, a positive weight `m : ℤ → ℝ` with
+`hm : Moderate m m 1` and a symbol `μ` is, on the numerical side, an exact rational leaf: the
+rational weight `wQ : ℤ → ℚ`, the candidate `ā` and the head matrix `M` as integer pairs over a
+common denominator `D`, rational mirrors `muQ`, `forcQ` of the symbol and the forcing, and
 rational bound constants. This module is the adapter from such a leaf to the family's head
-certificate `Cert (headF N) μ ν` and its bounds, generic in the symbol, the forcing, `N`, `B` and
-`ν` (no equation-specific data):
+certificate `Cert (headF N) μ hm` on the carrier `X = WeightedLp ℤ (WeightedScalar ℂ m) 2` and
+its bounds, generic in the weight, the symbol, the forcing, `N` and `B` (no equation-specific
+data); the geometric carrier `X₂ ℂ ν` is the instance `m_k = ν^|k|`, `wQ k = q^|k|`:
 
 * **the exact mirror** (computable): complex arithmetic on `ℚ × ℚ`, folds over `List.range` plus a
   shift (`Finset.Icc` on `ℤ` is noncomputable), the index lists `idx N`, `idx2 N`,
-  `leakColsQ N B`, `leakRowsQ N B`, and the leaf-parametric mirror maps `DFQ`, `EQ`, `KMQ`, `GQ`,
-  the `Y₀` summand `y0Term`, the normalized row and column sums and `betaQ`;
+  `leakColsQ N B`, `leakRowsQ N B`, the weight-free leaf-parametric mirror maps `DFQ`, `EQ`, `KMQ`,
+  `GQ`, and the seven maps that read `wQ`: the `Y₀` summand `y0Term`, the normalized row and
+  column sums (ratio `wQ i / wQ j`) and `betaQ`;
 * **the leaf** `QuadFourierLeafQ` and its two decidable obligations: `Checks` (support of `ā` in
   the band, reality of `ā`, the chunk coverage of the index lists, the four bound combinations,
   nonnegativity; one `decide +kernel`) and `ChunkChecks` (the per-chunk row, column and part
-  bounds, which a consumer discharges by one `native_decide` per chunk); the radii inequality is
+  bounds, which a consumer can check separately or in one conjunction); the radii inequality is
   checked by the consumer through the rational check `generalRadiiPolynomial_neg_of_Q_const` of
   `Certification/RadiiPolynomialQ.lean`;
 * **the bridges** from the mirror to the complex objects, under the bridge hypotheses
-  `hν : ν = nuQ`, `hμ : μ n = toC (muQ n)`, `hg : coeff g n = toC (forcQ n)`;
+  `hw : m n = wQ n` (every `n`), `hμ : μ n = toC (muQ n)`, `hg : coeff g n = toC (forcQ n)`;
 * **the certificate** `QuadFourierLeafQ.cert` and the **soundness theorem**
   `QuadFourierLeafQ.cert_spec`: the `Y₀` bound, the squared `Z₁` inequality for every tail factor
   `x` with `(x²)⁻¹ ≤ tailInvSqQ`, the squared `Z₂` inequality with `T2 = t2Q`, and `0 ≤ Z1c`,
   `0 ≤ Z2c`, in the shape the family's existence theorems consume; the reality of the candidate
-  is `conjRefl_abar`.
+  on the geometric carrier is `conjRefl_abar`.
 
-The tail facts of the symbol (nonvanishing off the head, the tail-sum bound `T2`, the tail factor)
-and the support of the forcing stay with the consuming theorem.
+The finite checks evaluate `wQ` at the listed indices only; the cast `hw`, the tail facts of the
+symbol (nonvanishing off the head, the tail-sum bound `T2`, the tail factor) and the support of
+the forcing stay with the consuming theorem.
 -/
 
 open scoped ENNReal NNReal
@@ -101,7 +105,7 @@ end Mirror
 section Leaf
 
 /-- **The exact rational leaf** of a quadratic Fourier certificate on the head `|n| ≤ N` with the
-band `|b| ≤ B` of `β = 2ā`: the weight `nuQ`, the symbol and forcing mirrors, the candidate and the
+band `|b| ≤ B` of `β = 2ā`: the weight `wQ`, the symbol and forcing mirrors, the candidate and the
 head matrix as numerator pairs over `D`, the bound constants of record, the tail constants
 `t2Q` (the `T2` bound) and `tailInvSqQ` (the square of the tail factor), and the chunks of the
 `Y₀` residual and of the `U_row` sum (each with its generated upper bound) and of the head rows
@@ -112,8 +116,8 @@ structure QuadFourierLeafQ where
   N : ℕ
   /-- The band of `β = 2ā` is `|b| ≤ B`. -/
   B : ℕ
-  /-- The weight parameter. -/
-  nuQ : ℚ
+  /-- The rational weight `n ↦ wQ n` (the mirror of the weight of the carrier). -/
+  wQ : ℤ → ℚ
   /-- The symbol mirror. -/
   muQ : ℤ → ℚ × ℚ
   /-- The forcing mirror. -/
@@ -190,31 +194,31 @@ def GQ (n : ℤ) : ℚ × ℚ :=
   if -(L.N : ℤ) ≤ n ∧ n ≤ L.N then csum (idx L.N) (fun j => cmul (L.MQ n j) (L.residQ j))
   else cmul (cinv (L.muQ n)) (L.residQ n)
 
-/-- The `Y₀` summand `‖coeff (G ā) n‖² ν^{2|n|}` (EXACT). -/
-def y0Term (n : ℤ) : ℚ := cnormSq (L.GQ n) * L.nuQ ^ (2 * n.natAbs)
+/-- The `Y₀` summand `‖coeff (G ā) n‖² w_n²` (EXACT). -/
+def y0Term (n : ℤ) : ℚ := cnormSq (L.GQ n) * L.wQ n ^ 2
 
-/-- The normalized `Z₀` row sum `∑_j (|Re| + |Im|)(E_ij) ν^{|i|−|j|}` (UPPER for the moduli). -/
+/-- The normalized `Z₀` row sum `∑_j (|Re| + |Im|)(E_ij) w_i / w_j` (UPPER for the moduli). -/
 def z0RowQ (i : ℤ) : ℚ :=
-  qsum (idx L.N) fun j => reim (L.EQ i j) * L.nuQ ^ i.natAbs / L.nuQ ^ j.natAbs
+  qsum (idx L.N) fun j => reim (L.EQ i j) * L.wQ i / L.wQ j
 
 /-- The normalized `Z₀` column sum. -/
 def z0ColQ (j : ℤ) : ℚ :=
-  qsum (idx L.N) fun i => reim (L.EQ i j) * L.nuQ ^ i.natAbs / L.nuQ ^ j.natAbs
+  qsum (idx L.N) fun i => reim (L.EQ i j) * L.wQ i / L.wQ j
 
 /-- The normalized composed-kernel row sum over the band columns. -/
 def kmRowQ (i : ℤ) : ℚ :=
-  qsum (leakColsQ L.N L.B) fun k => reim (L.KMQ i k) * L.nuQ ^ i.natAbs / L.nuQ ^ k.natAbs
+  qsum (leakColsQ L.N L.B) fun k => reim (L.KMQ i k) * L.wQ i / L.wQ k
 
 /-- The normalized composed-kernel column sum over the head rows. -/
 def kmColQ (k : ℤ) : ℚ :=
-  qsum (idx L.N) fun i => reim (L.KMQ i k) * L.nuQ ^ i.natAbs / L.nuQ ^ k.natAbs
+  qsum (idx L.N) fun i => reim (L.KMQ i k) * L.wQ i / L.wQ k
 
-/-- The symbol-norm majorant `∑_k 2 (|Re| + |Im|)(ā_k) ν^{|k|}` of `‖β‖` (UPPER). -/
-def betaQ : ℚ := qsum (idx L.N) fun k => 2 * reim (L.abarQ k) * L.nuQ ^ k.natAbs
+/-- The symbol-norm majorant `∑_k 2 (|Re| + |Im|)(ā_k) w_k` of `‖β‖` (UPPER). -/
+def betaQ : ℚ := qsum (idx L.N) fun k => 2 * reim (L.abarQ k) * L.wQ k
 
-/-- The `U_row` row sum `∑_j (|Re| + |Im|)(M_ij) ν^{|i|−|j|}` (UPPER for the moduli). -/
+/-- The `U_row` row sum `∑_j (|Re| + |Im|)(M_ij) w_i / w_j` (UPPER for the moduli). -/
 def urowRowQ (i : ℤ) : ℚ :=
-  qsum (idx L.N) fun j => reim (L.MQ i j) * L.nuQ ^ i.natAbs / L.nuQ ^ j.natAbs
+  qsum (idx L.N) fun j => reim (L.MQ i j) * L.wQ i / L.wQ j
 
 /-- **The leaf obligations** (ONE conjunction, decided by `decide +kernel`): the band fits the
 head, the candidate is supported in the band and real, the chunks cover the index lists, the four
@@ -235,8 +239,8 @@ abbrev Checks : Prop :=
   0 ≤ L.RzC ∧ 0 ≤ L.CzC ∧ 0 ≤ L.RmC ∧ 0 ≤ L.CmC
 
 /-- **The per-chunk obligations**: each `Y₀` part and each `U_row²` part is at most its bound, and
-the normalized rows and columns of every chunk are at most `RzC`, `CzC`, `RmC`, `CmC`. A consumer
-proves each chunk by its own `native_decide` and assembles this conjunction. -/
+the normalized rows and columns of every chunk are at most `RzC`, `CzC`, `RmC`, `CmC`. The geometric examples assemble per-chunk proofs. Each polynomial or combined leaf
+discharges the conjunction with one `native_decide`. -/
 abbrev ChunkChecks : Prop :=
   (∀ p ∈ L.y0Parts, qsum p.1 L.y0Term ≤ p.2) ∧
   (∀ c ∈ L.rowChunks, ∀ i ∈ c, L.z0RowQ i ≤ L.RzC) ∧
@@ -253,6 +257,9 @@ noncomputable section
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
   RadiiPolynomial.Fourier.Quadratic RadiiPolynomial.Fourier.IkData
+
+/-- The carrier `ℓ²_m(ℤ; ℂ)` of a weight `m`. -/
+local notation "X[" m "]" => WeightedLp ℤ (WeightedScalar ℂ m) 2
 
 /-! ### C. Bridges from the mirror to the complex objects -/
 
@@ -303,13 +310,12 @@ theorem sq_norm_toC (z : ℚ × ℚ) : ‖toC z‖ ^ 2 = (cnormSq z : ℝ) := by
   push_cast
   ring
 
-/-- The normalized entry against its rational majorant, at a weight `ν = q`. -/
-theorem weighted_le_reim {ν : PosReal} {q : ℚ} (hν : (ν : ℝ) = q) (z : ℚ × ℚ) (i j : ℤ) :
-    ‖toC z‖ * (ν : ℝ) ^ i.natAbs / (ν : ℝ) ^ j.natAbs ≤
-      ((reim z * q ^ i.natAbs / q ^ j.natAbs : ℚ) : ℝ) := by
-  rw [Rat.cast_div, Rat.cast_mul, Rat.cast_pow, Rat.cast_pow, ← hν]
+/-- The normalized entry against its rational majorant, at a positive weight `m = w`. -/
+theorem weighted_le_reim {m : ℤ → ℝ} [PosWeight m] {w : ℤ → ℚ} (hw : ∀ n, m n = w n)
+    (z : ℚ × ℚ) (i j : ℤ) : ‖toC z‖ * m i / m j ≤ ((reim z * w i / w j : ℚ) : ℝ) := by
+  rw [Rat.cast_div, Rat.cast_mul, ← hw, ← hw]
   gcongr
-  all_goals first | exact norm_le_reim z | exact pow_nonneg ν.coe_pos.le _
+  all_goals first | exact norm_le_reim z | exact (PosWeight.weight_pos _).le
 
 /-! #### Folds over lists versus `Finset` sums -/
 
@@ -477,32 +483,33 @@ variable (L : QuadFourierLeafQ)
 
 section Objects
 
-variable (ν : PosReal)
+variable (m : ℤ → ℝ) [PosWeight m]
 
 /-- **The candidate** `ā = J_F (ā_n)` on the head `|n| ≤ N`. -/
-def abar : X₂ ℂ ν := headOfRaw (headF L.N) fun n => toC (L.abarQ n)
+def abar : X[m] := headOfRaw (headF L.N) fun n => toC (L.abarQ n)
 
-theorem abar_supp : ∀ k ∉ headF L.N, coeff (L.abar ν) k = 0 := fun k hk => by
+theorem abar_supp : ∀ k ∉ headF L.N, coeff (L.abar m) k = 0 := fun k hk => by
   rw [abar, coeff_headOfRaw, ite_eq_right hk]
 
 /-- **The head matrix** as a bounded operator (a finite matrix on `headF N`). -/
-def Mop : X₂ ℂ ν →L[ℂ] X₂ ℂ ν :=
-  finMatrixCLM (E := geomFiberZ ℂ ν) (p := 2) (headF L.N) fun i j => toC (L.MQ i j)
+def Mop : X[m] →L[ℂ] X[m] :=
+  finMatrixCLM (E := WeightedScalar ℂ m) (p := 2) (headF L.N) fun i j => toC (L.MQ i j)
 
 /-- `P M = M` by construction (no computation). -/
-theorem hPM : headProj (𝕜 := ℂ) (E := geomFiberZ ℂ ν) (p := 2) (headF L.N) ∘L L.Mop ν = L.Mop ν :=
+theorem hPM :
+    headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) (headF L.N) ∘L L.Mop m = L.Mop m :=
   headProj_comp_finMatrixCLM _ _
 
 end Objects
 
 section Data
 
-variable {ν : PosReal}
+variable {m : ℤ → ℝ} [PosWeight m]
 
 theorem abarQ_eq_zero {n : ℤ} (hn : n ∉ headF L.N) : L.abarQ n = (0, 0) := by
   rw [abarQ, ite_eq_right fun h => hn (Finset.mem_Icc.2 h)]
 
-theorem coeff_abar (n : ℤ) : coeff (L.abar ν) n = toC (L.abarQ n) := by
+theorem coeff_abar (n : ℤ) : coeff (L.abar m) n = toC (L.abarQ n) := by
   rw [abar, coeff_headOfRaw]
   split_ifs with h
   · rfl
@@ -512,26 +519,26 @@ theorem MQ_eq_zero {i j : ℤ} (h : ¬(i ∈ headF L.N ∧ j ∈ headF L.N)) : L
   rw [MQ, ite_eq_right fun h' => h ⟨Finset.mem_Icc.2 h'.1, Finset.mem_Icc.2 h'.2⟩]
 
 /-- **The matrix of `M`** is the mirror (every `i`, `j`; `0` off the head block on both sides). -/
-theorem matrixOf_Mop (i j : ℤ) : matrixOf (L.Mop ν) i j = toC (L.MQ i j) := by
+theorem matrixOf_Mop (i j : ℤ) : matrixOf (L.Mop m) i j = toC (L.MQ i j) := by
   rw [Mop, matrixOf_finMatrixCLM]
   split_ifs with h
   · rfl
   · rw [L.MQ_eq_zero h, toC_zero]
 
-theorem convCoeff_abar (n : ℤ) : convCoeff (L.abar ν) (L.abar ν) n = toC (L.convQ n) := by
-  rw [convCoeff_eq_sum (headF L.N) (L.abar_supp ν) (L.abar ν) n, convQ, toC_csum,
+theorem convCoeff_abar (n : ℤ) : convCoeff (L.abar m) (L.abar m) n = toC (L.convQ n) := by
+  rw [convCoeff_eq_sum (headF L.N) (L.abar_supp m) (L.abar m) n, convQ, toC_csum,
     sum_headF_eq_list]
   simp only [L.coeff_abar, toC_cmul]
 
 /-- The raw Fourier map at the candidate is the mirror residual. -/
-theorem rawF_abar {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X₂ ℂ ν}
+theorem rawF_abar {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X[m]}
     (hg : ∀ n, coeff g n = toC (L.forcQ n)) (j : ℤ) :
-    rawF μ g (L.abar ν) j = toC (L.residQ j) := by
+    rawF μ g (L.abar m) j = toC (L.residQ j) := by
   rw [rawF, hμ, L.coeff_abar, L.convCoeff_abar, hg, residQ, toC_csub, toC_csub, toC_cmul]
 
 /-- **The band of `β = 2ā`**: `rawSymbol β l = 0` for `|l| > B` (the support clause). -/
 theorem band_beta (hL : L.Checks) :
-    ∀ l ∉ headF L.B, rawSymbol (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)) l = 0 :=
+    ∀ l ∉ headF L.B, rawSymbol (betaOf (headF L.N) (L.abar m) (L.abar_supp m)) l = 0 :=
   fun l hl => by
     simp only [rawSymbol_betaOf, L.coeff_abar]
     by_cases h : l ∈ idx L.N
@@ -541,7 +548,7 @@ theorem band_beta (hL : L.Checks) :
 
 /-- **The composed leakage kernel** is the mirror `K_M` (every `i`, `k`; `B ≤ N`). -/
 theorem composedLeakKernel_eq (hB : L.B ≤ L.N) (i k : ℤ) :
-    composedLeakKernel (L.Mop ν) (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)) (headF L.N)
+    composedLeakKernel (L.Mop m) (betaOf (headF L.N) (L.abar m) (L.abar_supp m)) (headF L.N)
       (headF L.B) i k = toC (L.KMQ i k) := by
   rw [composedLeakKernel, KMQ, toC_csum, leakRows_eq hB, List.sum_toFinset _ (nodup_leakRowsQ hB)]
   refine congrArg List.sum (List.map_congr_left fun n _ => ?_)
@@ -550,21 +557,22 @@ theorem composedLeakKernel_eq (hB : L.B ≤ L.N) (i k : ℤ) :
   push_cast
   ring
 
-/-- **The symbol norm** `‖β‖ = ∑ 2 ‖ā_k‖ ν^{|k|} ≤ betaQ` (UPPER through `|Re| + |Im|`). -/
-theorem norm_beta_le (hν : (ν : ℝ) = L.nuQ) :
-    ‖betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)‖ ≤ (L.betaQ : ℝ) := by
+/-- **The symbol norm** `‖β‖ = ∑ 2 ‖ā_k‖ m_k ≤ betaQ` (UPPER through `|Re| + |Im|`). -/
+theorem norm_beta_le (hw : ∀ n, m n = (L.wQ n : ℝ)) :
+    ‖betaOf (headF L.N) (L.abar m) (L.abar_supp m)‖ ≤ (L.betaQ : ℝ) := by
   rw [norm_symbol_eq, tsum_eq_sum (s := headF L.N) fun l hl => by
-      simp only [rawSymbol_betaOf, L.abar_supp ν l hl, mul_zero, norm_zero, zero_mul],
+      simp only [rawSymbol_betaOf, L.abar_supp m l hl, mul_zero, norm_zero, zero_mul],
     betaQ, cast_qsum, ← sum_headF_eq_list]
   refine Finset.sum_le_sum fun k _ => ?_
   rw [rawSymbol_betaOf]
-  simp only [L.coeff_abar, norm_mul, Complex.norm_two, Rat.cast_mul, Rat.cast_pow, Rat.cast_ofNat,
-    ← hν]
+  simp only [L.coeff_abar, norm_mul, Complex.norm_two, Rat.cast_mul, Rat.cast_ofNat, ← hw]
   gcongr
-  all_goals first | exact norm_le_reim _ | exact pow_nonneg ν.coe_pos.le _
+  all_goals first | exact norm_le_reim _ | exact (PosWeight.weight_pos _).le
 
-/-- **Reality of the candidate** `R ā = ā` (the reality clause). -/
-theorem conjRefl_abar (hL : L.Checks) : conjRefl (L.abar ν) = L.abar ν :=
+/-- **Reality of the candidate** `R ā = ā` on the geometric carrier `X₂ ℂ ν` (the reality clause;
+the conjugate reflection `R` is stated at the symmetric weight `ν^|k|`). -/
+theorem conjRefl_abar {ν : PosReal} (hL : L.Checks) :
+    conjRefl (L.abar fun k => (ν : ℝ) ^ k.natAbs) = L.abar fun k => (ν : ℝ) ^ k.natAbs :=
   ext_coeff <| funext fun n => by
     rw [coeff_conjRefl, L.coeff_abar, L.coeff_abar]
     by_cases h : n ∈ idx L.N
@@ -577,16 +585,16 @@ theorem conjRefl_abar (hL : L.Checks) : conjRefl (L.abar ν) = L.abar ν :=
       rw [L.abarQ_eq_zero hn, L.abarQ_eq_zero fun h' => h (mem_idx.2 (Finset.mem_Icc.1 h')),
         toC_zero, map_zero]
 
-variable [Fact (1 ≤ (ν : ℝ))]
+variable (hm : Moderate m m 1)
 
 /-- **The coefficients of `G ā`** are the mirror `GQ` (the coefficient identity `coeff_G`, with
 the forcing support and the nonvanishing tail symbol). -/
-theorem coeff_G_abar_eq {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X₂ ℂ ν}
+theorem coeff_G_abar_eq {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X[m]}
     (hg : ∀ n, coeff g n = toC (L.forcQ n)) (hgs : ∀ k ∉ headF L.N, coeff g k = 0)
     (hμ0 : ∀ k ∉ headF L.N, μ k ≠ 0)
     (hs : Summable fun k => ‖tailSymbol ((headF L.N : Finset ℤ) : Set ℤ) μ k‖ ^ 2) (n : ℤ) :
-    coeff (G (headF L.N) μ hs (L.Mop ν) g (L.abar ν)) n = toC (L.GQ n) := by
-  have h := congrFun (coeff_G (headF L.N) μ hs (L.Mop ν) g hgs hμ0 (L.abar ν)) n
+    coeff (G hm (headF L.N) μ hs (L.Mop m) g (L.abar m)) n = toC (L.GQ n) := by
+  have h := congrFun (coeff_G hm (headF L.N) μ hs (L.Mop m) g hgs hμ0 (L.abar m)) n
   rw [h, rawA, Mop, coeff_finMatrixCLM, GQ]
   by_cases hn : n ∈ headF L.N
   · rw [ite_eq_left hn, ite_eq_left (Finset.mem_Icc.1 hn), tailSymbol_of_mem (Finset.mem_coe.2 hn),
@@ -600,8 +608,8 @@ theorem coeff_G_abar_eq {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {
 /-- The Jacobian block `K_H` has the mirror matrix `DF` on the head block. -/
 theorem matrixOf_Kh {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {n j : ℤ} (hn : n ∈ headF L.N)
     (hj : j ∈ headF L.N) :
-    matrixOf (headBlock (headF L.N) μ (symbolAction₀ (p := 2) RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-      (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)))) n j = toC (L.DFQ n j) := by
+    matrixOf (headBlock (headF L.N) μ (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
+      (betaOf (headF L.N) (L.abar m) (L.abar_supp m)))) n j = toC (L.DFQ n j) := by
   rw [headBlock, matrixOf_sub, headDiag, matrixOf_diagCLM, matrixOf_headProj_symbolAction_headProj,
     ite_eq_left (show n ∈ headF L.N ∧ j ∈ headF L.N from ⟨hn, hj⟩), DFQ, toC_csub, toC_cscale]
   simp only [rawSymbol_betaOf, L.coeff_abar, Set.indicator_apply, Finset.mem_coe]
@@ -616,24 +624,25 @@ theorem matrixOf_Kh {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {n j 
 /-- **The `Z₀` matrix** `P − M K_H` on the head block is the mirror `E = I − M DF`. -/
 theorem matrixOf_Z0op_eq {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) (i j : ℤ)
     (hi : i ∈ headF L.N) (hj : j ∈ headF L.N) :
-    matrixOf (headProj (headF L.N) - L.Mop ν ∘L headBlock (headF L.N) μ
-      (symbolAction₀ (p := 2) RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-        (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)))) i j = toC (L.EQ i j) := by
+    matrixOf (headProj (headF L.N) - L.Mop m ∘L headBlock (headF L.N) μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
+        (betaOf (headF L.N) (L.abar m) (L.abar_supp m)))) i j = toC (L.EQ i j) := by
   have h₂ : ∀ x, ∀ n ∉ headF L.N,
-      coeff (headBlock (headF L.N) μ (symbolAction₀ (p := 2) RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-        (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν))) x) n = 0 :=
+      coeff (headBlock (headF L.N) μ (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
+        (betaOf (headF L.N) (L.abar m) (L.abar_supp m))) x) n = 0 :=
     fun x n hn => by
-      rw [← headProj_comp_headBlock (headF L.N) μ (symbolAction₀ (p := 2) RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-          (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν))),
+      rw [← headProj_comp_headBlock (headF L.N) μ (symbolAction₀ (p := 2)
+          (Moderate.weightedScalar_iff.mpr hm) (betaOf (headF L.N) (L.abar m) (L.abar_supp m))),
         ContinuousLinearMap.comp_apply, coeff_headProj, ite_eq_right hn]
-  rw [matrixOf_sub, matrixOf_headProj, matrixOf_comp_of_support (L.Mop ν) _ h₂, EQ, toC_csub,
+  rw [matrixOf_sub, matrixOf_headProj, matrixOf_comp_of_support (L.Mop m) _ h₂, EQ, toC_csub,
     toC_csum, ← sum_headF_eq_list]
   congr 1
   · by_cases h : i = j
     · rw [ite_eq_left ⟨h, hi⟩, ite_eq_left h]
       exact Complex.ext (by simp) (by simp)
     · rw [ite_eq_right fun h' => h h'.1, ite_eq_right h, toC_zero]
-  · exact Finset.sum_congr rfl fun n hn => by rw [L.matrixOf_Mop, L.matrixOf_Kh hμ hn hj, toC_cmul]
+  · exact Finset.sum_congr rfl fun n hn => by
+      rw [L.matrixOf_Mop, L.matrixOf_Kh hm hμ hn hj, toC_cmul]
 
 end Data
 
@@ -641,35 +650,35 @@ end Data
 
 section Bounds
 
-variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))]
+variable {m : ℤ → ℝ} [PosWeight m] (hm : Moderate m m 1)
 
-private theorem Y0_le (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.nuQ) {μ : ℤ → ℂ}
-    (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X₂ ℂ ν} (hg : ∀ n, coeff g n = toC (L.forcQ n))
+private theorem Y0_le (hL : L.Checks) (hC : L.ChunkChecks) (hw : ∀ n, m n = (L.wQ n : ℝ))
+    {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X[m]} (hg : ∀ n, coeff g n = toC (L.forcQ n))
     (hgs : ∀ k ∉ headF L.N, coeff g k = 0) (hμ0 : ∀ k ∉ headF L.N, μ k ≠ 0)
     (hs : Summable fun k => ‖tailSymbol ((headF L.N : Finset ℤ) : Set ℤ) μ k‖ ^ 2) :
-    ‖G (headF L.N) μ hs (L.Mop ν) g (L.abar ν)‖ ≤ (L.Y0c : ℝ) := by
-  have hval : ‖G (headF L.N) μ hs (L.Mop ν) g (L.abar ν)‖ ^ 2 =
+    ‖G hm (headF L.N) μ hs (L.Mop m) g (L.abar m)‖ ≤ (L.Y0c : ℝ) := by
+  have hval : ‖G hm (headF L.N) μ hs (L.Mop m) g (L.abar m)‖ ^ 2 =
       ((qsum (idx2 L.N) L.y0Term : ℚ) : ℝ) := by
-    rw [norm_sq_G_abar (headF L.N) μ hs (L.Mop ν) g (L.hPM ν) (L.abar_supp ν),
+    rw [norm_sq_G_abar hm (headF L.N) μ hs (L.Mop m) g (L.hPM m) (L.abar_supp m),
       sum_eq_list (nodup_idx2 L.N) (mem_support_iff L.N), cast_qsum]
     congr 1
     refine List.map_congr_left fun n _ => ?_
-    rw [L.coeff_G_abar_eq hμ hg hgs hμ0 hs, sq_norm_toC, y0Term, Rat.cast_mul, Rat.cast_pow, hν]
+    rw [L.coeff_G_abar_eq hm hμ hg hgs hμ0 hs, sq_norm_toC, y0Term, Rat.cast_mul, Rat.cast_pow, hw]
   have hle : ((qsum (idx2 L.N) L.y0Term : ℚ) : ℝ) ≤ (L.Y0c : ℝ) ^ 2 := by
     exact_mod_cast (qsum_le_of_parts hL.2.2.2.1 hC.1).trans hL.2.2.2.2.2.2.2.1
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by exact_mod_cast hL.2.2.2.2.2.2.2.2.2.2.2.1)
     two_ne_zero).1 (hval.trans_le hle)
 
-private theorem Z0_le (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.nuQ) {μ : ℤ → ℂ}
-    (hμ : ∀ n, μ n = toC (L.muQ n)) :
-    ‖headProj (headF L.N) - L.Mop ν ∘L headBlock (headF L.N) μ
-      (symbolAction₀ (p := 2) RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-        (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)))‖ ≤ (L.Z0c : ℝ) := by
+private theorem Z0_le (hL : L.Checks) (hC : L.ChunkChecks) (hw : ∀ n, m n = (L.wQ n : ℝ))
+    {μ : ℤ → ℂ} (hμ : ∀ n, μ n = toC (L.muQ n)) :
+    ‖headProj (headF L.N) - L.Mop m ∘L headBlock (headF L.N) μ
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
+        (betaOf (headF L.N) (L.abar m) (L.abar_supp m)))‖ ≤ (L.Z0c : ℝ) := by
   obtain ⟨-, -, -, -, -, hcR, -, -, hZ0, -, -, -, hZ0c, -, -, hRz, hCz, -, -⟩ := hL
   have hrow := hcR ▸ List.forall_mem_flatten.2 hC.2.1
   have hcol := hcR ▸ List.forall_mem_flatten.2 hC.2.2.1
   refine (norm_le_sqrt_of_block _ (by simpa only [id_sub_blockMap] using
-      headProj_comp_id_sub_blockMap_comp_headProj (headF L.N) μ _ (L.Mop ν) (L.hPM ν))
+      headProj_comp_id_sub_blockMap_comp_headProj (headF L.N) μ _ (L.Mop m) (L.hPM m))
     (R := (L.RzC : ℝ)) (C := (L.CzC : ℝ)) (by exact_mod_cast hRz) (by exact_mod_cast hCz) ?_
     ?_).trans ?_
   · intro i hi
@@ -677,48 +686,51 @@ private theorem Z0_le (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L
       exact_mod_cast hrow i (mem_idx.2 (Finset.mem_Icc.1 hi)))
     rw [z0RowQ, cast_qsum, ← sum_headF_eq_list]
     refine Finset.sum_le_sum fun j hj => ?_
-    rw [schurEntry, L.matrixOf_Z0op_eq hμ i j hi hj, geomFiberZ_weight, geomFiberZ_weight]
-    exact weighted_le_reim hν _ i j
+    rw [schurEntry, L.matrixOf_Z0op_eq hm hμ i j hi hj, WeightedScalar.fiberTrivialization_weight,
+      WeightedScalar.fiberTrivialization_weight]
+    exact weighted_le_reim hw _ i j
   · intro j hj
     refine le_trans ?_ (show (L.z0ColQ j : ℝ) ≤ L.CzC by
       exact_mod_cast hcol j (mem_idx.2 (Finset.mem_Icc.1 hj)))
     rw [z0ColQ, cast_qsum, ← sum_headF_eq_list]
     refine Finset.sum_le_sum fun i hi => ?_
-    rw [schurEntry, L.matrixOf_Z0op_eq hμ i j hi hj, geomFiberZ_weight, geomFiberZ_weight]
-    exact weighted_le_reim hν _ i j
+    rw [schurEntry, L.matrixOf_Z0op_eq hm hμ i j hi hj, WeightedScalar.fiberTrivialization_weight,
+      WeightedScalar.fiberTrivialization_weight]
+    exact weighted_le_reim hw _ i j
   · exact (Real.sqrt_le_sqrt (show (L.RzC : ℝ) * L.CzC ≤ (L.Z0c : ℝ) ^ 2 by
       exact_mod_cast hZ0)).trans_eq (Real.sqrt_sq (by exact_mod_cast hZ0c))
 
-private theorem H_le (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.nuQ) :
-    ‖L.Mop ν ∘L headProj (headF L.N) ∘L
-      symbolAction₀ (p := 2) RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-        (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)) ∘L tailProj (headF L.N)‖ ≤
+private theorem H_le (hL : L.Checks) (hC : L.ChunkChecks) (hw : ∀ n, m n = (L.wQ n : ℝ)) :
+    ‖L.Mop m ∘L headProj (headF L.N) ∘L
+      symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
+        (betaOf (headF L.N) (L.abar m) (L.abar_supp m)) ∘L tailProj (headF L.N)‖ ≤
       √((L.RmC : ℝ) * L.CmC) := by
   obtain ⟨hB, -, -, -, -, hcR, hcC, -, -, -, -, -, -, -, -, -, -, hRm, hCm⟩ := id hL
   have hrow := hcR ▸ List.forall_mem_flatten.2 hC.2.2.2.1
   have hcol := hcC ▸ List.forall_mem_flatten.2 hC.2.2.2.2.1
-  refine norm_head_term_le_composed RadiiPolynomial.WeightedLp.Fourier.moderate_geomFiberZ
-    (betaOf (headF L.N) (L.abar ν) (L.abar_supp ν)) (headF L.N) (headF L.B) (L.Mop ν)
-    (L.band_beta hL) (L.hPM ν) (by exact_mod_cast hRm) (by exact_mod_cast hCm) ?_ ?_
+  refine norm_head_term_le_composed (Moderate.weightedScalar_iff.mpr hm)
+    (betaOf (headF L.N) (L.abar m) (L.abar_supp m)) (headF L.N) (headF L.B) (L.Mop m)
+    (L.band_beta hL) (L.hPM m) (by exact_mod_cast hRm) (by exact_mod_cast hCm) ?_ ?_
   · intro i hi
     refine le_trans ?_ (show (L.kmRowQ i : ℝ) ≤ L.RmC by
       exact_mod_cast hrow i (mem_idx.2 (Finset.mem_Icc.1 hi)))
     rw [kmRowQ, cast_qsum, ← List.sum_toFinset _ (nodup_leakColsQ _ _), ← leakCols_eq]
     refine Finset.sum_le_sum fun k _ => ?_
-    rw [L.composedLeakKernel_eq hB, geomFiberZ_weight, geomFiberZ_weight]
-    exact weighted_le_reim hν _ i k
+    rw [L.composedLeakKernel_eq hB, WeightedScalar.fiberTrivialization_weight,
+      WeightedScalar.fiberTrivialization_weight]
+    exact weighted_le_reim hw _ i k
   · intro k hk
     refine le_trans ?_ (show (L.kmColQ k : ℝ) ≤ L.CmC by
       exact_mod_cast hcol k ((mem_leakCols_iff _ _ k).1 hk))
     rw [kmColQ, cast_qsum, ← sum_headF_eq_list]
     refine Finset.sum_le_sum fun i _ => ?_
-    rw [L.composedLeakKernel_eq hB, geomFiberZ_weight, geomFiberZ_weight]
-    exact weighted_le_reim hν _ i k
+    rw [L.composedLeakKernel_eq hB, WeightedScalar.fiberTrivialization_weight,
+      WeightedScalar.fiberTrivialization_weight]
+    exact weighted_le_reim hw _ i k
 
-omit [Fact (1 ≤ (ν : ℝ))] in
-private theorem U_le (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.nuQ) :
-    ‖L.Mop ν ∘L headReal (headF L.N)‖ ≤ √((((L.uParts.map Prod.snd).sum : ℚ) : ℝ)) := by
-  refine (norm_comp_headReal_le_urow (headF L.N) (L.Mop ν) (L.hPM ν)).trans (Real.sqrt_le_sqrt ?_)
+private theorem U_le (hL : L.Checks) (hC : L.ChunkChecks) (hw : ∀ n, m n = (L.wQ n : ℝ)) :
+    ‖L.Mop m ∘L headReal (headF L.N)‖ ≤ √((((L.uParts.map Prod.snd).sum : ℚ) : ℝ)) := by
+  refine (norm_comp_headReal_le_urow (headF L.N) (L.Mop m) (L.hPM m)).trans (Real.sqrt_le_sqrt ?_)
   have hsum : ((qsum (idx L.N) fun i => L.urowRowQ i ^ 2 : ℚ) : ℝ) =
       ∑ i ∈ headF L.N, ((L.urowRowQ i : ℚ) : ℝ) ^ 2 := by
     rw [cast_qsum, sum_headF_eq_list]
@@ -728,13 +740,13 @@ private theorem U_le (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.
     exact_mod_cast qsum_le_of_parts hL.2.2.2.2.1 hC.2.2.2.2.2)
   rw [hsum]
   refine Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (Finset.sum_nonneg fun j _ =>
-    div_nonneg (mul_nonneg (norm_nonneg _) (pow_nonneg ν.2.le _)) (pow_nonneg ν.2.le _)) ?_ 2
+    div_nonneg (mul_nonneg (norm_nonneg _) (PosWeight.weight_pos _).le)
+      (PosWeight.weight_pos _).le) ?_ 2
   rw [urowRowQ, cast_qsum, ← sum_headF_eq_list]
   refine Finset.sum_le_sum fun j _ => ?_
   rw [L.matrixOf_Mop]
-  exact weighted_le_reim hν _ i j
+  exact weighted_le_reim hw _ i j
 
-omit [Fact (1 ≤ (ν : ℝ))] in
 private theorem uParts_sum_nonneg (hL : L.Checks) (hC : L.ChunkChecks) :
     (0 : ℝ) ≤ (((L.uParts.map Prod.snd).sum : ℚ) : ℝ) := by
   have h := qsum_le_of_parts hL.2.2.2.2.1 hC.2.2.2.2.2
@@ -745,52 +757,54 @@ private theorem uParts_sum_nonneg (hL : L.Checks) (hC : L.ChunkChecks) :
       exact sq_nonneg _
   exact_mod_cast h0.trans h
 
-/-- **The certificate of the leaf**: the candidate `L.abar ν`, the head matrix `L.Mop ν`, the
+/-- **The certificate of the leaf**: the candidate `L.abar m`, the head matrix `L.Mop m`, the
 numbers `Z₀ = Z0c`, `H = √(RmC CmC)`, `U = √(∑ U_row² bounds)` and their operator bounds, under
-the leaf obligations and the bridges `ν = nuQ`, `μ = toC ∘ muQ`. -/
-def cert (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.nuQ) {μ : ℤ → ℂ}
-    (hμ : ∀ n, μ n = toC (L.muQ n)) : Cert (headF L.N) μ ν where
-  abar := L.abar ν
-  M := L.Mop ν
+the leaf obligations and the bridges `m = wQ`, `μ = toC ∘ muQ`. -/
+def cert (hL : L.Checks) (hC : L.ChunkChecks) (hw : ∀ n, m n = (L.wQ n : ℝ)) {μ : ℤ → ℂ}
+    (hμ : ∀ n, μ n = toC (L.muQ n)) : Cert (headF L.N) μ hm where
+  abar := L.abar m
+  M := L.Mop m
   Z₀ := L.Z0c
   H := √((L.RmC : ℝ) * L.CmC)
   U := √((((L.uParts.map Prod.snd).sum : ℚ) : ℝ))
-  abar_supp := L.abar_supp ν
-  hPM := L.hPM ν
-  hZ₀ := L.Z0_le hL hC hν hμ
-  hH := L.H_le hL hC hν
-  hU := L.U_le hL hC hν
+  abar_supp := L.abar_supp m
+  hPM := L.hPM m
+  hZ₀ := L.Z0_le hm hL hC hw hμ
+  hH := L.H_le hm hL hC hw
+  hU := L.U_le hL hC hw
 
-/-- **THE SOUNDNESS THEOREM of the adapter**: under the leaf obligations, the bridges `ν = nuQ`,
+/-- **THE SOUNDNESS THEOREM of the adapter**: under the leaf obligations, the bridges `m = wQ`,
 `μ = toC ∘ muQ`, `coeff g = toC ∘ forcQ`, the forcing support, the nonvanishing tail symbol and
 its square summability, the certificate `L.cert` satisfies the `Y₀` bound `‖G ā‖ ≤ Y0c`, the
 squared `Z₁` inequality `H² + (‖β‖ / x)² ≤ Z1c²` for every tail factor `x` with
 `(x²)⁻¹ ≤ tailInvSqQ`, the squared `Z₂` inequality `4 (U² + t2Q) ≤ Z2c²`, and `0 ≤ Z1c`,
 `0 ≤ Z2c`: the bound hypotheses of the family's existence theorems at `T2 = t2Q`. -/
-theorem cert_spec (hL : L.Checks) (hC : L.ChunkChecks) (hν : (ν : ℝ) = L.nuQ) {μ : ℤ → ℂ}
-    (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X₂ ℂ ν} (hg : ∀ n, coeff g n = toC (L.forcQ n))
+theorem cert_spec (hL : L.Checks) (hC : L.ChunkChecks) (hw : ∀ n, m n = (L.wQ n : ℝ)) {μ : ℤ → ℂ}
+    (hμ : ∀ n, μ n = toC (L.muQ n)) {g : X[m]} (hg : ∀ n, coeff g n = toC (L.forcQ n))
     (hgs : ∀ k ∉ headF L.N, coeff g k = 0) (hμ0 : ∀ k ∉ headF L.N, μ k ≠ 0)
     (hs : Summable fun k => ‖tailSymbol ((headF L.N : Finset ℤ) : Set ℤ) μ k‖ ^ 2) :
-    ‖G (headF L.N) μ hs (L.cert hL hC hν hμ).M g (L.cert hL hC hν hμ).abar‖ ≤ (L.Y0c : ℝ) ∧
+    ‖G hm (headF L.N) μ hs (L.cert hm hL hC hw hμ).M g (L.cert hm hL hC hw hμ).abar‖ ≤
+        (L.Y0c : ℝ) ∧
       (∀ x : ℝ, (x ^ 2)⁻¹ ≤ (L.tailInvSqQ : ℝ) →
-        (L.cert hL hC hν hμ).H ^ 2 + (‖betaOf (headF L.N) (L.cert hL hC hν hμ).abar
-          (L.cert hL hC hν hμ).abar_supp‖ / x) ^ 2 ≤ (L.Z1c : ℝ) ^ 2) ∧
-      4 * ((L.cert hL hC hν hμ).U ^ 2 + (L.t2Q : ℝ)) ≤ (L.Z2c : ℝ) ^ 2 ∧
+        (L.cert hm hL hC hw hμ).H ^ 2 + (‖betaOf (headF L.N) (L.cert hm hL hC hw hμ).abar
+          (L.cert hm hL hC hw hμ).abar_supp‖ / x) ^ 2 ≤ (L.Z1c : ℝ) ^ 2) ∧
+      4 * ((L.cert hm hL hC hw hμ).U ^ 2 + (L.t2Q : ℝ)) ≤ (L.Z2c : ℝ) ^ 2 ∧
       (0 : ℝ) ≤ L.Z1c ∧ (0 : ℝ) ≤ L.Z2c := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hZ1, hZ2, -, -, hZ1c, hZ2c, -, -, hRm, hCm⟩ := id hL
-  refine ⟨L.Y0_le hL hC hν hμ hg hgs hμ0 hs, fun x hx => ?_, ?_, by exact_mod_cast hZ1c,
+  refine ⟨L.Y0_le hm hL hC hw hμ hg hgs hμ0 hs, fun x hx => ?_, ?_, by exact_mod_cast hZ1c,
     by exact_mod_cast hZ2c⟩
-  · have hH : (L.cert hL hC hν hμ).H ^ 2 = (L.RmC : ℝ) * L.CmC :=
+  · have hH : (L.cert hm hL hC hw hμ).H ^ 2 = (L.RmC : ℝ) * L.CmC :=
       Real.sq_sqrt (mul_nonneg (by exact_mod_cast hRm) (by exact_mod_cast hCm))
-    have hβ : ‖betaOf (headF L.N) (L.cert hL hC hν hμ).abar (L.cert hL hC hν hμ).abar_supp‖ ^ 2 ≤
-        (L.betaQ : ℝ) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (L.norm_beta_le hν) 2
+    have hβ : ‖betaOf (headF L.N) (L.cert hm hL hC hw hμ).abar
+        (L.cert hm hL hC hw hμ).abar_supp‖ ^ 2 ≤ (L.betaQ : ℝ) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) (L.norm_beta_le hw) 2
     have hc : ((L.RmC * L.CmC + L.betaQ ^ 2 * L.tailInvSqQ : ℚ) : ℝ) ≤ ((L.Z1c ^ 2 : ℚ) : ℝ) :=
       Rat.cast_le.2 hZ1
     push_cast at hc
-    have hm := mul_le_mul hβ hx (inv_nonneg.2 (sq_nonneg x)) (sq_nonneg _)
+    have hβx := mul_le_mul hβ hx (inv_nonneg.2 (sq_nonneg x)) (sq_nonneg _)
     rw [hH, div_pow, div_eq_mul_inv]
     linarith
-  · rw [show (L.cert hL hC hν hμ).U ^ 2 = (((L.uParts.map Prod.snd).sum : ℚ) : ℝ) from
+  · rw [show (L.cert hm hL hC hw hμ).U ^ 2 = (((L.uParts.map Prod.snd).sum : ℚ) : ℝ) from
       Real.sq_sqrt (L.uParts_sum_nonneg hL hC)]
     exact_mod_cast hZ2
 

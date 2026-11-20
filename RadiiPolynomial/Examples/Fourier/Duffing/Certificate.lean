@@ -51,13 +51,13 @@ theorem control_hN : (4 : ℝ) < (((10 : ℕ) : ℝ) + 1) ^ 2 := by norm_num
 theorem sq_norm_duffing_control : ‖duffing (1 / 10) 4 11‖ ^ 2 = 13689 + 121 / 100 := by
   rw [sq_norm_duffing]; norm_num
 
-/-- The weight bridge `ν = nuQ`. -/
-theorem hν : (ν₆₅ : ℝ) = (leaf.nuQ : ℝ) := by
+/-- The weight bridge `ν^|n| = wQ n` (the leaf's weight is `n ↦ nuQ^|n|`). -/
+theorem hw (n : ℤ) : (ν₆₅ : ℝ) ^ n.natAbs = (leaf.wQ n : ℝ) := by
   rw [coe_ν₆₅]
   norm_num [leaf, nuQ]
 
 /-- **The candidate** `ā = J_F (ā_n)` on the head `|n| ≤ 10`. -/
-def abar : X₂ ℂ ν₆₅ := leaf.abar ν₆₅
+def abar : X₂ ℂ ν₆₅ := leaf.abar _
 
 /-- The candidate's coefficients are the leaf's centre. -/
 theorem coeff_abar (n : ℤ) : coeff abar n = toC (leaf.abarQ n) := leaf.coeff_abar n
@@ -70,7 +70,7 @@ theorem duffing_eq_toC (n : ℤ) : duffing (1 / 10) 4 n = toC (leaf.muQ n) := by
   · simp [duffing, muQ, c₁Q, sq]
 
 /-- The forcing bridge: the forcing at `c₃ = 1` is the mirror `forcQ`. -/
-theorem coeff_forcing_eq (n : ℤ) : coeff (forcing (ν := ν₆₅) 1) n = toC (leaf.forcQ n) := by
+theorem coeff_forcing_eq (n : ℤ) : coeff (forcing 1 : X₂ ℂ ν₆₅) n = toC (leaf.forcQ n) := by
   rw [coeff_forcing]
   simp only [forcQ]
   split_ifs
@@ -85,23 +85,24 @@ section Bounds
 
 /-- **The certificate** of book §10.1 at `c = (1/10, 4, 1)`, `N = 10`, `ν = 6/5` (the adapter's
 certificate of the leaf). -/
-def cert : Cert (headF 10) (duffing (1 / 10) 4) ν₆₅ :=
-  leaf.cert checks chunk_checks hν duffing_eq_toC
+def cert : Cert (headF 10) (duffing (1 / 10) 4) (geomSubmul ν₆₅) :=
+  leaf.cert (geomSubmul ν₆₅) checks chunk_checks hw duffing_eq_toC
 
 /-- **The forcing hypothesis** `supp (c₃ b) ⊆ headF 10` (`forcing_supp`, `1 ≤ 10`). -/
-theorem hg_data : ∀ k ∉ headF 10, coeff (forcing (ν := ν₆₅) 1) k = 0 := forcing_supp (by norm_num)
+theorem hg_data : ∀ k ∉ headF 10, coeff (forcing 1 : X₂ ℂ ν₆₅) k = 0 := forcing_supp (by norm_num)
 
 /-- **The bounds of the certificate** (the adapter's soundness theorem at the leaf): the `Y₀`
 bound, the squared `Z₁` inequality at every tail factor `x` with `(x²)⁻¹ ≤ 100/1369021`, and the
 squared `Z₂` inequality at `T2 = t2Q`. -/
 theorem bounds :
-    ‖G (headF 10) (duffing (1 / 10) 4) (summable_sq_tailSymbol_duffing_headF control_hN) cert.M
-      (forcing 1) cert.abar‖ ≤ ((Y0c : ℚ) : ℝ) ∧
+    ‖G (geomSubmul ν₆₅) (headF 10) (duffing (1 / 10) 4)
+      (summable_sq_tailSymbol_duffing_headF control_hN) cert.M (forcing 1) cert.abar‖ ≤
+        ((Y0c : ℚ) : ℝ) ∧
     (∀ x : ℝ, (x ^ 2)⁻¹ ≤ ((tailInvSqQ : ℚ) : ℝ) →
       cert.H ^ 2 + (‖betaOf (headF 10) cert.abar cert.abar_supp‖ / x) ^ 2 ≤ ((Z1c : ℚ) : ℝ) ^ 2) ∧
     4 * (cert.U ^ 2 + ((t2Q : ℚ) : ℝ)) ≤ ((Z2c : ℚ) : ℝ) ^ 2 ∧
     (0 : ℝ) ≤ ((Z1c : ℚ) : ℝ) ∧ (0 : ℝ) ≤ ((Z2c : ℚ) : ℝ) :=
-  leaf.cert_spec checks chunk_checks hν duffing_eq_toC coeff_forcing_eq hg_data
+  leaf.cert_spec (geomSubmul ν₆₅) checks chunk_checks hw duffing_eq_toC coeff_forcing_eq hg_data
     (duffing_ne_zero control_hN) _
 
 /-- **The tail-sum hypothesis** `∑' ‖d‖² ≤ T2 = 484/287469` (the T2 producer at
@@ -145,15 +146,15 @@ section Endpoints
 theorem duffing_l2_existsUnique :
     ∃! a, a ∈ Metric.closedBall abar (1 / 200000) ∧
       ∀ n : ℤ, rawF (duffing (1 / 10) 4) (forcing 1) a n = 0 :=
-  duffing_existsUnique control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
-    bounds.2.2.2.2 (by norm_num) radii_r0
+  duffing_existsUnique (geomSubmul ν₆₅) control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le
+    bounds.2.2.1 bounds.2.2.2.2 (by norm_num) radii_r0
 
 /-- The same at the uniqueness radius `1/25`. -/
 theorem duffing_l2_existsUnique_r1 :
     ∃! a, a ∈ Metric.closedBall abar (1 / 25) ∧
       ∀ n : ℤ, rawF (duffing (1 / 10) 4) (forcing 1) a n = 0 :=
-  duffing_existsUnique control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
-    bounds.2.2.2.2 (by norm_num) radii_r1
+  duffing_existsUnique (geomSubmul ν₆₅) control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le
+    bounds.2.2.1 bounds.2.2.2.2 (by norm_num) radii_r1
 
 /-- **The enclosure**: the zero in the small ball is the only zero in the ball of radius `1/25`. -/
 theorem duffing_l2_enclosure :

@@ -312,7 +312,8 @@ private theorem qsum_congr (l : List ℤ) {f g : ℤ → ℚ} (hfg : ∀ n ∈ l
   | cons k l ih =>
     exact congrArg₂ (· + ·) (hfg k (by simp)) (ih fun n hn => hfg n (by simp [hn]))
 
-/-- **The finite norm from a rational square bound** (the shipped `Certificate.Y0_le` pattern). -/
+/-- **The finite norm from a rational square bound** (the pattern of the `Y₀` bound of the
+rational-leaf adapter `Certification/Fourier/Quadratic.lean`). -/
 theorem norm_le_of_qsum (x : X) (T : Finset ℤ) (l : List ℤ) (hl : l.Nodup)
     (hT : ∀ k, k ∈ T ↔ k ∈ l) (hx : ∀ n ∉ T, coeff x n = 0) (f : ℤ → ℚ × ℚ)
     (hf : ∀ n ∈ T, coeff x n = toC (f n)) (B : ℚ) (hB0 : 0 ≤ B)
