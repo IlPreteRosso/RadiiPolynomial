@@ -4,7 +4,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.HeadProj
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Fourier.ConvolutionAction
 
-/-! Quadratic smoothing T∘q with q:X₂×X₂→Y and T:Y→X₂. The return services (the tail diagonal `tailInf`, the finite-head realization `headReal`, the inclusion `incl` with its identities `tailInf_comp_incl`, `headReal_comp_incl`, the operator `AY` with its pointwise disjoint-output identity and upper operator-norm bounds, and the `U_row` head bound `norm_comp_headReal_le_urow`) hold at every positive weight `w` (`X_w = WeightedLp ℤ (WeightedScalar 𝕜 w) 2`, `Y_w = … ∞`). The quadratic composite `quadCLM hw T = T ∘ prodCLM hw` and the bridge `2 q(a, ·) = ι ∘ symbolAction₀ (2a)` (`two_smul_prodCLM_eq_incl_symbolAction₀`) hold at every positive weight `w` with `hw : Moderate w w 1` (the geometric carrier passes `geomSubmul ν`); the symbol `betaOf` of the bridge needs positivity only. They supply the quadratic theorem in Core. -/
+/-! Quadratic smoothing T∘q with q:X₂×X₂→Y and T:Y→X₂. The return services (the tail diagonal `tailInf`, the finite-head realization `headReal`, the inclusion `incl` with its identities `tailInf_comp_incl`, `headReal_comp_incl`, the operator `AY` with its pointwise disjoint-output identity and upper operator-norm bounds, and the `U_row` head bound `norm_comp_headReal_le_urow`) hold at every positive weight `w` (`X_w = WeightedLp ℤ (WeightedScalar 𝕜 w) 2`, `Y_w = … ∞`). The quadratic composite `quadCLM hw T = T ∘ prodCLM hw` and the bridge `2 q(a, ·) = ι ∘ symbolAction₀ (2a)` (`two_smul_prodCLM_eq_incl_symbolAction₀`) hold at every positive weight `w` with `hw : Moderate w w 1` (the geometric carrier passes `geomSubmul ν`); the symbol of the bridge `betaOf` (the finitely supported symbol `finSymbol` of `WeightedLp/Module.lean` at `2a`) needs positivity only. They supply the quadratic theorem in Core. -/
 
 open scoped ENNReal NNReal
 
@@ -313,21 +313,15 @@ theorem prodCLM_eq_incl_symbolAction₀ (hw : Moderate w w 1) {β : lpOneAlg ℤ
     rw [coeff_prodCLM, coeff_incl_symbolAction₀ hw, convCoeff,
       RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub, hβ]
 
-/-- A finitely supported raw coefficient family, doubled, lies in `ℓ¹_w`. -/
-theorem memL1v_two_coeff (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2)
-    (hF : ∀ k ∉ F, coeff a k = 0) : MemL1v w (fun k => 2 * coeff a k) :=
-  summable_of_ne_finset_zero (s := F) fun k hk => by
-    beta_reduce
-    rw [hF k hk, mul_zero, norm_zero, zero_mul]
-
-/-- **The symbol `β = 2a`** of a finitely supported `a ∈ X_w`, as an element of `ℓ¹_w`. -/
+/-- **The symbol `β = 2a`** of a finitely supported `a ∈ X_w`, as an element of `ℓ¹_w` (the
+finitely supported symbol of the family `2 · coeff a`). -/
 def betaOf (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2) (hF : ∀ k ∉ F, coeff a k = 0) :
     lpOneAlg ℤ (WeightedScalar ℂ w) :=
-  ofRaw (fun k => 2 * coeff a k) (memL1v_two_coeff F a hF)
+  finSymbol F (fun k => 2 * coeff a k) fun k hk => by rw [hF k hk, mul_zero]
 
 @[simp] theorem rawSymbol_betaOf (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2)
     (hF : ∀ k ∉ F, coeff a k = 0) : rawSymbol (betaOf F a hF) = fun k => 2 * coeff a k :=
-  rawSymbol_ofRaw _ _
+  rawSymbol_finSymbol _ _ _
 
 /-- **The bridge `2 q(a, h) = ι (symbolAction₀ β h)` at `β = 2a`** (finitely supported `a`). -/
 theorem two_smul_prodCLM_eq_incl_symbolAction₀ (hw : Moderate w w 1) (F : Finset ℤ)

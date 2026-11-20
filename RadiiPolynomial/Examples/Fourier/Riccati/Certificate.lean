@@ -22,6 +22,7 @@ open scoped ENNReal NNReal
 open RadiiPolynomial RadiiPolynomial.WeightedLp
 open RadiiPolynomial.WeightedLp.Bilateral RadiiPolynomial.Fourier.Quadratic
   RadiiPolynomial.Fourier.IkData
+open RadiiPolynomial.Fourier (rawA headOfRaw coeff_headOfRaw)
 noncomputable section
 namespace FourierRiccati
 

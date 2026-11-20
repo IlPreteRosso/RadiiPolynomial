@@ -46,6 +46,7 @@ The no-go bundle of the decisive control is evidence only (`U-E/evidence/Control
 namespace FourierDuffing.Polynomial.Eigenpair.Numbers
 
 open FourierDuffing.Numbers RadiiPolynomial.Certification.Fourier.Quadratic
+open RadiiPolynomial.Certification.Fourier
 
 /-! ### A. The data -/
 

@@ -5975,3 +5975,49 @@ compatibility aliases.
 | `FourierDuffing.Combined.Numbers.{Checks, Y0Check, Z0Check, HCheck, BetaCheck, Z1Check, RadiiCheck, CurvCheck, check_Y0, check_Z0, check_H, check_beta, check_Z1, check_curv, ySquaredQ, ySquaredW, yPartW, yTermW, zRowQ, zRowW, zColQ, zColW, hRowQ, hRowW, hColQ, hColW, aRowQ, aRowW, UsqQ, UsqW, betaBoundQ, betaBoundW, wQ_pos}` | `QuadFourierLeafQ.*` at `combLeaf` and the clauses of `combLeaf.Checks`, `combLeaf.ChunkChecks` | `Examples/Fourier/Duffing/Combined/Numbers.lean` | deleted: the weight-parameterized formulas `…W` and their instances are the record's maps |
 | `FourierDuffing.Combined.Numbers.HQ : ℚ := 1 / 200`, `FourierDuffing.Combined.Numbers.betaQ : ℚ := 289 / 20` | — (the certificate's `H` is `√(RhQ · ChQ) = √(2397/10⁸) < 1/200`; the computed `combLeaf.betaQ ≈ 14.448 ≤ 289/20`) | idem | deleted: unused |
 | `RadiiPolynomial.WeightedLp.Bilateral.atom (𝕜) (ν) (k : ℤ) : X₂ 𝕜 ν := single k 1`, `RadiiPolynomial.WeightedLp.Bilateral.coeff_atom` | `RadiiPolynomial.WeightedLp.single k 1`, `RadiiPolynomial.WeightedLp.coeff_single k 1` | `Analysis/SequenceSpace/WeightedLp/Bilateral/Carrier.lean` | deleted: unused (their only use was the geometric body of `forcing`) |
+
+## DEG the Fourier family of degree `d` beside the quadratic one (2026-11-20, RUN 12 dev branch)
+
+The Fourier side gains a family for a nonlinearity of one monomial of degree `d = e + 1` on
+`X = WeightedLp ℤ (WeightedScalar ℂ m) 2`: the fibre-sum lemmas `Analysis/Norm/FibreSum`, the
+smoothed `d`-fold convolution, its geometric fibre sums and the monomial services
+`Analysis/SequenceSpace/WeightedLp/Bilateral/{MultilinearConvolution,GeometricRatio,Monomial}`,
+monomial maps and their radii theorem `Core/Monomial`, the family and its Duffing specialization
+`Applications/Fourier/{Monomial,DuffingMonomial}`, its rational leaf
+`Certification/Fourier/Monomial` and the cubic Duffing example
+`Examples/Fourier/Duffing/Cubic/{Numbers,Certificate}`. These additions are not rows below; nor
+is the rational radii check `generalRadiiPolynomial_powDivDiff_neg_of_Q`, added to
+`Certification/RadiiPolynomialQ.lean`. The rows record what happened to shipped declarations.
+The degree-free part of the rational leaf leaves the quadratic module: the ℚ×ℚ mirror, the
+index lists and their bridges (47 declarations) move to the new `Certification/Fourier/Head.lean`
+in the namespace `RadiiPolynomial.Certification.Fourier`, where both leaves see them
+(`idx2`, `mem_idx2`, `nodup_idx2`, `mem_support_iff` stay in `…Fourier.Quadratic`). The same
+module holds the shared head record `HeadFourierLeafQ`: sixteen fields and ten objects of
+`QuadFourierLeafQ` move to it unchanged, and seven of its maps and soundness lemmas are
+restated for a symbol mirror `s : ℤ → ℚ × ℚ` and a symbol `β` with `rawSymbol β = toC ∘ s`.
+`QuadFourierLeafQ extends HeadFourierLeafQ`, keeps `forcQ`, `Y0c`, `Z2c`, `t2Q`, `y0Parts`,
+`uParts`, reads the head maps at its symbol mirror `symQ = 2 ā` and keeps the names
+`z0RowQ`, `z0ColQ`, `kmRowQ`, `kmColQ`, `betaQ`, `norm_beta_le` with their types (in
+`norm_beta_le` the proof argument now prints as `HeadFourierLeafQ.abar_supp L.toHeadFourierLeafQ m`);
+`cert` and `cert_spec` keep their types and axioms, and the leaf literals of the four Duffing
+leaves compile unchanged. The head realization and the raw preconditioner move from the
+quadratic family to the new `Applications/Fourier/Head.lean` in the namespace
+`RadiiPolynomial.Fourier`, shared by both families. Every other declaration of the Fourier
+family modules, the quadratic leaf and the Fourier examples keeps its printed type, signature and
+axiom set; a type that mentions a moved name prints the new name (for instance
+`Fourier.Quadratic.coeff_G`, which reads `Fourier.rawA`). The followers change `open` lines
+only (and one qualified name, `…Fourier.weighted_le_reim` in
+`Examples/Fourier/Duffing/Polynomial/Certificate.lean`). No compatibility aliases.
+
+| old | new | file | reason |
+|---|---|---|---|
+| `RadiiPolynomial.Certification.Fourier.Quadratic.{cadd, csub, cmul, cscale, cconj, cnormSq, cinv, qabs, reim, csum, qsum, ofNum, idx, leakColsQ, leakRowsQ}` | `RadiiPolynomial.Certification.Fourier.{cadd, csub, cmul, cscale, cconj, cnormSq, cinv, qabs, reim, csum, qsum, ofNum, idx, leakColsQ, leakRowsQ}` (same types up to the namespace) | `Certification/Fourier/Quadratic.lean` → `Certification/Fourier/Head.lean` | moved: the degree-free ℚ×ℚ mirror and index lists, shared by both leaves |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.{toC, toC_re, toC_im, toC_zero, toC_cadd, toC_csub, toC_cmul, toC_cscale, toC_cinv, toC_cconj, toC_csum}` | `RadiiPolynomial.Certification.Fourier.{toC, toC_re, toC_im, toC_zero, toC_cadd, toC_csub, toC_cmul, toC_cscale, toC_cinv, toC_cconj, toC_csum}` | idem | moved |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.{qabs_eq, norm_le_reim, sq_norm_toC, weighted_le_reim, qsum_eq_sum, cast_qsum, qsum_append, qsum_flatten, qsum_le_of_parts, sum_eq_list, sum_headF_eq_list, mem_idx, nodup_idx, mem_leakColsQ, mem_leakRowsQ, nodup_leakColsQ, nodup_leakRowsQ, mem_leakCols_iff, mem_leakRows_iff, leakCols_eq, leakRows_eq}` | `RadiiPolynomial.Certification.Fourier.{…}` (the same 21 names) | idem | moved |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.QuadFourierLeafQ.{N, B, wQ, muQ, D, abarNum, MNum, Z0c, Z1c, RzC, CzC, RmC, CmC, tailInvSqQ, rowChunks, colChunks}` (fields) | `RadiiPolynomial.Certification.Fourier.HeadFourierLeafQ.{…}` (fields of the parent record; `L.N`, `leaf.wQ`, … resolve through `toHeadFourierLeafQ`) | `Certification/Fourier/Quadratic.lean` → `Certification/Fourier/Head.lean` | moved to the shared head record; `B` is the band of the symbol |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.QuadFourierLeafQ.{abarQ, MQ, abar, abar_supp, Mop, hPM, abarQ_eq_zero, coeff_abar, MQ_eq_zero, matrixOf_Mop}` | `RadiiPolynomial.Certification.Fourier.HeadFourierLeafQ.{…}` (same statements on the head record) | idem | moved |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.QuadFourierLeafQ.{DFQ, EQ, KMQ} : QuadFourierLeafQ → ℤ → ℤ → ℚ × ℚ` | `RadiiPolynomial.Certification.Fourier.HeadFourierLeafQ.{DFQ, EQ, KMQ} : HeadFourierLeafQ → (ℤ → ℚ × ℚ) → ℤ → ℤ → ℚ × ℚ` (the symbol mirror `s` explicit; the quadratic leaf reads them at `s = symQ`) | idem | generalized: a symbol of any degree |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.QuadFourierLeafQ.band_beta (L) {m} [PosWeight m] : L.Checks → ∀ l ∉ headF L.B, rawSymbol (betaOf (headF L.N) (L.abar m) _) l = 0` | `RadiiPolynomial.Certification.Fourier.HeadFourierLeafQ.band_beta (L) {m} [PosWeight m] {β} {s} : (∀ l, rawSymbol β l = toC (s l)) → (∀ l ∉ headF L.B, s l = (0, 0)) → ∀ l ∉ headF L.B, rawSymbol β l = 0` | idem | generalized: the band of the symbol from the band of its mirror |
+| `RadiiPolynomial.Certification.Fourier.Quadratic.QuadFourierLeafQ.{composedLeakKernel_eq, matrixOf_Kh, matrixOf_Z0op_eq}` at the symbol `betaOf (headF L.N) (L.abar m) _` and the maps `L.KMQ`, `L.DFQ`, `L.EQ` | `RadiiPolynomial.Certification.Fourier.HeadFourierLeafQ.{composedLeakKernel_eq, matrixOf_Kh, matrixOf_Z0op_eq}` at any `β : lpOneAlg ℤ (WeightedScalar ℂ m)` and `s` with `hβ : ∀ l, rawSymbol β l = toC (s l)`, against `L.KMQ s`, `L.DFQ s`, `L.EQ s` (`composedLeakKernel_eq` keeps `L.B ≤ L.N`) | idem | generalized |
+| `RadiiPolynomial.WeightedLp.Bilateral.memL1v_two_coeff (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2) (hF : ∀ k ∉ F, coeff a k = 0) : MemL1v w (fun k => 2 * coeff a k)` | `RadiiPolynomial.WeightedLp.Bilateral.memL1v_of_finite_support (F : Finset ℤ) {f : ℤ → ℂ} (hf : ∀ k ∉ F, f k = 0) : MemL1v w f` at `f = fun k => 2 * coeff a k`; `betaOf F a hF` is the finitely supported symbol `Bilateral.finSymbol F (fun k => 2 * coeff a k) _` (type of `betaOf` and `rawSymbol_betaOf` unchanged) | `Analysis/SequenceSpace/WeightedLp/Bilateral/Quadratic.lean` → `Analysis/SequenceSpace/WeightedLp/Module.lean` | deleted (replaced): the membership of any finitely supported family, beside `ofRaw` |
+| `RadiiPolynomial.Fourier.Quadratic.{rawA, headOfRaw, coeff_headOfRaw, memℓp_headOfRaw}` | `RadiiPolynomial.Fourier.{rawA, headOfRaw, coeff_headOfRaw, memℓp_headOfRaw}` (same types up to the namespace; `{m : ℤ → ℝ} [PosWeight m]` only) | `Applications/Fourier/Quadratic.lean` → `Applications/Fourier/Head.lean` | moved: degree-free, shared by the quadratic family and the family of degree `d` |

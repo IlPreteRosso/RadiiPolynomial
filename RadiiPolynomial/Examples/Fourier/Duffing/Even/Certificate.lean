@@ -32,6 +32,7 @@ namespace FourierDuffing.Even
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
   RadiiPolynomial.Fourier.Quadratic RadiiPolynomial.Fourier.IkData RadiiPolynomial.Fourier.Duffing
   RadiiPolynomial.Certification.Fourier.Quadratic FourierDuffing.Even.Numbers
+open RadiiPolynomial.Certification.Fourier
 
 /-! ### A. The instance data -/
 

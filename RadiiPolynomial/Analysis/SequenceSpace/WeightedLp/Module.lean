@@ -18,7 +18,8 @@ the distinct weighted ℓ¹ algebra, and the series/lift comparison specifies it
 action at every exponent. The lift
 `symbolAction` comes with its computation (`symbolAction_single`), algebra (`symbolAction₀_mul`,
 `symbolAction₀_one`), bound (`norm_symbolAction_le`) and identification (`symbolAction₀_eq`)
-statements.
+statements. On `ℤ`, a complex raw family vanishing off a finite set is the raw family of a
+symbol for every positive weight (`Bilateral.finSymbol`, with `Bilateral.rawSymbol_finSymbol`).
 
 Scalar assumptions are separated by service: pointwise construction and coordinates use NormedField;
 operator-norm/function-space packaging uses NontriviallyNormedField, with complete scalars for
@@ -327,9 +328,34 @@ theorem rawSymbol_smul (c : 𝕜) (a : lpOneAlg M (WeightedScalar 𝕜 v)) :
     rawSymbol (c • a) = c • rawSymbol a :=
   lpOneAlg.toRealSeq_smul c a
 
-
-
 end SymbolCarrier
+
+namespace Bilateral
+
+section FiniteSymbol
+
+variable {w : ℤ → ℝ} [PosWeight w]
+
+omit [PosWeight w] in
+/-- A raw coefficient family vanishing off a finite set `F` lies in `ℓ¹_w`. -/
+theorem memL1v_of_finite_support (F : Finset ℤ) {f : ℤ → ℂ} (hf : ∀ k ∉ F, f k = 0) :
+    MemL1v w f :=
+  summable_of_ne_finset_zero (s := F) fun k hk => by
+    rw [hf k hk, norm_zero, zero_mul]
+
+/-- **The finitely supported symbol** with raw coefficients `f` (`f = 0` off `F`), as an element
+of `ℓ¹_w`. -/
+def finSymbol (F : Finset ℤ) (f : ℤ → ℂ) (hf : ∀ k ∉ F, f k = 0) :
+    lpOneAlg ℤ (WeightedScalar ℂ w) :=
+  ofRaw f (memL1v_of_finite_support F hf)
+
+@[simp] theorem rawSymbol_finSymbol (F : Finset ℤ) (f : ℤ → ℂ) (hf : ∀ k ∉ F, f k = 0) :
+    rawSymbol (finSymbol (w := w) F f hf) = f :=
+  rawSymbol_ofRaw _ _
+
+end FiniteSymbol
+
+end Bilateral
 
 section Action
 

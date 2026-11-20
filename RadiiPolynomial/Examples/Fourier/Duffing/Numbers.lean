@@ -42,6 +42,7 @@ radii inequalities are one `decide +kernel` each.
 namespace FourierDuffing.Numbers
 
 open RadiiPolynomial.Certification.Fourier.Quadratic
+open RadiiPolynomial.Certification.Fourier
 
 /-! ### A. The data -/
 

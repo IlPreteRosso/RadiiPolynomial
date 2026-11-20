@@ -20,6 +20,7 @@ inequality are one `decide +kernel` each.
 namespace FourierDuffing.Polynomial.Numbers
 
 open FourierDuffing.Numbers RadiiPolynomial.Certification.Fourier.Quadratic
+open RadiiPolynomial.Certification.Fourier
 
 /-- Polynomial amplitude weight `(1 + |n|)²`; the `ℓ²` mass is its square. -/
 def weightQ (n : ℤ) : ℚ := (1 + (n.natAbs : ℚ)) ^ 2

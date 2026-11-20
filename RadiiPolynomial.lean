@@ -23,6 +23,7 @@ import RadiiPolynomial.Analysis.Calculus.ScalarSeries
 import RadiiPolynomial.Analysis.NormedAlgebra.AnchoredPrimitive
 import RadiiPolynomial.Analysis.NormedAlgebra.ScalarCharacter
 import RadiiPolynomial.Analysis.Norm.InfiniteSum
+import RadiiPolynomial.Analysis.Norm.FibreSum
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 import RadiiPolynomial.Core
 import RadiiPolynomial.Algebra.Polynomial
@@ -42,17 +43,23 @@ import RadiiPolynomial.Applications.FiniteDimensional.Face
 import RadiiPolynomial.Applications.FiniteDimensional.Polynomial
 import RadiiPolynomial.Applications.FiniteDimensional.Scalar
 import RadiiPolynomial.Core.Theorem
+import RadiiPolynomial.Core.Monomial
 import RadiiPolynomial.Applications.PowerSeries.AffineZ2
 import RadiiPolynomial.Applications.PowerSeries.PolynomialZero
 import RadiiPolynomial.Certification.PowerSeries.PolynomialZero
 import RadiiPolynomial.Applications.Fourier.IkData
+import RadiiPolynomial.Applications.Fourier.Head
 import RadiiPolynomial.Applications.Fourier.Quadratic
 import RadiiPolynomial.Applications.Fourier.Duffing
+import RadiiPolynomial.Applications.Fourier.Monomial
+import RadiiPolynomial.Applications.Fourier.DuffingMonomial
 import RadiiPolynomial.Applications.Fourier.Transfer
 import RadiiPolynomial.Applications.Fourier.Eigenpair
 import RadiiPolynomial.Applications.BBM.Residual
 import RadiiPolynomial.Applications.BBM.Operators
 import RadiiPolynomial.Certification.Fourier.Quadratic
+import RadiiPolynomial.Certification.Fourier.Head
+import RadiiPolynomial.Certification.Fourier.Monomial
 import RadiiPolynomial.Examples
 
 -- Core theory

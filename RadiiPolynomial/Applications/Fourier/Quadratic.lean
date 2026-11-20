@@ -1,4 +1,5 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Quadratic
+import RadiiPolynomial.Applications.Fourier.Head
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.Reality
 import RadiiPolynomial.Core.Quadratic
 import RadiiPolynomial.Core.Transport
@@ -29,8 +30,8 @@ With projections `P = headProj F`, `Q = tailProj F`, the square-summable tail sy
 `d = tailSymbol ↑F μ` (hypothesis `hs`), the finite-head diagonal `Λ_H = headDiag F μ`, the head
 realization `H_F = headReal F` and the cross-exponent tail diagonal `T∞ = tailInf ↑F μ hs`:
 * `rawF μ g a : ℤ → ℂ` is a RAW coefficient family (no typed codomain; it need not lie in
-  `ℓ^∞_m`), and so is the raw preconditioner `rawA F μ M f n = coeff (M (headOfRaw F f)) n + dₙ fₙ`;
-  neither takes `hm`;
+  `ℓ^∞_m`), and so is the raw preconditioner `rawA F μ M f n = coeff (M (headOfRaw F f)) n + dₙ fₙ`
+  of `Applications/Fourier/Head.lean`, shared with the family of degree `d`; neither takes `hm`;
 * `G(a) = M (Λ_H a − H_F (a ⋆ a) − g) + Q a − T∞ (a ⋆ a)` is the BOUNDED preconditioned residual,
   a self-map of `X`; its Newton map is `a ↦ a − G a`. It is the canonical quadratic map of
   `Core/Quadratic.lean` (`G_eq`), with derivative `DG(a) = M Λ_H + Q − 2 • quadCLM hm A_Y a`,
@@ -130,25 +131,6 @@ theorem DG_eq (a : X[m]) : DG hm F μ hs M a =
 
 /-- **The raw Fourier map** `F_raw(a)ₙ = μₙ aₙ − (a ⋆ a)ₙ − gₙ` (raw codomain, no typed space). -/
 def rawF (a : X[m]) (n : ℤ) : ℂ := μ n * coeff a n - convCoeff a a n - coeff g n
-
-/-- A raw family restricted to the finite head is an element of `X`. -/
-theorem memℓp_headOfRaw (f : ℤ → ℂ) :
-    Memℓp (fun k => FiberTrivialization.equiv (E := WeightedScalar ℂ m) k
-      (if k ∈ F then f k else 0)) 2 :=
-  memℓp_gen (summable_of_ne_finset_zero (s := F) fun k hk => by
-    rw [ite_eq_right hk, map_zero, norm_zero, ENNReal.toReal_ofNat, Real.zero_rpow two_ne_zero])
-
-/-- **The head realization of a raw family**: the element with coefficients `1_F f`. -/
-def headOfRaw (f : ℤ → ℂ) : X[m] := ⟨_, memℓp_headOfRaw F f⟩
-
-/-- The head realization in coordinates. -/
-@[simp] theorem coeff_headOfRaw (f : ℤ → ℂ) (k : ℤ) :
-    coeff (headOfRaw (m := m) F f) k = if k ∈ F then f k else 0 :=
-  coeff_mk_equiv _ _ k
-
-/-- **The raw preconditioner** `A_raw f = M (J_F f) + d f` (raw output). -/
-def rawA (f : ℤ → ℂ) (n : ℤ) : ℂ :=
-  coeff (M (headOfRaw F f)) n + tailSymbol (F : Set ℤ) μ n * f n
 
 /-- The raw product with a head-supported left factor is a finite sum. -/
 theorem convCoeff_eq_sum {x : X[m]} (hx : ∀ k ∉ F, coeff x k = 0) (y : X[m]) (n : ℤ) :

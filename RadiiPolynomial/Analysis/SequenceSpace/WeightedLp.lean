@@ -1,4 +1,7 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Quadratic
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.MultilinearConvolution
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.GeometricRatio
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Monomial
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Convolution
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.Reweight

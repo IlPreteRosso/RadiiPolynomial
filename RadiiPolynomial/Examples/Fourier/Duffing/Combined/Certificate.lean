@@ -31,7 +31,7 @@ open RadiiPolynomial.Fourier.IkData RadiiPolynomial.Fourier.Duffing FourierDuffi
 open FourierDuffing.Certificate (control_hN duffing_eq_toC coeff_forcing_eq ν₆₅
   sq_norm_duffing_control T2_le)
 open FourierDuffing.Polynomial (polyWeight)
-open RadiiPolynomial.Certification.Fourier.Quadratic (toC toC_zero)
+open RadiiPolynomial.Certification.Fourier (toC toC_zero)
 
 noncomputable section
 

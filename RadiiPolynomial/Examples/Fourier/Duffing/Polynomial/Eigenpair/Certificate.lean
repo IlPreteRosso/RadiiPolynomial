@@ -77,10 +77,11 @@ section Bounds
 
 open FourierDuffing.Polynomial.Eigenpair.Numbers
 open FourierDuffing.Numbers (muQ leaf)
-open RadiiPolynomial.Certification.Fourier.Quadratic (idx idx2 leakRowsQ leakColsQ cadd csub cmul
+open RadiiPolynomial.Certification.Fourier.Quadratic (idx2 mem_idx2 nodup_idx2)
+open RadiiPolynomial.Certification.Fourier (idx leakRowsQ leakColsQ cadd csub cmul
   cscale cconj cnormSq cinv csum qsum qabs reim toC toC_zero toC_cadd toC_csub toC_cmul toC_cscale
   toC_cinv toC_cconj toC_csum toC_re toC_im sq_norm_toC cast_qsum sum_eq_list sum_headF_eq_list
-  mem_idx mem_idx2 nodup_idx nodup_idx2 nodup_leakRowsQ nodup_leakColsQ leakRows_eq leakCols_eq
+  mem_idx nodup_idx nodup_leakRowsQ nodup_leakColsQ leakRows_eq leakCols_eq
   mem_leakRows_iff mem_leakCols_iff qabs_eq norm_le_reim qsum_eq_sum)
 open FourierDuffing.Certificate (duffing_eq_toC)
 

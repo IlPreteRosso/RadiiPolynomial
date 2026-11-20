@@ -28,7 +28,7 @@ open RadiiPolynomial.Fourier.Quadratic (Cert G)
 open RadiiPolynomial.WeightedLp.Bilateral (betaOf)
 open RadiiPolynomial.Fourier.IkData RadiiPolynomial.Fourier.Duffing FourierDuffing.Numbers
 open FourierDuffing.Certificate (control_hN duffing_eq_toC sq_norm_duffing_control T2_le)
-open RadiiPolynomial.Certification.Fourier.Quadratic (toC toC_zero mem_idx idx reim)
+open RadiiPolynomial.Certification.Fourier (toC toC_zero mem_idx idx reim)
 
 noncomputable section
 
@@ -95,7 +95,7 @@ lemma two_polyProd (h : X) : (2 : ℂ) • polyProd abar h = LB h := by
 lemma weighted_le_reim (z : ℚ × ℚ) (i j : ℤ) :
     ‖toC z‖ * polyWeight i / polyWeight j ≤
       ((reim z * Numbers.weightQ i / Numbers.weightQ j : ℚ) : ℝ) :=
-  RadiiPolynomial.Certification.Fourier.Quadratic.weighted_le_reim weight_cast z i j
+  RadiiPolynomial.Certification.Fourier.weighted_le_reim weight_cast z i j
 
 /-- The candidate is the centre of the leaf. -/
 lemma abar_eq : abar = Numbers.polyLeaf.abar polyWeight :=

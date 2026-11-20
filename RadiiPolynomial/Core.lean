@@ -1,5 +1,6 @@
 import RadiiPolynomial.Core.Theorem
 import RadiiPolynomial.Core.Quadratic
+import RadiiPolynomial.Core.Monomial
 import RadiiPolynomial.Core.Bounds
 import RadiiPolynomial.Core.AlgebraZ2
 import RadiiPolynomial.Core.Transport

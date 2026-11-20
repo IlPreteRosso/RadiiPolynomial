@@ -20,6 +20,7 @@ obligations `chunk_checks` one `native_decide`, the radii inequality one `decide
 namespace FourierDuffing.Combined.Numbers
 
 open FourierDuffing.Numbers RadiiPolynomial.Certification.Fourier.Quadratic
+open RadiiPolynomial.Certification.Fourier
 
 /-- Combined amplitude weight `(6/5)^{|n|} (1 + |n|)²`; the `ℓ²` mass is its square. -/
 def wQ (n : ℤ) : ℚ := (6 / 5 : ℚ) ^ n.natAbs * (1 + (n.natAbs : ℚ)) ^ 2

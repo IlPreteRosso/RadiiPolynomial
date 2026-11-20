@@ -18,7 +18,7 @@ open RadiiPolynomial.Fourier.Duffing (duffing forcing duffing_conj coeff_forcing
 open RadiiPolynomial.Fourier.IkData (headF)
 open FourierDuffing.Numbers (leaf)
 open FourierDuffing.Certificate (ν₆₅)
-open RadiiPolynomial.Certification.Fourier.Quadratic (toC toC_zero toC_cconj mem_idx idx)
+open RadiiPolynomial.Certification.Fourier (toC toC_zero toC_cconj mem_idx idx)
 
 noncomputable section
 

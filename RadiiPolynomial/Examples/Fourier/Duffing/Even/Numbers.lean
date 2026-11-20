@@ -50,6 +50,7 @@ radii inequalities and the evenness of the centre are one `decide +kernel` each.
 namespace FourierDuffing.Even.Numbers
 
 open RadiiPolynomial.Certification.Fourier.Quadratic
+open RadiiPolynomial.Certification.Fourier
 
 /-! ### A. The data -/
 
