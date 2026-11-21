@@ -3,6 +3,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.MultilinearCo
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.GeometricRatio
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Monomial
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.ProductHead
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Convolution
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.ConvolutionAlgebra
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.MultilinearConvolution
