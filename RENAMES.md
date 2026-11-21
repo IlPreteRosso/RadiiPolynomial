@@ -6061,3 +6061,17 @@ printed type and axiom set. No compatibility aliases.
 | `MonoFourierLeafQ.symQ_eq_zero (L) : L.Checks → ∀ l ∉ headF L.B, L.symQ l = (0, 0)`, `MonoFourierLeafQ.symQ_eq_zero_of_notMem_head (L) : L.Checks → ∀ l ∉ headF L.N, L.symQ l = (0, 0)` | `MonoFourierLeafQ.pairCoeff_symFin_eq_zero`, `MonoFourierLeafQ.pairCoeff_symFin_eq_zero_of_notMem_head` (the same hypotheses, conclusion `pairCoeff L.symFin l = (0, 0)`) | idem | replaced |
 | `MonoFourierLeafQ.residQ : MonoFourierLeafQ → ℤ → ℚ × ℚ`, `MonoFourierLeafQ.GQ : MonoFourierLeafQ → ℤ → ℚ × ℚ`, `MonoFourierLeafQ.y0Term : MonoFourierLeafQ → ℤ → ℚ` | the same names with a new argument `P : FinCoeff ℤ GaussianRat` before the index (`residQ P n` reads the power at `pairCoeff P n`); the leaf reads them at `P = L.powFin (L.e + 1)` | idem | re-typed |
 | `MonoFourierLeafQ.multiConvCoeff_abar … = toC (L.powQ j n)`, `MonoFourierLeafQ.rawSymbol_centreSymbol_abar … = toC (L.symQ l)`, `MonoFourierLeafQ.rawF_abar … = toC (L.residQ j)`, `MonoFourierLeafQ.coeff_G_abar_eq … = toC (L.GQ n)` | the same names and hypotheses, right-hand sides `toC (pairCoeff (L.powFin j) n)`, `toC (pairCoeff L.symFin l)`, `toC (L.residQ (L.powFin (L.e + 1)) j)`, `toC (L.GQ (L.powFin (L.e + 1)) n)` | idem | re-typed; `cert` and `cert_spec` keep their types and axioms |
+
+## CLEAN the bilateral multilinear-map construction that no end theorem reaches (2026-11-21, RUN 12 dev branch)
+
+`Bilateral.multiConvCMM` is `WeightedLp.multiConv` at the fibre bound of `fibreRatioSq` (MID); the
+older `MultilinearMap` construction at exponent two on the integers and the declarations that
+served only it are deleted from `Analysis/SequenceSpace/WeightedLp/Bilateral/MultilinearConvolution.lean`
+(with the private `prod_coeff_update` of that file). Every kept declaration of the file keeps its
+name, printed type and axiom set. No compatibility aliases.
+
+| old | new | file | reason |
+|---|---|---|---|
+| `RadiiPolynomial.WeightedLp.Bilateral.multiConvML [NormedField 𝕜] [CompleteSpace 𝕜] [PosWeight m] (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜) {B : ℝ} (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B) : MultilinearMap 𝕜 (fun _ : Fin d => WeightedLp ℤ (WeightedScalar 𝕜 m) 2) (WeightedLp ℤ (WeightedScalar 𝕜 m) 2)` | `RadiiPolynomial.WeightedLp.multiConv` (through `Bilateral.multiConvCMM`, over nontrivially normed complete scalars) | `Analysis/SequenceSpace/WeightedLp/Bilateral/MultilinearConvolution.lean` | deleted: no use, no end theorem reaches it |
+| `RadiiPolynomial.WeightedLp.Bilateral.multiConvCoeff_update_add [DecidableEq (Fin d)] {n : ℤ} (hS : Summable (fibreRatioSq m d n)) (x) (j) (a b) : multiConvCoeff (Function.update x j (a + b)) n = multiConvCoeff (Function.update x j a) n + multiConvCoeff (Function.update x j b) n`, `RadiiPolynomial.WeightedLp.Bilateral.multiConvCoeff_update_smul [DecidableEq (Fin d)] {n : ℤ} (x) (j) (c : 𝕜) (a) : multiConvCoeff (Function.update x j (c • a)) n = c * multiConvCoeff (Function.update x j a) n` | — (the additivity and homogeneity of `WeightedLp.multiConv`) | idem | deleted: their only use was `multiConvML` |
+| `RadiiPolynomial.WeightedLp.Bilateral.summable_norm_prod_coeff {n : ℤ} (hS : Summable (fibreRatioSq m d n)) (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) : Summable fun k : {k : Fin d → ℤ // ∑ i, k i = n} => ‖∏ i, coeff (x i) (k.1 i)‖` | `RadiiPolynomial.WeightedLp.summable_fibre_norm_prod_coeff` at the fibre ratio of `fibreBound_of_summable` | idem | deleted: its only use was `multiConvCoeff_update_add` |
