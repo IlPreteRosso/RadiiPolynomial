@@ -64,13 +64,6 @@ theorem toRealSeq_uStarL1 (ρ : PosReal) (hρ : (ρ : ℝ) < 6 / 5) :
   rw [uStarL1, Bilateral.toRealSeq_toL1, coeff_xPoly_eq_coeff_aTilde]
   exact funext (Bilateral.coeff_incl FourierDuffing.Certificate.aTilde)
 
-/-- For every `x : X`, `n ↦ ‖coeff x n‖` is summable. -/
-theorem summable_norm_coeff_X (x : X) : Summable fun n => ‖coeff x n‖ :=
-  summable_norm_coeff_weightedScalar (w := polyWeight)
-    ((NormHelpers.summable_inv_one_add_abs_rpow (s := 4) (by norm_num)).congr fun n => by
-      rw [polyWeight, inv_pow, ← pow_mul, one_div, show (4 : ℝ) = ((2 * 2 : ℕ) : ℝ) by norm_num,
-        Real.rpow_natCast]) x
-
 /-- For `c : ℂ`, `f v : ℤ → ℂ` and `n : ℤ`, `((c • f) ⋆ᵣ₊ v) n = c * (f ⋆ᵣ₊ v) n`. -/
 private theorem smul_addRingConvolution_apply (c : ℂ) (f v : ℤ → ℂ) (n : ℤ) :
     ((c • f) ⋆ᵣ₊ v) n = c * (f ⋆ᵣ₊ v) n := by

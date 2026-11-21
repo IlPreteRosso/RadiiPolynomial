@@ -30,9 +30,10 @@ convolution `convCLM h : X →L[𝕜] X →L[𝕜] X`, `X = WeightedLp M E p`, w
 
 At `p = q = 2` the row condition is `∑_{a + b = n} (m_n / (m_a m_b))² ≤ K²` with summable rows,
 in the amplitude convention `‖x‖² = ∑ |x_n|² m_n²` of the library (the mass weight is `ω = m²`).
-`RowBound.of_tsum_rpow_le` produces it from summable `q`-th powers at finite `q`, and
-`RowBound.mul_submul` transfers it from a positive weight `w` to `w · u` for every positive
-submultiplicative factor `u`.
+`RowBound.of_tsum_rpow_le` produces it from summable `q`-th powers at finite `q`,
+`RowBound.top_of_le_mul` at `q = ∞` (the conjugate of `p = 1`) from `w (i + j) ≤ C w i w j`, with
+the unit weight as the case `RowBound.top_of_eq_one`, and `RowBound.mul_submul` transfers it from
+a positive weight `w` to `w · u` for every positive submultiplicative factor `u`.
 
 ## Scope of the hypotheses
 
@@ -160,6 +161,31 @@ theorem RowBound.mul_submul {u : M → ℝ} {q : ℝ≥0∞} {K : ℝ} (hq : q �
   have h1 := hw i; have h2 := hw j; have h3 := hu i; have h4 := hu j
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [mul_le_mul_of_nonneg_right hun hW]
+
+/-- **The producer at `q = ∞`**: a positive weight with `w (i + j) ≤ C w i w j` has
+every ratio row bounded by `C`, hence `RowBound w ∞ C`. `C = 1` is the submultiplicative case;
+`∞` is the Hölder conjugate of the exponent `p = 1`. -/
+theorem RowBound.top_of_le_mul {C : ℝ} (hw : ∀ m, 0 < w m)
+    (hsub : ∀ i j, w (i + j) ≤ C * (w i * w j)) : RowBound w ∞ C := by
+  have hC : 0 ≤ C := by
+    have hp : 0 < C * (w 0 * w 0) := (hw (0 + 0)).trans_le (hsub 0 0)
+    exact (pos_of_mul_pos_left hp (mul_nonneg (hw 0).le (hw 0).le)).le
+  have hr : ∀ n (ab : addFiber n), ‖ratioRow w n ab‖ ≤ C := by
+    rintro n ⟨⟨i, j⟩, hij⟩
+    have hn : i + j = n := mem_addFiber.1 hij
+    subst hn
+    have hpos := mul_pos (hw i) (hw j)
+    simp only [ratioRow]
+    rw [Real.norm_of_nonneg (div_nonneg (hw _).le hpos.le), div_le_iff₀ hpos]
+    exact hsub i j
+  refine ⟨fun n => memℓp_infty ⟨C, ?_⟩, fun n => lp.norm_le_of_forall_le hC fun ab => hr n ab⟩
+  rintro _ ⟨ab, rfl⟩
+  exact hr n ab
+
+/-- **The unit weight at `q = ∞`**: `w ≡ 1` gives `RowBound w ∞ 1` (unweighted `ℓ¹`). -/
+theorem RowBound.top_of_eq_one (hw : ∀ m, w m = 1) : RowBound w ∞ 1 :=
+  RowBound.top_of_le_mul (fun m => (hw m).symm ▸ one_pos) fun i j => by
+    rw [hw, hw, hw, one_mul, one_mul]
 
 end Rows
 

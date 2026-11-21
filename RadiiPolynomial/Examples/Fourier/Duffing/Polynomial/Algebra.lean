@@ -137,6 +137,13 @@ instance instPosWeightPolyWeight : PosWeight polyWeight where
 /-- **The polynomial carrier** `X = ℓ²_m(ℤ; ℂ)`, `m_n = (1 + |n|)²`. -/
 abbrev X := WeightedLp ℤ (WeightedScalar ℂ polyWeight) 2
 
+/-- For every `x : X`, `n ↦ ‖coeff x n‖` is summable. -/
+theorem summable_norm_coeff_X (x : X) : Summable fun n => ‖coeff x n‖ :=
+  summable_norm_coeff_weightedScalar (w := polyWeight)
+    ((NormHelpers.summable_inv_one_add_abs_rpow (s := 4) (by norm_num)).congr fun n => by
+      rw [polyWeight, inv_pow, ← pow_mul, one_div, show (4 : ℝ) = ((2 * 2 : ℕ) : ℝ) by norm_num,
+        Real.rpow_natCast]) x
+
 private theorem polyW_four_eq (n : ℤ) : polyW 4 n = polyWeight n ^ 2 := by
   rw [polyW, polyWeight, pw, ← pow_mul, ← Real.rpow_natCast]
   norm_num

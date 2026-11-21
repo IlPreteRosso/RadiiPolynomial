@@ -29,13 +29,14 @@ import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Eigenpair.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Eigenpair.Box
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Face
-import RadiiPolynomial.Examples.Fourier.Duffing.System.Face
+import RadiiPolynomial.Examples.Fourier.Duffing.System.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Enclosure
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Comparison
 import RadiiPolynomial.Examples.Fourier.Duffing.Even.Analytic
 import RadiiPolynomial.Examples.Fourier.Riccati.Analytic
 import RadiiPolynomial.Examples.Fourier.Exponential.Analytic
+import RadiiPolynomial.Examples.Fourier.GrayScott.Analytic
 import RadiiPolynomial.Examples.Characters.DiskAnnulus
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Examples.BBM.Dilation

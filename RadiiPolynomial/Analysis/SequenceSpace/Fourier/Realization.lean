@@ -14,7 +14,7 @@ The bilateral counterpart of the Taylor realization `l1Weighted.eval`
 family `c : ℤ → ℂ` is realized as the `2π`-periodic function
 `realization c t = ∑' n, cₙ e^{int}` on `ℝ`, as `complexRealization c z = ∑' n, cₙ e^{inz}`
 in complex time and as `realRealization c t = Re (realization c t)`. No equation is read here; the
-equation transfers are in `Applications/Fourier/Transfer.lean`.
+equation transfers are in `Applications/Fourier/{Transfer,SystemTransfer}.lean`.
 
 ## The faces
 
@@ -86,6 +86,43 @@ theorem norm_exp_mul_I (n : ℤ) (t : ℝ) : ‖Complex.exp (n * t * I)‖ = 1 :
 theorem hasSum_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) (t : ℝ) :
     HasSum (fun n : ℤ => c n * Complex.exp (n * t * I)) (realization c t) :=
   (Summable.of_norm (hc.congr fun n => by rw [norm_mul, norm_exp_mul_I, mul_one])).hasSum
+
+/-- The Fourier realization preserves addition of absolutely summable coefficient families. -/
+theorem realization_add {f g : ℤ → ℂ} (hf : Summable fun n => ‖f n‖)
+    (hg : Summable fun n => ‖g n‖) (t : ℝ) :
+    realization (f + g) t = realization f t + realization g t := by
+  rw [realization, ← ((hasSum_realization hf t).add (hasSum_realization hg t)).tsum_eq]
+  exact tsum_congr fun n => by rw [Pi.add_apply, add_mul]
+
+/-- The Fourier realization preserves subtraction of absolutely summable coefficient families. -/
+theorem realization_sub {f g : ℤ → ℂ} (hf : Summable fun n => ‖f n‖)
+    (hg : Summable fun n => ‖g n‖) (t : ℝ) :
+    realization (f - g) t = realization f t - realization g t := by
+  rw [realization, ← ((hasSum_realization hf t).sub (hasSum_realization hg t)).tsum_eq]
+  exact tsum_congr fun n => by rw [Pi.sub_apply, sub_mul]
+
+/-- The Fourier realization preserves negation, with no summability premise. -/
+theorem realization_neg (f : ℤ → ℂ) (t : ℝ) : realization (-f) t = -realization f t := by
+  rw [realization, realization, ← tsum_neg]
+  exact tsum_congr fun n => by rw [Pi.neg_apply, neg_mul]
+
+/-- The Fourier realization commutes with multiplication by a complex scalar. -/
+theorem realization_smul (c : ℂ) (f : ℤ → ℂ) (t : ℝ) :
+    realization (c • f) t = c * realization f t := by
+  rw [realization, realization, ← tsum_mul_left]
+  exact tsum_congr fun n => by rw [Pi.smul_apply, smul_eq_mul, mul_assoc]
+
+/-- A single Fourier coefficient realizes its complex exponential monomial. -/
+theorem realization_single (k : ℤ) (z : ℂ) (t : ℝ) :
+    realization (Pi.single k z) t = z * Complex.exp (k * t * I) := by
+  rw [realization, tsum_eq_single k fun n hn => by rw [Pi.single_eq_of_ne hn, zero_mul],
+    Pi.single_eq_same]
+
+/-- A coefficient family supported at a single mode has summable norms. -/
+theorem summable_norm_single (k : ℤ) (z : ℂ) :
+    Summable fun n => ‖(Pi.single k z : ℤ → ℂ) n‖ :=
+  summable_of_ne_finset_zero (s := {k}) fun n hn => by
+    rw [Pi.single_eq_of_ne (by simpa using hn), norm_zero]
 
 /-- The realization is `2π`-periodic (every term is). -/
 theorem realization_periodic (c : ℤ → ℂ) : Function.Periodic (realization c) (2 * Real.pi) :=

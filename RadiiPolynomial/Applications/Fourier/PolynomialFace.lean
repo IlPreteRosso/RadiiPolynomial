@@ -48,7 +48,9 @@ Both hold for any number `L` of unknowns.
 The raw convolution polynomial `rawEval P c` evaluates the syntax on coefficient families
 `c : Fin L → M → 𝕜` with the convolution `⋆ᵣ₊` as product and `r δ₀` for a constant `r`. The
 coefficients of `P` evaluated in `A` are `rawEval` of the coefficients, for every syntax
-(`coeff_evalBanach`).
+(`coeff_evalBanach`). The Jacobian of a system `f` at `x̄` in physical coordinates,
+`J(x̄) = ringOut ∘ jacCLM f (ringIn x̄) ∘ ringIn` (`jacX`), has the coefficients
+`coeff (J(x̄) v)_l = ∑ k, rawEval (∂_k f_l) (coeff x̄) ⋆ coeff v_k` (`coeff_jacX`).
 
 ## One unknown with a finite head and a diagonal tail
 
@@ -307,6 +309,23 @@ theorem coeff_evalBanach (P : CompPoly L) (a : Fin L → ConvolutionAlgebra E p 
     rw [ringCoeff_real_smul, hP]
     rfl
 
+/-- **The Jacobian of a polynomial system in physical coordinates**:
+`J(x̄) = ringOut h L ∘ jacCLM f (ringIn h L x̄) ∘ ringIn h L`, real-linear on `Fin L → X`. -/
+def jacX (f : Fin L → CompPoly L) (xBar : Fin L → WeightedLp M E p) :
+    (Fin L → WeightedLp M E p) →L[ℝ] (Fin L → WeightedLp M E p) :=
+  ringOut h L ∘L (CompPoly.jacCLM f (ringIn h L xBar) ∘L ringIn h L)
+
+/-- **The Jacobian by coefficients**: the `l`-th component of `J(x̄) v` has the coefficients
+`∑ k, rawEval (∂_k f_l) (coeff x̄) ⋆ coeff v_k`. -/
+theorem coeff_jacX (f : Fin L → CompPoly L) (xBar v : Fin L → WeightedLp M E p) (l : Fin L) :
+    coeff (jacX h f xBar v l) =
+      ∑ k, rawEval ((f l).pderiv k) (fun i => coeff (xBar i)) ⋆ᵣ₊ coeff (v k) := by
+  change ConvolutionAlgebra.coeff (CompPoly.jacCLM f (ringIn h L xBar) (ringIn h L v) l) = _
+  rw [CompPoly.jacCLM_apply, ConvolutionAlgebra.coeff_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [ConvolutionAlgebra.coeff_mul, CompPoly.jacobian, Matrix.of_apply, coeff_evalBanach]
+  rfl
+
 end Coefficients
 
 /-! ### D. One unknown with a finite head and a diagonal tail -/
@@ -411,7 +430,7 @@ theorem coeff_G (P : CompPoly 1) {g : WeightedLp M E p} (hg : ∀ k ∉ F, coeff
       by_cases hk : k ∈ F
       · rw [ite_eq_left hk, ite_eq_left hk, ite_eq_left hk, rawF]
       · rw [ite_eq_right hk, ite_eq_right hk, ite_eq_right hk, hg k hk, sub_zero, sub_zero]
-  rw [G_apply, hH, coeff_sub, coeff_add, Pi.sub_apply, Pi.add_apply, coeff_tailProj,
+  rw [G_apply, hH, coeff_sub, WeightedLp.coeff_add, Pi.sub_apply, Pi.add_apply, coeff_tailProj,
     coeff_tailDiag, coeff_polyTerm]
   by_cases hn : n ∈ F
   · rw [ite_eq_left hn, tailSymbol_of_mem (Finset.mem_coe.2 hn), zero_mul, zero_mul, add_zero,

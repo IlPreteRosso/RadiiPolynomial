@@ -18,8 +18,9 @@ type `ConvolutionAlgebra E p h` is a copy of `X` with this norm and the multipli
   `[NormedAlgebra R 𝕜]` acting on `X` through `𝕜` (`R = 𝕜`, and `R = ℝ` for a complex frame);
 * the unit has norm `‖1‖ = K m₀`, in general different from `1`.
 
-The continuous linear equivalence `toRing h : X ≃L[𝕜] ConvolutionAlgebra E p h` keeps the
-coordinates (`coeff_toRing`), scales the norm by `K` (`norm_toRing`), carries `convCLM h` to the
+The coordinates `coeff a` of an element are those of its state; they are additive
+(`coeff_add`, `coeff_sum`). The continuous linear equivalence
+`toRing h : X ≃L[𝕜] ConvolutionAlgebra E p h` keeps the coordinates (`coeff_toRing`), scales the norm by `K` (`norm_toRing`), carries `convCLM h` to the
 multiplication (`toRing_mul`) and `single 0 1` to the unit (`toRing_single_zero_one`), and carries
 the closed ball of radius `r` about `x₀` onto the closed ball of radius `K r` about `toRing h x₀`
 (`toRing_mem_closedBall_iff`, `toRing_symm_mem_closedBall_iff`).
@@ -113,6 +114,15 @@ def coeff (a : ConvolutionAlgebra E p h) : M → 𝕜 := WeightedLp.coeff a.toLp
 /-- Extensionality through the coordinates. -/
 theorem ext_coeff {a b : ConvolutionAlgebra E p h} (hab : coeff a = coeff b) : a = b :=
   ConvolutionAlgebra.ext (WeightedLp.ext_coeff hab)
+
+/-- The coordinates are additive: `coeff (a + b) = coeff a + coeff b`. -/
+theorem coeff_add (a b : ConvolutionAlgebra E p h) : coeff (a + b) = coeff a + coeff b :=
+  WeightedLp.coeff_add a.toLp b.toLp
+
+/-- The coordinates of a finite sum: `coeff (∑ i ∈ s, a i) = ∑ i ∈ s, coeff (a i)`. -/
+theorem coeff_sum {ι : Type*} (s : Finset ι) (a : ι → ConvolutionAlgebra E p h) :
+    coeff (∑ i ∈ s, a i) = ∑ i ∈ s, coeff (a i) :=
+  map_sum (AddMonoidHom.mk' (fun a : ConvolutionAlgebra E p h => coeff a) coeff_add) a s
 
 variable [DecidableEq M]
 

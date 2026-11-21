@@ -60,6 +60,8 @@ import RadiiPolynomial.Applications.Fourier.Eigenpair
 import RadiiPolynomial.Applications.Fourier.EigenpairBox
 import RadiiPolynomial.Applications.Fourier.PolynomialFace
 import RadiiPolynomial.Applications.Fourier.PolynomialSystem
+import RadiiPolynomial.Applications.Fourier.SystemReality
+import RadiiPolynomial.Applications.Fourier.SystemTransfer
 import RadiiPolynomial.Applications.BBM.Residual
 import RadiiPolynomial.Applications.BBM.Operators
 import RadiiPolynomial.Certification.Fourier.Quadratic

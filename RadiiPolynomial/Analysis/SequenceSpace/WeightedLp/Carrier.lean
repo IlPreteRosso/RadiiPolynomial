@@ -25,7 +25,10 @@ the scalar coordinates and the scalar atoms of this file:
   normed field and the operator-norm face `norm_coeffCLM_le : ‖coeffCLM m‖ ≤ ω_m⁻¹` over a
   nontrivially normed field;
 * the scalar atom `single m r = lp.single p m (θ_m r)`, with `coeff_single` and
-  `norm_single : ‖single m r‖ = ‖r‖ * ω_m`.
+  `norm_single : ‖single m r‖ = ‖r‖ * ω_m`;
+* absolute summability of the coordinates at exponent `2` when `∑ ω_m⁻² < ∞`
+  (`summable_norm_coeff_of_summable_inv_sq`) and at exponent `1` when `ω` is bounded below by a
+  positive constant (`summable_norm_coeff_one`).
 
 ## Finite synthesis
 
@@ -107,6 +110,10 @@ theorem norm_coeff (x : WeightedLp M E p) (m : M) :
 
 @[simp] theorem coeff_sub (x y : WeightedLp M E p) : coeff (x - y) = coeff x - coeff y :=
   funext fun m => map_sub (FiberTrivialization.equiv (E := E) m).symm (x m) (y m)
+
+/-- The coordinates of a negative: `coeff (−x) = −coeff x`. -/
+@[simp] theorem coeff_neg (x : WeightedLp M E p) : coeff (-x) = -coeff x :=
+  funext fun m => map_neg (FiberTrivialization.equiv (E := E) m).symm (x m)
 
 /-- The coordinates are `𝕜`-linear for Mathlib's fibrewise action (`map_smul` of `θ_m⁻¹`). -/
 @[simp] theorem coeff_smul (c : 𝕜) (x : WeightedLp M E p) : coeff (c • x) = c • coeff x :=
@@ -308,6 +315,20 @@ theorem summable_norm_coeff_of_summable_inv_sq {𝕜 : Type*} [NormedField 𝕜]
   have h := (summable_norm_coeff_mul_and_tsum_le (fun _ => 1)
     (by simpa only [one_div] using hw) x).1
   simpa only [mul_one] using h
+
+/-- At exponent `1`, if the frame weight is bounded below by `c > 0`, then every
+`x : WeightedLp M E 1` has `Summable fun m => ‖WeightedLp.coeff x m‖`, since
+`‖coeff x m‖ = ‖x m‖ / ω_m ≤ ‖x m‖ / c`. -/
+theorem summable_norm_coeff_one {𝕜 : Type*} [NormedField 𝕜] {M : Type*} {E : M → Type*}
+    [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
+    {c : ℝ} (hc : 0 < c) (hw : ∀ m, c ≤ FiberTrivialization.weight (E := E) m)
+    (x : WeightedLp M E 1) : Summable fun m => ‖coeff x m‖ := by
+  have hx : Summable fun m => ‖x m‖ := by
+    simpa only [ENNReal.toReal_one, Real.rpow_one] using
+      (lp.memℓp x).summable (p := 1) (by norm_num)
+  refine (hx.div_const c).of_nonneg_of_le (fun _ => norm_nonneg _) fun m => ?_
+  rw [norm_coeff]
+  exact div_le_div_of_nonneg_left (norm_nonneg _) hc (hw m)
 
 end Summability
 

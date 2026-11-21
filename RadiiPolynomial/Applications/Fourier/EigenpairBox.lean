@@ -92,7 +92,7 @@ local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
 variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n)
 
 /-- The second argument enters through its vector component only: `Bil_G(y, (0, η)) = 0`. -/
-theorem BilG_apply_zero_mk (D : EigenData hw) (y : realSub hw × ℝ) (η : ℝ) :
+theorem BilG_apply_zero_mk (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) (η : ℝ) :
     BilG hw h1 D y (0, η) = 0 := by
   refine Prod.ext (Subtype.ext ?_) ?_
   · rw [coe_BilG_fst]
@@ -104,7 +104,7 @@ theorem BilG_apply_zero_mk (D : EigenData hw) (y : realSub hw × ℝ) (η : ℝ)
 /-- The slot pair `(λ, v)` in the vector row: `‖Bil_G((0, l), (v, 0))₁‖ ≤ max(sM, t) |l| ‖v‖`. -/
 theorem norm_BilG_fst_scalar_vec_le (D : EigenData hw) {sM t : ℝ} (hMv : ‖D.Mv‖ ≤ sM)
     (ht : ∀ n, ‖tailSymbol (↑D.S : Set M) (fun n => D.μ n - (D.lbar : ℂ)) n‖ ≤ t) (l : ℝ)
-    (v : realSub hw) : ‖(BilG hw h1 D (0, l) (v, 0)).1‖ ≤ max sM t * |l| * ‖v‖ := by
+    (v : realSub (p := 2) hw) : ‖(BilG hw h1 D (0, l) (v, 0)).1‖ ≤ max sM t * |l| * ‖v‖ := by
   rw [← Submodule.norm_coe, coe_BilG_fst]
   dsimp only
   simp only [ZeroMemClass.coe_zero, map_zero, zero_apply, zero_smul, add_zero, norm_neg,
@@ -116,7 +116,7 @@ theorem norm_BilG_fst_scalar_vec_le (D : EigenData hw) {sM t : ℝ} (hMv : ‖D.
 
 /-- The slot pair `(v, v)` in the vector row: `‖Bil_G((v, 0), (v', 0))₁‖ ≤ sm ‖v‖ ‖v'‖`. -/
 theorem norm_BilG_fst_vec_vec_le (D : EigenData hw) {sm : ℝ} (hmn : ‖D.mv‖ ≤ sm)
-    (v v' : realSub hw) : ‖(BilG hw h1 D (v, 0) (v', 0)).1‖ ≤ sm * ‖v‖ * ‖v'‖ := by
+    (v v' : realSub (p := 2) hw) : ‖(BilG hw h1 D (v, 0) (v', 0)).1‖ ≤ sm * ‖v‖ * ‖v'‖ := by
   rw [← Submodule.norm_coe, coe_BilG_fst]
   dsimp only
   simp only [zero_smul, neg_zero, zero_add, norm_smul, Real.norm_eq_abs]
@@ -126,7 +126,7 @@ theorem norm_BilG_fst_vec_vec_le (D : EigenData hw) {sm : ℝ} (hmn : ‖D.mv‖
 
 /-- The slot pair `(λ, v)` in the scalar row: `|Bil_G((0, l), (v, 0))₂| ≤ sψ |l| ‖v‖`. -/
 theorem abs_BilG_snd_scalar_vec_le (D : EigenData hw) {sψ : ℝ} (hψn : ‖D.ψ‖ ≤ sψ) (l : ℝ)
-    (v : realSub hw) : |(BilG hw h1 D (0, l) (v, 0)).2| ≤ sψ * |l| * ‖v‖ := by
+    (v : realSub (p := 2) hw) : |(BilG hw h1 D (0, l) (v, 0)).2| ≤ sψ * |l| * ‖v‖ := by
   rw [BilG_snd]
   dsimp only
   simp only [ZeroMemClass.coe_zero, map_zero, zero_apply, mul_zero, add_zero, abs_neg, abs_mul]
@@ -135,7 +135,7 @@ theorem abs_BilG_snd_scalar_vec_le (D : EigenData hw) {sψ : ℝ} (hψn : ‖D.�
     (norm_headProj_apply_le _ _) (norm_nonneg _) ((norm_nonneg _).trans hψn))) (abs_nonneg l)
 
 /-- The slot pair `(v, v)` in the scalar row: `|Bil_G((v, 0), (v', 0))₂| ≤ |c| ‖v‖ ‖v'‖`. -/
-theorem abs_BilG_snd_vec_vec_le (D : EigenData hw) (v v' : realSub hw) :
+theorem abs_BilG_snd_vec_vec_le (D : EigenData hw) (v v' : realSub (p := 2) hw) :
     |(BilG hw h1 D (v, 0) (v', 0)).2| ≤ |D.c| * ‖v‖ * ‖v'‖ := by
   rw [BilG_snd]
   dsimp only
@@ -160,12 +160,12 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
 /-- The block `(v, v)` of `id - B₀`: `x ↦ P_S x - Mv (eigenHeadJac x) - 2 b(v̄, P_S x) mv`,
 bounded by `z₁₁` from `hE₁₁`. -/
 theorem norm_id_sub_eigenB0_fst_inl_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) {z₁₁ : ℝ}
+    (vbar : realSub (p := 2) hw) {z₁₁ : ℝ}
     (hE₁₁ : ∀ x ∈ realSub hw, ‖headProj (𝕜 := ℂ) D.S x - D.Mv (eigenHeadJac h D.toEigenRaw qbar x) -
       (2 * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S x)) • D.mv‖ ≤ z₁₁ * ‖x‖) :
-    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inl ℝ _ ℝ‖ ≤ z₁₁ := by
-  have he := single_zero_mem_realSub (M := M) (w := w) hw 1
+  have he := single_zero_mem_realSub (p := 2) (M := M) (w := w) hw 1
   have hpos : 0 < ‖(single 0 ((1 : ℝ) : ℂ) : X)‖ := norm_pos_iff.2 (single_ne_zero (by norm_num))
   refine ContinuousLinearMap.opNorm_le_bound _
     (nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hE₁₁ _ he)) hpos) fun x => ?_
@@ -180,8 +180,8 @@ theorem norm_id_sub_eigenB0_fst_inl_le (D : EigenData hw) (qbar : X) (hqbar : qb
 
 /-- The block `(v, λ)` of `id - B₀`: `η ↦ η Mv v̄`. -/
 theorem norm_id_sub_eigenB0_fst_inr_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) :
-    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    (vbar : realSub (p := 2) hw) :
+    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inr ℝ _ ℝ‖ ≤
       ‖D.Mv (vbar : X)‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun η => le_of_eq ?_
@@ -194,12 +194,12 @@ theorem norm_id_sub_eigenB0_fst_inr_le (D : EigenData hw) (qbar : X) (hqbar : qb
 /-- The block `(λ, v)` of `id - B₀`: `x ↦ -(b(ψ, eigenHeadJac x) + 2 c b(v̄, P_S x))`, bounded
 by `z₂₁` from `hE₂₁`. -/
 theorem norm_id_sub_eigenB0_snd_inl_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) {z₂₁ : ℝ}
+    (vbar : realSub (p := 2) hw) {z₂₁ : ℝ}
     (hE₂₁ : ∀ x ∈ realSub hw, |pairing h1 D.ψ (eigenHeadJac h D.toEigenRaw qbar x) +
       2 * D.c * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S x)| ≤ z₂₁ * ‖x‖) :
-    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inl ℝ _ ℝ‖ ≤ z₂₁ := by
-  have he := single_zero_mem_realSub (M := M) (w := w) hw 1
+  have he := single_zero_mem_realSub (p := 2) (M := M) (w := w) hw 1
   have hpos : 0 < ‖(single 0 ((1 : ℝ) : ℂ) : X)‖ := norm_pos_iff.2 (single_ne_zero (by norm_num))
   refine ContinuousLinearMap.opNorm_le_bound _
     (nonneg_of_mul_nonneg_left ((abs_nonneg _).trans (hE₂₁ _ he)) hpos) fun x => ?_
@@ -211,8 +211,8 @@ theorem norm_id_sub_eigenB0_snd_inl_le (D : EigenData hw) (qbar : X) (hqbar : qb
 
 /-- The block `(λ, λ)` of `id - B₀`: `η ↦ η (1 + b(ψ, v̄))`. -/
 theorem norm_id_sub_eigenB0_snd_inr_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) :
-    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    (vbar : realSub (p := 2) hw) :
+    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inr ℝ _ ℝ‖ ≤
       |1 + pairing h1 D.ψ (vbar : X)| := by
   refine ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg _) fun η => le_of_eq ?_
@@ -227,7 +227,7 @@ theorem norm_id_sub_eigenB0_snd_inr_le (D : EigenData hw) (qbar : X) (hqbar : qb
 
 /-- **The `λ`-column of `DG(ȳ) - B₀` is zero** at a head-supported centre `ȳ = (v̄, lbar)`. -/
 theorem quadDeriv_sub_eigenB0_apply_zero_mk (D : EigenData hw) (qbar : X)
-    (hqbar : qbar ∈ realSub hw) (vbar : realSub hw)
+    (hqbar : qbar ∈ realSub hw) (vbar : realSub (p := 2) hw)
     (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) (η : ℝ) :
     (quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar) -
       eigenB0 hw h1 h D qbar hqbar vbar) (0, η) = 0 := by
@@ -248,12 +248,12 @@ private theorem comp_id_sub_comp {G H : Type*} [NormedAddCommGroup G] [NormedSpa
 
 /-- The block `(v, v)` of `id - DG(ȳ)`: at most `z₁₁ + Z₁`. -/
 theorem norm_id_sub_quadDeriv_fst_inl_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) {z₁₁ Z₁ : ℝ}
+    (vbar : realSub (p := 2) hw) {z₁₁ Z₁ : ℝ}
     (hE₁₁ : ∀ x ∈ realSub hw, ‖headProj (𝕜 := ℂ) D.S x - D.Mv (eigenHeadJac h D.toEigenRaw qbar x) -
       (2 * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S x)) • D.mv‖ ≤ z₁₁ * ‖x‖)
     (hZ₁ : ‖eigenB0 hw h1 h D qbar hqbar vbar -
       quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar)‖ ≤ Z₁) :
-    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar)) ∘L ContinuousLinearMap.inl ℝ _ ℝ‖ ≤
       z₁₁ + Z₁ := by
   rw [comp_id_sub_comp _ _ (eigenB0 hw h1 h D qbar hqbar vbar)]
@@ -267,14 +267,14 @@ theorem norm_id_sub_quadDeriv_fst_inl_le (D : EigenData hw) (qbar : X) (hqbar : 
 /-- The block `(v, λ)` of `id - DG(ȳ)`: at most `‖Mv v̄‖`, the `λ`-column of `DG(ȳ) - B₀` being
 zero. -/
 theorem norm_id_sub_quadDeriv_fst_inr_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) :
-    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    (vbar : realSub (p := 2) hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) :
+    ‖ContinuousLinearMap.fst ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar)) ∘L ContinuousLinearMap.inr ℝ _ ℝ‖ ≤
       ‖D.Mv (vbar : X)‖ := by
   rw [comp_id_sub_comp _ _ (eigenB0 hw h1 h D qbar hqbar vbar)]
   have h0 : ContinuousLinearMap.fst ℝ _ ℝ ∘L
       (quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar) -
-        eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inr ℝ (realSub hw) ℝ = 0 :=
+        eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inr ℝ (realSub (p := 2) hw) ℝ = 0 :=
     ContinuousLinearMap.ext fun η =>
       congrArg Prod.fst (quadDeriv_sub_eigenB0_apply_zero_mk hw h1 h D qbar hqbar vbar hvS η)
   rw [h0, sub_zero]
@@ -282,12 +282,12 @@ theorem norm_id_sub_quadDeriv_fst_inr_le (D : EigenData hw) (qbar : X) (hqbar : 
 
 /-- The block `(λ, v)` of `id - DG(ȳ)`: at most `z₂₁ + Z₁`. -/
 theorem norm_id_sub_quadDeriv_snd_inl_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) {z₂₁ Z₁ : ℝ}
+    (vbar : realSub (p := 2) hw) {z₂₁ Z₁ : ℝ}
     (hE₂₁ : ∀ x ∈ realSub hw, |pairing h1 D.ψ (eigenHeadJac h D.toEigenRaw qbar x) +
       2 * D.c * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S x)| ≤ z₂₁ * ‖x‖)
     (hZ₁ : ‖eigenB0 hw h1 h D qbar hqbar vbar -
       quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar)‖ ≤ Z₁) :
-    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar)) ∘L ContinuousLinearMap.inl ℝ _ ℝ‖ ≤
       z₂₁ + Z₁ := by
   rw [comp_id_sub_comp _ _ (eigenB0 hw h1 h D qbar hqbar vbar)]
@@ -300,14 +300,14 @@ theorem norm_id_sub_quadDeriv_snd_inl_le (D : EigenData hw) (qbar : X) (hqbar : 
 
 /-- The block `(λ, λ)` of `id - DG(ȳ)`: at most `|1 + b(ψ, v̄)|`. -/
 theorem norm_id_sub_quadDeriv_snd_inr_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) :
-    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub hw × ℝ) -
+    (vbar : realSub (p := 2) hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) :
+    ‖ContinuousLinearMap.snd ℝ _ ℝ ∘L (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) -
       quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar)) ∘L ContinuousLinearMap.inr ℝ _ ℝ‖ ≤
       |1 + pairing h1 D.ψ (vbar : X)| := by
   rw [comp_id_sub_comp _ _ (eigenB0 hw h1 h D qbar hqbar vbar)]
   have h0 : ContinuousLinearMap.snd ℝ _ ℝ ∘L
       (quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar) -
-        eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inr ℝ (realSub hw) ℝ = 0 :=
+        eigenB0 hw h1 h D qbar hqbar vbar) ∘L ContinuousLinearMap.inr ℝ (realSub (p := 2) hw) ℝ = 0 :=
     ContinuousLinearMap.ext fun η =>
       congrArg Prod.snd (quadDeriv_sub_eigenB0_apply_zero_mk hw h1 h D qbar hqbar vbar hvS η)
   rw [h0, sub_zero]
@@ -319,7 +319,7 @@ theorem norm_id_sub_quadDeriv_snd_inr_le (D : EigenData hw) (qbar : X) (hqbar : 
 private theorem norm_label_fst_le (D : EigenData hw) {sM t sm : ℝ} (hMv : ‖D.Mv‖ ≤ sM)
     (ht : ∀ n, ‖tailSymbol (↑D.S : Set M) (fun n => D.μ n - (D.lbar : ℂ)) n‖ ≤ t)
     (hmn : ‖D.mv‖ ≤ sm) (p : Fin 2 × Fin 2 × Fin 2) :
-    ‖(blk (prodFamilyCLM (ContinuousLinearMap.id ℝ (realSub hw × ℝ))) 0
+    ‖(blk (prodFamilyCLM (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ))) 0
         (prodTerms (BilG hw h1 D) p).target).compContinuousMultilinearMap
       (prodTerms (BilG hw h1 D) p).B‖ ≤
       if p.2.1 = 0 ∧ p.2.2 = 0 then (if p.1 = 0 then sm else max sM t) else 0 := by
@@ -344,7 +344,7 @@ private theorem norm_label_fst_le (D : EigenData hw) {sM t sm : ℝ} (hMv : ‖D
 /-- The labels of the scalar row: `|c|` for the slots `(v, v)`, `sψ` for `(λ, v)`. -/
 private theorem norm_label_snd_le (D : EigenData hw) {sψ : ℝ} (hψn : ‖D.ψ‖ ≤ sψ)
     (p : Fin 2 × Fin 2 × Fin 2) :
-    ‖(blk (prodFamilyCLM (ContinuousLinearMap.id ℝ (realSub hw × ℝ))) 1
+    ‖(blk (prodFamilyCLM (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ))) 1
         (prodTerms (BilG hw h1 D) p).target).compContinuousMultilinearMap
       (prodTerms (BilG hw h1 D) p).B‖ ≤
       if p.2.1 = 0 ∧ p.2.2 = 1 then (if p.1 = 0 then |D.c| else sψ) else 0 := by
@@ -423,7 +423,7 @@ and `y₂ + (z₂₁ + Z₁) rv + e₂₂ rl + (sψ rl + |c| rv) rv ≤ rl`, hal
 rows `y + K r ≤ r`. The contraction rows are `K η < η` for the block matrix `K` of
 `existsUnique_eigenMap_eq_zero_box`. -/
 theorem existsUnique_eigenMap_eq_zero_box_remainder (D : EigenData hw) (qbar : X)
-    (hqbar : qbar ∈ realSub hw) (vbar : realSub hw)
+    (hqbar : qbar ∈ realSub hw) (vbar : realSub (p := 2) hw)
     (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar)
     {y₁ y₂ z₁₁ z₂₁ e₁₂ e₂₂ Z₁ sM t sm sψ rv rl ηv ηl : ℝ} (hrv : 0 ≤ rv) (hrl : 0 ≤ rl)
     (hy₁ : ‖(eigenMap hw h1 h D (vbar, D.lbar)).1‖ ≤ y₁)
@@ -498,7 +498,7 @@ the variation is counted slot by slot on the eight terms of `Bil_G` (`prodTerms`
 `λ v` with one slot in each component, and enters through the derivative form `box_zero_of_prodPoly`
 of the box theorem with the preconditioner `id`. -/
 theorem existsUnique_eigenMap_eq_zero_box (D : EigenData hw) (qbar : X)
-    (hqbar : qbar ∈ realSub hw) (vbar : realSub hw)
+    (hqbar : qbar ∈ realSub hw) (vbar : realSub (p := 2) hw)
     (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar)
     {y₁ y₂ z₁₁ z₂₁ e₁₂ e₂₂ Z₁ sM t sm sψ rv rl : ℝ} (hrv : 0 ≤ rv) (hrl : 0 ≤ rl)
     (hy₁ : ‖(eigenMap hw h1 h D (vbar, D.lbar)).1‖ ≤ y₁)
@@ -559,7 +559,7 @@ head injectivity, exactly one zero of `G` in a set `s` is exactly one solution o
 `μₙvₙ + (q ⋆ v)ₙ − λvₙ = 0` and (E2) `pairing v v = 1` in `s`. -/
 theorem existsUnique_eigen_of_existsUnique_eigenMap_eq_zero (D : EigenData hw)
     (hres : ∀ n ∉ D.S, D.μ n ≠ (D.lbar : ℂ)) (hmvS : headProj (𝕜 := ℂ) D.S D.mv = D.mv)
-    (hinj : borderInj hw h1 D) {s : Set (realSub hw × ℝ)}
+    (hinj : borderInj hw h1 D) {s : Set (realSub (p := 2) hw × ℝ)}
     (h0 : ∃! y, y ∈ s ∧ eigenMap hw h1 h D y = 0) :
     ∃! y, y ∈ s ∧ ((∀ n, D.μ n * coeff (y.1 : X) n + coeff (convCLM h D.q (y.1 : X)) n -
       (y.2 : ℂ) * coeff (y.1 : X) n = 0) ∧ pairing h1 (y.1 : X) (y.1 : X) = 1) := by

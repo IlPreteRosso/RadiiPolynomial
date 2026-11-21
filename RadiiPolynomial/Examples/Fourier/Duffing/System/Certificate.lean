@@ -27,10 +27,11 @@ maximum norm on `X²`, the head `|n| ≤ 10` for both unknowns and the coefficie
   residual (`rawF_xBar_zero`, `rawF_xBar_one`); the `u` row of the preconditioned map is the
   one-unknown preconditioned map and the `w` row has the coefficients `(i n/λ) G(ā)_n`
   (`G_xBar_zero`, `coeff_G_xBar_one`). The head defect is `P − M_h K_F = [[E, 0], [D E/λ, 0]]`
-  with the one-unknown defect `E = P − M K_H` (`Ds_apply`). The derivative at the centre is
-  `M_h Λ_F + Q − A_X L_c` (`DG_xBar`), and `DG − B_F` acts on the first unknown only, row by
-  row through the tail defect of the one-unknown family with the head operators `M` and `D M/λ`
-  and the second column of the tail inverse (`DG_sub_B_apply`). The preconditioner `A_X` acts by
+  with the one-unknown defect `E = P − M K_H` (`Ds_apply`). The Jacobian of the polynomials at
+  the centre is `L_c` (`jac_eq`, read off `coeff_jacX` with `∂₀ (X₀ X₀) = 2 ā`), so
+  `DG − B_F = −(T L_c + M_h P L_c Q)` (`DG_sub_blockMap_of_jacX_eq`) acts on the first unknown
+  only, row by row through the tail defect of the one-unknown family with the head operators `M`
+  and `D M/λ` and the second column of the tail inverse (`DG_sub_B_apply`). The preconditioner `A_X` acts by
   the blocks `(M_h)_{lj} P + diag(d_{lj})` (`AX_apply`).
 * **The four bounds.** `Y₀ = 71/10⁶` (the `u` row is the one-unknown bound; the `w` row is the
   check `qsum y0wTerm ≤ Y0Q²`), `Z₀ = 1/1000` (the `w` row is at most `(N/λ) ‖E‖ ≤ ‖E‖`),
@@ -218,10 +219,10 @@ def Bh : Fin 2 → Fin 2 → X →L[ℂ] X :=
     ![(lam : ℂ)⁻¹ • (Dh ∘L cert.M ∘L Cd - headProj S), (lam : ℂ)⁻¹ • (Dh ∘L cert.M)]]
 
 /-- **The head matrix** `M_h` of the system: the block operator of `Bh`. -/
-def Mh : (Fin 2 → X) →L[ℂ] (Fin 2 → X) := blockOp Bh
+def Mh : (Fin 2 → X) →L[ℂ] (Fin 2 → X) := Pi.blockOp Bh
 
 /-- The derivative of the nonlinearity at the centre: `L_c (u, w) = (0, L_β u)`, `β = 2ā`. -/
-def Lc : (Fin 2 → X) →L[ℂ] (Fin 2 → X) := blockOp ![![0, 0], ![Face.centreAction, 0]]
+def Lc : (Fin 2 → X) →L[ℂ] (Fin 2 → X) := Pi.blockOp ![![0, 0], ![Face.centreAction, 0]]
 
 /-- The polynomials of the system: `0` and `X 0 * X 0`. -/
 abbrev fsys : Fin 2 → CompPoly 2 := ![.C 0, .X 0 * .X 0]
@@ -268,7 +269,7 @@ theorem headProj_Bh (l j : Fin 2) (x : X) : headProj (𝕜 := ℂ) S (Bh l j x) 
 /-- **The head matrix maps the head into itself**: `P M_h P = M_h P`. -/
 theorem headProj_Mh_headProj : Pi.headProj S ∘L Mh ∘L Pi.headProj S = Mh ∘L Pi.headProj S :=
   ContinuousLinearMap.ext fun v => funext fun l => by
-    simp only [ContinuousLinearMap.comp_apply, Pi.headProj_apply, Mh, blockOp_apply, map_sum,
+    simp only [ContinuousLinearMap.comp_apply, Pi.headProj_apply, Mh, Pi.blockOp_apply, map_sum,
       headProj_Bh]
 
 /-- `D` in coordinates: `coeff (D x) n = 1_{|n| ≤ 10} i n x_n`. -/
@@ -472,12 +473,12 @@ theorem Ds_apply (v : Fin 2 → X) :
   revert l
   refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
   · simp only [Ds, sub_apply, ContinuousLinearMap.comp_apply, Pi.sub_apply, Pi.headProj_apply,
-      Mh, blockOp_apply, Fin.sum_univ_two, Matrix.cons_val_zero]
+      Mh, Pi.blockOp_apply, Fin.sum_univ_two, Matrix.cons_val_zero]
     change headProj S (v 0) - (cert.M (Cd (Pi.headBlock S μs Lc v 0)) +
       cert.M (Pi.headBlock S μs Lc v 1)) = _
     rw [← map_add, hsum]
   · simp only [Ds, sub_apply, ContinuousLinearMap.comp_apply, Pi.sub_apply, Pi.headProj_apply,
-      Mh, blockOp_apply, Fin.sum_univ_two, Matrix.cons_val_one]
+      Mh, Pi.blockOp_apply, Fin.sum_univ_two, Matrix.cons_val_one]
     change headProj S (v 1) - ((lam : ℂ)⁻¹ • (Dh (cert.M (Cd (Pi.headBlock S μs Lc v 0))) -
       headProj S (Pi.headBlock S μs Lc v 0)) +
         (lam : ℂ)⁻¹ • Dh (cert.M (Pi.headBlock S μs Lc v 1))) = _
@@ -503,7 +504,7 @@ theorem norm_Ds_le : ‖Ds‖ ≤ cert.Z₀ := by
   have hE := cert.hZ₀
   have hZ0 : 0 ≤ cert.Z₀ := (norm_nonneg _).trans hE
   have hD : ‖Dh‖ ≤ 10 := norm_Dh_le
-  refine opNorm_le_of_apply_eq_sum Ds ![![Eu, 0], ![(lam : ℂ)⁻¹ • (Dh ∘L Eu), 0]] (fun v l => ?_)
+  refine Pi.opNorm_le_of_apply_eq_sum Ds ![![Eu, 0], ![(lam : ℂ)⁻¹ • (Dh ∘L Eu), 0]] (fun v l => ?_)
     hZ0 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
   · rw [Ds_apply]
     revert l
@@ -531,56 +532,56 @@ theorem centreAction_eq : Face.centreAction = LB := by
   rw [Face.centreAction, h cert.abar cert.abar_supp abar_eq.symm]
   rfl
 
-/-- The physical reading of the polynomials of the system: `N(u, w) = (0, u ⋆ u)`. -/
-theorem polyTerm_eq (a : Fin 2 → X) :
-    Fourier.PolynomialSystem.polyTerm polyRowBound fsys a = ![0, polyProd (a 0) (a 0)] := by
-  funext l
+/-- Convolution with the point mass `e δ₀` on the left multiplies by `e`
+(`addDelta e` is `Pi.single 0 e` by definition). -/
+private theorem single_zero_conv (e : ℂ) (f : ℤ → ℂ) (n : ℤ) : (Pi.single 0 e ⋆ᵣ₊ f) n = e * f n :=
+  RadiiPolynomial.DiscreteConvolution.addDelta_addRingConvolution' e f n
+
+/-- Convolution with the point mass `e δ₀` on the right multiplies by `e`. -/
+private theorem conv_single_zero (f : ℤ → ℂ) (e : ℂ) (n : ℤ) : (f ⋆ᵣ₊ Pi.single 0 e) n = f n * e :=
+  RadiiPolynomial.DiscreteConvolution.addRingConvolution_addDelta' f e n
+
+/-- The partial derivatives of the first polynomial `0` vanish: `rawEval (∂_k 0) = 0 δ₀`. -/
+theorem rawEval_pderiv_fsys_zero (k : Fin 2) (c : Fin 2 → ℤ → ℂ) :
+    Fourier.PolynomialFace.rawEval ((fsys 0).pderiv k) c = Pi.single 0 0 := by
+  change (Pi.single 0 (algebraMap ℝ ℂ ((0 : ℚ) : ℝ)) : ℤ → ℂ) = _
+  simp
+
+/-- The first partial derivative of `X 0 * X 0` at the centre: `rawEval (∂₀ (X₀ X₀)) = 2 ā`. -/
+theorem rawEval_pderiv_fsys_one_zero :
+    Fourier.PolynomialFace.rawEval ((fsys 1).pderiv 0) (fun i => coeff (xBar i)) =
+      coeff ((2 : ℂ) • abar) := by
+  funext n
+  change (Pi.single 0 (algebraMap ℝ ℂ ((1 : ℚ) : ℝ)) ⋆ᵣ₊ coeff abar) n +
+    (coeff abar ⋆ᵣ₊ Pi.single 0 (algebraMap ℝ ℂ ((1 : ℚ) : ℝ))) n = _
+  rw [single_zero_conv, conv_single_zero, coeff_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [Rat.cast_one, map_one]
+  ring
+
+/-- The second partial derivative of `X 0 * X 0` vanishes: `rawEval (∂₁ (X₀ X₀)) = 0 δ₀`. -/
+theorem rawEval_pderiv_fsys_one_one :
+    Fourier.PolynomialFace.rawEval ((fsys 1).pderiv 1) (fun i => coeff (xBar i)) =
+      Pi.single 0 0 := by
+  funext n
+  change (Pi.single 0 (algebraMap ℝ ℂ ((0 : ℚ) : ℝ)) ⋆ᵣ₊ coeff abar) n +
+    (coeff abar ⋆ᵣ₊ Pi.single 0 (algebraMap ℝ ℂ ((0 : ℚ) : ℝ))) n = _
+  rw [single_zero_conv, conv_single_zero]
+  simp
+
+/-- **The Jacobian of the system at the centre is `L_c`**: `J(x̄) (u, w) = (0, L_β u)`, read off
+the coefficients `∑ k, rawEval (∂_k f_l)(x̄) ⋆ v_k` (`coeff_jacX`) with `∂₀ (X₀ X₀) = 2 ā`. -/
+theorem jac_eq : Fourier.PolynomialFace.jacX polyRowBound fsys xBar = Lc.restrictScalars ℝ := by
+  refine ContinuousLinearMap.ext fun v => funext fun l => ext_coeff (funext fun n => ?_)
+  change coeff (Fourier.PolynomialFace.jacX polyRowBound fsys xBar v l) n = coeff (Lc v l) n
+  rw [Fourier.PolynomialFace.coeff_jacX, Finset.sum_apply, Fin.sum_univ_two, Lc_apply]
   revert l
-  refine Fin.forall_fin_two.2 ⟨?_, rfl⟩
-  simp [Fourier.PolynomialSystem.polyTerm, Fourier.PolynomialFace.ringOut_apply,
-    CompPoly.evalBanach]
-
-/-- The derivative of `(u, w) ↦ (0, u ⋆ u)` at the centre is `L_c` (`2 ā ⋆ h = L_β h`). -/
-theorem hasFDerivAt_polyTerm :
-    HasFDerivAt (𝕜 := ℂ) (fun a : Fin 2 → X => (![0, polyProd (a 0) (a 0)] : Fin 2 → X)) Lc
-      xBar := by
-  refine hasFDerivAt_pi'' (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
-  · have e : (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 => X) 0).comp Lc = 0 :=
-      ContinuousLinearMap.ext fun h => by simp [Lc_apply]
-    simp only [Matrix.cons_val_zero, e]
-    exact hasFDerivAt_const _ _
-  · have hp := (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 => X) 0).hasFDerivAt
-      (x := xBar)
-    have e : (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 => X) 1).comp Lc =
-        (polyProd.precompR (Fin 2 → X) (xBar 0))
-            (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 => X) 0) +
-          (polyProd.precompL (Fin 2 → X))
-            (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 => X) 0) (xBar 0) :=
-      ContinuousLinearMap.ext fun h => by
-        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, Lc_apply,
-          Matrix.cons_val_one, Matrix.cons_val_zero, add_apply,
-          ContinuousLinearMap.precompR_apply, ContinuousLinearMap.precompL_apply,
-          ContinuousLinearMap.comp_apply, xBar, centreAction_eq, ← two_polyProd]
-        rw [convCLM_comm polyRowBound (h 0) abar, two_smul]
-        rfl
-    simp only [Matrix.cons_val_one, e]
-    exact ContinuousLinearMap.hasFDerivAt_of_bilinear polyProd hp hp
-
-/-- **The derivative at the centre**: `DG(x̄) = M_h Λ_F + Q_F − A_X L_c`. -/
-theorem DG_xBar : DGs xBar = (Fourier.PolynomialSystem.linPart S μs Mh +
-    -(AXs ∘L Lc)).restrictScalars ℝ := by
-  have h1 := Fourier.PolynomialSystem.hasFDerivAt_G polyRowBound S μs tail_bdd Mh fsys gsys xBar
-  have e : Gs = fun a => Fourier.PolynomialSystem.linPart S μs Mh a +
-      -(AXs (![0, polyProd (a 0) (a 0)] : Fin 2 → X)) - AXs gsys := by
-    funext a
-    rw [← polyTerm_eq]
+  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
+  · rw [rawEval_pderiv_fsys_zero, rawEval_pderiv_fsys_zero, single_zero_conv, single_zero_conv]
+    simp
+  · rw [rawEval_pderiv_fsys_one_zero, rawEval_pderiv_fsys_one_one, single_zero_conv, zero_mul,
+      add_zero, ← coeff_convCLM polyRowBound, map_smul, smul_apply,
+      two_polyProd, ← centreAction_eq]
     rfl
-  have h2 : HasFDerivAt Gs ((Fourier.PolynomialSystem.linPart S μs Mh +
-      -(AXs ∘L Lc)).restrictScalars ℝ) xBar := by
-    rw [e]
-    exact ((((Fourier.PolynomialSystem.linPart S μs Mh).hasFDerivAt).add
-      ((AXs.hasFDerivAt.comp xBar hasFDerivAt_polyTerm).neg)).sub_const _).restrictScalars ℝ
-  exact h1.unique h2
 
 /-- The tail inverse in coordinates of the product. -/
 theorem tailDiag_apply (w : Fin 2 → X) (l : Fin 2) :
@@ -595,19 +596,18 @@ abbrev TD (l : Fin 2) : X →L[ℂ] X :=
     (Bilateral.betaOf S cert.abar cert.abar_supp) S (Bh l 1)
     (fun n => Pi.tailSymbol (S : Set ℤ) μs n l 1) (tail_bdd l 1)
 
-/-- **The defect identity of the system** `DG(x̄) − B_F = −(M_h P L_c Q + T L_c)`: it acts on the
-first unknown only, row `l` by `−TD l`. -/
+/-- **The defect identity of the system** `DG(x̄) − B_F = −(T L_c + M_h P L_c Q)` (the exact
+Jacobian `jac_eq` in `DG_sub_blockMap_of_jacX_eq`): it acts on the first unknown only, row `l` by
+`−TD l`. -/
 theorem DG_sub_B_apply (v : Fin 2 → X) (l : Fin 2) :
     (DGs xBar - (Pi.blockMap S μs Lc Mh).restrictScalars ℝ) v l = -(TD l (v 0)) := by
-  rw [DG_xBar]
-  change (Fourier.PolynomialSystem.linPart S μs Mh v +
-    -(Fourier.PolynomialSystem.AX S μs tail_bdd Mh (Lc v)) - Pi.blockMap S μs Lc Mh v) l = _
-  rw [Fourier.PolynomialSystem.linPart, Fourier.PolynomialSystem.AX, Pi.blockMap, Pi.headBlock]
-  simp only [add_apply, sub_apply, ContinuousLinearMap.comp_apply,
-    Pi.add_apply, Pi.sub_apply, Pi.neg_apply, tailDiag_apply, Mh, blockOp_apply,
-    Fin.sum_univ_two, Pi.headProj_apply, Lc_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    map_zero, zero_add, map_sub, TD, tailDefect_apply, tailProj_eq_id_sub_headProj,
-    ContinuousLinearMap.id_apply]
+  rw [Fourier.PolynomialSystem.DG_sub_blockMap_of_jacX_eq polyRowBound S μs tail_bdd Mh fsys xBar
+    Lc jac_eq]
+  change -(Pi.tailDiag (S : Set ℤ) μs tail_bdd (Lc v) +
+    Mh (Pi.headProj (𝕜 := ℂ) S (Lc (Pi.tailProj (𝕜 := ℂ) S v)))) l = _
+  simp only [Pi.add_apply, tailDiag_apply, Mh, Pi.blockOp_apply, Fin.sum_univ_two,
+    Pi.headProj_apply, Pi.tailProj_apply, Lc_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    map_zero, zero_add, TD, tailDefect_apply]
   abel
 
 /-- **The `Z₁` bound of the system** `‖DG(x̄) − B_F‖ ≤ 9/100`: both rows are tail defects bounded
@@ -652,7 +652,7 @@ theorem norm_DG_sub_B_le :
       have := mul_le_mul hD hH (norm_nonneg _) (by norm_num)
       push_cast
       nlinarith
-  refine opNorm_le_of_apply_eq_sum _ (fun l => ![-(TD l).restrictScalars ℝ, 0])
+  refine Pi.opNorm_le_of_apply_eq_sum _ (fun l => ![-(TD l).restrictScalars ℝ, 0])
     (fun v l => ?_) ((norm_nonneg _).trans (hrow 0)) (fun l => ?_)
   · rw [DG_sub_B_apply, Fin.sum_univ_two]
     simp
@@ -671,7 +671,7 @@ abbrev AXblock (l j : Fin 2) : X →L[ℂ] X :=
 theorem AX_apply (v : Fin 2 → X) (l : Fin 2) : AXs v l = ∑ j, AXblock l j (v j) := by
   change (Fourier.PolynomialSystem.AX S μs tail_bdd Mh v) l = _
   rw [Fourier.PolynomialSystem.AX]
-  simp only [add_apply, ContinuousLinearMap.comp_apply, Pi.add_apply, Mh, blockOp_apply,
+  simp only [add_apply, ContinuousLinearMap.comp_apply, Pi.add_apply, Mh, Pi.blockOp_apply,
     Pi.headProj_apply, tailDiag_apply, AXblock, Fin.sum_univ_two]
   abel
 
@@ -814,7 +814,7 @@ theorem norm_AX_le : ‖AXs‖ ≤ ((System.Numbers.AXsQ : ℚ) : ℝ) := by
   have h0 : (0 : ℝ) ≤ ((System.Numbers.AXsQ : ℚ) : ℝ) := by
     have : (0 : ℚ) ≤ System.Numbers.AXsQ := by norm_num [System.Numbers.AXsQ]
     exact_mod_cast this
-  refine opNorm_le_of_apply_eq_sum AXs AXblock AX_apply h0 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
+  refine Pi.opNorm_le_of_apply_eq_sum AXs AXblock AX_apply h0 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
   · rw [Fin.sum_univ_two]
     refine (add_le_add (norm_AXblock_le 0 0) (norm_AXblock_le 0 1)).trans ?_
     simp only [headBound, Matrix.cons_val_zero, Matrix.cons_val_one]

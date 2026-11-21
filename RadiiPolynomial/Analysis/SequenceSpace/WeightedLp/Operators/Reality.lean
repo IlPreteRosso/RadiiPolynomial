@@ -1,14 +1,14 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 
 /-!
-# Conjugate reflection and the real subspace of a weighted ℓ² carrier
+# Conjugate reflection and the real subspace of a weighted ℓᵖ carrier
 
-On `X = WeightedLp M (WeightedScalar ℂ w) 2` with a negation-invariant weight
-`hw : ∀ n, w (-n) = w n`, the conjugate reflection `conjReflL hw : X →L[ℝ] X`,
+On `X = WeightedLp M (WeightedScalar ℂ w) p` with a negation-invariant weight
+`hw : ∀ n, w (-n) = w n` and `1 ≤ p ≤ ∞`, the conjugate reflection `conjReflL hw : X →L[ℝ] X`,
 `(K x)ₙ = conj x₋ₙ`, is ℝ-linear and conjugate-linear over `ℂ` (`conjReflL_smul`), an involution
 (`conjReflL_conjReflL`) and an isometry (`norm_conjReflL`, `isometry_conjReflL`); its fixed points
 are the conjugate-symmetric families (`conjReflL_eq_self_iff_coeff`). Its fixed ℝ-subspace
-`realSub hw = {x : x₋ₙ = conj xₙ}` (`mem_realSub_iff_coeff`) is complete, and a `K`-commuting
+`realSub (p := p) hw = {x : x₋ₙ = conj xₙ}` (`mem_realSub_iff_coeff`) is complete, and a `K`-commuting
 operator restricts to it (`restrictReal`). The commutation faces with `K`: diagonal multipliers
 with conjugate-symmetric symbols, `tailDiag` and the finite-head diagonal `headDiag`, the head and
 tail projections of a symmetric head, and finite matrices with `A (-i) (-j) = conj (A i j)`.
@@ -16,6 +16,8 @@ tail projections of a symmetric head, and finite matrices with `A (-i) (-j) = co
 These are carrier faces: none needs a product on `X`. The commutation of `K` with the
 row-bounded product `convCLM` is in `Operators/RealityConvolution.lean`, the only face that
 imports `WeightedLp/Convolution`.
+The componentwise action `Pi.conjReflL` has the same coefficient and fixed-point laws and,
+on finite products, is an isometry for the maximum of the component norms.
 -/
 
 open scoped ENNReal NNReal
@@ -27,14 +29,15 @@ namespace RadiiPolynomial.WeightedLp
 section Reflection
 
 variable {M : Type*} [InvolutiveNeg M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
 
 /-- The reflected family `n ↦ θ_n (conj (coeff x (-n)))` lies in `X`, with norm at most
 `1 * ‖x‖`. This is where the negation invariance `hw` of the weight is used. -/
 private theorem conjRefl_memℓp (hw : ∀ n, w (-n) = w n) (x : X) :
     ∃ h : Memℓp (fun n => FiberTrivialization.equiv (E := WeightedScalar ℂ w) n
-        (starRingEnd ℂ (coeff x (-n)))) 2,
+        (starRingEnd ℂ (coeff x (-n)))) p,
       ‖(⟨_, h⟩ : X)‖ ≤ 1 * ‖x‖ :=
   memℓp_norm_le_of_le_comp neg_injective x _ zero_le_one fun n => by
     rw [FiberTrivialization.norm_equiv_apply, norm_apply_eq, Complex.norm_conj,
@@ -52,7 +55,7 @@ private def conjReflLM (hw : ∀ n, w (-n) = w n) : X →ₗ[ℝ] X where
 
 /-- **The conjugate reflection** `K : X →L[ℝ] X`, `(K x)_n = conj x_{-n}`, with constant `1`. -/
 def conjReflL (hw : ∀ n, w (-n) = w n) : X →L[ℝ] X :=
-  (conjReflLM hw).mkContinuous 1 fun x => (conjRefl_memℓp hw x).choose_spec
+  (conjReflLM (p := p) hw).mkContinuous 1 fun x => (conjRefl_memℓp hw x).choose_spec
 
 variable (hw : ∀ n, w (-n) = w n)
 
@@ -82,7 +85,7 @@ theorem norm_conjReflL (x : X) : ‖conjReflL hw x‖ = ‖x‖ := by
   exact le_antisymm (h x) ((congrArg norm (conjReflL_conjReflL hw x)).symm.trans_le (h _))
 
 /-- **`K` is an isometry** of `X`. -/
-theorem isometry_conjReflL : Isometry (conjReflL hw) :=
+theorem isometry_conjReflL : Isometry (conjReflL (p := p) hw) :=
   AddMonoidHomClass.isometry_of_norm (conjReflL hw) (norm_conjReflL hw)
 
 /-- **The fixed points of `K`** in coordinates: `K x = x` iff `x₋ₙ = conj xₙ` for every `n`. -/
@@ -104,8 +107,9 @@ end Reflection
 section RealSubspace
 
 variable {M : Type*} [InvolutiveNeg M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
 
 /-- **The real subspace** `XR = Fix(K)`, the kernel of `K - id`. -/
 def realSub (hw : ∀ n, w (-n) = w n) : Submodule ℝ X :=
@@ -114,17 +118,17 @@ def realSub (hw : ∀ n, w (-n) = w n) : Submodule ℝ X :=
 variable (hw : ∀ n, w (-n) = w n)
 
 /-- `x ∈ XR` iff `K x = x`. -/
-theorem mem_realSub {x : X} : x ∈ realSub hw ↔ conjReflL hw x = x := by
+theorem mem_realSub {x : X} : x ∈ realSub (p := p) hw ↔ conjReflL hw x = x := by
   rw [realSub, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, sub_apply,
     ContinuousLinearMap.id_apply, sub_eq_zero]
 
 /-- Membership in coordinates: `x_{-n} = conj x_n`. -/
 theorem mem_realSub_iff_coeff {x : X} :
-    x ∈ realSub hw ↔ ∀ n, coeff x (-n) = starRingEnd ℂ (coeff x n) :=
-  (mem_realSub hw).trans (conjReflL_eq_self_iff_coeff hw x)
+    x ∈ realSub (p := p) hw ↔ ∀ n, coeff x (-n) = starRingEnd ℂ (coeff x n) :=
+  (mem_realSub (p := p) hw).trans (conjReflL_eq_self_iff_coeff hw x)
 
 /-- `XR` is complete: it is the kernel of the continuous `K - id`. -/
-instance completeSpace_realSub : CompleteSpace (realSub hw) :=
+instance completeSpace_realSub : CompleteSpace (realSub (p := p) hw) :=
   ContinuousLinearMap.completeSpace_ker _
 
 end RealSubspace
@@ -132,16 +136,17 @@ end RealSubspace
 section Restriction
 
 variable {M : Type*} [InvolutiveNeg M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
 
 variable (hw : ∀ n, w (-n) = w n)
 
 /-- **Restriction to `XR`** of a real continuous linear map commuting with `K`. -/
 def restrictReal (T : X →L[ℝ] X) (hT : ∀ x, conjReflL hw (T x) = T (conjReflL hw x)) :
-    realSub hw →L[ℝ] realSub hw :=
-  (T.comp (realSub hw).subtypeL).codRestrict (realSub hw) fun y =>
-    (mem_realSub hw).2 ((hT y).trans (congrArg T ((mem_realSub hw).1 y.2)))
+    realSub (p := p) hw →L[ℝ] realSub (p := p) hw :=
+  (T.comp (realSub (p := p) hw).subtypeL).codRestrict (realSub (p := p) hw) fun y =>
+    (mem_realSub (p := p) hw).2 ((hT y).trans (congrArg T ((mem_realSub (p := p) hw).1 y.2)))
 
 end Restriction
 
@@ -168,9 +173,10 @@ section Diagonal
 
 /-! ### Diagonal multipliers and `tailDiag` -/
 
-variable {M : Type*} [InvolutiveNeg M] {w : M → ℝ} [PosWeight w] (hw : ∀ n, w (-n) = w n)
+variable {M : Type*} [InvolutiveNeg M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] (hw : ∀ n, w (-n) = w n)
 
-local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
 
 /-- A diagonal multiplier with a conjugate-symmetric symbol commutes with `K`. -/
 theorem conjReflL_diagCLM {d : M → ℂ} (hd : BddAbove (Set.range fun n => ‖d n‖))
@@ -206,9 +212,10 @@ section Projection
 /-! ### Projections and finite matrices on a symmetric head -/
 
 variable {M : Type*} [InvolutiveNeg M] [DecidableEq M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
   (hw : ∀ n, w (-n) = w n)
 
-local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
 
 /-- The head projection on a symmetric head commutes with `K`. -/
 theorem conjReflL_headProj (F : Finset M) (hF : ∀ n, -n ∈ F ↔ n ∈ F) (x : X) :
@@ -248,13 +255,14 @@ end Projection
 section ZeroAtom
 
 variable {M : Type*} [AddGroup M] [DecidableEq M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
 
 variable (hw : ∀ n, w (-n) = w n)
 
 /-- A real atom at `0` lies in `XR`: `single 0 (r : ℂ) ∈ XR`. -/
-theorem single_zero_mem_realSub (r : ℝ) : (single 0 (r : ℂ) : X) ∈ realSub hw := by
+theorem single_zero_mem_realSub (r : ℝ) : (single 0 (r : ℂ) : X) ∈ realSub (p := p) hw := by
   refine (mem_realSub_iff_coeff hw).2 fun n => ?_
   simp only [coeff_single, Pi.single_apply, neg_eq_zero]
   split_ifs
@@ -262,6 +270,44 @@ theorem single_zero_mem_realSub (r : ℝ) : (single 0 (r : ℂ) : X) ∈ realSub
   · exact (map_zero _).symm
 
 end ZeroAtom
+
+
+/-! ## Conjugate reflection on products -/
+
+namespace Pi
+
+variable {M : Type*} [InvolutiveNeg M] {w : M → ℝ} [PosWeight w]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Type*}
+
+local notation "X" => WeightedLp M (WeightedScalar ℂ w) p
+
+/-- Componentwise conjugate reflection for an even positive weight. -/
+def conjReflL (hw : ∀ n, w (-n) = w n) : (ι → X) →L[ℝ] (ι → X) :=
+  ContinuousLinearMap.piMap fun _ : ι => WeightedLp.conjReflL (p := p) hw
+
+variable (hw : ∀ n, w (-n) = w n)
+
+/-- The product reflection conjugates each reflected coefficient. -/
+@[simp] theorem coeff_conjReflL (a : ι → X) (i : ι) (n : M) :
+    coeff (conjReflL hw a i) n = starRingEnd ℂ (coeff (a i) (-n)) :=
+  WeightedLp.coeff_conjReflL hw (a i) n
+
+/-- Fixed points are precisely the componentwise conjugate-symmetric families. -/
+theorem conjReflL_eq_self_iff_coeff (a : ι → X) :
+    conjReflL hw a = a ↔ ∀ i n, coeff (a i) (-n) = starRingEnd ℂ (coeff (a i) n) := by
+  constructor
+  · intro h i
+    exact (WeightedLp.conjReflL_eq_self_iff_coeff hw (a i)).1 (congrFun h i)
+  · intro h
+    exact funext fun i => (WeightedLp.conjReflL_eq_self_iff_coeff hw (a i)).2 (h i)
+
+variable [Fintype ι]
+
+/-- Reflection is an isometry in the finite-product maximum norm. -/
+theorem isometry_conjReflL : Isometry (conjReflL (p := p) (ι := ι) hw) :=
+  Isometry.piMap _ fun _ => WeightedLp.isometry_conjReflL hw
+
+end Pi
 
 end RadiiPolynomial.WeightedLp
 

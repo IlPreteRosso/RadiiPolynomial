@@ -8,7 +8,8 @@ import RadiiPolynomial.Operators.BlockDiagonal.ProdBlock
 
 For a conjugate-symmetric symbol `μ`, a symmetric finite head `S`, a real potential `q` and a
 bordered head inverse `(Mv, mv, ψ, c)` (`EigenData`), the bordered map
-`eigenMap : XR × ℝ → XR × ℝ` (`XR = realSub hw`) is the shipped quadratic map
+`eigenMap : XR × ℝ → XR × ℝ` (`XR = realSub (p := 2) hw`, at the exponent `p = 2` of the
+Hilbert pairing `pairingR` that normalizes (E2)) is the shipped quadratic map
 `quadMap (cG …) (LG …) (BilG …)` (`eigenMap_eq_quadMap`). Under bordered head injectivity
 (`borderInj`, produced from a norm bound by `borderInj_of_norm_id_sub_lt_one` and
 `borderInj_of_eigenB0`), its zeros are the normalized eigenpairs: (E1) `μₙvₙ + (q ⋆ v)ₙ − λvₙ = 0`,
@@ -275,16 +276,16 @@ theorem eigenFst_mem (D : EigenData hw) {v : X} (hv : v ∈ realSub hw) (l : ℝ
     conjReflL_eigenPot hw h D, hv]
 
 /-- **The eigenpair map** `G : Y → Y`, `Y = XR × ℝ`. -/
-def eigenMap (D : EigenData hw) (y : realSub hw × ℝ) : realSub hw × ℝ :=
+def eigenMap (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) : realSub (p := 2) hw × ℝ :=
   (⟨eigenFst h1 h D.toEigenRaw (y.1 : X) y.2, eigenFst_mem hw h1 h D y.1.2 y.2⟩,
     eigenSnd h1 h D.toEigenRaw (y.1 : X) y.2)
 
 /-- The first component of `G y` is `eigenFst` at `y`. -/
-theorem coe_eigenMap_fst (D : EigenData hw) (y : realSub hw × ℝ) :
+theorem coe_eigenMap_fst (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     ((eigenMap hw h1 h D y).1 : X) = eigenFst h1 h D.toEigenRaw (y.1 : X) y.2 := rfl
 
 /-- The second component of `G y` is `eigenSnd` at `y`. -/
-theorem eigenMap_snd (D : EigenData hw) (y : realSub hw × ℝ) :
+theorem eigenMap_snd (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     (eigenMap hw h1 h D y).2 = eigenSnd h1 h D.toEigenRaw (y.1 : X) y.2 := rfl
 
 end Reality
@@ -304,7 +305,7 @@ local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
 variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n)
 
 /-- The constant part `c_G = (-mv, -c)`. -/
-def cG (D : EigenData hw) : realSub hw × ℝ := (-⟨D.mv, D.hmv⟩, -D.c)
+def cG (D : EigenData hw) : realSub (p := 2) hw × ℝ := (-⟨D.mv, D.hmv⟩, -D.c)
 
 /-- The first component of `c_G` is `-mv`. -/
 theorem coe_cG_fst (D : EigenData hw) : ((cG hw D).1 : X) = -D.mv := rfl
@@ -318,23 +319,23 @@ at the type its constructors produce. Both summands are built by normed-form con
 (`lsmul` through `bilinearComp`; `compL`/`toSpanSingleton` after `bilinearComp`), with no
 `smulRight`. -/
 def BilG (D : EigenData hw) :=
-  -(ContinuousLinearMap.lsmul ℝ ℝ).bilinearComp (ContinuousLinearMap.snd ℝ (realSub hw) ℝ)
+  -(ContinuousLinearMap.lsmul ℝ ℝ).bilinearComp (ContinuousLinearMap.snd ℝ (realSub (p := 2) hw) ℝ)
       (((restrictReal hw ((eigenBilOp D.toEigenRaw).restrictScalars ℝ)
           (conjReflL_eigenBilOp hw D)).prod
         (((pairing h1 D.ψ).comp ((headProj (𝕜 := ℂ) D.S).restrictScalars ℝ)).comp
-          (realSub hw).subtypeL)).comp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)) +
-    (ContinuousLinearMap.compL ℝ (realSub hw × ℝ) ℝ (realSub hw × ℝ)
-      (ContinuousLinearMap.toSpanSingleton ℝ ((⟨D.mv, D.hmv⟩ : realSub hw), D.c))).comp
-      ((pairingR hw h1).bilinearComp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)
-        (ContinuousLinearMap.fst ℝ (realSub hw) ℝ))
+          (realSub (p := 2) hw).subtypeL)).comp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)) +
+    (ContinuousLinearMap.compL ℝ (realSub (p := 2) hw × ℝ) ℝ (realSub (p := 2) hw × ℝ)
+      (ContinuousLinearMap.toSpanSingleton ℝ ((⟨D.mv, D.hmv⟩ : realSub (p := 2) hw), D.c))).comp
+      ((pairingR hw h1).bilinearComp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)
+        (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ))
 
 /-- The first component of `Bil_G(y, y')` is `-l (Mv P_S + T_t) v' + b(v, v') mv`. -/
-theorem coe_BilG_fst (D : EigenData hw) (y y' : realSub hw × ℝ) :
+theorem coe_BilG_fst (D : EigenData hw) (y y' : realSub (p := 2) hw × ℝ) :
     ((BilG hw h1 D y y').1 : X) =
       -(y.2 • eigenBilOp D.toEigenRaw (y'.1 : X)) + pairing h1 (y.1 : X) (y'.1 : X) • D.mv := rfl
 
 /-- The second component of `Bil_G(y, y')` is `-l b(ψ, P_S v') + c b(v, v')`. -/
-theorem BilG_snd (D : EigenData hw) (y y' : realSub hw × ℝ) :
+theorem BilG_snd (D : EigenData hw) (y y' : realSub (p := 2) hw × ℝ) :
     (BilG hw h1 D y y').2 = -(y.2 * pairing h1 D.ψ (headProj (𝕜 := ℂ) D.S (y'.1 : X))) +
       D.c * pairing h1 (y.1 : X) (y'.1 : X) :=
   congrArg (-(y.2 * pairing h1 D.ψ (headProj (𝕜 := ℂ) D.S (y'.1 : X))) + ·) (mul_comm _ _)
@@ -351,20 +352,20 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := WeightedScalar ℂ w)) 2 Kc)
 
 /-- The linear part `L_G(v, l) = (eigenLin v, b(ψ, P_S (Λ_S v + q ⋆ v)))`. -/
-def LG (D : EigenData hw) : (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ) :=
+def LG (D : EigenData hw) : (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ) :=
   ((restrictReal hw ((eigenLin h D.toEigenRaw).restrictScalars ℝ) (conjReflL_eigenLin hw h D)).comp
-      (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)).prod
+      (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)).prod
     (((pairing h1 D.ψ).comp
         ((headProj (𝕜 := ℂ) D.S ∘L
           (headDiag D.S D.μ + eigenPot h D.toEigenRaw)).restrictScalars ℝ)).comp
-      ((realSub hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)))
+      ((realSub (p := 2) hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)))
 
 /-- The first component of `L_G y` is `eigenLin v`. -/
-theorem coe_LG_fst (D : EigenData hw) (y : realSub hw × ℝ) :
+theorem coe_LG_fst (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     ((LG hw h1 h D y).1 : X) = eigenLin h D.toEigenRaw (y.1 : X) := rfl
 
 /-- The second component of `L_G y` is `b(ψ, P_S (Λ_S v + q ⋆ v))`. -/
-theorem LG_snd (D : EigenData hw) (y : realSub hw × ℝ) :
+theorem LG_snd (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     (LG hw h1 h D y).2 = pairing h1 D.ψ (headProj (𝕜 := ℂ) D.S
       (headDiag D.S D.μ (y.1 : X) + eigenPot h D.toEigenRaw (y.1 : X))) := rfl
 
@@ -470,7 +471,7 @@ theorem coeff_eigenFst_of_notMem (D : EigenData hw) (hmvS : headProj (𝕜 := �
     ite_eq_right hn, coeff_eigenTail_of_notMem _ _ hn, coeff_sub, Pi.sub_apply, coeff_real_smul,
     Complex.ofReal_sub]
 
-private theorem eigenMap_eq_zero_iff_fst_snd (D : EigenData hw) (y : realSub hw × ℝ) :
+private theorem eigenMap_eq_zero_iff_fst_snd (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     eigenMap hw h1 h D y = 0 ↔ eigenFst h1 h D.toEigenRaw (y.1 : X) y.2 = 0 ∧
       eigenSnd h1 h D.toEigenRaw (y.1 : X) y.2 = 0 :=
   Prod.ext_iff.trans (and_congr Submodule.coe_eq_zero.symm Iff.rfl)
@@ -478,7 +479,7 @@ private theorem eigenMap_eq_zero_iff_fst_snd (D : EigenData hw) (y : realSub hw 
 /-- **Eigenpairs are zeros** (no injectivity needed): (E1) `μ_n v_n + (q ⋆ v)_n - l v_n = 0`
 for all `n` and (E2) `b(v, v) = 1` give `G(v, l) = 0`. -/
 theorem eigenMap_eq_zero_of_eigen (D : EigenData hw)
-    (hres : ∀ n ∉ D.S, D.μ n ≠ (D.lbar : ℂ)) (y : realSub hw × ℝ)
+    (hres : ∀ n ∉ D.S, D.μ n ≠ (D.lbar : ℂ)) (y : realSub (p := 2) hw × ℝ)
     (hE1 : ∀ n, D.μ n * coeff (y.1 : X) n + coeff (convCLM h D.q (y.1 : X)) n -
       (y.2 : ℂ) * coeff (y.1 : X) n = 0)
     (hE2 : pairing h1 (y.1 : X) (y.1 : X) = 1) : eigenMap hw h1 h D y = 0 := by
@@ -510,7 +511,7 @@ theorem eigenMap_eq_zero_of_eigen (D : EigenData hw)
 /-- Under bordered head injectivity, the zeros of `G` are exactly the normalized
 eigenpairs: (E1) `μ_n v_n + (q ⋆ v)_n - l v_n = 0` for all `n`, and (E2) `b(v, v) = 1`. -/
 theorem eigenMap_eq_zero_iff (D : EigenData hw) (hres : ∀ n ∉ D.S, D.μ n ≠ (D.lbar : ℂ))
-    (hmvS : headProj (𝕜 := ℂ) D.S D.mv = D.mv) (hinj : borderInj hw h1 D) (y : realSub hw × ℝ) :
+    (hmvS : headProj (𝕜 := ℂ) D.S D.mv = D.mv) (hinj : borderInj hw h1 D) (y : realSub (p := 2) hw × ℝ) :
     eigenMap hw h1 h D y = 0 ↔
       (∀ n, D.μ n * coeff (y.1 : X) n + coeff (convCLM h D.q (y.1 : X)) n -
         (y.2 : ℂ) * coeff (y.1 : X) n = 0) ∧ pairing h1 (y.1 : X) (y.1 : X) = 1 := by
@@ -549,13 +550,13 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
 
 /-- The four radii bounds at `A = id`, `A† = B₀` give a unique nondegenerate zero of
 `G` in the ball. -/
-theorem existsUnique_eigenpair (D : EigenData hw) {ybar : realSub hw × ℝ}
-    {B₀ : (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ)} {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} (hr₀ : 0 < r₀)
+theorem existsUnique_eigenpair (D : EigenData hw) {ybar : realSub (p := 2) hw × ℝ}
+    {B₀ : (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ)} {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} (hr₀ : 0 < r₀)
     (hY₀ : ‖eigenMap hw h1 h D ybar‖ ≤ Y₀)
-    (hZ₀ : ‖ContinuousLinearMap.id ℝ (realSub hw × ℝ) - B₀‖ ≤ Z₀)
+    (hZ₀ : ‖ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) - B₀‖ ≤ Z₀)
     (hZ₁ : ‖B₀ - quadDeriv (LG hw h1 h D) (BilG hw h1 D) ybar‖ ≤ Z₁)
-    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℝ (realSub hw × ℝ)) (BilG hw h1 D) +
-      (quadComp (ContinuousLinearMap.id ℝ (realSub hw × ℝ)) (BilG hw h1 D)).flip‖ ≤ Z₂)
+    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D) +
+      (quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D)).flip‖ ≤ Z₂)
     (hp : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
     ∃ y ∈ Metric.ball ybar r₀, eigenMap hw h1 h D y = 0 ∧
       (ContinuousLinearMap.restrictScalars ℝ
@@ -583,7 +584,7 @@ local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
 
 /-- **The real head space** `V = (P_S XR) × ℝ` inside `Y = XR × ℝ`: the pairs whose first
 component is head-supported. -/
-def headSubY (S : Finset M) : Submodule ℝ (realSub hw × ℝ) where
+def headSubY (S : Finset M) : Submodule ℝ (realSub (p := 2) hw × ℝ) where
   carrier := {y | headProj (𝕜 := ℂ) S (y.1 : X) = y.1}
   zero_mem' := map_zero _
   add_mem' {a b} ha hb := (map_add _ (a.1 : X) b.1).trans (congrArg₂ (· + ·) ha hb)
@@ -591,7 +592,7 @@ def headSubY (S : Finset M) : Submodule ℝ (realSub hw × ℝ) where
     (ContinuousLinearMap.map_smul_of_tower _ r (y.1 : X)).trans (congrArg (r • ·) hy)
 
 /-- Membership in the real head space: the first component is fixed by `P_S`. -/
-theorem mem_headSubY {S : Finset M} {y : realSub hw × ℝ} :
+theorem mem_headSubY {S : Finset M} {y : realSub (p := 2) hw × ℝ} :
     y ∈ headSubY hw S ↔ headProj (𝕜 := ℂ) S (y.1 : X) = y.1 :=
   Iff.rfl
 
@@ -615,22 +616,22 @@ instance finiteDimensional_headSubY (S : Finset M) : FiniteDimensional ℝ (head
 /-- **The projection** `P_V` of `Y` onto `V` along `(Q_S XR) × 0`: `P_S` on `XR` (it commutes with
 `K` on a symmetric head), the identity on `ℝ`. -/
 def headProjY (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) :
-    (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ) :=
+    (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ) :=
   (restrictReal hw ((headProj (𝕜 := ℂ) S).restrictScalars ℝ) (conjReflL_headProj hw S hS)).prodMap
     (ContinuousLinearMap.id ℝ ℝ)
 
 /-- The first component of `P_V y` is `P_S v`. -/
-theorem coe_headProjY_fst (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) (y : realSub hw × ℝ) :
+theorem coe_headProjY_fst (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) (y : realSub (p := 2) hw × ℝ) :
     ((headProjY hw S hS y).1 : X) = headProj (𝕜 := ℂ) S (y.1 : X) :=
   rfl
 
 /-- The second component of `P_V y` is `l`. -/
-theorem headProjY_snd (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) (y : realSub hw × ℝ) :
+theorem headProjY_snd (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) (y : realSub (p := 2) hw × ℝ) :
     (headProjY hw S hS y).2 = y.2 :=
   rfl
 
 /-- `P_V` fixes `V` (the `hP` of `eq_zero_of_mem_of_norm_sub_comp_lt_one`). -/
-theorem headProjY_of_mem (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) {y : realSub hw × ℝ}
+theorem headProjY_of_mem (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) {y : realSub (p := 2) hw × ℝ}
     (hy : y ∈ headSubY hw S) : headProjY hw S hS y = y :=
   Prod.ext (Subtype.ext ((coe_headProjY_fst hw S hS y).trans hy)) (headProjY_snd hw S hS y)
 
@@ -638,18 +639,18 @@ theorem headProjY_of_mem (S : Finset M) (hS : ∀ n, -n ∈ S ↔ n ∈ S) {y : 
 
 /-- **The bordered head block** `A_N (ρ, e) = (Mv ρ + e mv, b(ψ, ρ) + c e)` on all of `Y`, in the
 entry form `(A.coprod B).prod (C.coprod D)`. -/
-def borderOp (D : EigenData hw) : (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ) :=
+def borderOp (D : EigenData hw) : (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ) :=
   ((restrictReal hw (D.Mv.restrictScalars ℝ) D.hKMv).coprod
-      (ContinuousLinearMap.toSpanSingleton ℝ (⟨D.mv, D.hmv⟩ : realSub hw))).prod
-    (((pairing h1 D.ψ).comp (realSub hw).subtypeL).coprod (D.c • ContinuousLinearMap.id ℝ ℝ))
+      (ContinuousLinearMap.toSpanSingleton ℝ (⟨D.mv, D.hmv⟩ : realSub (p := 2) hw))).prod
+    (((pairing h1 D.ψ).comp (realSub (p := 2) hw).subtypeL).coprod (D.c • ContinuousLinearMap.id ℝ ℝ))
 
 /-- The first component of `A_N (ρ, e)` is `Mv ρ + e mv`. -/
-theorem coe_borderOp_fst (D : EigenData hw) (y : realSub hw × ℝ) :
+theorem coe_borderOp_fst (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     ((borderOp hw h1 D y).1 : X) = D.Mv (y.1 : X) + y.2 • D.mv :=
   rfl
 
 /-- The second component of `A_N (ρ, e)` is `b(ψ, ρ) + c e`. -/
-theorem borderOp_snd (D : EigenData hw) (y : realSub hw × ℝ) :
+theorem borderOp_snd (D : EigenData hw) (y : realSub (p := 2) hw × ℝ) :
     (borderOp hw h1 D y).2 = pairing h1 D.ψ (y.1 : X) + D.c * y.2 :=
   rfl
 
@@ -670,7 +671,7 @@ theorem borderInj_iff (D : EigenData hw) :
 
 /-- **Border injectivity from a norm bound**: if `K` maps `V` into `V` and
 `‖P_V - A_N ∘ K‖ < 1`, the bordered head block is injective on `V`. -/
-theorem borderInj_of_norm_lt_one (D : EigenData hw) {K : (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ)}
+theorem borderInj_of_norm_lt_one (D : EigenData hw) {K : (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ)}
     (hK : ∀ y ∈ headSubY hw D.S, K y ∈ headSubY hw D.S)
     (hBK : ‖headProjY hw D.S D.hS - borderOp hw h1 D ∘L K‖ < 1) : borderInj hw h1 D :=
   (borderInj_iff hw h1 D).2 fun _ hy hy0 =>
@@ -680,10 +681,10 @@ theorem borderInj_of_norm_lt_one (D : EigenData hw) {K : (realSub hw × ℝ) →
 /-- **The defect form** `‖I - B₀‖ < 1` with `B₀ = A_N ∘ K + (I - P_V)`: then
 `I - B₀ = P_V - A_N ∘ K`. -/
 theorem borderInj_of_norm_id_sub_lt_one (D : EigenData hw)
-    {K B₀ : (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ)}
+    {K B₀ : (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ)}
     (hK : ∀ y ∈ headSubY hw D.S, K y ∈ headSubY hw D.S)
     (hB₀ : ∀ y, B₀ y = borderOp hw h1 D (K y) + (y - headProjY hw D.S D.hS y))
-    (hZ₀ : ‖ContinuousLinearMap.id ℝ (realSub hw × ℝ) - B₀‖ < 1) : borderInj hw h1 D := by
+    (hZ₀ : ‖ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) - B₀‖ < 1) : borderInj hw h1 D := by
   refine borderInj_of_norm_lt_one hw h1 D hK ((congrArg norm ?_).trans_lt hZ₀)
   refine ContinuousLinearMap.ext fun y => ?_
   rw [sub_apply, sub_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, hB₀]
@@ -794,7 +795,7 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
 /-- **The `Y₀` face.** The residual at `ȳ` is the finite residual at `q̄` plus the potential
 split `(Mv P_S + T_t, b(ψ, P_S ·)) ((q - q̄) ⋆ v̄)`; `δ` is an upper bound of the norm
 `‖(q - q̄) ⋆ v̄‖` of the potential product, supplied by the consumer. -/
-theorem norm_eigenMap_le_of_product (D : EigenData hw) (qbar : X) (ybar : realSub hw × ℝ)
+theorem norm_eigenMap_le_of_product (D : EigenData hw) (qbar : X) (ybar : realSub (p := 2) hw × ℝ)
     {Yfin sM t sψ δ : ℝ}
     (hfin₁ : ‖eigenFst h1 h (D.toEigenRaw.withPot qbar) (ybar.1 : X) ybar.2‖ ≤ Yfin)
     (hfin₂ : |eigenSnd h1 h (D.toEigenRaw.withPot qbar) (ybar.1 : X) ybar.2| ≤ Yfin)
@@ -831,7 +832,7 @@ local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
 variable (hw : ∀ n, w (-n) = w n)
 
 /-- `Mv v̄ ∈ XR`. -/
-private theorem Mv_mem_realSub (D : EigenData hw) (vbar : realSub hw) :
+private theorem Mv_mem_realSub (D : EigenData hw) (vbar : realSub (p := 2) hw) :
     D.Mv (vbar : X) ∈ realSub hw :=
   (mem_realSub hw).2 ((D.hKMv _).trans (congrArg D.Mv ((mem_realSub hw).1 vbar.2)))
 
@@ -867,31 +868,31 @@ theorem conjReflL_eigenHeadJac (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ r
 bordered head approximate inverse `A_N(ρ, e) = (Mv ρ + e mv, b(ψ, ρ) + c e)` composed after the
 bordered head Jacobian `J̄(h, η) = (eigenHeadJac h - η v̄, 2 b(v̄, P_S h))` at `(v̄, lbar)` with
 the potential `q̄`, plus the identity tail `Q_S`. -/
-def eigenB0 (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw) (vbar : realSub hw) :
-    (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ) :=
+def eigenB0 (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw) (vbar : realSub (p := 2) hw) :
+    (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ) :=
   ((restrictReal hw ((D.Mv ∘L eigenHeadJac h D.toEigenRaw qbar).restrictScalars ℝ)
           (fun x => (D.hKMv _).trans
             (congrArg D.Mv (conjReflL_eigenHeadJac hw h D qbar hqbar x)))).comp
-        (ContinuousLinearMap.fst ℝ (realSub hw) ℝ) -
+        (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ) -
       (ContinuousLinearMap.toSpanSingleton ℝ
-        (⟨D.Mv (vbar : X), Mv_mem_realSub hw D vbar⟩ : realSub hw)).comp
-        (ContinuousLinearMap.snd ℝ (realSub hw) ℝ) +
-      (ContinuousLinearMap.toSpanSingleton ℝ (⟨D.mv, D.hmv⟩ : realSub hw)).comp
+        (⟨D.Mv (vbar : X), Mv_mem_realSub hw D vbar⟩ : realSub (p := 2) hw)).comp
+        (ContinuousLinearMap.snd ℝ (realSub (p := 2) hw) ℝ) +
+      (ContinuousLinearMap.toSpanSingleton ℝ (⟨D.mv, D.hmv⟩ : realSub (p := 2) hw)).comp
         ((2 : ℝ) • ((pairing h1 (vbar : X)).comp ((headProj (𝕜 := ℂ) D.S).restrictScalars ℝ)).comp
-          ((realSub hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ))) +
+          ((realSub (p := 2) hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ))) +
       (restrictReal hw ((tailProj (𝕜 := ℂ) D.S).restrictScalars ℝ)
           (conjReflL_tailProj hw D.S D.hS)).comp
-        (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)).prod
+        (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)).prod
     (((pairing h1 D.ψ).comp ((eigenHeadJac h D.toEigenRaw qbar).restrictScalars ℝ)).comp
-        ((realSub hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)) -
+        ((realSub (p := 2) hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)) -
       (ContinuousLinearMap.toSpanSingleton ℝ (pairing h1 D.ψ (vbar : X))).comp
-        (ContinuousLinearMap.snd ℝ (realSub hw) ℝ) +
+        (ContinuousLinearMap.snd ℝ (realSub (p := 2) hw) ℝ) +
       (2 * D.c) • ((pairing h1 (vbar : X)).comp ((headProj (𝕜 := ℂ) D.S).restrictScalars ℝ)).comp
-        ((realSub hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)))
+        ((realSub (p := 2) hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)))
 
 /-- The first component of `B₀ y` in closed form. -/
 theorem coe_eigenB0_fst (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (y : realSub (p := 2) hw × ℝ) :
     ((eigenB0 hw h1 h D qbar hqbar vbar y).1 : X) =
       D.Mv (eigenHeadJac h D.toEigenRaw qbar (y.1 : X)) - y.2 • D.Mv (vbar : X) +
         (2 * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S (y.1 : X))) • D.mv +
@@ -900,7 +901,7 @@ theorem coe_eigenB0_fst (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub 
 
 /-- The second component of `B₀ y` in closed form. -/
 theorem eigenB0_snd (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (y : realSub (p := 2) hw × ℝ) :
     (eigenB0 hw h1 h D qbar hqbar vbar y).2 =
       pairing h1 D.ψ (eigenHeadJac h D.toEigenRaw qbar (y.1 : X)) -
         y.2 * pairing h1 D.ψ (vbar : X) +
@@ -912,14 +913,14 @@ theorem eigenB0_snd (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
 `E(x, 0)₂ = -(b(ψ, eigenHeadJac x) + 2 c b(v̄, P_S x))` (`hE₂₁`) and
 `E(0, η)₂ = η (1 + b(ψ, v̄))`. -/
 theorem norm_id_sub_eigenB0_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) {z₁₁ z₂₁ : ℝ}
+    (vbar : realSub (p := 2) hw) {z₁₁ z₂₁ : ℝ}
     (hE₁₁ : ∀ x ∈ realSub hw, ‖headProj (𝕜 := ℂ) D.S x - D.Mv (eigenHeadJac h D.toEigenRaw qbar x) -
       (2 * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S x)) • D.mv‖ ≤ z₁₁ * ‖x‖)
     (hE₂₁ : ∀ x ∈ realSub hw, |pairing h1 D.ψ (eigenHeadJac h D.toEigenRaw qbar x) +
       2 * D.c * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S x)| ≤ z₂₁ * ‖x‖) :
-    ‖ContinuousLinearMap.id ℝ (realSub hw × ℝ) - eigenB0 hw h1 h D qbar hqbar vbar‖ ≤
+    ‖ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) - eigenB0 hw h1 h D qbar hqbar vbar‖ ≤
       max (z₁₁ + ‖D.Mv (vbar : X)‖) (z₂₁ + |1 + pairing h1 D.ψ (vbar : X)|) := by
-  have he := single_zero_mem_realSub (M := M) (w := w) hw 1
+  have he := single_zero_mem_realSub (p := 2) (M := M) (w := w) hw 1
   have hpos : 0 < ‖(single 0 ((1 : ℝ) : ℂ) : X)‖ := norm_pos_iff.2 (single_ne_zero (by norm_num))
   have hz₁₁ := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hE₁₁ _ he)) hpos
   have hz₂₁ := nonneg_of_mul_nonneg_left ((abs_nonneg _).trans (hE₂₁ _ he)) hpos
@@ -989,7 +990,7 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
 no `λ`-column; at `q = q̄`, its head-output/head-input block vanishes: its vector row is the
 restricted tail defect at `q̄` plus the potential split `(Mv P_S + T_t) ((q - q̄) ⋆ ·)`. -/
 theorem coe_quadDeriv_sub_eigenB0_fst (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) (y : realSub (p := 2) hw × ℝ) :
     (((quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar) -
         eigenB0 hw h1 h D qbar hqbar vbar) y).1 : X) =
       D.Mv (headProj (𝕜 := ℂ) D.S (convCLM h qbar (tailProj (𝕜 := ℂ) D.S (y.1 : X)))) +
@@ -1019,7 +1020,7 @@ theorem coe_quadDeriv_sub_eigenB0_fst (D : EigenData hw) (qbar : X) (hqbar : qba
 /-- **Exactness (scalar row).** The scalar row of `DG(ȳ) - B₀` is the scalar-row
 leakage `b(ψ, P_S (q̄ ⋆ Q_S ·))` plus the potential split `b(ψ, P_S ((q - q̄) ⋆ ·))`. -/
 theorem quadDeriv_sub_eigenB0_snd (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) (y : realSub (p := 2) hw × ℝ) :
     ((quadDeriv (LG hw h1 h D) (BilG hw h1 D) (vbar, D.lbar) -
         eigenB0 hw h1 h D qbar hqbar vbar) y).2 =
       pairing h1 D.ψ (headProj (𝕜 := ℂ) D.S (convCLM h qbar (tailProj (𝕜 := ℂ) D.S (y.1 : X)))) +
@@ -1046,7 +1047,7 @@ theorem quadDeriv_sub_eigenB0_snd (D : EigenData hw) (qbar : X) (hqbar : qbar �
 `B₀ - DG(ȳ)` is minus the shipped tail defect plus the potential split, and its scalar row is
 the leakage (`hleak`) plus the split: `‖B₀ - DG(ȳ)‖ ≤ max(√(H² + T²), ℓ) + max(sM, t, sψ) Kc ρq`. -/
 theorem norm_eigenB0_sub_quadDeriv_le (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) {v : M → ℝ}
+    (vbar : realSub (p := 2) hw) (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) {v : M → ℝ}
     [PosWeight v] {C : ℝ} (hC : Moderate (FiberTrivialization.weight (E := WeightedScalar ℂ w)) v C)
     (β : lpOneAlg M (WeightedScalar ℂ v)) (hβ : symbolAction₀ (p := 2) hC β = -convCLM h qbar)
     {H T ℓ sM t sψ ρq : ℝ}
@@ -1198,8 +1199,8 @@ theorem norm_BilG_le (D : EigenData hw) {sM t sm sψ : ℝ} (hMv : ‖D.Mv‖ �
 
 /-- `‖B + B.flip‖ ≤ 2 ‖Bil_G‖` for `B = quadComp id Bil_G`. -/
 theorem norm_quadComp_BilG_add_flip_le_two_mul (D : EigenData hw) :
-    ‖quadComp (ContinuousLinearMap.id ℝ (realSub hw × ℝ)) (BilG hw h1 D) +
-      (quadComp (ContinuousLinearMap.id ℝ (realSub hw × ℝ)) (BilG hw h1 D)).flip‖ ≤
+    ‖quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D) +
+      (quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D)).flip‖ ≤
         2 * ‖BilG hw h1 D‖ := by
   refine (norm_quadComp_add_flip_le _ _).trans (mul_le_mul_of_nonneg_left ?_ zero_le_two)
   refine ContinuousLinearMap.opNorm_le_bound₂ _ (norm_nonneg _) fun y y' => ?_
@@ -1210,8 +1211,8 @@ theorem norm_quadComp_BilG_add_flip_le_two_mul (D : EigenData hw) :
 theorem norm_quadComp_BilG_add_flip_le (D : EigenData hw) {sM t sm sψ : ℝ} (hMv : ‖D.Mv‖ ≤ sM)
     (ht : ∀ n, ‖tailSymbol (↑D.S : Set M) (fun n => D.μ n - (D.lbar : ℂ)) n‖ ≤ t)
     (hmn : ‖D.mv‖ ≤ sm) (hψn : ‖D.ψ‖ ≤ sψ) :
-    ‖quadComp (ContinuousLinearMap.id ℝ (realSub hw × ℝ)) (BilG hw h1 D) +
-      (quadComp (ContinuousLinearMap.id ℝ (realSub hw × ℝ)) (BilG hw h1 D)).flip‖ ≤
+    ‖quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D) +
+      (quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D)).flip‖ ≤
         2 * max (max sM t + sm) (sψ + |D.c|) :=
   (norm_quadComp_BilG_add_flip_le_two_mul hw h1 D).trans
     (mul_le_mul_of_nonneg_left (norm_BilG_le hw h1 D hMv ht hmn hψn) zero_le_two)
@@ -1232,26 +1233,26 @@ variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
 /-- **The bordered head Jacobian** `J̄(x, η) = (eigenHeadJac x - η v̄, 2 b(v̄, P_S x))` at
 `(v̄, lbar)` with the finite potential `q̄`, on `Y = XR × ℝ` (the factor `K` of
 `B₀ = A_N K + (I - P_V)`). -/
-def eigenJbar (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw) (vbar : realSub hw) :
-    (realSub hw × ℝ) →L[ℝ] (realSub hw × ℝ) :=
+def eigenJbar (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw) (vbar : realSub (p := 2) hw) :
+    (realSub (p := 2) hw × ℝ) →L[ℝ] (realSub (p := 2) hw × ℝ) :=
   ((restrictReal hw ((eigenHeadJac h D.toEigenRaw qbar).restrictScalars ℝ)
           (conjReflL_eigenHeadJac hw h D qbar hqbar)).comp
-        (ContinuousLinearMap.fst ℝ (realSub hw) ℝ) -
+        (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ) -
       (ContinuousLinearMap.toSpanSingleton ℝ vbar).comp
-        (ContinuousLinearMap.snd ℝ (realSub hw) ℝ)).prod
+        (ContinuousLinearMap.snd ℝ (realSub (p := 2) hw) ℝ)).prod
     ((2 : ℝ) • ((pairing h1 (vbar : X)).comp ((headProj (𝕜 := ℂ) D.S).restrictScalars ℝ)).comp
-      ((realSub hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub hw) ℝ)))
+      ((realSub (p := 2) hw).subtypeL.comp (ContinuousLinearMap.fst ℝ (realSub (p := 2) hw) ℝ)))
 
 /-- The first component of `J̄(x, η)` is `eigenHeadJac x - η v̄`. -/
 theorem coe_eigenJbar_fst (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (y : realSub (p := 2) hw × ℝ) :
     ((eigenJbar hw h1 h D qbar hqbar vbar y).1 : X) =
       eigenHeadJac h D.toEigenRaw qbar (y.1 : X) - y.2 • (vbar : X) :=
   rfl
 
 /-- The second component of `J̄(x, η)` is `2 b(v̄, P_S x)`. -/
 theorem eigenJbar_snd (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (y : realSub (p := 2) hw × ℝ) :
     (eigenJbar hw h1 h D qbar hqbar vbar y).2 =
       2 * pairing h1 (vbar : X) (headProj (𝕜 := ℂ) D.S (y.1 : X)) :=
   rfl
@@ -1260,7 +1261,7 @@ theorem eigenJbar_snd (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw
 `borderInj_of_norm_id_sub_lt_one`):
 `eigenHeadJac` ends with `P_S`, and the centre is head-supported (`hvS`). -/
 theorem eigenJbar_mapsTo (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    {vbar : realSub hw} (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) :
+    {vbar : realSub (p := 2) hw} (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar) :
     ∀ y ∈ headSubY hw D.S, eigenJbar hw h1 h D qbar hqbar vbar y ∈ headSubY hw D.S := fun y _ => by
   have hJ : headProj (𝕜 := ℂ) D.S (eigenHeadJac h D.toEigenRaw qbar (y.1 : X)) =
       eigenHeadJac h D.toEigenRaw qbar (y.1 : X) :=
@@ -1272,7 +1273,7 @@ theorem eigenJbar_mapsTo (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub
 /-- **The identification** : `eigenB0` is the bordered shape
 `B₀ = A_N J̄ + (I - P_V)`. -/
 theorem eigenB0_apply_eq_jbar (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    (vbar : realSub hw) (y : realSub hw × ℝ) :
+    (vbar : realSub (p := 2) hw) (y : realSub (p := 2) hw × ℝ) :
     eigenB0 hw h1 h D qbar hqbar vbar y =
       borderOp hw h1 D (eigenJbar hw h1 h D qbar hqbar vbar y) + (y - headProjY hw D.S D.hS y) := by
   refine Prod.ext (Subtype.ext ?_) ?_
@@ -1287,8 +1288,8 @@ theorem eigenB0_apply_eq_jbar (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ re
 /-- **Border injectivity from the `Z₀` bound**: `‖I - B₀‖ < 1` at `eigenB0` gives
 `borderInj`, through `borderInj_of_norm_id_sub_lt_one` at `K = J̄`. -/
 theorem borderInj_of_eigenB0 (D : EigenData hw) (qbar : X) (hqbar : qbar ∈ realSub hw)
-    {vbar : realSub hw} (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar)
-    (hZ₀ : ‖ContinuousLinearMap.id ℝ (realSub hw × ℝ) - eigenB0 hw h1 h D qbar hqbar vbar‖ < 1) :
+    {vbar : realSub (p := 2) hw} (hvS : headProj (𝕜 := ℂ) D.S (vbar : X) = vbar)
+    (hZ₀ : ‖ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ) - eigenB0 hw h1 h D qbar hqbar vbar‖ < 1) :
     borderInj hw h1 D :=
   borderInj_of_norm_id_sub_lt_one hw h1 D (eigenJbar_mapsTo hw h1 h D qbar hqbar hvS)
     (eigenB0_apply_eq_jbar hw h1 h D qbar hqbar vbar) hZ₀

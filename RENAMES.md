@@ -6075,3 +6075,24 @@ name, printed type and axiom set. No compatibility aliases.
 | `RadiiPolynomial.WeightedLp.Bilateral.multiConvML [NormedField 𝕜] [CompleteSpace 𝕜] [PosWeight m] (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜) {B : ℝ} (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B) : MultilinearMap 𝕜 (fun _ : Fin d => WeightedLp ℤ (WeightedScalar 𝕜 m) 2) (WeightedLp ℤ (WeightedScalar 𝕜 m) 2)` | `RadiiPolynomial.WeightedLp.multiConv` (through `Bilateral.multiConvCMM`, over nontrivially normed complete scalars) | `Analysis/SequenceSpace/WeightedLp/Bilateral/MultilinearConvolution.lean` | deleted: no use, no end theorem reaches it |
 | `RadiiPolynomial.WeightedLp.Bilateral.multiConvCoeff_update_add [DecidableEq (Fin d)] {n : ℤ} (hS : Summable (fibreRatioSq m d n)) (x) (j) (a b) : multiConvCoeff (Function.update x j (a + b)) n = multiConvCoeff (Function.update x j a) n + multiConvCoeff (Function.update x j b) n`, `RadiiPolynomial.WeightedLp.Bilateral.multiConvCoeff_update_smul [DecidableEq (Fin d)] {n : ℤ} (x) (j) (c : 𝕜) (a) : multiConvCoeff (Function.update x j (c • a)) n = c * multiConvCoeff (Function.update x j a) n` | — (the additivity and homogeneity of `WeightedLp.multiConv`) | idem | deleted: their only use was `multiConvML` |
 | `RadiiPolynomial.WeightedLp.Bilateral.summable_norm_prod_coeff {n : ℤ} (hS : Summable (fibreRatioSq m d n)) (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) : Summable fun k : {k : Fin d → ℤ // ∑ i, k i = n} => ‖∏ i, coeff (x i) (k.1 i)‖` | `RadiiPolynomial.WeightedLp.summable_fibre_norm_prod_coeff` at the fibre ratio of `fibreBound_of_summable` | idem | deleted: its only use was `multiConvCoeff_update_add` |
+
+## Fourier system realization and reflection across exponents (V96)
+
+The scalar reflection API in `WeightedLp/Operators/Reality.lean` generalizes from the fixed exponent `2` to `{p : ℝ≥0∞} [Fact (1 ≤ p)]`. The names and order of explicit arguments remain the same for these 19 declarations:
+
+- `conjReflL`, `coeff_conjReflL`, `conjReflL_smul`, `conjReflL_conjReflL`, `norm_conjReflL`, `isometry_conjReflL`, `conjReflL_eq_self_iff_coeff`.
+- `realSub`, `mem_realSub`, `mem_realSub_iff_coeff`, `completeSpace_realSub`, `restrictReal`, `single_zero_mem_realSub`.
+- `conjReflL_diagCLM`, `conjReflL_tailDiag`, `conjReflL_headDiag`, `conjReflL_headProj`, `conjReflL_tailProj`, `conjReflL_finMatrixCLM`.
+
+In `RealityConvolution.lean`, `conjReflL_convCLM` now acts on the carrier at exponent `p` and takes a row bound at `q` with `[p.HolderConjugate q]`. The Hilbert pairing and Duffing eigenpair still use `p = q = 2`. Give a standalone fixed-subspace type as `realSub (p := 2) hw` where the exponent cannot be inferred.
+
+| Old name | New name | Reason |
+|---|---|---|
+| `FourierDuffing.Polynomial.Eigenpair.summable_norm_coeff_X` | `FourierDuffing.Polynomial.summable_norm_coeff_X` | The Fourier system and eigenpair both use absolute summability on the polynomial Duffing carrier. The lemma now lives with that carrier in `Examples/Fourier/Duffing/Polynomial/Algebra.lean`. |
+| `FourierDuffing.System.blockOp`, `blockOp_apply`, `opNorm_le_of_apply_eq_sum` | `RadiiPolynomial.WeightedLp.Pi.blockOp`, `Pi.blockOp_apply`, `Pi.opNorm_le_of_apply_eq_sum` | Finite products of normed spaces share the block action and row-sum norm bound in `WeightedLp/Operators/ProductHead.lean`. |
+| `FourierDuffing.System.Certificate.polyTerm_eq`, `hasFDerivAt_polyTerm`, `DG_xBar` | `FourierDuffing.System.Certificate.jac_eq` with `Fourier.PolynomialFace.coeff_jacX` and `Fourier.PolynomialSystem.DG_sub_blockMap_of_jacX_eq` | The Duffing certificate evaluates the physical Jacobian and uses the general formula for its defect. |
+| `RadiiPolynomial.WeightedLp.Pi.tailSymbol_fin_one` | retired | No library consumer uses the singleton-matrix specialization. The general tail symbol remains in `WeightedLp/Operators/ProductHead.lean`. |
+| — | `WeightedLp.Pi.{conjReflL, coeff_conjReflL, conjReflL_eq_self_iff_coeff, isometry_conjReflL}` | Added componentwise conjugate reflection and its fixed-point and finite-product isometry laws. |
+| — | `DiscreteConvolution.conj_addRingConvolution_neg`, `Fourier.PolynomialFace.rawEval_conjRefl`, `Fourier.PolynomialSystem.{rawF_conjRefl, conjSymmetric_of_unique_rawF}` | Added conjugate-reflection covariance and its consequence for a coefficient zero unique in a ball. |
+| — | `Fourier.{realization_add, realization_sub, realization_neg, realization_smul, realization_single, summable_norm_single}` | Added Fourier realization on sums, scalar multiples and individual modes. |
+| — | `Fourier.SystemTransfer.{symbol2, symbol2_apply, rawEval_realization, summable_moment1, summable_moment2, system_transfer_first, system_transfer, system_transfer_real}` | Added polynomial systems with constant first- or second-order matrix symbols and their pointwise differential equations. |

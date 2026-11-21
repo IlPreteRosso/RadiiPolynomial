@@ -7,18 +7,27 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 Let `X = WeightedLp M E p` be framed over `𝕜` and let `ι` be a finite type of components; the
 product `ι → X` carries the maximum norm.
 
+## Block operators
+
+A matrix of operators `T : ι → ι → (V →L[𝕜] V)` on any normed space `V` acts on `ι → V` by
+`(T v) i = ∑ j, T i j (v j)` (`Pi.blockOp`, `Pi.blockOp_apply`). In the maximum norm, an operator
+acting by a matrix of blocks has norm at most `B` once `0 ≤ B` and every row sum of the block
+norms is at most `B` (`Pi.opNorm_le_of_apply_eq_sum`).
+
 ## Matrix symbols
 
 A matrix symbol `d : M → Matrix ι ι 𝕜` with bounded entries acts mode by mode,
 `coeff ((D_d a) i) n = ∑ j, d n i j * coeff (a j) n` (`Pi.diagCLM`, `Pi.coeff_diagCLM`). In the
 maximum norm, `‖D_d‖ ≤ B` as soon as `‖d n i j‖ ≤ C i j` for every mode with `0 ≤ C i j`, and
-`∑ j, C i j ≤ B` for every row with `0 ≤ B` (`Pi.norm_diagCLM_le`).
+`∑ j, C i j ≤ B` for every row with `0 ≤ B` (`Pi.norm_diagCLM_le`); on one element `a`,
+`‖D_d a‖ ≤ B` as soon as `∑ j, C i j ‖a j‖ ≤ B` for every row (`Pi.norm_diagCLM_apply_le`).
 
 ## One head for every component
 
 One finite head `F` serves all components: the head and tail projections act componentwise
 (`Pi.headProj`, `Pi.tailProj`, `Q_F = I − P_F`), the head diagonal of a symbol
-`μ : M → Matrix ι ι 𝕜` is the matrix symbol `1_F μ` (`Pi.headDiag`, `P_F Λ_F = Λ_F`), and the
+`μ : M → Matrix ι ι 𝕜` is the matrix symbol `1_F μ` (`Pi.headDiag`, `P_F Λ_F = Λ_F = Λ_F P_F`),
+and the
 range of `P_F` is finite-dimensional (`Pi.finiteDimensional_range_headProj`). The head block
 `K_F = Λ_F − P_F L P_F` of an operator `L` has its range in the head, and the approximate
 derivative `B_F = A K_F + Q_F` of a head operator `A` has the defect `I − B_F = P_F − A K_F`
@@ -29,9 +38,7 @@ derivative `B_F = A K_F + Q_F` of a head operator `A` has the defect `I − B_F 
 The tail inverse of `μ` off a set `S` of modes is `d n = 0` for `n ∈ S` and the matrix inverse
 `d n = (μ n)⁻¹` for `n ∉ S` (`Pi.tailSymbol`). For `n` outside `S` with `det μ(n)` a unit, `d n * μ n = 1`
 (`Pi.tailSymbol_mul_of_notMem`) and `d n` is a unit; the matrix inverse of a singular matrix is
-`0`. Its matrix diagonal is the tail inverse `T_S` (`Pi.tailDiag`). For one component the tail
-inverse is the scalar tail symbol for every symbol, singular modes included, since both are total
-inverses with `0⁻¹ = 0` (`Pi.tailSymbol_fin_one`).
+`0`. Its matrix diagonal is the tail inverse `T_S` (`Pi.tailDiag`).
 
 ## Raw zeros
 
@@ -47,6 +54,45 @@ open scoped ENNReal NNReal
 noncomputable section
 
 namespace RadiiPolynomial.WeightedLp.Pi
+
+section Blocks
+
+variable {𝕜 : Type*} [NormedField 𝕜] {ι : Type*} [Fintype ι] {V : Type*}
+  [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+
+/-- **The block operator** of a matrix of operators `T : ι → ι → (V →L[𝕜] V)` on the finite
+product `ι → V`: `(T v) i = ∑ j, T i j (v j)`. -/
+def blockOp (T : ι → ι → V →L[𝕜] V) : (ι → V) →L[𝕜] (ι → V) :=
+  ContinuousLinearMap.pi fun i => ∑ j, (T i j).comp (ContinuousLinearMap.proj j)
+
+/-- The components of a block operator: `(T v) i = ∑ j, T i j (v j)`. -/
+@[simp] theorem blockOp_apply (T : ι → ι → V →L[𝕜] V) (v : ι → V) (i : ι) :
+    blockOp T v i = ∑ j, T i j (v j) := by
+  simp only [blockOp, ContinuousLinearMap.pi_apply, sum_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply]
+
+end Blocks
+
+section BlocksNorm
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Fintype ι] {V : Type*}
+  [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+
+/-- **The row-sum bound read on the action**: in the maximum norm, an operator `T` on `ι → V`
+with `(T v) i = ∑ j, A i j (v j)` has `‖T‖ ≤ B` when `0 ≤ B` and `∑ j, ‖A i j‖ ≤ B` for every
+row `i`. -/
+theorem opNorm_le_of_apply_eq_sum (T : (ι → V) →L[𝕜] (ι → V)) (A : ι → ι → V →L[𝕜] V)
+    (hT : ∀ v i, T v i = ∑ j, A i j (v j)) {B : ℝ} (hB0 : 0 ≤ B)
+    (hB : ∀ i, ∑ j, ‖A i j‖ ≤ B) : ‖T‖ ≤ B :=
+  ContinuousLinearMap.opNorm_le_bound _ hB0 fun v =>
+    (pi_norm_le_iff_of_nonneg (mul_nonneg hB0 (norm_nonneg v))).2 fun i => by
+      rw [hT]
+      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => ((A i j).le_opNorm (v j)).trans
+        (mul_le_mul_of_nonneg_left (norm_le_pi_norm v j) (norm_nonneg _))).trans ?_)
+      rw [← Finset.sum_mul]
+      exact mul_le_mul_of_nonneg_right (hB i) (norm_nonneg v)
+
+end BlocksNorm
 
 section SymbolDiagonal
 
@@ -105,6 +151,20 @@ theorem norm_diagCLM_le (d : M → Matrix ι ι 𝕜)
         (norm_le_pi_norm a j) (norm_nonneg _) (hC0 i j))
   · rw [← Finset.sum_mul]
     exact mul_le_mul_of_nonneg_right (hB i) (norm_nonneg _)
+
+/-- **The row-sum bound of a matrix diagonal on one element**: entrywise bounds
+`‖d n i j‖ ≤ C i j` for every mode `n`, with `0 ≤ C i j`, and `∑ j, C i j ‖a j‖ ≤ B` for every
+row, `0 ≤ B`, give `‖D_d a‖ ≤ B`. -/
+theorem norm_diagCLM_apply_le (d : M → Matrix ι ι 𝕜)
+    (hd : ∀ i j, BddAbove (Set.range fun n => ‖d n i j‖)) {C : ι → ι → ℝ} {B : ℝ}
+    (hC : ∀ n i j, ‖d n i j‖ ≤ C i j) (hC0 : ∀ i j, 0 ≤ C i j) (a : ι → WeightedLp M E p)
+    (hB : ∀ i, ∑ j, C i j * ‖a j‖ ≤ B) (hB0 : 0 ≤ B) : ‖diagCLM d hd a‖ ≤ B := by
+  classical
+  refine (pi_norm_le_iff_of_nonneg hB0).2 fun i => ?_
+  rw [diagCLM_apply]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => ?_).trans (hB i))
+  exact (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul_of_nonneg_right
+    (WeightedLp.norm_diagCLM_le _ _ (fun n => hC n i j) (hC0 i j)) (norm_nonneg _))
 
 end SymbolDiagonalNorm
 
@@ -189,6 +249,15 @@ theorem headProj_comp_headDiag :
     rw [ContinuousLinearMap.comp_apply, headProj_apply, coeff_headProj, coeff_headDiag]
     split_ifs <;> rfl
 
+/-- `Λ_F` reads the head only: `Λ_F P_F = Λ_F`. -/
+theorem headDiag_comp_headProj :
+    headDiag (E := E) (p := p) F μ ∘L headProj F = headDiag F μ :=
+  ContinuousLinearMap.ext fun v => funext fun i => ext_coeff (funext fun n => by
+    rw [ContinuousLinearMap.comp_apply, coeff_headDiag, coeff_headDiag]
+    split_ifs with hn
+    · simp only [headProj_apply, coeff_headProj, hn, ↓reduceIte]
+    · rfl)
+
 end HeadDiag
 
 section HeadBlock
@@ -252,28 +321,6 @@ theorem isUnit_tailSymbol_of_notMem {n : M} (hn : n ∉ S) (hμ : IsUnit (μ n).
   exact Matrix.isUnit_nonsing_inv_iff.2 ((Matrix.isUnit_iff_isUnit_det _).2 hμ)
 
 end TailSymbol
-
-section TailSymbolBridges
-
-variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*} (S : Set M) [DecidablePred (· ∈ S)]
-
-/-- **One component**: the `1 × 1` tail inverse is the scalar tail symbol, for every symbol.
-Both are total inverses (`0⁻¹ = 0` and the inverse of the singular `1 × 1` matrix is `0`), so no
-hypothesis on `μ` is needed. -/
-theorem tailSymbol_fin_one (μ : M → 𝕜) :
-    tailSymbol S (fun n => Matrix.of fun (_ _ : Fin 1) => μ n) =
-      fun n => Matrix.of fun _ _ => WeightedLp.tailSymbol S μ n := by
-  funext n
-  by_cases hn : n ∈ S
-  · rw [tailSymbol_of_mem hn, WeightedLp.tailSymbol_of_mem hn]
-    exact (Matrix.of_zero).symm
-  · rw [tailSymbol_of_notMem hn, WeightedLp.tailSymbol_of_notMem hn]
-    ext i j
-    obtain rfl := Subsingleton.elim i j
-    simp only [Matrix.inv_subsingleton, Matrix.of_apply, Ring.inverse_eq_inv',
-      Matrix.diagonal_apply_eq]
-
-end TailSymbolBridges
 
 section TailDiag
 

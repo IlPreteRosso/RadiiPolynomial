@@ -259,10 +259,10 @@ def duffEigenBar : EigenData polyWeight_neg :=
   { duffEigen with q := qbarX, hq := qbarX_mem_realSub }
 
 /-- The candidate in `XR`. -/
-def vbarR : realSub polyWeight_neg := ⟨vbarX, vbarX_mem_realSub⟩
+def vbarR : realSub (p := 2) polyWeight_neg := ⟨vbarX, vbarX_mem_realSub⟩
 
 /-- The centre `ȳ = (v̄, λ̄)` of the faces. -/
-def ybar : realSub polyWeight_neg × ℝ := (vbarR, duffEigen.lbar)
+def ybar : realSub (p := 2) polyWeight_neg × ℝ := (vbarR, duffEigen.lbar)
 
 /-- The centre is head-supported (`hvS`). -/
 theorem headProj_vbarR : headProj (𝕜 := ℂ) duffEigen.S (vbarR : X) = vbarR := headProj_vbarX
@@ -917,7 +917,7 @@ theorem abs_pairing_defect_row_le (hB0 : 0 ≤ z21Q) (hB : psiESqQ ≤ z21Q ^ 2)
     (mul_le_mul_of_nonneg_right (norm_psiEX_le hB0 hB) (norm_nonneg x))
 
 theorem duff_Z0_le :
-    ‖ContinuousLinearMap.id ℝ (↥(realSub polyWeight_neg) × ℝ) -
+    ‖ContinuousLinearMap.id ℝ (↥(realSub (p := 2) polyWeight_neg) × ℝ) -
       eigenB0 polyWeight_neg one_le_polyWeight polyRowBound duffEigen qbarX qbarX_mem_realSub
           vbarR‖ ≤
       (Z0eQ : ℝ) := by
@@ -995,9 +995,9 @@ end Z1
 section Z2
 
 theorem duff_Z2_le :
-    ‖quadComp (ContinuousLinearMap.id ℝ (↥(realSub polyWeight_neg) × ℝ))
+    ‖quadComp (ContinuousLinearMap.id ℝ (↥(realSub (p := 2) polyWeight_neg) × ℝ))
         (BilG polyWeight_neg one_le_polyWeight duffEigen) +
-      (quadComp (ContinuousLinearMap.id ℝ (↥(realSub polyWeight_neg) × ℝ))
+      (quadComp (ContinuousLinearMap.id ℝ (↥(realSub (p := 2) polyWeight_neg) × ℝ))
         (BilG polyWeight_neg one_le_polyWeight duffEigen)).flip‖ ≤ (Z2eQ : ℝ) := by
   obtain ⟨hrow, hcol, hsq, hR0, hC0, hs0, hmv, hmv0, hpsi, hpsi0, hZ⟩ := checks_Z2
   refine (norm_quadComp_BilG_add_flip_le polyWeight_neg one_le_polyWeight duffEigen
@@ -1062,7 +1062,7 @@ theorem duffEigen_borderInj : borderInj polyWeight_neg one_le_polyWeight duffEig
 theorem duffEigen_q : duffEigen.q = (-2 : ℝ) • Certificate.xPoly := rfl
 
 /-- (E1) at `q = −2 u*` in the raw form `μ_n v_n − 2 (u* ⋆ v)_n − λ v_n = 0`. -/
-theorem duff_E1_iff (y : ↥(realSub polyWeight_neg) × ℝ) :
+theorem duff_E1_iff (y : ↥(realSub (p := 2) polyWeight_neg) × ℝ) :
     (∀ n, duffEigen.μ n * coeff (y.1 : X) n + coeff (convCLM polyRowBound duffEigen.q (y.1 : X)) n -
       (y.2 : ℂ) * coeff (y.1 : X) n = 0) ↔
     ∀ n, duffing (1/10) 4 n * coeff (y.1 : X) n -

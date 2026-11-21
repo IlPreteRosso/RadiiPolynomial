@@ -1,6 +1,6 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Quadratic
 import RadiiPolynomial.Applications.Fourier.Head
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.Reality
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.RealityConvolution
 import RadiiPolynomial.Core.Quadratic
 import RadiiPolynomial.Core.Transport
 
@@ -393,16 +393,12 @@ def conjRefl (a : X₂ ℂ ν) : X₂ ℂ ν :=
     coeff (conjRefl a) n = starRingEnd ℂ (coeff a (-n)) :=
   coeff_conjReflL _ a n
 
-/-- The product commutes with `R`: `(R a ⋆ R a)ₙ = conj ((a ⋆ a)₋ₙ)` (`Complex.conj_tsum` and the
-reindex `j ↦ −j`). -/
+/-- The product commutes with `R`: `(R a ⋆ R a)ₙ = conj ((a ⋆ a)₋ₙ)`, by raw convolution
+covariance under conjugate reflection. -/
 theorem convCoeff_conjRefl (a : X₂ ℂ ν) (n : ℤ) :
     convCoeff (conjRefl a) (conjRefl a) n = starRingEnd ℂ (convCoeff a a (-n)) := by
-  rw [convCoeff, convCoeff, addRingConvolution_apply_sub, addRingConvolution_apply_sub,
-    Complex.conj_tsum]
-  refine (tsum_congr fun j => ?_).trans
-    ((Equiv.neg ℤ).tsum_eq fun j => starRingEnd ℂ (coeff a j * coeff a (-n - j)))
-  rw [coeff_conjRefl, coeff_conjRefl, Equiv.neg_apply, map_mul,
-    show -(n - j) = -n - -j by ring]
+  rw [convCoeff, convCoeff, RadiiPolynomial.DiscreteConvolution.conj_addRingConvolution_neg]
+  rfl
 
 /-- **`R` is an isometry** of `X₂ ℂ ν`. -/
 theorem isometry_conjRefl : Isometry (conjRefl : X₂ ℂ ν → X₂ ℂ ν) :=
