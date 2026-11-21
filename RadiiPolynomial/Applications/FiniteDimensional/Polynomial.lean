@@ -16,6 +16,11 @@ The semantic side takes the coordinate ring `R` explicitly: any normed commutati
 `u ↦ (Pᵢ.evalBanach u)ᵢ` on `R^n`, its derivative is the syntactic Jacobian `jacCLM P`, and the
 data embed along `ratMap R`.
 
+In a coordinate ring with `‖1‖ ≤ u` (`u` rational) an embedded rational `q` has norm at most
+`|q| u`, so the rational row clauses carry the factor `u` and the `Z₂` rows read
+`anchoredBoundU` (`rowSumY_of_le_of_norm_one_le`, `rowSumZ₀_of_le_of_norm_one_le`,
+`rowSumZ₂_of_anchored_of_norm_one_le`); the clauses of `ChecksC` are the case `u = 1`.
+
 ## Main results
 
 - `enclosureC`, `existsUniqueC`: `ChecksC` gives an `Enclosure` of the field around `x̄` of
@@ -121,35 +126,46 @@ theorem one_sub_AR_mul_JR :
   rw [JR_xBarR, AR, ← RingHom.mapMatrix_apply, ← RingHom.mapMatrix_apply,
     ← RingHom.mapMatrix_apply, map_sub, map_one, map_mul]
 
-variable [NormOneClass R]
-
-/-- `Y₀` row-sum clause over `R` from its exact rational form. -/
-theorem rowSumY_of_le {Y₀ : ℚ} (hY : ∀ i, |∑ j, d.A i j * evalQ (d.P j) d.xBar| ≤ Y₀) :
+/-- `Y₀` row-sum clause over `R` with `‖1‖ ≤ u` from its exact rational form, the absolute row
+values scaled by `u`. -/
+theorem rowSumY_of_le_of_norm_one_le {u : ℚ} (hu : ‖(1 : R)‖ ≤ u) {Y₀ : ℚ}
+    (hY : ∀ i, |∑ j, d.A i j * evalQ (d.P j) d.xBar| * u ≤ Y₀) :
     ∀ i, ‖∑ j, d.AR R i j * d.field R (d.xBarR R) j‖ ≤ (Y₀ : ℝ) := fun i => by
-  rw [AR_mul_field_xBarR, norm_ratMap]
-  exact_mod_cast hY i
+  rw [AR_mul_field_xBarR]
+  exact (norm_ratMap_le hu _).trans (by exact_mod_cast hY i)
 
-/-- `Z₀` row-sum clause over `R` from its exact rational form. -/
-theorem rowSumZ₀_of_le {Z₀ : ℚ} (hZ₀ : ∀ i, ∑ k, |(1 - d.A * d.jacQ) i k| ≤ Z₀) :
+/-- `Z₀` row-sum clause over `R` with `‖1‖ ≤ u` from its exact rational form, the absolute row
+sums scaled by `u`. -/
+theorem rowSumZ₀_of_le_of_norm_one_le {u : ℚ} (hu : ‖(1 : R)‖ ≤ u) {Z₀ : ℚ}
+    (hZ₀ : ∀ i, (∑ k, |(1 - d.A * d.jacQ) i k|) * u ≤ Z₀) :
     ∀ i, ∑ k, ‖(1 - d.AR R * d.JR R (d.xBarR R)) i k‖ ≤ (Z₀ : ℝ) := fun i => by
   rw [one_sub_AR_mul_JR]
-  simp only [Matrix.map_apply, norm_ratMap]
+  simp only [Matrix.map_apply]
+  refine (Finset.sum_le_sum fun k _ => norm_ratMap_le hu _).trans ?_
+  rw [← Finset.sum_mul]
   exact_mod_cast hZ₀ i
 
-/-- `Z₂` row-sum clause on the ball from the centred (anchored) row sums. -/
-theorem rowSumZ₂_of_anchored {Z₂ : ℚ} (hr : 0 < d.r₀) (hZ₂ : ∀ i, d.z2RowC i ≤ Z₂) :
+/-- `Z₂` row-sum clause on the ball over `R` with `‖1‖ ≤ u`, from the unit-norm anchored row
+sums `∑ₖ ∑ⱼ |Aᵢⱼ| u · anchoredBoundU x̄ r₀ u (∂ₖPⱼ)`. The constants of the formal partials
+`∂ₖPⱼ`, the constants `C 1` that differentiation creates among them, are read with the unit
+norm `u`. -/
+theorem rowSumZ₂_of_anchored_of_norm_one_le {u : ℚ} (hu : ‖(1 : R)‖ ≤ u) {Z₂ : ℚ}
+    (hr : 0 < d.r₀)
+    (hZ₂ : ∀ i, ∑ k, ∑ j, |d.A i j| * u * anchoredBoundU d.xBar d.r₀ u ((d.P j).pderiv k) ≤ Z₂) :
     ∀ c ∈ closedBall (d.xBarR R) (d.r₀ : ℝ), ∀ i,
       ∑ k, ‖(d.AR R * (d.JR R c - d.JR R (d.xBarR R))) i k‖ ≤ (Z₂ : ℝ) * d.r₀ := by
   intro c hc i
   have hr0 : (0 : ℝ) ≤ d.r₀ := by exact_mod_cast hr.le
+  have hu0 : (0 : ℚ) ≤ u := by exact_mod_cast (norm_nonneg _).trans hu
   have hcx : ‖c - d.xBarR R‖ ≤ d.r₀ := by rwa [mem_closedBall, dist_eq_norm] at hc
   have hLip : ∀ j k, ‖((d.P j).pderiv k).evalBanach c -
       ((d.P j).pderiv k).evalBanach (d.xBarR R)‖ ≤
-        (anchoredBound d.xBar d.r₀ ((d.P j).pderiv k) : ℝ) * d.r₀ := fun j k =>
-    (norm_evalBanach_sub_center_le _ d.xBar d.r₀ c hcx).trans
-      (mul_le_mul_of_nonneg_left hcx (by exact_mod_cast anchoredBound_nonneg _ hr.le _))
+        (anchoredBoundU d.xBar d.r₀ u ((d.P j).pderiv k) : ℝ) * d.r₀ := fun j k =>
+    (norm_evalBanach_sub_center_le_of_norm_one_le _ d.xBar d.r₀ u c hu hcx).trans
+      (mul_le_mul_of_nonneg_left hcx (by exact_mod_cast anchoredBoundU_nonneg _ hr.le hu0 _))
   have hsum : ∀ k, ‖(d.AR R * (d.JR R c - d.JR R (d.xBarR R))) i k‖ ≤
-      (∑ j, |(d.A i j : ℝ)| * (anchoredBound d.xBar d.r₀ ((d.P j).pderiv k) : ℝ)) * d.r₀ := by
+      (∑ j, |(d.A i j : ℝ)| * u *
+        (anchoredBoundU d.xBar d.r₀ u ((d.P j).pderiv k) : ℝ)) * d.r₀ := by
     intro k
     simp only [AR, JR, jacobian, Matrix.mul_apply, Matrix.map_apply, Matrix.sub_apply,
       Matrix.of_apply]
@@ -157,14 +173,33 @@ theorem rowSumZ₂_of_anchored {Z₂ : ℚ} (hr : 0 < d.r₀) (hZ₂ : ∀ i, d.
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     rw [mul_assoc]
     refine (norm_mul_le _ _).trans ?_
-    rw [norm_ratMap]
-    exact mul_le_mul_of_nonneg_left (hLip j k) (abs_nonneg _)
+    exact mul_le_mul (norm_ratMap_le hu _) (hLip j k) (norm_nonneg _)
+      (mul_nonneg (abs_nonneg _) (by exact_mod_cast hu0))
   refine (Finset.sum_le_sum fun k _ => hsum k).trans ?_
   rw [← Finset.sum_mul]
   refine mul_le_mul_of_nonneg_right ?_ hr0
-  have := hZ₂ i
-  simp only [z2RowC] at this
-  exact_mod_cast this
+  exact_mod_cast hZ₂ i
+
+variable [NormOneClass R]
+
+/-- `Y₀` row-sum clause over `R` from its exact rational form. -/
+theorem rowSumY_of_le {Y₀ : ℚ} (hY : ∀ i, |∑ j, d.A i j * evalQ (d.P j) d.xBar| ≤ Y₀) :
+    ∀ i, ‖∑ j, d.AR R i j * d.field R (d.xBarR R) j‖ ≤ (Y₀ : ℝ) :=
+  d.rowSumY_of_le_of_norm_one_le R (u := 1) (by rw [norm_one, Rat.cast_one])
+    fun i => (mul_one _).trans_le (hY i)
+
+/-- `Z₀` row-sum clause over `R` from its exact rational form. -/
+theorem rowSumZ₀_of_le {Z₀ : ℚ} (hZ₀ : ∀ i, ∑ k, |(1 - d.A * d.jacQ) i k| ≤ Z₀) :
+    ∀ i, ∑ k, ‖(1 - d.AR R * d.JR R (d.xBarR R)) i k‖ ≤ (Z₀ : ℝ) :=
+  d.rowSumZ₀_of_le_of_norm_one_le R (u := 1) (by rw [norm_one, Rat.cast_one])
+    fun i => (mul_one _).trans_le (hZ₀ i)
+
+/-- `Z₂` row-sum clause on the ball from the centred (anchored) row sums. -/
+theorem rowSumZ₂_of_anchored {Z₂ : ℚ} (hr : 0 < d.r₀) (hZ₂ : ∀ i, d.z2RowC i ≤ Z₂) :
+    ∀ c ∈ closedBall (d.xBarR R) (d.r₀ : ℝ), ∀ i,
+      ∑ k, ‖(d.AR R * (d.JR R c - d.JR R (d.xBarR R))) i k‖ ≤ (Z₂ : ℝ) * d.r₀ :=
+  d.rowSumZ₂_of_anchored_of_norm_one_le R (u := 1) (by rw [norm_one, Rat.cast_one]) hr
+    fun i => by simpa only [mul_one, anchoredBoundU_one, z2RowC] using hZ₂ i
 
 variable [FiniteDimensional ℝ R]
 

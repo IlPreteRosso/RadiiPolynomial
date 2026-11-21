@@ -15,11 +15,13 @@ additive group; the composition law `shift_add` and the symbol series, action an
 stated over an additive commutative group. The moderate-weight symbol series acts on the ℓᵖ
 state under a positive symbol weight. When that weight is submultiplicative, its symbols form
 the distinct weighted ℓ¹ algebra, and the series/lift comparison specifies its universal algebra
-action at every exponent. The lift
-`symbolAction` comes with its computation (`symbolAction_single`), algebra (`symbolAction₀_mul`,
-`symbolAction₀_one`), bound (`norm_symbolAction_le`) and identification (`symbolAction₀_eq`)
-statements. On `ℤ`, a complex raw family vanishing off a finite set is the raw family of a
-symbol for every positive weight (`Bilateral.finSymbol`, with `Bilateral.rawSymbol_finSymbol`).
+action at every exponent. The symbol action `symbolAction₀` is the lift
+`lpOneAlg.liftCLM` of the shifts; under a submultiplicative symbol weight the same lift is the
+algebra homomorphism `symbolAction`, with its computation (`symbolAction_single`), algebra
+(`symbolAction₀_mul`, `symbolAction₀_one`), bound (`norm_symbolAction_le`) and identification
+(`symbolAction₀_eq`) statements. A raw family vanishing off a finite set lies in `ℓ¹_v` for every
+weight (`memL1v_of_eq_zero_off`); on `ℤ` it is the raw family of a symbol for every positive
+weight (`Bilateral.finSymbol`, with `Bilateral.rawSymbol_finSymbol`).
 
 Scalar assumptions are separated by service: pointwise construction and coordinates use NormedField;
 operator-norm/function-space packaging uses NontriviallyNormedField, with complete scalars for
@@ -132,6 +134,12 @@ variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*}
 
 /-- Membership of a raw symbol in `ℓ¹_v`: `∑' l, ‖a l‖ v_l < ∞`. -/
 def MemL1v (v : M → ℝ) (a : M → 𝕜) : Prop := Summable fun l => ‖a l‖ * v l
+
+/-- A raw family vanishing off a finite set `F` lies in `ℓ¹_v` for every weight `v`. -/
+theorem memL1v_of_eq_zero_off {v : M → ℝ} (F : Finset M) {c : M → 𝕜}
+    (hc : ∀ k ∉ F, c k = 0) : MemL1v v c :=
+  summable_of_ne_finset_zero (s := F) fun k hk => by
+    simp only [hc k hk, norm_zero, zero_mul]
 
 /-- The `ℓ¹_v` norm of a raw symbol: `∑' l, ‖a l‖ v_l`. -/
 def normL1v (v : M → ℝ) (a : M → 𝕜) : ℝ := ∑' l, ‖a l‖ * v l
@@ -336,18 +344,11 @@ section FiniteSymbol
 
 variable {w : ℤ → ℝ} [PosWeight w]
 
-omit [PosWeight w] in
-/-- A raw coefficient family vanishing off a finite set `F` lies in `ℓ¹_w`. -/
-theorem memL1v_of_finite_support (F : Finset ℤ) {f : ℤ → ℂ} (hf : ∀ k ∉ F, f k = 0) :
-    MemL1v w f :=
-  summable_of_ne_finset_zero (s := F) fun k hk => by
-    rw [hf k hk, norm_zero, zero_mul]
-
 /-- **The finitely supported symbol** with raw coefficients `f` (`f = 0` off `F`), as an element
 of `ℓ¹_w`. -/
 def finSymbol (F : Finset ℤ) (f : ℤ → ℂ) (hf : ∀ k ∉ F, f k = 0) :
     lpOneAlg ℤ (WeightedScalar ℂ w) :=
-  ofRaw f (memL1v_of_finite_support F hf)
+  ofRaw f (memL1v_of_eq_zero_off F hf)
 
 @[simp] theorem rawSymbol_finSymbol (F : Finset ℤ) (f : ℤ → ℂ) (hf : ∀ k ∉ F, f k = 0) :
     rawSymbol (finSymbol (w := w) F f hf) = f :=
@@ -365,33 +366,13 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {M : Type*} [AddCommGroup
 
 variable [CompleteSpace 𝕜] [PosWeight v]
 
-/-- The symbol action as a linear map, `a ↦ ∑' l, rawSymbol a l • S_l`. -/
-def symbolActionLM (hC : Moderate (FiberTrivialization.weight (E := E)) v C) :
-    lpOneAlg M (WeightedScalar 𝕜 v) →ₗ[𝕜] (WeightedLp M E p →L[𝕜] WeightedLp M E p) where
-  toFun a := symbolSeries (rawSymbol a) (memL1v_rawSymbol a) hC
-  map_add' a b := by
-    show ∑' l, rawSymbol (a + b) l • shift (p := p) hC l =
-      ∑' l, rawSymbol a l • shift hC l + ∑' l, rawSymbol b l • shift hC l
-    rw [← (summable_smul_shift (p := p) (memL1v_rawSymbol a) hC).tsum_add
-      (summable_smul_shift (memL1v_rawSymbol b) hC)]
-    exact tsum_congr fun l => by
-      rw [rawSymbol_add, Pi.add_apply]
-      exact add_smul (rawSymbol a l) (rawSymbol b l) (shift hC l)
-  map_smul' c a := by
-    show ∑' l, rawSymbol (c • a) l • shift (p := p) hC l = c • ∑' l, rawSymbol a l • shift hC l
-    rw [← (summable_smul_shift (p := p) (memL1v_rawSymbol a) hC).tsum_const_smul c]
-    exact tsum_congr fun l => by
-      rw [rawSymbol_smul, Pi.smul_apply, smul_eq_mul]
-      exact mul_smul c (rawSymbol a l) (shift hC l)
-
-/-- **The symbol action, bundled independently of the lift**:
+/-- **The symbol action**, the lift of the shift family out of `ℓ¹_v` (`‖S_l‖ ≤ C v_l`):
 `lpOneAlg M (WeightedScalar 𝕜 v) →L[𝕜] (WeightedLp M E p →L[𝕜] WeightedLp M E p)`,
-`a ↦ ∑' l, rawSymbol a l • S_l`, with constant `C` (`norm_symbol_eq`). -/
+`a ↦ ∑' l, rawSymbol a l • S_l`, with constant `C`. -/
 def symbolAction₀ (hC : Moderate (FiberTrivialization.weight (E := E)) v C) :
     lpOneAlg M (WeightedScalar 𝕜 v) →L[𝕜] (WeightedLp M E p →L[𝕜] WeightedLp M E p) :=
-  (symbolActionLM hC).mkContinuous C fun a =>
-    (norm_symbolSeries_le (memL1v_rawSymbol a) hC).trans_eq
-      (congrArg (C * ·) (norm_symbol_eq_normL1v a)).symm
+  haveI := completeSpace_carrier (𝕜 := 𝕜) (E := E) (p := p)
+  lpOneAlg.liftCLM (shift hC) C (norm_shift_le_weight hC)
 
 variable (hC : Moderate (FiberTrivialization.weight (E := E)) v C)
 
@@ -401,16 +382,15 @@ theorem symbolAction₀_apply (a : lpOneAlg M (WeightedScalar 𝕜 v)) :
 
 /-- The symbol action on an atom: `symbolAction₀ (single l r) = r • S_l`. -/
 theorem symbolAction₀_single [DecidableEq M] (l : M) (r : 𝕜) :
-    symbolAction₀ (p := p) hC (lpOneAlg.single l r) = r • shift hC l := by
-  change ∑' k, lpOneAlg.toRealSeq (lpOneAlg.single (E := WeightedScalar 𝕜 v) l r) k •
-    shift (p := p) hC k = r • shift hC l
-  rw [lpOneAlg.toRealSeq_single_eq_piSingle, tsum_eq_single l fun k hk => by
-    rw [Pi.single_eq_of_ne hk]; exact zero_smul 𝕜 (shift hC k), Pi.single_eq_same]
+    symbolAction₀ (p := p) hC (lpOneAlg.single l r) = r • shift hC l :=
+  haveI := completeSpace_carrier (𝕜 := 𝕜) (E := E) (p := p)
+  lpOneAlg.liftCLM_single _ _ _ l r
 
 /-- `‖symbolAction₀‖ ≤ C`. -/
 theorem norm_symbolAction₀_le : ‖symbolAction₀ (p := p) hC‖ ≤ C :=
-  LinearMap.mkContinuous_norm_le _
-    (hC.const_pos FiberTrivialization.weight_pos PosWeight.weight_pos).le _
+  haveI := completeSpace_carrier (𝕜 := 𝕜) (E := E) (p := p)
+  lpOneAlg.norm_liftCLM_le _ _
+    (hC.const_pos FiberTrivialization.weight_pos PosWeight.weight_pos).le
 
 
 end Action
@@ -442,34 +422,29 @@ def symbolAction :
   lpOneAlg.liftAlgHom_single _ _ _ _ _ l
 
 /-- **The operator series is the algebra lift**: `symbolAction₀ = symbolAction` as continuous
-linear maps, by determination on the symbol atoms (valid for every carrier exponent, `∞`
-included). -/
+linear maps (valid for every carrier exponent, `∞` included). Both are the lift of the shifts,
+so they agree by definition. -/
 theorem symbolAction₀_eq :
     symbolAction₀ (p := p) hC = (symbolAction hC).toContinuousLinearMap :=
-  lpOneAlg.continuousLinearMap_ext fun l => by
-    rw [symbolAction₀_single, one_smul]
-    exact (symbolAction_single hC l).symm
+  rfl
 
 theorem symbolAction₀_apply_eq (a : lpOneAlg M (WeightedScalar 𝕜 v)) :
-    symbolAction₀ (p := p) hC a = symbolAction hC a := by
-  rw [symbolAction₀_eq]
+    symbolAction₀ (p := p) hC a = symbolAction hC a :=
   rfl
 
 /-- Multiplicativity of the operator series, inherited from the lift:
 `M_{a * b} = M_a ∘ M_b`. -/
 theorem symbolAction₀_mul (a b : lpOneAlg M (WeightedScalar 𝕜 v)) :
-    symbolAction₀ (p := p) hC (a * b) = (symbolAction₀ hC a).comp (symbolAction₀ hC b) := by
-  rw [symbolAction₀_apply_eq, symbolAction₀_apply_eq, symbolAction₀_apply_eq, map_mul]
-  rfl
+    symbolAction₀ (p := p) hC (a * b) = (symbolAction₀ hC a).comp (symbolAction₀ hC b) :=
+  map_mul (symbolAction hC) a b
 
 /-- Unitality of the operator series, inherited from the lift: `M_1 = 1`. -/
-theorem symbolAction₀_one : symbolAction₀ (p := p) hC 1 = 1 := by
-  rw [symbolAction₀_apply_eq, map_one]
+theorem symbolAction₀_one : symbolAction₀ (p := p) hC 1 = 1 :=
+  map_one (symbolAction hC)
 
 /-- `‖symbolAction‖ ≤ C` (as a continuous linear map). -/
-theorem norm_symbolAction_le : ‖(symbolAction (p := p) hC).toContinuousLinearMap‖ ≤ C := by
-  rw [← symbolAction₀_eq]
-  exact norm_symbolAction₀_le hC
+theorem norm_symbolAction_le : ‖(symbolAction (p := p) hC).toContinuousLinearMap‖ ≤ C :=
+  norm_symbolAction₀_le hC
 
 
 end Lift

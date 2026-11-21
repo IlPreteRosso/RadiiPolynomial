@@ -3,6 +3,7 @@ import RadiiPolynomial.Algebra.Polynomial.CompPoly.Univariate
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Derivative
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.WeightedL1
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Laurent
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.Finite
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Chebyshev
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Bounds
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Chebyshev.Bounds

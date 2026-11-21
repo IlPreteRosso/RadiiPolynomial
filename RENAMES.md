@@ -6021,3 +6021,43 @@ only (and one qualified name, `…Fourier.weighted_le_reim` in
 | `RadiiPolynomial.Certification.Fourier.Quadratic.QuadFourierLeafQ.{composedLeakKernel_eq, matrixOf_Kh, matrixOf_Z0op_eq}` at the symbol `betaOf (headF L.N) (L.abar m) _` and the maps `L.KMQ`, `L.DFQ`, `L.EQ` | `RadiiPolynomial.Certification.Fourier.HeadFourierLeafQ.{composedLeakKernel_eq, matrixOf_Kh, matrixOf_Z0op_eq}` at any `β : lpOneAlg ℤ (WeightedScalar ℂ m)` and `s` with `hβ : ∀ l, rawSymbol β l = toC (s l)`, against `L.KMQ s`, `L.DFQ s`, `L.EQ s` (`composedLeakKernel_eq` keeps `L.B ≤ L.N`) | idem | generalized |
 | `RadiiPolynomial.WeightedLp.Bilateral.memL1v_two_coeff (F : Finset ℤ) (a : WeightedLp ℤ (WeightedScalar ℂ w) 2) (hF : ∀ k ∉ F, coeff a k = 0) : MemL1v w (fun k => 2 * coeff a k)` | `RadiiPolynomial.WeightedLp.Bilateral.memL1v_of_finite_support (F : Finset ℤ) {f : ℤ → ℂ} (hf : ∀ k ∉ F, f k = 0) : MemL1v w f` at `f = fun k => 2 * coeff a k`; `betaOf F a hF` is the finitely supported symbol `Bilateral.finSymbol F (fun k => 2 * coeff a k) _` (type of `betaOf` and `rawSymbol_betaOf` unchanged) | `Analysis/SequenceSpace/WeightedLp/Bilateral/Quadratic.lean` → `Analysis/SequenceSpace/WeightedLp/Module.lean` | deleted (replaced): the membership of any finitely supported family, beside `ofRaw` |
 | `RadiiPolynomial.Fourier.Quadratic.{rawA, headOfRaw, coeff_headOfRaw, memℓp_headOfRaw}` | `RadiiPolynomial.Fourier.{rawA, headOfRaw, coeff_headOfRaw, memℓp_headOfRaw}` (same types up to the namespace; `{m : ℤ → ℝ} [PosWeight m]` only) | `Applications/Fourier/Quadratic.lean` → `Applications/Fourier/Head.lean` | moved: degree-free, shared by the quadratic family and the family of degree `d` |
+
+## MID box theorem, unit norm, exact evaluation, multilinear convolution and convolution algebra (2026-11-20, RUN 12 dev branch)
+
+New modules, not rows below: the box theorem on a finite product of Banach spaces with a vector
+of radii `Core/Box`; terms with slots, polynomial maps on a product and their zero theorems in a
+box `Core/BlockPolynomial`; exact finite evaluation of `CompPoly` and the Gaussian rationals
+`Algebra/Polynomial/CompPoly/Finite`; the `d`-fold convolution with a multiplier on
+`WeightedLp M E p` for an additive commutative monoid `M` and `1 ≤ p ≤ ∞`
+`Analysis/SequenceSpace/WeightedLp/MultilinearConvolution`; the convolution algebra of a row
+bound, a separate type `Analysis/SequenceSpace/WeightedLp/ConvolutionAlgebra`; the polynomial
+face on a row-bounded weighted ℓᵖ space `Applications/Fourier/PolynomialFace`; the bordered
+eigenpair in a box with two radii `Applications/Fourier/EigenpairBox`; and the examples
+`Examples/Fourier/Duffing/Polynomial/{Face, Eigenpair/Box}`. Additions to existing modules are
+not rows either: the estimates at a unit of norm at most `u` (`normBoundU`, `lipschitzBoundU`,
+`anchoredBoundU` and the `…_of_norm_one_le` theorems of `CompPoly/Bounds`, `Core/AlgebraZ2`,
+`Galerkin/Face`, `FiniteDimensional/Polynomial`, whose unit-norm statements are now their
+corollaries at `u = 1` with unchanged types), the product-constant recursions `normBoundK`,
+`lipschitzBoundK` with their scale identities, the syntactic power of `CompPoly/Core`
+(`p ^ 0 = C 1`, `p ^ 1 = p`, `p ^ (n + 2) = p ^ (n + 1) * p`, `toMvPoly_pow`), `pairCoeff` and the
+Gaussian-rational bridges of `Certification/Fourier/Head`, `WeightedLp.RowBound.pos` and
+`Bilateral.multiConvCoeff_eq_coeff_prod`. `symbolAction₀` is now the lift
+`lpOneAlg.liftCLM (shift hC) C (norm_shift_le_weight hC)` of the shifts, and
+`Bilateral.multiConvCMM` is `WeightedLp.multiConv` at the fibre bound of `fibreRatioSq`; both
+keep their printed types, as does every declaration they feed. Every other shipped declaration
+keeps its name, printed type, signature and axiom set; every end theorem of `Examples` keeps its
+printed type and axiom set. No compatibility aliases.
+
+| old | new | file | reason |
+|---|---|---|---|
+| `RadiiPolynomial.Bootstrap.memL1v_of_eq_zero_off {𝕜} [NormedField 𝕜] {M} {v : M → ℝ} (F : Finset M) {c : M → 𝕜} : (∀ k ∉ F, c k = 0) → MemL1v v c` | `RadiiPolynomial.WeightedLp.memL1v_of_eq_zero_off` (same type) | `Analysis/SequenceSpace/WeightedL1/Bootstrap.lean` → `Analysis/SequenceSpace/WeightedLp/Module.lean` | moved: beside `MemL1v`; used by `Bilateral.finSymbol` and `Bootstrap.headLift` |
+| `RadiiPolynomial.WeightedLp.Bilateral.memL1v_of_finite_support {w : ℤ → ℝ} (F : Finset ℤ) {f : ℤ → ℂ} (hf : ∀ k ∉ F, f k = 0) : MemL1v w f` | `RadiiPolynomial.WeightedLp.memL1v_of_eq_zero_off F hf`, its case `M = ℤ`, `𝕜 = ℂ` (also the replacement of `memL1v_two_coeff`, DEG section) | `Analysis/SequenceSpace/WeightedLp/Module.lean` | deleted: duplicate |
+| `RadiiPolynomial.WeightedLp.symbolActionLM (hC : Moderate (FiberTrivialization.weight (E := E)) v C) : lpOneAlg M (WeightedScalar 𝕜 v) →ₗ[𝕜] WeightedLp M E p →L[𝕜] WeightedLp M E p` | — (`symbolAction₀ hC = lpOneAlg.liftCLM (shift hC) C (norm_shift_le_weight hC)`; `symbolAction₀_apply` is still `rfl`) | `Analysis/SequenceSpace/WeightedLp/Module.lean` | deleted: its only use was the body of `symbolAction₀` |
+| `RadiiPolynomial.NormHelpers.summable_and_tsum_mul_le_sqrt {ι} {f g : ι → ℝ} : (∀ i, 0 ≤ f i) → (∀ i, 0 ≤ g i) → (Summable fun i => f i ^ 2) → (Summable fun i => g i ^ 2) → (Summable fun i => f i * g i) ∧ ∑' i, f i * g i ≤ √(∑' i, f i ^ 2) * √(∑' i, g i ^ 2)` | — (the fibre estimate of the `d`-fold convolution is the Hölder step `WeightedLp.mul_norm_tsum_prod_coeff_le`) | `Analysis/Norm/FibreSum.lean` | deleted: no consumer after `Bilateral.multiConvCMM` became `WeightedLp.multiConv` |
+| `RadiiPolynomial.NormHelpers.summable_and_tsum_sq_fibre_le {I J} (φ : I → J) {c u : I → ℝ} : (∀ i, 0 ≤ c i) → (∀ i, 0 ≤ u i) → (∀ j, Summable fun i : {i // φ i = j} => c i ^ 2) → ∀ {B}, (∀ j, ∑' i : {i // φ i = j}, c i ^ 2 ≤ B ^ 2) → (Summable fun i => u i ^ 2) → (Summable fun j => (∑' i : {i // φ i = j}, c i * u i) ^ 2) ∧ ∑' j, (∑' i : {i // φ i = j}, c i * u i) ^ 2 ≤ B ^ 2 * ∑' i, u i ^ 2` | — (the aggregation over the fibres is that of `WeightedLp.multiConv`, for every `1 ≤ p ≤ ∞`) | idem | deleted: no consumer, as above |
+| `RadiiPolynomial.Certification.Fourier.Monomial.MonoFourierLeafQ.powQ : MonoFourierLeafQ → ℕ → ℤ → ℚ × ℚ` (iterated finite convolution) | `MonoFourierLeafQ.powFin : MonoFourierLeafQ → ℕ → MvPolyBridge.FinCoeff ℤ MvPolyBridge.GaussianRat`, `L.powFin j = (X 0 ^ j).evalFin (algebraMap ℚ GaussianRat) ![L.abarFin]`, read through `pairCoeff (L.powFin j)` | `Certification/Fourier/Monomial.lean` | replaced: the exact finite evaluation `CompPoly.evalFin` |
+| `MonoFourierLeafQ.symQ : MonoFourierLeafQ → ℤ → ℚ × ℚ` | `MonoFourierLeafQ.symFin : MonoFourierLeafQ → FinCoeff ℤ GaussianRat`, the `evalFin` of `(e + 1) · X 0 ^ e`; the head record is read at the symbol mirror `pairCoeff L.symFin` | idem | replaced, as above |
+| `MonoFourierLeafQ.powQ_eq_zero (L) (j : ℕ) {n : ℤ} : ↑(j * L.A) < \|n\| → L.powQ j n = (0, 0)` | `MonoFourierLeafQ.coeff_powFin_eq_zero (L) (j : ℕ) {n : ℤ} : ↑(j * L.A) < \|n\| → (L.powFin j).coeff n = 0` | idem | replaced |
+| `MonoFourierLeafQ.symQ_eq_zero (L) : L.Checks → ∀ l ∉ headF L.B, L.symQ l = (0, 0)`, `MonoFourierLeafQ.symQ_eq_zero_of_notMem_head (L) : L.Checks → ∀ l ∉ headF L.N, L.symQ l = (0, 0)` | `MonoFourierLeafQ.pairCoeff_symFin_eq_zero`, `MonoFourierLeafQ.pairCoeff_symFin_eq_zero_of_notMem_head` (the same hypotheses, conclusion `pairCoeff L.symFin l = (0, 0)`) | idem | replaced |
+| `MonoFourierLeafQ.residQ : MonoFourierLeafQ → ℤ → ℚ × ℚ`, `MonoFourierLeafQ.GQ : MonoFourierLeafQ → ℤ → ℚ × ℚ`, `MonoFourierLeafQ.y0Term : MonoFourierLeafQ → ℤ → ℚ` | the same names with a new argument `P : FinCoeff ℤ GaussianRat` before the index (`residQ P n` reads the power at `pairCoeff P n`); the leaf reads them at `P = L.powFin (L.e + 1)` | idem | re-typed |
+| `MonoFourierLeafQ.multiConvCoeff_abar … = toC (L.powQ j n)`, `MonoFourierLeafQ.rawSymbol_centreSymbol_abar … = toC (L.symQ l)`, `MonoFourierLeafQ.rawF_abar … = toC (L.residQ j)`, `MonoFourierLeafQ.coeff_G_abar_eq … = toC (L.GQ n)` | the same names and hypotheses, right-hand sides `toC (pairCoeff (L.powFin j) n)`, `toC (pairCoeff L.symFin l)`, `toC (L.residQ (L.powFin (L.e + 1)) j)`, `toC (L.GQ (L.powFin (L.e + 1)) n)` | idem | re-typed; `cert` and `cert_spec` keep their types and axioms |

@@ -44,6 +44,8 @@ import RadiiPolynomial.Applications.FiniteDimensional.Polynomial
 import RadiiPolynomial.Applications.FiniteDimensional.Scalar
 import RadiiPolynomial.Core.Theorem
 import RadiiPolynomial.Core.Monomial
+import RadiiPolynomial.Core.Box
+import RadiiPolynomial.Core.BlockPolynomial
 import RadiiPolynomial.Applications.PowerSeries.AffineZ2
 import RadiiPolynomial.Applications.PowerSeries.PolynomialZero
 import RadiiPolynomial.Certification.PowerSeries.PolynomialZero
@@ -55,6 +57,8 @@ import RadiiPolynomial.Applications.Fourier.Monomial
 import RadiiPolynomial.Applications.Fourier.DuffingMonomial
 import RadiiPolynomial.Applications.Fourier.Transfer
 import RadiiPolynomial.Applications.Fourier.Eigenpair
+import RadiiPolynomial.Applications.Fourier.EigenpairBox
+import RadiiPolynomial.Applications.Fourier.PolynomialFace
 import RadiiPolynomial.Applications.BBM.Residual
 import RadiiPolynomial.Applications.BBM.Operators
 import RadiiPolynomial.Certification.Fourier.Quadratic

@@ -59,7 +59,9 @@ the sufficient row condition: its row at `n` contains `|n| + 1` unit ratios (fai
 test alone is not the nonexistence proof). The admissible polynomial ℓ² states satisfy the row
 condition. Coefficient algebra, state and operator image remain different roles even when two
 roles use the same carrier. No `Mul` or `NormedRing` instance is installed on `WeightedLp`: a
-`K`-bounded multiplication is not the contractive multiplication of a normed ring.
+`K`-bounded multiplication is not the contractive multiplication of a normed ring. The ring is
+carried by the separate type `ConvolutionAlgebra E p h` of `ConvolutionAlgebra.lean`, a copy of
+`WeightedLp M E p` with the rescaled norm `K ‖·‖`, which is a normed ring for `p ≠ ∞`.
 
 ## Proof
 
@@ -101,6 +103,20 @@ variable {w}
 /-- A row bound is nonnegative (read off the row at `0`). -/
 theorem RowBound.nonneg {q : ℝ≥0∞} {K : ℝ} (h : RowBound w q K) : 0 ≤ K :=
   (lp.norm_nonneg' _).trans (h.le 0)
+
+/-- **A row bound is positive** when `w 0 ≠ 0`: the row at `0` contains the pair `(0, 0)` with
+ratio `w₀ / (w₀ w₀) = w₀⁻¹ ≠ 0`. -/
+theorem RowBound.pos {q : ℝ≥0∞} {K : ℝ} (h : RowBound w q K) (h0 : w 0 ≠ 0) : 0 < K := by
+  let r : lp (fun _ : addFiber (0 : M) => ℝ) q := ⟨ratioRow w 0, h.mem 0⟩
+  have hr : r ⟨(0, 0), _root_.DiscreteConvolution.addFiber_zero_mem⟩ ≠ 0 := by
+    change w 0 / (w 0 * w 0) ≠ 0
+    rw [div_self_mul_self']
+    exact inv_ne_zero h0
+  refine lt_of_lt_of_le ?_ (h.le 0)
+  rcases eq_or_ne q 0 with rfl | hq
+  · rw [lp.norm_eq_card_dsupport]
+    exact Nat.cast_pos.2 (Finset.card_pos.2 ⟨_, (Set.Finite.mem_toFinset _).2 hr⟩)
+  · exact (norm_pos_iff.2 hr).trans_le (lp.norm_apply_le_norm hq r _)
 
 /-- **The finite-exponent producer**: summable `q`-th powers of the rows with sums at most `K^q`
 give the row bound (`0 < q.toReal`, i.e. `q ≠ 0, ∞`; positive weight). At `q = 2` this is the

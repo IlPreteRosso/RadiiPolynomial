@@ -18,6 +18,10 @@ evaluation targets:
 - `evalBanach` (noncomputable, into any `ℝ`-algebra) — the public semantic evaluator
 - `toMvPoly` (noncomputable, into `MvPolynomial`) — connects to Mathlib's `pderiv`
 
+The power `p ^ n` of the syntax (`npow`) is `C 1` at `n = 0` and the product of `n` copies of `p`
+at `n ≥ 1`, so a positive power contains no constant; its interpretation is the power of the
+interpretation (`toMvPoly_pow`).
+
 ## Usage
 
 ```lean
@@ -51,6 +55,21 @@ instance : Add (CompPoly L) := ⟨.add⟩
 instance : Sub (CompPoly L) := ⟨.sub⟩
 instance : Mul (CompPoly L) := ⟨.mul⟩
 instance : Neg (CompPoly L) := ⟨.neg⟩
+
+/-- The power `p ^ n` in the syntax: `C 1` at `n = 0`, `p` at `n = 1` and `p ^ (n + 1) * p` at
+`n + 2`. A positive power is the product of `n` copies of `p` and contains no constant. -/
+def npow (p : CompPoly L) : ℕ → CompPoly L
+  | 0 => .C 1
+  | 1 => p
+  | n + 2 => .mul (npow p (n + 1)) p
+
+instance : Pow (CompPoly L) ℕ := ⟨npow⟩
+
+theorem pow_zero_def (p : CompPoly L) : p ^ 0 = .C 1 := rfl
+
+theorem pow_one_def (p : CompPoly L) : p ^ 1 = p := rfl
+
+theorem pow_succ_succ_def (p : CompPoly L) (n : ℕ) : p ^ (n + 2) = p ^ (n + 1) * p := rfl
 
 /-- Evaluate a computable polynomial in rational Taylor coefficient sequences. -/
 def evalCoeffSeq : CompPoly L → (Fin L → ℕ → ℚ) → ℕ → ℚ
@@ -89,6 +108,14 @@ attribute [simp] pderiv.eq_1 pderiv.eq_2 pderiv.eq_3 pderiv.eq_4
   toMvPoly.eq_1 toMvPoly.eq_2 toMvPoly.eq_3 toMvPoly.eq_4
   toMvPoly.eq_5 toMvPoly.eq_6 toMvPoly.eq_7
 
+/-- The interpretation of a power is the power of the interpretation (every `n`). -/
+@[simp] theorem toMvPoly_pow (p : CompPoly L) : ∀ n : ℕ, (p ^ n).toMvPoly = p.toMvPoly ^ n
+  | 0 => by rw [pow_zero_def, toMvPoly, map_one, _root_.pow_zero]
+  | 1 => by rw [pow_one_def, _root_.pow_one]
+  | n + 2 => by
+    rw [pow_succ_succ_def, show p ^ (n + 1) * p = .mul (p ^ (n + 1)) p from rfl, toMvPoly,
+      toMvPoly_pow p (n + 1)]
+    exact (_root_.pow_succ _ (n + 1)).symm
 
 
 

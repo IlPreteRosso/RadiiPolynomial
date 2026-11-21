@@ -160,26 +160,17 @@ theorem l1Incl_diagMulCLM (hνρ : (ν' : ℝ) ≤ ρ) (u : lpOneAlg ℤ (geomFi
 
 end TailOperatorInclusion
 
-/-! ## Finite support and the head lift -/
+/-! ## The head lift -/
 
 section HeadLift
-variable {𝕜 : Type*} [NormedField 𝕜]
-
-/-- A coefficient sequence that vanishes off a finset `F` satisfies `MemL1v v` for every
-weight `v`. -/
-theorem memL1v_of_eq_zero_off {M : Type*} {v : M → ℝ} (F : Finset M) {c : M → 𝕜}
-    (hc : ∀ k ∉ F, c k = 0) : WeightedLp.MemL1v v c :=
-  summable_of_ne_finset_zero (s := F) fun k hk => by
-    simp only [hc k hk, norm_zero, zero_mul]
-
-variable {ν' : PosReal}
+variable {𝕜 : Type*} [NormedField 𝕜] {ν' : PosReal}
 
 /-- For `a ∈ ℓ¹_ν'`, the element `WeightedLp.ofRaw (lpOneAlg.toRealSeq (lpOneAlg.headProj F a)) _`
 of ℓ¹_ρ; its coefficient face is `toRealSeq_headLift`. -/
 def headLift (ρ : PosReal) (F : Finset ℤ) (a : lpOneAlg ℤ (geomFiberZ 𝕜 ν')) :
     lpOneAlg ℤ (geomFiberZ 𝕜 ρ) :=
   WeightedLp.ofRaw (lpOneAlg.toRealSeq (lpOneAlg.headProj (𝕜 := 𝕜) F a))
-    (memL1v_of_eq_zero_off F fun k hk => by
+    (WeightedLp.memL1v_of_eq_zero_off F fun k hk => by
       rw [lpOneAlg.toRealSeq_headProj, ite_eq_right hk])
 
 /-- `toRealSeq (headLift ρ F a) = toRealSeq (lpOneAlg.headProj F a)`. -/

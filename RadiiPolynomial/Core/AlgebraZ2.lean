@@ -17,6 +17,9 @@ Polynomial faces (any degree):
   `R ≥ ‖x̄‖ + r₀`;
 * `Z₂_ball_bound_of_polyMap` — for `f = P(·) - b` the constant is
   `derivativeLipschitzBound P` at that radius.
+
+In an algebra whose unit has norm at most `u`, `Z₂_ball_bound_of_compPoly_of_norm_one_le` is the
+`CompPoly` face with the constant `lipschitzBoundU u Q`; the face above is the case `u = 1`.
 -/
 
 open Metric MvPolyBridge
@@ -48,6 +51,25 @@ theorem Z₂_ball_bound_of_mul_lipschitzOn {f g : 𝔸 → 𝔸} {K : 𝔸 →L[
   refine (mul_le_mul_of_nonneg_left h1 (norm_nonneg T)).trans (le_of_eq ?_)
   ring
 
+/-- **`CompPoly` face of the `Z₂` engine** in an algebra with `‖1‖ ≤ u`. The derivative is left
+multiplication by a polynomial `Q(x)` (any degree); the constant is the unit-norm syntactic
+Lipschitz constant of `Q` at a radius `R ≥ ‖x̄‖ + r₀`. General in `𝔸`, `f`, `Q`, `u`, `K`, `T`,
+`R`, `r₀`. -/
+theorem Z₂_ball_bound_of_compPoly_of_norm_one_le {f : 𝔸 → 𝔸} (Q : CompPoly 1) {u : ℝ}
+    (hu : ‖(1 : 𝔸)‖ ≤ u) {K : 𝔸 →L[ℝ] 𝔸} {xBar : 𝔸} {r₀ R : ℝ}
+    (hf : ∀ x ∈ Metric.closedBall xBar r₀,
+      fderiv ℝ f x = ContinuousLinearMap.mul ℝ 𝔸 (Q.evalBanach (fun _ => x)) + K)
+    (hR : ‖xBar‖ + r₀ ≤ R) (T : 𝔸 →L[ℝ] 𝔸) (c : 𝔸) (hc : c ∈ Metric.closedBall xBar r₀) :
+    Z₂_norm f xBar T c ≤ Q.lipschitzBoundU u (fun _ => R) * ‖T‖ * r₀ := by
+  have hr : 0 ≤ r₀ := Metric.nonempty_closedBall.mp ⟨c, hc⟩
+  have hxR : ‖xBar‖ ≤ R := by linarith
+  refine Z₂_ball_bound_of_mul_lipschitzOn hf (fun x hx => ?_)
+    (CompPoly.lipschitzBoundU_nonneg Q ((norm_nonneg _).trans hu) _
+      fun _ => (norm_nonneg xBar).trans hxR) T c hc
+  have hx' : ‖x - xBar‖ ≤ r₀ := by rw [← dist_eq_norm]; exact Metric.mem_closedBall.mp hx
+  have hxn : ‖x‖ ≤ R := by linarith [norm_sub_norm_le x xBar]
+  exact CompPoly.norm_evalBanach_one_sub_le_of_norm_one_le Q x xBar R hu hxn hxR
+
 /-- **`CompPoly` face of the `Z₂` engine.** The derivative is left multiplication by a
 polynomial `Q(x)` (any degree); the constant is the syntactic Lipschitz constant of `Q` at a
 radius `R ≥ ‖x̄‖ + r₀`. General in `𝔸`, `f`, `Q`, `K`, `T`, `R`, `r₀`. -/
@@ -57,13 +79,8 @@ theorem Z₂_ball_bound_of_compPoly [NormOneClass 𝔸] {f : 𝔸 → 𝔸} (Q :
       fderiv ℝ f x = ContinuousLinearMap.mul ℝ 𝔸 (Q.evalBanach (fun _ => x)) + K)
     (hR : ‖xBar‖ + r₀ ≤ R) (T : 𝔸 →L[ℝ] 𝔸) (c : 𝔸) (hc : c ∈ Metric.closedBall xBar r₀) :
     Z₂_norm f xBar T c ≤ Q.lipschitzBound (fun _ => R) * ‖T‖ * r₀ := by
-  have hr : 0 ≤ r₀ := Metric.nonempty_closedBall.mp ⟨c, hc⟩
-  have hxR : ‖xBar‖ ≤ R := by linarith
-  refine Z₂_ball_bound_of_mul_lipschitzOn hf (fun x hx => ?_)
-    (CompPoly.lipschitzBound_nonneg Q _ fun _ => (norm_nonneg xBar).trans hxR) T c hc
-  have hx' : ‖x - xBar‖ ≤ r₀ := by rw [← dist_eq_norm]; exact Metric.mem_closedBall.mp hx
-  have hxn : ‖x‖ ≤ R := by linarith [norm_sub_norm_le x xBar]
-  exact CompPoly.norm_evalBanach_one_sub_le Q x xBar R hxn hxR
+  rw [← CompPoly.lipschitzBoundU_one]
+  exact Z₂_ball_bound_of_compPoly_of_norm_one_le Q norm_one.le hf hR T c hc
 
 /-- **Polynomial-map face.** For `f = P(·) - b` the constant is
 `derivativeLipschitzBound P` at a radius `R ≥ ‖x̄‖ + r₀`. General in `𝔸`, `P`, `b`, `T`,

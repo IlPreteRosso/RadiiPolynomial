@@ -16,7 +16,13 @@ continuous linear map `Λ`. Its derivative is `DpolyFace`, built from the syntac
 
 The derivative difference is controlled by the centred majorant
 `CompPoly.derivativeCentredBound` (`norm_gradCLM_sub_le_centred`, `norm_jacCLM_sub_le_centred`,
-`norm_DpolyFace_sub_le`), with no global Lipschitz hypothesis.
+`norm_DpolyFace_sub_le`), with no global Lipschitz hypothesis. In an algebra whose unit has norm at
+most `u` the derivative difference is controlled by the centred difference
+`lipschitzBoundU u p (β + δ) - lipschitzBoundU u p β` of the directional recursion (the
+`…_of_norm_one_le` faces), which does not read the constants created by differentiation as
+elements of norm `u`; at `u = 1` it is the centred majorant
+(`CompPoly.derivativeCentredBound_eq_lipschitzBound_sub`), and the faces for a unit of norm one are
+the corollaries.
 
 On the Galerkin space `E ν N L = Fin L → FνN ν N`, the componentwise lift `I` (the even padding
 `ιN`) and projection `Pi'` (the truncation `πN`) are contractions (`norm_I_le`, `norm_Pi'_le`; `I` is
@@ -84,6 +90,48 @@ end Derivative
 
 /-! ### Centred derivative bounds -/
 
+section FaceUnitNorm
+
+variable {R : Type*} [NormedCommRing R] [NormedAlgebra ℝ R] {L : ℕ} {u : ℝ}
+
+/-- One component, in an algebra with `‖1‖ ≤ u`: the centred difference of the directional
+recursion bounds the gradient difference,
+`‖∇p(a) − ∇p(b)‖ ≤ lipschitzBoundU u p (β + δ) − lipschitzBoundU u p β` on `‖b i‖ ≤ β i`,
+`‖a i − b i‖ ≤ δ i`. -/
+theorem norm_gradCLM_sub_le_centred_of_norm_one_le (p : CompPoly L) (a b : Fin L → R)
+    (β δ : Fin L → ℝ) (hu : ‖(1 : R)‖ ≤ u) (hb : ∀ i, ‖b i‖ ≤ β i)
+    (hab : ∀ i, ‖a i - b i‖ ≤ δ i) :
+    ‖CompPoly.gradCLM p a - CompPoly.gradCLM p b‖ ≤
+      p.lipschitzBoundU u (β + δ) - p.lipschitzBoundU u β := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (sub_nonneg.mpr (CompPoly.lipschitzBoundU_mono p
+    ((norm_nonneg _).trans hu) (fun i => (norm_nonneg _).trans (hb i))
+    fun i => le_add_of_nonneg_right ((norm_nonneg _).trans (hab i)))) fun h => ?_
+  rw [sub_apply, CompPoly.gradCLM_apply, CompPoly.gradCLM_apply,
+    ← Finset.sum_sub_distrib]
+  simp_rw [← sub_mul]
+  exact CompPoly.norm_sum_pderiv_sub_mul_le_lipschitzBoundU_centred p a b β δ hu hb hab h
+
+/-- The system, in an algebra with `‖1‖ ≤ u`: `‖jacCLM f a − jacCLM f b‖ ≤ M` for any `M`
+dominating every component's centred difference of the directional recursion. -/
+theorem norm_jacCLM_sub_le_centred_of_norm_one_le [NeZero L] (f : Fin L → CompPoly L)
+    (a b : Fin L → R) (β δ : Fin L → ℝ) {M : ℝ} (hu : ‖(1 : R)‖ ≤ u)
+    (hM : ∀ l, (f l).lipschitzBoundU u (β + δ) - (f l).lipschitzBoundU u β ≤ M)
+    (hb : ∀ i, ‖b i‖ ≤ β i) (hab : ∀ i, ‖a i - b i‖ ≤ δ i) :
+    ‖CompPoly.jacCLM f a - CompPoly.jacCLM f b‖ ≤ M := by
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans
+    ((norm_gradCLM_sub_le_centred_of_norm_one_le (f 0) a b β δ hu hb hab).trans (hM 0))
+  refine ContinuousLinearMap.opNorm_le_bound _ hM0 fun h => ?_
+  refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun l => ?_
+  have e : (CompPoly.jacCLM f a - CompPoly.jacCLM f b) h l =
+      (CompPoly.gradCLM (f l) a - CompPoly.gradCLM (f l) b) h := rfl
+  rw [e]
+  exact ((CompPoly.gradCLM (f l) a - CompPoly.gradCLM (f l) b).le_opNorm h).trans
+    (mul_le_mul_of_nonneg_right
+      ((norm_gradCLM_sub_le_centred_of_norm_one_le (f l) a b β δ hu hb hab).trans (hM l))
+      (norm_nonneg _))
+
+end FaceUnitNorm
+
 section Face
 
 variable {R : Type*} [NormedCommRing R] [NormedAlgebra ℝ R] [NormOneClass R] {L : ℕ}
@@ -93,31 +141,20 @@ variable {R : Type*} [NormedCommRing R] [NormedAlgebra ℝ R] [NormOneClass R] {
 theorem norm_gradCLM_sub_le_centred (p : CompPoly L) (a b : Fin L → R) (β δ : Fin L → ℝ)
     (hb : ∀ i, ‖b i‖ ≤ β i) (hab : ∀ i, ‖a i - b i‖ ≤ δ i) :
     ‖CompPoly.gradCLM p a - CompPoly.gradCLM p b‖ ≤ CompPoly.derivativeCentredBound p β δ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (CompPoly.derivativeCentredBound_nonneg p β δ
-    (fun i => (norm_nonneg _).trans (hb i)) (fun i => (norm_nonneg _).trans (hab i))) fun h => ?_
-  rw [sub_apply, CompPoly.gradCLM_apply, CompPoly.gradCLM_apply,
-    ← Finset.sum_sub_distrib]
-  simp_rw [← sub_mul]
-  refine (RadiiPolynomial.NormHelpers.norm_sum_mul_pi_le _ h).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  rw [CompPoly.derivativeCentredBound]
-  exact Finset.sum_le_sum fun i _ => CompPoly.norm_evalBanach_sub_le_centred _ a b β δ hb hab
+  rw [CompPoly.derivativeCentredBound_eq_lipschitzBound_sub, ← CompPoly.lipschitzBoundU_one,
+    ← CompPoly.lipschitzBoundU_one]
+  exact norm_gradCLM_sub_le_centred_of_norm_one_le p a b β δ norm_one.le hb hab
 
 /-- The system: `‖jacCLM f a − jacCLM f b‖ ≤ M` for any `M` dominating every component's
 centred majorant. -/
 theorem norm_jacCLM_sub_le_centred [NeZero L] (f : Fin L → CompPoly L) (a b : Fin L → R)
     (β δ : Fin L → ℝ) {M : ℝ} (hM : ∀ l, CompPoly.derivativeCentredBound (f l) β δ ≤ M)
     (hb : ∀ i, ‖b i‖ ≤ β i) (hab : ∀ i, ‖a i - b i‖ ≤ δ i) :
-    ‖CompPoly.jacCLM f a - CompPoly.jacCLM f b‖ ≤ M := by
-  have hM0 : 0 ≤ M := (CompPoly.derivativeCentredBound_nonneg (f 0) β δ
-    (fun i => (norm_nonneg _).trans (hb i)) (fun i => (norm_nonneg _).trans (hab i))).trans (hM 0)
-  refine ContinuousLinearMap.opNorm_le_bound _ hM0 fun h => ?_
-  refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun l => ?_
-  have e : (CompPoly.jacCLM f a - CompPoly.jacCLM f b) h l =
-      (CompPoly.gradCLM (f l) a - CompPoly.gradCLM (f l) b) h := rfl
-  rw [e]
-  exact ((CompPoly.gradCLM (f l) a - CompPoly.gradCLM (f l) b).le_opNorm h).trans
-    (mul_le_mul_of_nonneg_right
-      ((norm_gradCLM_sub_le_centred (f l) a b β δ hb hab).trans (hM l)) (norm_nonneg _))
+    ‖CompPoly.jacCLM f a - CompPoly.jacCLM f b‖ ≤ M :=
+  norm_jacCLM_sub_le_centred_of_norm_one_le f a b β δ norm_one.le (fun l => by
+    rw [CompPoly.lipschitzBoundU_one, CompPoly.lipschitzBoundU_one,
+      ← CompPoly.derivativeCentredBound_eq_lipschitzBound_sub]
+    exact hM l) hb hab
 
 end Face
 
@@ -156,12 +193,13 @@ theorem fderiv_polyFace_sub_apply (L₀ : X →L[ℝ] Z) (Λ : Y →L[ℝ] Z) (�
     sub_apply, map_sub]
   abel
 
-/-- The `Z₂` shape, with no global Lipschitz hypothesis: on the centred ball
-`‖ι b i‖ ≤ β i`, `‖ι c i − ι b i‖ ≤ δ i`, `‖DF c − DF b‖ ≤ ‖Λ‖ ‖π‖ M ‖ι‖` for any `M`
-dominating the centred majorants of the components. -/
-theorem norm_DpolyFace_sub_le [NormOneClass R] [NeZero L] (L₀ : X →L[ℝ] Z) (Λ : Y →L[ℝ] Z)
+/-- The `Z₂` shape in an algebra with `‖1‖ ≤ u`, with no global Lipschitz hypothesis: on the
+centred ball `‖ι b i‖ ≤ β i`, `‖ι c i − ι b i‖ ≤ δ i`, `‖DF c − DF b‖ ≤ ‖Λ‖ ‖π‖ M ‖ι‖` for any `M`
+dominating the centred differences of the directional recursion of the components. -/
+theorem norm_DpolyFace_sub_le_of_norm_one_le [NeZero L] (L₀ : X →L[ℝ] Z) (Λ : Y →L[ℝ] Z)
     (π : (Fin L → R) →L[ℝ] Y) (ι : X →L[ℝ] (Fin L → R)) (f : Fin L → CompPoly L) {c b : X}
-    {β δ : Fin L → ℝ} {M : ℝ} (hM : ∀ l, CompPoly.derivativeCentredBound (f l) β δ ≤ M)
+    {β δ : Fin L → ℝ} {M u : ℝ} (hu : ‖(1 : R)‖ ≤ u)
+    (hM : ∀ l, (f l).lipschitzBoundU u (β + δ) - (f l).lipschitzBoundU u β ≤ M)
     (hb : ∀ i, ‖ι b i‖ ≤ β i) (hcb : ∀ i, ‖ι c i - ι b i‖ ≤ δ i) :
     ‖DpolyFace L₀ Λ π ι f c - DpolyFace L₀ Λ π ι f b‖ ≤ ‖Λ‖ * ‖π‖ * M * ‖ι‖ := by
   rw [DpolyFace, DpolyFace, add_sub_add_left_eq_sub, ← ContinuousLinearMap.comp_sub,
@@ -169,8 +207,22 @@ theorem norm_DpolyFace_sub_le [NormOneClass R] [NeZero L] (L₀ : X →L[ℝ] Z)
   exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
     ((ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
       ((ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_right
-        (norm_jacCLM_sub_le_centred f (ι c) (ι b) β δ hM hb hcb) (norm_nonneg _)))
+        (norm_jacCLM_sub_le_centred_of_norm_one_le f (ι c) (ι b) β δ hu hM hb hcb)
+        (norm_nonneg _)))
       (norm_nonneg _))) (norm_nonneg _))
+
+/-- The `Z₂` shape, with no global Lipschitz hypothesis: on the centred ball
+`‖ι b i‖ ≤ β i`, `‖ι c i − ι b i‖ ≤ δ i`, `‖DF c − DF b‖ ≤ ‖Λ‖ ‖π‖ M ‖ι‖` for any `M`
+dominating the centred majorants of the components. -/
+theorem norm_DpolyFace_sub_le [NormOneClass R] [NeZero L] (L₀ : X →L[ℝ] Z) (Λ : Y →L[ℝ] Z)
+    (π : (Fin L → R) →L[ℝ] Y) (ι : X →L[ℝ] (Fin L → R)) (f : Fin L → CompPoly L) {c b : X}
+    {β δ : Fin L → ℝ} {M : ℝ} (hM : ∀ l, CompPoly.derivativeCentredBound (f l) β δ ≤ M)
+    (hb : ∀ i, ‖ι b i‖ ≤ β i) (hcb : ∀ i, ‖ι c i - ι b i‖ ≤ δ i) :
+    ‖DpolyFace L₀ Λ π ι f c - DpolyFace L₀ Λ π ι f b‖ ≤ ‖Λ‖ * ‖π‖ * M * ‖ι‖ :=
+  norm_DpolyFace_sub_le_of_norm_one_le L₀ Λ π ι f norm_one.le (fun l => by
+    rw [CompPoly.lipschitzBoundU_one, CompPoly.lipschitzBoundU_one,
+      ← CompPoly.derivativeCentredBound_eq_lipschitzBound_sub]
+    exact hM l) hb hcb
 
 end CompositeFace
 

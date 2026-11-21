@@ -1,6 +1,6 @@
 import RadiiPolynomial.Analysis.Norm.FibreSum
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.MultilinearConvolution
+import Mathlib.Algebra.MonoidAlgebra.Defs
 
 /-!
 # The smoothed `d`-fold convolution on weighted ℓ²
@@ -16,17 +16,21 @@ and `d : ℕ`. For `x : Fin d → X` and `n : ℤ` the sums run over the fibre
 
 The weighted tensor `k ↦ ∏ i, ‖coeff (x i) (k i)‖ * m (k i)` on `Fin d → ℤ` has squared ℓ² norm
 `∏ i, ‖x i‖ ^ 2` (`hasSum_prod_sq_normMag`), and the fibres partition `Fin d → ℤ`, which gives the
-energy identity `∑ n, fibreEnergy x n = ∏ i, ‖x i‖ ^ 2` (`hasSum_fibreEnergy`). On one fibre with
-`S_d(n)` finite, Cauchy–Schwarz gives the absolute convergence of the raw series
-(`summable_norm_prod_coeff`) and `m n * ‖multiConvCoeff x n‖ ≤ √S_d(n) * √(fibreEnergy x n)`
-(`mul_norm_multiConvCoeff_le`).
+energy identity `∑ n, fibreEnergy x n = ∏ i, ‖x i‖ ^ 2` (`hasSum_fibreEnergy`).
+
+These are the case `M = ℤ`, `p = q = 2` of the `d`-fold convolution on `WeightedLp M E p`
+(`WeightedLp.multiConv`): summable squared ratios on every fibre are the fibre bound
+`WeightedLp.FibreBound m d 2 (fun n => √S_d(n))` (`fibreBound_of_summable`), since the ratio
+`m n / ∏ i, m (k i)` has `ℓ²` norm `√S_d(n)`. On one fibre with `S_d(n)` finite, the Hölder estimate
+at `p = q = 2` gives the absolute convergence of the raw series (`summable_norm_prod_coeff`) and
+`m n * ‖multiConvCoeff x n‖ ≤ √S_d(n) * √(fibreEnergy x n)` (`mul_norm_multiConvCoeff_le`).
 
 For a multiplier `τ : ℤ → 𝕜` with `‖τ n‖ * √S_d(n) ≤ B` at every `n`, the sequence
 `n ↦ τ n * multiConvCoeff x n` lies in `X` with norm at most `B * ∏ i, ‖x i‖`
-(`memℓp_multiConv`, `norm_multiConv_le`): the push-forward of the weighted tensor along the sum map
-(`NormHelpers.summable_and_tsum_sq_fibre_le`). Over complete scalars it is `d`-linear
-(`multiConvML`), and over complete nontrivially normed scalars it is the bounded `d`-linear map
-`multiConvCMM : X [×d]→L[𝕜] X` with `‖multiConvCMM x‖ ≤ B * ∏ i, ‖x i‖`
+(`memℓp_multiConv`, `norm_multiConv_le`). Over complete scalars it is `d`-linear (`multiConvML`),
+and over complete nontrivially normed scalars it is the bounded `d`-linear map
+`multiConvCMM : X [×d]→L[𝕜] X`, defined as `WeightedLp.multiConv` at the fibre bound
+`fibreBound_of_summable`, with `‖multiConvCMM x‖ ≤ B * ∏ i, ‖x i‖`
 (`norm_multiConvCMM_apply_le`).
 
 Splitting off the first index of a tuple through `Fin.cons` (`fibreConsEquiv`) gives the raw
@@ -42,9 +46,11 @@ For finitely supported arguments the fibre families have finite support
 is free), a finitely supported first argument turns the recursion into the finite sum
 `multiConvCoeff (Fin.cons x₀ xs) n = ∑ j ∈ F, coeff x₀ j * multiConvCoeff xs (n − j)`
 (`multiConvCoeff_cons_eq_sum`), and the raw convolution vanishes off the sumset of the supports
-(`multiConvCoeff_eq_zero_of_notMem_image_sum`). With every argument but one equal to a finitely supported
-`a`, the raw convolution is the convolution of the free argument with the power
-`multiConvCoeff (fun _ => a)` (`multiConvCoeff_update_const`). A multiplier bound
+(`multiConvCoeff_eq_zero_of_notMem_image_sum`); when the coefficients of every argument are
+those of an element of the monoid algebra `𝕜[ℤ]`, the raw convolution is the coefficient of the
+product of these elements (`multiConvCoeff_eq_coeff_prod`). With every argument but one equal
+to a finitely supported `a`, the raw convolution is the convolution of the free argument with the
+power `multiConvCoeff (fun _ => a)` (`multiConvCoeff_update_const`). A multiplier bound
 `‖τ n‖ * √S_{d+1}(n) ≤ B` bounds `τ` (`bddAbove_norm_of_mul_sqrt_le`).
 
 Only the positivity of the weight is used; the arity `d` is arbitrary (at `d = 0` the only tuple is
@@ -64,10 +70,35 @@ open RadiiPolynomial.NormHelpers
 def fibreRatioSq (m : ℤ → ℝ) (d : ℕ) (n : ℤ) (k : {k : Fin d → ℤ // ∑ i, k i = n}) : ℝ :=
   (m n / ∏ i, m (k.1 i)) ^ 2
 
-/-- The squared ratio is nonnegative. -/
-private theorem fibreRatioSq_nonneg (m : ℤ → ℝ) (d : ℕ) (n : ℤ)
-    (k : {k : Fin d → ℤ // ∑ i, k i = n}) : 0 ≤ fibreRatioSq m d n k :=
-  sq_nonneg _
+section Ratio
+
+variable {m : ℤ → ℝ} {d : ℕ}
+
+/-- A summable squared ratio puts the fibre ratio `k ↦ m n / ∏ i, m (k i)` in `ℓ²` of the
+fibre. -/
+private theorem memℓp_fibreRatio_of_summable {n : ℤ} (hS : Summable (fibreRatioSq m d n)) :
+    Memℓp (WeightedLp.fibreRatio m d n) 2 :=
+  memℓp_gen <| hS.congr fun k => by
+    rw [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs]
+    rfl
+
+/-- The `ℓ²` norm of the fibre ratio is `√S_d(n)`. -/
+private theorem norm_fibreRatio_of_summable {n : ℤ} (hS : Summable (fibreRatioSq m d n)) :
+    ‖(⟨_, memℓp_fibreRatio_of_summable hS⟩ :
+      lp (fun _ : {k : Fin d → ℤ // ∑ i, k i = n} => ℝ) 2)‖ = √(∑' k, fibreRatioSq m d n k) := by
+  rw [lp.norm_eq_tsum_rpow (by norm_num), ENNReal.toReal_ofNat, Real.sqrt_eq_rpow, one_div]
+  congr 1
+  exact tsum_congr fun k => by
+    rw [Real.rpow_two, Real.norm_eq_abs, sq_abs]
+    rfl
+
+/-- **Summable squared ratios are a fibre bound**: if the squared ratio is summable on every
+fibre, the fibre ratio of `m` satisfies the fibre bound at `q = 2` with profile `√S_d(n)`. -/
+theorem fibreBound_of_summable (hS : ∀ n, Summable (fibreRatioSq m d n)) :
+    WeightedLp.FibreBound m d 2 fun n => √(∑' k, fibreRatioSq m d n k) :=
+  ⟨fun n => memℓp_fibreRatio_of_summable (hS n), fun n => (norm_fibreRatio_of_summable (hS n)).le⟩
+
+end Ratio
 
 section Fibre
 
@@ -84,12 +115,22 @@ def multiConvCoeff (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) (n :
 def fibreEnergy (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) (n : ℤ) : ℝ :=
   ∑' k : {k : Fin d → ℤ // ∑ i, k i = n}, ∏ i, (‖coeff (x i) (k.1 i)‖ * m (k.1 i)) ^ 2
 
-omit [PosWeight m] in
-/-- The ratio identity `(m n / ∏ i, m (k i)) * ∏ i, a i * m (k i) = m n * ∏ i, a i`. -/
-private theorem ratio_mul_prod (hm : ∀ j, m j ≠ 0) (n : ℤ) (k : Fin d → ℤ) (a : Fin d → ℝ) :
-    m n / (∏ i, m (k i)) * ∏ i, (a i * m (k i)) = m n * ∏ i, a i := by
-  rw [Finset.prod_mul_distrib, mul_left_comm,
-    div_mul_cancel₀ _ (Finset.prod_ne_zero_iff.2 fun i _ => hm (k i)), mul_comm]
+/-- The frame weight of `WeightedScalar 𝕜 m` is `m`. -/
+private theorem weight_eq : FiberTrivialization.weight (E := WeightedScalar 𝕜 m) = m :=
+  funext WeightedScalar.fiberTrivialization_weight
+
+/-- `memℓp_fibreRatio_of_summable` in the frame weight. -/
+private theorem memℓp_fibreRatio_weight {n : ℤ} (hS : Summable (fibreRatioSq m d n)) :
+    Memℓp (WeightedLp.fibreRatio (FiberTrivialization.weight (E := WeightedScalar 𝕜 m)) d n) 2 := by
+  rw [weight_eq]
+  exact memℓp_fibreRatio_of_summable hS
+
+/-- `fibreBound_of_summable` in the frame weight. -/
+private theorem fibreBound_weight (hS : ∀ n, Summable (fibreRatioSq m d n)) :
+    WeightedLp.FibreBound (FiberTrivialization.weight (E := WeightedScalar 𝕜 m)) d 2
+      fun n => √(∑' k, fibreRatioSq m d n k) := by
+  rw [weight_eq]
+  exact fibreBound_of_summable hS
 
 /-- The squared normalized magnitudes of `x ∈ WeightedLp ℤ (WeightedScalar 𝕜 m) 2` have sum
 `‖x‖ ^ 2`. -/
@@ -111,81 +152,32 @@ theorem hasSum_fibreEnergy (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m)
     HasSum (fibreEnergy x) (∏ i, ‖x i‖ ^ 2) :=
   (hasSum_prod_sq_normMag x).tsum_fiberwise fun k => ∑ i, k i
 
-/-- Cauchy–Schwarz on one fibre, before dividing by `m n`. -/
-private theorem summable_and_tsum_mul_norm_le {n : ℤ} (hS : Summable (fibreRatioSq m d n))
-    (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
-    (Summable fun k : {k : Fin d → ℤ // ∑ i, k i = n} => m n * ‖∏ i, coeff (x i) (k.1 i)‖) ∧
-      ∑' k : {k : Fin d → ℤ // ∑ i, k i = n}, m n * ‖∏ i, coeff (x i) (k.1 i)‖ ≤
-        √(∑' k, fibreRatioSq m d n k) * √(fibreEnergy x n) := by
-  have h := summable_and_tsum_mul_le_sqrt
-    (f := fun k : {k : Fin d → ℤ // ∑ i, k i = n} => m n / ∏ i, m (k.1 i))
-    (g := fun k => ∏ i, ‖coeff (x i) (k.1 i)‖ * m (k.1 i))
-    (fun _ => div_nonneg (PosWeight.weight_nonneg n)
-      (Finset.prod_nonneg fun _ _ => PosWeight.weight_nonneg _))
-    (fun _ => Finset.prod_nonneg fun _ _ => mul_nonneg (norm_nonneg _) (PosWeight.weight_nonneg _))
-    hS (((hasSum_prod_sq_normMag x).summable.subtype _).congr fun _ => Finset.prod_pow _ _ _)
-  simp only [ratio_mul_prod PosWeight.weight_ne_zero, ← norm_prod, ← Finset.prod_pow] at h
-  exact h
-
 /-- **Absolute convergence on one fibre**: if the squared ratio is summable on the fibre of `n`,
 the family `k ↦ ∏ i, coeff (x i) (k i)` is absolutely summable on that fibre. -/
 theorem summable_norm_prod_coeff {n : ℤ} (hS : Summable (fibreRatioSq m d n))
     (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
     Summable fun k : {k : Fin d → ℤ // ∑ i, k i = n} => ‖∏ i, coeff (x i) (k.1 i)‖ :=
-  (summable_mul_left_iff (PosWeight.weight_ne_zero n)).1 (summable_and_tsum_mul_norm_le hS x).1
+  WeightedLp.summable_fibre_norm_prod_coeff (memℓp_fibreRatio_weight hS) x
 
-/-- The triangle inequality on one fibre, multiplied by `m n`. -/
-private theorem mul_norm_multiConvCoeff_le_tsum {n : ℤ} (hS : Summable (fibreRatioSq m d n))
-    (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
-    m n * ‖multiConvCoeff x n‖ ≤
-      ∑' k : {k : Fin d → ℤ // ∑ i, k i = n}, m n * ‖∏ i, coeff (x i) (k.1 i)‖ :=
-  (mul_le_mul_of_nonneg_left (norm_tsum_le_tsum_norm (summable_norm_prod_coeff hS x))
-    (PosWeight.weight_nonneg n)).trans_eq tsum_mul_left.symm
-
-/-- **The pointwise estimate** (Cauchy–Schwarz on the fibre of `n`): if the squared ratio is
+/-- **The pointwise estimate** (Hölder at `p = q = 2` on the fibre of `n`): if the squared ratio is
 summable on that fibre, `m n * ‖multiConvCoeff x n‖ ≤ √S_d(n) * √(fibreEnergy x n)`. -/
 theorem mul_norm_multiConvCoeff_le {n : ℤ} (hS : Summable (fibreRatioSq m d n))
     (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
-    m n * ‖multiConvCoeff x n‖ ≤ √(∑' k, fibreRatioSq m d n k) * √(fibreEnergy x n) :=
-  (mul_norm_multiConvCoeff_le_tsum hS x).trans (summable_and_tsum_mul_norm_le hS x).2
-
-/-- The squared normalized magnitudes of `n ↦ τ n * multiConvCoeff x n`: the push-forward of the
-weighted tensor along the sum map. -/
-private theorem summable_and_tsum_sq_normMag_le (hS : ∀ n, Summable (fibreRatioSq m d n))
-    (τ : ℤ → 𝕜) {B : ℝ} (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B)
-    (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
-    (Summable fun n => (‖τ n * multiConvCoeff x n‖ * m n) ^ 2) ∧
-      ∑' n, (‖τ n * multiConvCoeff x n‖ * m n) ^ 2 ≤ B ^ 2 * ∏ i, ‖x i‖ ^ 2 := by
-  have hc (n : ℤ) (k : {k : Fin d → ℤ // ∑ i, k i = n}) :
-      ‖τ (∑ i, k.1 i)‖ * (m (∑ i, k.1 i) / ∏ i, m (k.1 i)) = ‖τ n‖ * (m n / ∏ i, m (k.1 i)) := by
-    rw [k.2]
-  obtain ⟨hsum, hle⟩ := summable_and_tsum_sq_fibre_le (fun k : Fin d → ℤ => ∑ i, k i)
-    (c := fun k => ‖τ (∑ i, k i)‖ * (m (∑ i, k i) / ∏ i, m (k i)))
-    (u := fun k => ∏ i, ‖coeff (x i) (k i)‖ * m (k i))
-    (fun _ => mul_nonneg (norm_nonneg _) (div_nonneg (PosWeight.weight_nonneg _)
-      (Finset.prod_nonneg fun _ _ => PosWeight.weight_nonneg _)))
-    (fun _ => Finset.prod_nonneg fun _ _ => mul_nonneg (norm_nonneg _) (PosWeight.weight_nonneg _))
-    (fun n => ((hS n).mul_left (‖τ n‖ ^ 2)).congr fun k => by
-      rw [hc, mul_pow]
-      rfl)
-    (fun n => by
-      have h := pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)) (hB n) 2
-      rw [mul_pow, Real.sq_sqrt (tsum_nonneg (fibreRatioSq_nonneg m d n)), ← tsum_mul_left] at h
-      refine (tsum_congr fun k => ?_).trans_le h
-      rw [hc, mul_pow]
-      rfl)
-    (((hasSum_prod_sq_normMag x).summable).congr fun _ => Finset.prod_pow _ _ _)
-  have hpt (n : ℤ) : (‖τ n * multiConvCoeff x n‖ * m n) ^ 2 ≤
-      (∑' k : {k : Fin d → ℤ // ∑ i, k i = n}, ‖τ (∑ i, k.1 i)‖ *
-        (m (∑ i, k.1 i) / ∏ i, m (k.1 i)) * ∏ i, ‖coeff (x i) (k.1 i)‖ * m (k.1 i)) ^ 2 := by
-    refine pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) (PosWeight.weight_nonneg n)) ?_ 2
-    rw [tsum_congr fun k => by rw [hc, mul_assoc, ratio_mul_prod PosWeight.weight_ne_zero,
-      ← norm_prod], tsum_mul_left, norm_mul, mul_assoc, mul_comm ‖multiConvCoeff x n‖]
-    exact mul_le_mul_of_nonneg_left (mul_norm_multiConvCoeff_le_tsum (hS n) x) (norm_nonneg _)
-  have hmag := hsum.of_nonneg_of_le (fun _ => sq_nonneg _) hpt
-  refine ⟨hmag, (hmag.tsum_le_tsum hpt hsum).trans (hle.trans_eq ?_)⟩
-  rw [← (hasSum_prod_sq_normMag x).tsum_eq]
-  exact congrArg _ (tsum_congr fun _ => (Finset.prod_pow _ _ _).symm)
+    m n * ‖multiConvCoeff x n‖ ≤ √(∑' k, fibreRatioSq m d n k) * √(fibreEnergy x n) := by
+  have h := WeightedLp.mul_norm_tsum_prod_coeff_le (memℓp_fibreRatio_weight hS) x
+  rw [WeightedScalar.fiberTrivialization_weight] at h
+  refine h.trans_eq ?_
+  rw [lp.norm_eq_tsum_rpow (by norm_num), lp.norm_eq_tsum_rpow (by norm_num),
+    ENNReal.toReal_ofNat, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, one_div, fibreEnergy]
+  congr 2
+  · exact tsum_congr fun k => by
+      rw [Real.rpow_two, Real.norm_eq_abs, sq_abs]
+      simp only [WeightedLp.fibreRatio, fibreRatioSq, weight_eq]
+  · exact tsum_congr fun k => by
+      show ‖WeightedLp.fibreProd x n k‖ ^ (2 : ℝ) = _
+      rw [WeightedLp.fibreProd, Real.norm_of_nonneg (Finset.prod_nonneg fun _ _ => norm_nonneg _),
+        Real.rpow_two, ← Finset.prod_pow]
+      simp only [norm_apply_eq, WeightedScalar.fiberTrivialization_weight]
 
 /-- **Membership of the smoothed convolution**: if the squared ratio is summable on every fibre
 and `‖τ n‖ * √S_d(n) ≤ B` for every `n`, then `n ↦ τ n * multiConvCoeff x n` lies in
@@ -195,9 +187,7 @@ theorem memℓp_multiConv (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ 
     (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
     Memℓp (fun n => FiberTrivialization.equiv (E := WeightedScalar 𝕜 m) n
       (τ n * multiConvCoeff x n)) 2 :=
-  memℓp_gen <| (summable_and_tsum_sq_normMag_le hS τ hB x).1.congr fun n => by
-    rw [FiberTrivialization.norm_equiv_apply, WeightedScalar.fiberTrivialization_weight,
-      ENNReal.toReal_ofNat, Real.rpow_two]
+  WeightedLp.memℓp_mul_tsum_prod_coeff (fibreBound_weight hS) τ hB x
 
 /-- **The smoothed convolution estimate**: under the hypotheses of `memℓp_multiConv`, the norm of
 `n ↦ τ n * multiConvCoeff x n` in `WeightedLp ℤ (WeightedScalar 𝕜 m) 2` is at most
@@ -206,13 +196,8 @@ theorem norm_multiConv_le (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ 
     (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B)
     (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
     ‖(⟨_, memℓp_multiConv hS τ hB x⟩ : WeightedLp ℤ (WeightedScalar 𝕜 m) 2)‖ ≤
-      B * ∏ i, ‖x i‖ := by
-  have hB0 : 0 ≤ B := (mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)).trans (hB 0)
-  refine lp.norm_le_of_tsum_le (by norm_num) (mul_nonneg hB0
-    (Finset.prod_nonneg fun _ _ => norm_nonneg _)) ?_
-  simp only [ENNReal.toReal_ofNat, Real.rpow_two, mul_pow, ← Finset.prod_pow]
-  refine (tsum_congr fun n => ?_).trans_le (summable_and_tsum_sq_normMag_le hS τ hB x).2
-  rw [FiberTrivialization.norm_equiv_apply, WeightedScalar.fiberTrivialization_weight]
+      B * ∏ i, ‖x i‖ :=
+  WeightedLp.norm_mul_tsum_prod_coeff_le (fibreBound_weight hS) τ hB x
 
 end Fibre
 
@@ -278,14 +263,16 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {m :
 
 /-- **The smoothed `d`-fold convolution** as a bounded `d`-linear map
 `WeightedLp ℤ (WeightedScalar 𝕜 m) 2 [×d]→L[𝕜] WeightedLp ℤ (WeightedScalar 𝕜 m) 2` for a
-positive weight `m`, a multiplier `τ` and a bound `‖τ n‖ * √S_d(n) ≤ B`, with coefficients
-`τ n * multiConvCoeff x n` (`coeff_multiConvCMM`) and `‖multiConvCMM hS τ hB x‖ ≤ B * ∏ i, ‖x i‖`
+positive weight `m`, a multiplier `τ` and a bound `‖τ n‖ * √S_d(n) ≤ B`: the general `d`-fold
+convolution `WeightedLp.multiConv` at `M = ℤ`, `p = q = 2` and the fibre bound of the summable
+squared ratios (`fibreBound_of_summable`), with coefficients `τ n * multiConvCoeff x n`
+(`coeff_multiConvCMM`) and `‖multiConvCMM hS τ hB x‖ ≤ B * ∏ i, ‖x i‖`
 (`norm_multiConvCMM_apply_le`). -/
 def multiConvCMM (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜) {B : ℝ}
     (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B) :
     ContinuousMultilinearMap 𝕜 (fun _ : Fin d => WeightedLp ℤ (WeightedScalar 𝕜 m) 2)
       (WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :=
-  (multiConvML hS τ hB).mkContinuous B fun x => norm_multiConv_le hS τ hB x
+  WeightedLp.multiConv (fibreBound_weight hS) τ hB
 
 /-- The coefficients of the smoothed convolution:
 `coeff (multiConvCMM hS τ hB x) n = τ n * multiConvCoeff x n`. -/
@@ -293,14 +280,14 @@ def multiConvCMM (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜)
     (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B)
     (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) (n : ℤ) :
     coeff (multiConvCMM hS τ hB x) n = τ n * multiConvCoeff x n :=
-  coeff_mk_equiv _ _ n
+  WeightedLp.coeff_multiConv _ τ hB x n
 
 /-- `‖multiConvCMM hS τ hB x‖ ≤ B * ∏ i, ‖x i‖`. -/
 theorem norm_multiConvCMM_apply_le (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜)
     {B : ℝ} (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B)
     (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
     ‖multiConvCMM hS τ hB x‖ ≤ B * ∏ i, ‖x i‖ :=
-  norm_multiConv_le hS τ hB x
+  WeightedLp.norm_multiConv_apply_le _ τ hB x
 
 end Bounded
 
@@ -508,6 +495,34 @@ theorem multiConvCoeff_cons_eq_sum (x₀ : WeightedLp ℤ (WeightedScalar 𝕜 m
   rw [multiConvCoeff, ← (fibreConsEquiv d n).symm.tsum_eq, ← key.tsum_eq]
   refine tsum_congr fun p => ?_
   simp only [coe_fibreConsEquiv_symm_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+
+/-- **The raw convolution of finitely supported arguments is a coefficient of their product in
+the monoid algebra**: if the coefficients of every argument `x i` are those of an element `y i` of
+`𝕜[ℤ]`, then `multiConvCoeff x n = (∏ i, y i).coeff n` (every arity `d`, every `n`). -/
+theorem multiConvCoeff_eq_coeff_prod :
+    ∀ {d : ℕ} (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2)
+      (y : Fin d → AddMonoidAlgebra 𝕜 ℤ), (∀ i k, coeff (x i) k = (y i).coeff k) →
+      ∀ n, multiConvCoeff x n = (∏ i, y i).coeff n
+  | 0, x, y, _, n => by
+    rw [multiConvCoeff, Fin.prod_univ_zero, AddMonoidAlgebra.one_def,
+      AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+    by_cases hn : n = 0
+    · subst hn
+      rw [ite_eq_left rfl, tsum_eq_single ⟨Fin.elim0, Fin.sum_univ_zero _⟩ fun b hb =>
+        (hb (Subsingleton.elim _ _)).elim]
+      exact Fin.prod_univ_zero _
+    · have : IsEmpty {k : Fin 0 → ℤ // ∑ i, k i = n} :=
+        ⟨fun k => hn ((Fin.sum_univ_zero _).symm.trans k.2).symm⟩
+      rw [ite_eq_right (Ne.symm hn), tsum_empty]
+  | d + 1, x, y, hxy, n => by
+    rw [← Fin.cons_self_tail x, multiConvCoeff_cons_eq_sum (x 0) (Fin.tail x)
+        (F := (y 0).coeff.support) (fun k hk => by rw [hxy]; exact Finsupp.notMem_support_iff.1 hk)
+        fun j _ => summable_prod_coeff_of_support (Fin.tail x) (fun i => (y i.succ).coeff.support)
+          (fun i k hk => by rw [Fin.tail, hxy]; exact Finsupp.notMem_support_iff.1 hk) _,
+      Fin.prod_univ_succ, AddMonoidAlgebra.coeff_mul_apply_left, Finsupp.sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hxy, neg_add_eq_sub,
+      multiConvCoeff_eq_coeff_prod (Fin.tail x) (fun i => y i.succ) fun i k => hxy i.succ k]
 
 /-- **The support of the raw convolution, sumset form**: if every argument `x i` vanishes off
 `F i`, then `multiConvCoeff x` vanishes off the sumset

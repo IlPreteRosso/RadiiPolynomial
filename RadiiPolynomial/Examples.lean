@@ -27,6 +27,8 @@ import RadiiPolynomial.Examples.Fourier.Duffing.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Cubic.Certificate
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Eigenpair.Analytic
+import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Eigenpair.Box
+import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Face
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Enclosure
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Comparison
