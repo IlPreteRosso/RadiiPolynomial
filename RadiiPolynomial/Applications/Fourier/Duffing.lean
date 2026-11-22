@@ -1,5 +1,6 @@
 import RadiiPolynomial.Applications.Fourier.Quadratic
 import RadiiPolynomial.Applications.Fourier.IkData
+import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 
 /-!
 # The Helmholtz–Duffing family on `ℓ²` (book §10.1)
@@ -28,11 +29,12 @@ the candidate (`duffing_existsUnique`); on the geometric carrier `X₂ ℂ ν` (
   `−(N+1)(N+2) ≤ c₂` alone (the integer-tail factorization; the lower bound is the sharp one for
   that comparison, and for `c₂ ≥ (N+1)²` the factor `κ` is `≤ 0`); the sum also needs
   `c₂ < (N+1)²` (`κ > 0`, summability).
-* The forcing `forcing c₃ = (c₃/2)(δ₁ + δ₋₁)` on every weighted carrier and the identification
+* The shared cosine forcing `cosineForcing c₃ = (c₃/2)(δ₁ + δ₋₁)` on every weighted carrier and the
+  identification
   `rawF_duffing` of the family's raw map with the book's `F_n`.
 * The symmetries: the symbol and the forcing are conjugate-symmetric for real parameters
-  (`duffing_conj`, `coeff_forcing_conj`) and even without damping (`duffing_neg` at `c₁ = 0`,
-  `coeff_forcing_neg`), the premises of `rawF_conjRefl` and `rawF_refl`.
+  (`duffing_conj`, `coeff_cosineForcing_conj`) and even without damping (`duffing_neg` at `c₁ = 0`,
+  `coeff_cosineForcing_neg`), the premises of `rawF_conjRefl` and `rawF_refl`.
 
 ## The existence theorems
 
@@ -253,54 +255,22 @@ theorem duffing_neg (c₂ : ℝ) (n : ℤ) : duffing 0 c₂ (-n) = duffing 0 c�
 
 variable {m : ℤ → ℝ} [PosWeight m]
 
-/-- **The forcing** `g = c₃ b = (c₃/2)(δ₁ + δ₋₁)` (book: `b_{±1} = 1/2`) in
-`ℓ²_m(ℤ; ℂ)`. -/
-def forcing (c₃ : ℝ) : WeightedLp ℤ (WeightedScalar ℂ m) 2 :=
-  ((c₃ / 2 : ℝ) : ℂ) • (single 1 1 + single (-1) 1)
-
-theorem coeff_forcing (c₃ : ℝ) (n : ℤ) :
-    coeff (forcing (m := m) c₃) n = if n = 1 ∨ n = -1 then ((c₃ / 2 : ℝ) : ℂ) else 0 := by
-  rw [forcing, coeff_smul, coeff_add, Pi.smul_apply, Pi.add_apply, coeff_single, coeff_single,
-    smul_eq_mul]
-  by_cases h1 : n = 1
-  · subst h1
-    simp
-  · by_cases h2 : n = -1
-    · subst h2
-      simp
-    · simp [h1, h2]
-
 /-- **The producer for `hg`**: `supp (c₃ b) ⊆ headF N` under `N ≥ 1`. -/
 theorem forcing_supp {c₃ : ℝ} (hN1 : 1 ≤ N) :
-    ∀ k ∉ headF N, coeff (forcing (m := m) c₃) k = 0 := fun k hk => by
-  rw [coeff_forcing, ite_eq_right]
-  rintro (rfl | rfl)
-  · exact hk (mem_headF.2 (by rw [abs_one]; exact_mod_cast hN1))
-  · exact hk (mem_headF.2 (by rw [abs_neg, abs_one]; exact_mod_cast hN1))
+    ∀ k ∉ headF N, coeff (cosineForcing (w := m) (p := 2) c₃) k = 0 := fun k hk => by
+  have h : ¬(k = 1 ∨ k = -1) := by
+    rintro (rfl | rfl)
+    · exact hk (mem_headF.2 (by rw [abs_one]; exact_mod_cast hN1))
+    · exact hk (mem_headF.2 (by rw [abs_neg, abs_one]; exact_mod_cast hN1))
+  simp [coeff_cosineForcing, cosCoeff, h]
 
 /-- **The raw Fourier map at the Duffing data is the book's `F_n`** (book §10.1):
 `F_n(a) = (−n² + i c₁ n + c₂) aₙ − (a ⋆ a)ₙ − c₃ bₙ`. -/
 theorem rawF_duffing {c₃ : ℝ} (a : WeightedLp ℤ (WeightedScalar ℂ m) 2) (n : ℤ) :
-    rawF (duffing c₁ c₂) (forcing c₃) a n =
+    rawF (duffing c₁ c₂) (cosineForcing c₃) a n =
       (-(n : ℂ) ^ 2 + Complex.I * c₁ * n + c₂) * coeff a n - convCoeff a a n -
         c₃ * (if n = 1 ∨ n = -1 then 1 / 2 else 0) := by
-  rw [rawF, duffing, coeff_forcing]
-  split_ifs
-  · push_cast
-    ring
-  · ring
-
-/-- **The forcing is conjugate-symmetric** (real `c₃`): `g₋ₙ = conj gₙ`. -/
-theorem coeff_forcing_conj (c₃ : ℝ) (n : ℤ) :
-    coeff (forcing (m := m) c₃) (-n) = starRingEnd ℂ (coeff (forcing (m := m) c₃) n) := by
-  rw [coeff_forcing, coeff_forcing, apply_ite (starRingEnd ℂ), Complex.conj_ofReal, map_zero]
-  exact if_congr (by omega) rfl rfl
-
-/-- **The forcing is even**: `g₋ₙ = gₙ`. -/
-theorem coeff_forcing_neg (c₃ : ℝ) (n : ℤ) :
-    coeff (forcing (m := m) c₃) (-n) = coeff (forcing (m := m) c₃) n := by
-  rw [coeff_forcing, coeff_forcing]
-  exact if_congr (by omega) rfl rfl
+  rw [rawF, duffing, coeff_cosineForcing, cosCoeff]
 
 end DuffingSymbol
 
@@ -317,15 +287,16 @@ certificate, `supp (c₃ b) ⊆ headF N`, the four bounds and the radii inequali
 radius `r₀` around the candidate. -/
 theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) ^ 2)
     (cert : Cert (headF N) (duffing c₁ c₂) hm)
-    (hg : ∀ k ∉ headF N, coeff (forcing (m := m) c₃) k = 0) {Y₀ Z₁ Z₂ T2 r₀ : ℝ}
+    (hg : ∀ k ∉ headF N, coeff (cosineForcing (w := m) (p := 2) c₃) k = 0) {Y₀ Z₁ Z₂ T2 r₀ : ℝ}
     (hY₀ : ‖G hm (headF N) (duffing c₁ c₂) (summable_sq_tailSymbol_duffing_headF hN) cert.M
-      (forcing c₃) cert.abar‖ ≤ Y₀)
+      (cosineForcing c₃) cert.abar‖ ≤ Y₀)
     (hZ₁ : cert.H ^ 2 + (‖betaOf (headF N) cert.abar cert.abar_supp‖ /
       ‖duffing c₁ c₂ ((N : ℤ) + 1)‖) ^ 2 ≤ Z₁ ^ 2) (hZ₁0 : 0 ≤ Z₁)
     (hT2 : ∑' k, ‖tailSymbol ((headF N : Finset ℤ) : Set ℤ) (duffing c₁ c₂) k‖ ^ 2 ≤ T2)
     (hZ₂ : 4 * (cert.U ^ 2 + T2) ≤ Z₂ ^ 2) (hZ₂0 : 0 ≤ Z₂) (hr₀ : 0 < r₀)
     (hrad : generalRadiiPolynomial Y₀ cert.Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
-    ∃! a ∈ Metric.closedBall cert.abar r₀, ∀ n : ℤ, rawF (duffing c₁ c₂) (forcing c₃) a n = 0 := by
+    ∃! a ∈ Metric.closedBall cert.abar r₀, ∀ n : ℤ,
+      rawF (duffing c₁ c₂) (cosineForcing c₃) a n = 0 := by
   have hs := summable_sq_tailSymbol_duffing_headF (c₁ := c₁) hN
   have hZ1' : ‖DG hm (headF N) (duffing c₁ c₂) hs cert.M cert.abar -
       blockMap (headF N) (duffing c₁ c₂)
@@ -343,7 +314,8 @@ theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) 
   have hZ2' := (norm_quadComp_add_flip_le_of_bounds hm (headF N) (duffing c₁ c₂) hs cert.M
     cert.hPM cert.hU hT2).trans h2
   obtain ⟨a, ⟨ha, hFa⟩, hu⟩ := existsUnique_rawF hm (headF N) (duffing c₁ c₂) hs cert.M
-    (forcing c₃) cert.abar_supp cert.hPM hg (duffing_ne_zero hN) hr₀ hY₀ cert.hZ₀ hZ1' hZ2' hrad
+    (cosineForcing c₃) cert.abar_supp cert.hPM hg (duffing_ne_zero hN)
+    hr₀ hY₀ cert.hZ₀ hZ1' hZ2' hrad
   exact ⟨a, ⟨ha, fun n => congrFun hFa n⟩, fun z ⟨hz, hz0⟩ => hu z ⟨hz, funext hz0⟩⟩
 
 end Existence
@@ -359,18 +331,18 @@ inequality at `r₀ ≤ r₁`, the zero in the ball of radius `r₀` is the only
 `r₁`. -/
 theorem duffing_enclosure (hN : c₂ < ((N : ℝ) + 1) ^ 2)
     (cert : Cert (headF N) (duffing c₁ c₂) (geomSubmul ν))
-    (hg : ∀ k ∉ headF N, coeff (forcing c₃ : X₂ ℂ ν) k = 0) {Y₀ Z₁ Z₂ T2 r₀ r₁ : ℝ}
+    (hg : ∀ k ∉ headF N, coeff (cosineForcing c₃ : X₂ ℂ ν) k = 0) {Y₀ Z₁ Z₂ T2 r₀ r₁ : ℝ}
     (hY₀ : ‖G (geomSubmul ν) (headF N) (duffing c₁ c₂) (summable_sq_tailSymbol_duffing_headF hN)
-      cert.M (forcing c₃) cert.abar‖ ≤ Y₀)
+      cert.M (cosineForcing c₃) cert.abar‖ ≤ Y₀)
     (hZ₁ : cert.H ^ 2 + (‖betaOf (headF N) cert.abar cert.abar_supp‖ /
       ‖duffing c₁ c₂ ((N : ℤ) + 1)‖) ^ 2 ≤ Z₁ ^ 2) (hZ₁0 : 0 ≤ Z₁)
     (hT2 : ∑' k, ‖tailSymbol ((headF N : Finset ℤ) : Set ℤ) (duffing c₁ c₂) k‖ ^ 2 ≤ T2)
     (hZ₂ : 4 * (cert.U ^ 2 + T2) ≤ Z₂ ^ 2) (hZ₂0 : 0 ≤ Z₂) (hr₀ : 0 < r₀) (hr : r₀ ≤ r₁)
     (hrad₀ : generalRadiiPolynomial Y₀ cert.Z₀ Z₁ (fun _ => Z₂) r₀ < 0)
     (hrad₁ : generalRadiiPolynomial Y₀ cert.Z₀ Z₁ (fun _ => Z₂) r₁ < 0) :
-    ∃ a ∈ Metric.closedBall cert.abar r₀, (∀ n, rawF (duffing c₁ c₂) (forcing c₃) a n = 0) ∧
+    ∃ a ∈ Metric.closedBall cert.abar r₀, (∀ n, rawF (duffing c₁ c₂) (cosineForcing c₃) a n = 0) ∧
       ∀ z ∈ Metric.closedBall cert.abar r₁,
-        (∀ n, rawF (duffing c₁ c₂) (forcing c₃) z n = 0) → z = a := by
+        (∀ n, rawF (duffing c₁ c₂) (cosineForcing c₃) z n = 0) → z = a := by
   obtain ⟨a, ⟨ha, hFa⟩, -⟩ :=
     duffing_existsUnique (geomSubmul ν) hN cert hg hY₀ hZ₁ hZ₁0 hT2 hZ₂ hZ₂0 hr₀ hrad₀
   obtain ⟨b, -, hub⟩ :=
@@ -393,24 +365,24 @@ variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))] {c₁ c₂ c₃ : ℝ} {N : �
 equivariance `rawF_conjRefl` at the real parameters; not `R`-equivariance of `M`). -/
 theorem duffing_existsUnique_real (hN : c₂ < ((N : ℝ) + 1) ^ 2)
     (cert : Cert (headF N) (duffing c₁ c₂) (geomSubmul ν))
-    (hg : ∀ k ∉ headF N, coeff (forcing c₃ : X₂ ℂ ν) k = 0) {Y₀ Z₁ Z₂ T2 r₀ : ℝ}
+    (hg : ∀ k ∉ headF N, coeff (cosineForcing c₃ : X₂ ℂ ν) k = 0) {Y₀ Z₁ Z₂ T2 r₀ : ℝ}
     (hY₀ : ‖G (geomSubmul ν) (headF N) (duffing c₁ c₂) (summable_sq_tailSymbol_duffing_headF hN)
-      cert.M (forcing c₃) cert.abar‖ ≤ Y₀)
+      cert.M (cosineForcing c₃) cert.abar‖ ≤ Y₀)
     (hZ₁ : cert.H ^ 2 + (‖betaOf (headF N) cert.abar cert.abar_supp‖ /
       ‖duffing c₁ c₂ ((N : ℤ) + 1)‖) ^ 2 ≤ Z₁ ^ 2) (hZ₁0 : 0 ≤ Z₁)
     (hT2 : ∑' k, ‖tailSymbol ((headF N : Finset ℤ) : Set ℤ) (duffing c₁ c₂) k‖ ^ 2 ≤ T2)
     (hZ₂ : 4 * (cert.U ^ 2 + T2) ≤ Z₂ ^ 2) (hZ₂0 : 0 ≤ Z₂) (hr₀ : 0 < r₀)
     (hrad : generalRadiiPolynomial Y₀ cert.Z₀ Z₁ (fun _ => Z₂) r₀ < 0)
     (hR : conjRefl cert.abar = cert.abar) :
-    ∃ a ∈ Metric.closedBall cert.abar r₀, (∀ n, rawF (duffing c₁ c₂) (forcing c₃) a n = 0) ∧
+    ∃ a ∈ Metric.closedBall cert.abar r₀, (∀ n, rawF (duffing c₁ c₂) (cosineForcing c₃) a n = 0) ∧
       conjRefl a = a ∧ ∀ z ∈ Metric.closedBall cert.abar r₀,
-        (∀ n, rawF (duffing c₁ c₂) (forcing c₃) z n = 0) → z = a := by
+        (∀ n, rawF (duffing c₁ c₂) (cosineForcing c₃) z n = 0) → z = a := by
   obtain ⟨a, ⟨ha, hFa⟩, hu⟩ :=
     duffing_existsUnique (geomSubmul ν) hN cert hg hY₀ hZ₁ hZ₁0 hT2 hZ₂ hZ₂0 hr₀ hrad
   refine ⟨a, ha, hFa, hu _ ⟨?_, fun n => ?_⟩, fun z hz hz0 => hu z ⟨hz, hz0⟩⟩
   · rw [← hR]
     exact isometry_conjRefl.mapsTo_closedBall _ _ ha
-  · rw [rawF_conjRefl (duffing_conj c₁ c₂) (coeff_forcing_conj c₃), hFa, map_zero]
+  · rw [rawF_conjRefl (duffing_conj c₁ c₂) (coeff_cosineForcing_conj c₃), hFa, map_zero]
 
 end Reality
 
@@ -428,24 +400,24 @@ variable {ν : PosReal} [Fact (1 ≤ (ν : ℝ))] {c₂ c₃ : ℝ} {N : ℕ}
 map in the ball is conjugate-symmetric and even, `conj ã₋ₙ = ãₙ = ã₋ₙ`. -/
 theorem duffing_existsUnique_even (hN : c₂ < ((N : ℝ) + 1) ^ 2)
     (cert : Cert (headF N) (duffing 0 c₂) (geomSubmul ν))
-    (hg : ∀ k ∉ headF N, coeff (forcing c₃ : X₂ ℂ ν) k = 0) {Y₀ Z₁ Z₂ T2 r₀ : ℝ}
+    (hg : ∀ k ∉ headF N, coeff (cosineForcing c₃ : X₂ ℂ ν) k = 0) {Y₀ Z₁ Z₂ T2 r₀ : ℝ}
     (hY₀ : ‖G (geomSubmul ν) (headF N) (duffing 0 c₂) (summable_sq_tailSymbol_duffing_headF hN)
-      cert.M (forcing c₃) cert.abar‖ ≤ Y₀)
+      cert.M (cosineForcing c₃) cert.abar‖ ≤ Y₀)
     (hZ₁ : cert.H ^ 2 + (‖betaOf (headF N) cert.abar cert.abar_supp‖ /
       ‖duffing 0 c₂ ((N : ℤ) + 1)‖) ^ 2 ≤ Z₁ ^ 2) (hZ₁0 : 0 ≤ Z₁)
     (hT2 : ∑' k, ‖tailSymbol ((headF N : Finset ℤ) : Set ℤ) (duffing 0 c₂) k‖ ^ 2 ≤ T2)
     (hZ₂ : 4 * (cert.U ^ 2 + T2) ≤ Z₂ ^ 2) (hZ₂0 : 0 ≤ Z₂) (hr₀ : 0 < r₀)
     (hrad : generalRadiiPolynomial Y₀ cert.Z₀ Z₁ (fun _ => Z₂) r₀ < 0)
     (hR : conjRefl cert.abar = cert.abar) (hE : refl cert.abar = cert.abar) :
-    ∃ a ∈ Metric.closedBall cert.abar r₀, (∀ n, rawF (duffing 0 c₂) (forcing c₃) a n = 0) ∧
+    ∃ a ∈ Metric.closedBall cert.abar r₀, (∀ n, rawF (duffing 0 c₂) (cosineForcing c₃) a n = 0) ∧
       conjRefl a = a ∧ refl a = a ∧ ∀ z ∈ Metric.closedBall cert.abar r₀,
-        (∀ n, rawF (duffing 0 c₂) (forcing c₃) z n = 0) → z = a := by
+        (∀ n, rawF (duffing 0 c₂) (cosineForcing c₃) z n = 0) → z = a := by
   obtain ⟨a, ha, hFa, hRa, hu⟩ :=
     duffing_existsUnique_real hN cert hg hY₀ hZ₁ hZ₁0 hT2 hZ₂ hZ₂0 hr₀ hrad hR
   refine ⟨a, ha, hFa, hRa, hu _ ?_ fun n => ?_, hu⟩
   · rw [← hE]
     exact isometry_refl.mapsTo_closedBall _ _ ha
-  · rw [rawF_refl (duffing_neg c₂) (coeff_forcing_neg c₃), hFa]
+  · rw [rawF_refl (duffing_neg c₂) (coeff_cosineForcing_neg c₃), hFa]
 
 end Even
 

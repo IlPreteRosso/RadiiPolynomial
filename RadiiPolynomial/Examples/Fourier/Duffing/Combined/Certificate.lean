@@ -23,6 +23,8 @@ and the control `(10 + 1)² > 4` are the carrier-free facts of
 serves the comparison `coeff_g_eq_forcing`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing coeff_cosineForcing)
+
 open scoped DiscreteConvolution
 open RadiiPolynomial RadiiPolynomial.WeightedLp
 open RadiiPolynomial.Fourier.Quadratic (Cert G)
@@ -73,13 +75,13 @@ lemma abar_eq : abar = Numbers.combLeaf.abar combWeight :=
   ext_coeff <| funext fun n => (coeff_abar n).trans (Numbers.combLeaf.coeff_abar n).symm
 
 /-- The forcing is the family's forcing `c₃ b` at `c₃ = 1`. -/
-lemma g_eq_forcing : g = forcing 1 :=
+lemma g_eq_forcing : g = cosineForcing 1 :=
   ext_coeff <| funext fun n => by
-    rw [coeff_g, coeff_forcing]
+    rw [coeff_g, coeff_cosineForcing, RadiiPolynomial.Fourier.cosCoeff]
     simp only [forcQ]
     split_ifs
     · exact Complex.ext (by simp [c₃Q]) (by simp)
-    · exact toC_zero
+    · simpa using toC_zero
 
 /-- **The certificate** of the combined carrier (the adapter's certificate of the leaf). -/
 def cert : Cert S μ combModerate_raw :=
@@ -90,7 +92,8 @@ def cert : Cert S μ combModerate_raw :=
 bound, the squared `Z₁` inequality at every tail factor `x` with `(x²)⁻¹ ≤ 100/1369021`, and the
 squared `Z₂` inequality at `T2 = t2Q`. -/
 theorem bounds :
-    ‖G combModerate_raw S μ (summable_sq_tailSymbol_duffing_headF control_hN) cert.M (forcing 1)
+    ‖G combModerate_raw S μ (summable_sq_tailSymbol_duffing_headF control_hN) cert.M
+      (cosineForcing 1)
       cert.abar‖ ≤ ((Numbers.Y0Q : ℚ) : ℝ) ∧
     (∀ x : ℝ, (x ^ 2)⁻¹ ≤ ((tailInvSqQ : ℚ) : ℝ) →
       cert.H ^ 2 + (‖betaOf S cert.abar cert.abar_supp‖ / x) ^ 2 ≤ ((Numbers.Z1Q : ℚ) : ℝ) ^ 2) ∧
@@ -124,7 +127,7 @@ theorem existsUnique_raw : ∃! x ∈ Metric.closedBall abar (Numbers.radiusQ : 
     (forcing_supp (by norm_num)) bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
     bounds.2.2.2.2 (by norm_num [Numbers.radiusQ]) radii
   have hc : cert.abar = abar := abar_eq.symm
-  have hr : ∀ x, rawF x = Fourier.Quadratic.rawF μ (forcing 1) x := fun x => by
+  have hr : ∀ x, rawF x = Fourier.Quadratic.rawF μ (cosineForcing 1) x := fun x => by
     rw [← g_eq_forcing]; rfl
   rw [hc] at ha hu
   exact ⟨a, ⟨ha, by rw [hr]; exact funext hFa⟩, fun z ⟨hz, hz0⟩ =>
@@ -144,7 +147,7 @@ theorem unique_eq_xC (x : X) (hx : x ∈ Metric.closedBall abar (Numbers.radiusQ
   existsUnique_raw.unique ⟨hx, hF⟩ existsUnique_raw.exists.choose_spec
 
 /-- The forcing coefficients are those of the geometric forcing `b_{±1} = 1/2`. -/
-theorem coeff_g_eq_forcing (n : ℤ) : coeff g n = coeff (forcing 1 : Bilateral.X₂ ℂ ν₆₅) n :=
+theorem coeff_g_eq_forcing (n : ℤ) : coeff g n = coeff (cosineForcing 1 : Bilateral.X₂ ℂ ν₆₅) n :=
   (coeff_g n).trans (coeff_forcing_eq n).symm
 
 end FourierDuffing.Combined.Certificate

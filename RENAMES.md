@@ -6096,3 +6096,18 @@ In `RealityConvolution.lean`, `conjReflL_convCLM` now acts on the carrier at exp
 | — | `DiscreteConvolution.conj_addRingConvolution_neg`, `Fourier.PolynomialFace.rawEval_conjRefl`, `Fourier.PolynomialSystem.{rawF_conjRefl, conjSymmetric_of_unique_rawF}` | Added conjugate-reflection covariance and its consequence for a coefficient zero unique in a ball. |
 | — | `Fourier.{realization_add, realization_sub, realization_neg, realization_smul, realization_single, summable_norm_single}` | Added Fourier realization on sums, scalar multiples and individual modes. |
 | — | `Fourier.SystemTransfer.{symbol2, symbol2_apply, rawEval_realization, summable_moment1, summable_moment2, system_transfer_first, system_transfer, system_transfer_real}` | Added polynomial systems with constant first- or second-order matrix symbols and their pointwise differential equations. |
+
+## Fourier system residuals, cosine forcing and mixed-order transfer
+
+| Previous declaration | Current declaration | Use |
+|---|---|---|
+| `Fourier.Duffing.forcing`, `FourierGrayScott.cosForce` | `RadiiPolynomial.Fourier.cosineForcing` | The two Fourier coefficients of a real-amplitude cosine on a framed scalar carrier. |
+| `Fourier.Duffing.{coeff_forcing,coeff_forcing_neg,coeff_forcing_conj}` | `RadiiPolynomial.Fourier.{coeff_cosineForcing,coeff_cosineForcing_neg,coeff_cosineForcing_conj}` | The coefficient, its parity and conjugate reflection. |
+| | `Fourier.{realization_cosineForcing,norm_cosineForcing_le,norm_cosineForcing_le_unit}` | Fourier synthesis of a signed cosine, its weighted norm bound and its specialization to the unit weight. |
+| | `Fourier.PolynomialSystem.{rawF_rowMix,rawF_rowMix_zero_iff}` | A mixed residual and its original zeros. |
+| | `Fourier.PolynomialSystem.{linPart_sub_AX_apply,coeff_linPart_sub_AX,existsUnique_raw_of_existsUnique_G}` | The preconditioned residual, its coefficients, and transport of a unique zero back to the raw equation. |
+| `FourierGrayScott.Certificate.norm_cosForce_le` | `RadiiPolynomial.Fourier.norm_cosineForcing_le_unit` | The unit-weight bound shared by Gray–Scott and FitzHugh–Nagumo. |
+| | `Fourier.SystemTransfer.{principal,summable_moments,system_transfer_mixed,system_transfer_mixed_real}` | Fourier realization at the assigned derivative order for each unknown. The three uniform transfer theorems retain their statements as constant-mask corollaries. |
+| `Fourier.SystemTransfer.summable_moment1` | `Fourier.SystemTransfer.summable_moments` | Use the all-first-order mask and zero second-order coefficient. |
+
+In 36 public Duffing declaration headers and three private ones, the only change to the statement is the forcing constant: `Fourier.cosineForcing c` replaces `Fourier.Duffing.forcing c`. Their equality is propositional at every positive weight. The two expressions have different definitional normal forms, so an `rfl` proof fails. To port a statement using a local copy `oldForcing` of the earlier definition, prove `oldForcing_eq : ∀ c, oldForcing c = Fourier.cosineForcing c` by equality of coefficients. For example, the previous coefficient conclusion follows by `simpa only [oldForcing_eq] using FourierDuffing.Certificate.duffing_l2_existsUnique`. Gray–Scott’s earlier two-atom constructor agrees by `rfl`.

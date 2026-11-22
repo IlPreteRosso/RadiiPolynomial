@@ -159,39 +159,56 @@ theorem norm_AX_le : ‖PolynomialSystem.AX head μmix tail_bdd Mh‖ ≤ 6 :=
 theorem raw_components (ε : ℝ) (a : V) (n : ℤ) :
     raw ε a 0 n = -(σa n * coeff (a 0) n) -
       PolynomialFace.rawEval q (fun i => coeff (a i)) n + 
-      coeff (single 0 (1 / 12 : ℂ) + cosForce ε : X) n ∧
+      coeff (single 0 (1 / 12 : ℂ) + cosineForcing ε : X) n ∧
     raw ε a 1 n = -(σb n * coeff (a 1) n) + 
       PolynomialFace.rawEval q (fun i => coeff (a i)) n := by
   constructor
   · simp [raw, PolynomialSystem.rawF, Fin.sum_univ_two, μ, f, g]; abel
   · simp [raw, PolynomialSystem.rawF, Fin.sum_univ_two, μ, f, g, PolynomialFace.rawEval]
 
-/-- The mixed rows are exactly `(3R₀ + 4R₁, R₁)`. -/
+/-- The constant change of equation rows, leaving species coordinates unchanged. -/
+private def rowMixMatrix : Matrix (Fin 2) (Fin 2) ℂ := !![3,4;0,1]
+/-- The mixed linear symbol is the same row change applied to the original symbol. -/
+private theorem rowMix_symbol (n : ℤ) : μmix n = rowMixMatrix * μ n := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [μmix, rowMixMatrix, μ, Matrix.mul_apply, Fin.sum_univ_two]
+/-- The simplified mixed polynomial tuple realizes the same row change. -/
+private theorem rowMix_poly (a : V) (i : Fin 2) (n : ℤ) :
+    Fourier.PolynomialFace.rawEval (fmix i) (fun j => coeff (a j)) n =
+      ∑ j, rowMixMatrix i j * Fourier.PolynomialFace.rawEval (f j) (fun k => coeff (a k)) n := by
+  fin_cases i <;> simp [rowMixMatrix, fmix, f, Fourier.PolynomialFace.rawEval, Fin.sum_univ_two]
+  ring
+/-- The forcing tuple follows the same row change. -/
+private theorem rowMix_force (ε : ℝ) (i : Fin 2) (n : ℤ) :
+    coeff (gmix ε i) n = ∑ j, rowMixMatrix i j * coeff (g ε j) n := by
+  fin_cases i <;> simp [rowMixMatrix, gmix, g, coeff_smul, Fin.sum_univ_two]
+  ring
+/-- This equation-row change is invertible, hence injective on residual vectors. -/
+private theorem rowMix_injective : Function.Injective rowMixMatrix.mulVec :=
+  Matrix.mulVec_injective_of_det_ne_zero (by norm_num [rowMixMatrix, Matrix.det_fin_two])
+
+/-- The generic residual transformation at the stored row change. -/
+private theorem law_rowMix (ε : ℝ) (a : V) (i : Fin 2) (n : ℤ) :
+    law ε a i n = ∑ j, rowMixMatrix i j * raw ε a j n := by
+  change rawF μmix fmix (gmix ε) a i n = _
+  rw [show μmix = fun n => rowMixMatrix * μ n from funext rowMix_symbol]
+  exact PolynomialSystem.rawF_rowMix rowMixMatrix μ f fmix (g ε) (gmix ε) a
+    (rowMix_poly a) (rowMix_force ε) i n
+
+/-- The mixed rows are exactly `(3R₀ + 4R₁, R₁)`, by generic residual row mixing. -/
 theorem law_components (ε : ℝ) (a : V) (n : ℤ) :
     law ε a 0 n = 3 * raw ε a 0 n + 4 * raw ε a 1 n ∧ law ε a 1 n = raw ε a 1 n := by
-  rw [(raw_components ε a n).1, (raw_components ε a n).2]
   constructor
-  · simp [law, PolynomialSystem.rawF, μmix, fmix, gmix, Fin.sum_univ_two,
-      PolynomialFace.rawEval, g, coeff_smul]; ring
-  · simp [law, PolynomialSystem.rawF, μmix, fmix, gmix, Fin.sum_univ_two, PolynomialFace.rawEval]
+  · simpa [rowMixMatrix, Fin.sum_univ_two] using law_rowMix ε a 0 n
+  · simpa [rowMixMatrix, Fin.sum_univ_two] using law_rowMix ε a 1 n
 
-/-- Row mixing preserves exactly the original zero set. -/
+/-- Injective row mixing preserves exactly the original zero set. -/
 theorem law_zero_iff (ε : ℝ) (a : V) : law ε a = 0 ↔ raw ε a = 0 := by
-  constructor
-  · intro h
-    have hh (i : Fin 2) (n : ℤ) : law ε a i n = 0 := congrFun (congrFun h i) n
-    funext i n
-    obtain ⟨e0, e1⟩ := law_components ε a n
-    have h1 : raw ε a 1 n = 0 := e1.symm.trans (hh 1 n)
-    fin_cases i
-    · have h0 := hh 0 n
-      rw [e0, h1] at h0
-      simpa using h0
-    · exact h1
-  · intro h
-    funext i n
-    obtain ⟨e0, e1⟩ := law_components ε a n
-    fin_cases i <;> simp [e0, e1, h]
+  change rawF μmix fmix (gmix ε) a = 0 ↔ _
+  rw [show μmix = fun n => rowMixMatrix * μ n from funext rowMix_symbol]
+  exact PolynomialSystem.rawF_rowMix_zero_iff rowMixMatrix rowMix_injective
+    μ f fmix (g ε) (gmix ε) a
+    (rowMix_poly a) (rowMix_force ε)
 
 /-- The coefficient family of the homogeneous centre. -/
 def cbar : Fin 2 → ℤ → ℂ := ![Pi.single 0 (1 / 4), Pi.single 0 (1 / 2)]
@@ -202,7 +219,7 @@ theorem coeff_xBar : (fun i => coeff (xBar i)) = cbar := by
   fin_cases i <;> exact coeff_single _ _
 
 /-- The original raw residual at the centre consists only of the cosine forcing. -/
-theorem raw_xBar (ε : ℝ) (i : Fin 2) : raw ε xBar i = coeff ((![cosForce ε, 0] : V) i) := by
+theorem raw_xBar (ε : ℝ) (i : Fin 2) : raw ε xBar i = coeff ((![cosineForcing ε, 0] : V) i) := by
   funext n
   obtain ⟨e0, e1⟩ := raw_components ε xBar n
   have heval : PolynomialFace.rawEval q (fun j => coeff (xBar j)) = Pi.single 0 (1 / 16) := by
@@ -210,7 +227,7 @@ theorem raw_xBar (ε : ℝ) (i : Fin 2) : raw ε xBar i = coeff ((![cosForce ε,
     norm_num [q, PolynomialFace.rawEval, cbar,
       RadiiPolynomial.DiscreteConvolution.single_addRingConvolution_single]
   fin_cases i
-  · change raw ε xBar 0 n = coeff (cosForce ε) n
+  · change raw ε xBar 0 n = coeff (cosineForcing ε) n
     rw [e0, heval]
     simp only [xBar, Matrix.cons_val_zero, coeff_single, coeff_add, Pi.add_apply]
     by_cases hn : n = 0
@@ -224,7 +241,7 @@ theorem raw_xBar (ε : ℝ) (i : Fin 2) : raw ε xBar i = coeff ((![cosForce ε,
     · simp [hn]
 
 /-- The mixed residual at the centre as an element of the physical space. -/
-def Rbar (ε : ℝ) : V := ![(3 : ℂ) • cosForce ε, 0]
+def Rbar (ε : ℝ) : V := ![(3 : ℂ) • cosineForcing ε, 0]
 
 /-- The mixed residual agrees with the coefficients of Rbar. -/
 theorem law_xBar (ε : ℝ) (i : Fin 2) : law ε xBar i = coeff (Rbar ε i) := by
@@ -236,21 +253,14 @@ theorem law_xBar (ε : ℝ) (i : Fin 2) : law ε xBar i = coeff (Rbar ε i) := b
 theorem Rbar_head (ε : ℝ) (i : Fin 2) : ∀ n ∈ head, coeff (Rbar ε i) n = 0 := by
   intro n hn
   rw [Finset.mem_singleton.1 hn]
-  fin_cases i <;> simp [Rbar, cosForce, coeff_single, coeff_smul]
-
-/-- The cosine's ℓ¹ norm is at most the absolute signed amplitude. -/
-theorem norm_cosForce_le (ε : ℝ) : ‖cosForce ε‖ ≤ |ε| := by
-  apply (norm_add_le _ _).trans
-  rw [norm_single, norm_single, weight_eq, weight_eq]
-  simp only [Complex.norm_real, Real.norm_eq_abs, abs_div,
-    abs_of_pos (by norm_num : (0 : ℝ) < 2), mul_one]
-  linarith
+  fin_cases i <;> simp [Rbar, cosineForcing, coeff_single, coeff_smul]
 
 /-- The first mixed residual has norm at most three times the amplitude. -/
 theorem norm_Rbar_zero (ε : ℝ) : ‖Rbar ε 0‖ ≤ 3 * |ε| := by
-  change ‖(3 : ℂ) • cosForce ε‖ ≤ _
+  change ‖(3 : ℂ) • cosineForcing ε‖ ≤ _
   rw [norm_smul, show ‖(3 : ℂ)‖ = (3 : ℝ) by norm_num]
-  exact mul_le_mul_of_nonneg_left (norm_cosForce_le ε) (by norm_num : (0 : ℝ) ≤ 3)
+  exact mul_le_mul_of_nonneg_left (norm_cosineForcing_le_unit (p := 1) ε)
+    (by norm_num : (0 : ℝ) ≤ 3)
 
 /-- Y₀: only the tail inverse acts on the centre residual. -/
 theorem norm_G_le (ε : ℝ) :

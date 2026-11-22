@@ -22,6 +22,8 @@ symbol `β = 2ā`, its action `LB`, the coherence `two_polyProd` with the produc
 bound of record `norm_beta` are consumed by the eigenpair certificate.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing coeff_cosineForcing)
+
 open scoped DiscreteConvolution
 open RadiiPolynomial RadiiPolynomial.WeightedLp
 open RadiiPolynomial.Fourier.Quadratic (Cert G)
@@ -109,13 +111,13 @@ lemma norm_beta : ‖β‖ ≤ (Numbers.betaQ : ℝ) := by
   exact (Numbers.polyLeaf.norm_beta_le weight_cast).trans (by exact_mod_cast Numbers.check_beta)
 
 /-- The forcing is the family's forcing `c₃ b` at `c₃ = 1`. -/
-lemma g_eq_forcing : g = forcing 1 :=
+lemma g_eq_forcing : g = cosineForcing 1 :=
   ext_coeff <| funext fun n => by
-    rw [coeff_g, coeff_forcing]
+    rw [coeff_g, coeff_cosineForcing, RadiiPolynomial.Fourier.cosCoeff]
     simp only [forcQ]
     split_ifs
     · exact Complex.ext (by simp [c₃Q]) (by simp)
-    · exact toC_zero
+    · simpa using toC_zero
 
 /-- **The certificate** of the polynomial carrier (the adapter's certificate of the leaf). -/
 def cert : Cert S μ polyModerate_raw :=
@@ -126,7 +128,8 @@ def cert : Cert S μ polyModerate_raw :=
 bound, the squared `Z₁` inequality at every tail factor `x` with `(x²)⁻¹ ≤ 100/1369021`, and the
 squared `Z₂` inequality at `T2 = t2Q`. -/
 theorem bounds :
-    ‖G polyModerate_raw S μ (summable_sq_tailSymbol_duffing_headF control_hN) cert.M (forcing 1)
+    ‖G polyModerate_raw S μ (summable_sq_tailSymbol_duffing_headF control_hN) cert.M
+      (cosineForcing 1)
       cert.abar‖ ≤ ((Numbers.Y0Q : ℚ) : ℝ) ∧
     (∀ x : ℝ, (x ^ 2)⁻¹ ≤ ((tailInvSqQ : ℚ) : ℝ) →
       cert.H ^ 2 + (‖betaOf S cert.abar cert.abar_supp‖ / x) ^ 2 ≤ ((Numbers.Z1Q : ℚ) : ℝ) ^ 2) ∧
@@ -160,7 +163,7 @@ theorem existsUnique_raw : ∃! x ∈ Metric.closedBall abar (Numbers.radiusQ : 
     (forcing_supp (by norm_num)) bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
     bounds.2.2.2.2 (by norm_num [Numbers.radiusQ]) radii
   have hc : cert.abar = abar := abar_eq.symm
-  have hr : ∀ x, rawF x = Fourier.Quadratic.rawF μ (forcing 1) x := fun x => by
+  have hr : ∀ x, rawF x = Fourier.Quadratic.rawF μ (cosineForcing 1) x := fun x => by
     rw [← g_eq_forcing]; rfl
   rw [hc] at ha hu
   exact ⟨a, ⟨ha, by rw [hr]; exact funext hFa⟩, fun z ⟨hz, hz0⟩ =>

@@ -44,6 +44,8 @@ equation transfers are in `Applications/Fourier/{Transfer,SystemTransfer}.lean`.
   (`ofReal_realRealization`); an even family `c₋ₙ = cₙ` has an even realization
   (`realization_neg_of_even`).
 * **The cosine.** `cosCoeff` (`b_{±1} = 1/2`) realizes `cos t` (`realization_cosCoeff`).
+  The signed carrier `cosineForcing ε` has coefficients `ε cosCoeff` on every weighted `ℓᵖ`,
+  realizes `ε cos t`, and has a two-atom norm bound for `p ≥ 1`.
 * **Products, recovery and nonvanishing.** Absolutely summable families multiply under the
   realization (`realization_addRingConvolution`); the lift recovers its coefficients
   (`fourierCoeff_circleLift`), so it is injective (`circleLift_injective`). An absolutely summable family with zero
@@ -357,6 +359,78 @@ theorem realization_cosCoeff (t : ℝ) : realization cosCoeff t = Real.cos t := 
     cosCoeff, ite_eq_left (Or.inl rfl), cosCoeff, ite_eq_left (Or.inr rfl)]
   push_cast
   ring_nf
+
+section CarrierCosine
+
+open scoped ENNReal
+
+variable {w : ℤ → ℝ} [PosWeight w] {p : ℝ≥0∞}
+
+/-- Signed cosine forcing, on any weighted Fourier carrier. -/
+def cosineForcing (ε : ℝ) : WeightedLp ℤ (WeightedScalar ℂ w) p :=
+  WeightedLp.single 1 ((ε / 2 : ℝ) : ℂ) + WeightedLp.single (-1) ((ε / 2 : ℝ) : ℂ)
+
+/-- The signed cosine carrier has exactly the amplitude-scaled cosine coefficients. -/
+@[simp] theorem coeff_cosineForcing (ε : ℝ) (n : ℤ) :
+    coeff (cosineForcing (w := w) (p := p) ε) n = (ε : ℂ) * cosCoeff n := by
+  simp only [cosineForcing, coeff_add, Pi.add_apply, WeightedLp.coeff_single, Pi.single_apply]
+  by_cases h1 : n = 1 <;> by_cases hm : n = -1 <;>
+    simp [cosCoeff, h1, hm] <;> ring
+
+/-- Signed real cosine forcing is even in its Fourier index. -/
+theorem coeff_cosineForcing_neg (ε : ℝ) (n : ℤ) :
+    coeff (cosineForcing (w := w) (p := p) ε) (-n) =
+      coeff (cosineForcing (w := w) (p := p) ε) n := by
+  have hn : (-n = 1 ∨ -n = -1) ↔ (n = 1 ∨ n = -1) := by omega
+  simp only [coeff_cosineForcing, cosCoeff, hn]
+
+/-- Signed real cosine forcing is conjugate symmetric, for every positive weight. -/
+theorem coeff_cosineForcing_conj (ε : ℝ) (n : ℤ) :
+    coeff (cosineForcing (w := w) (p := p) ε) (-n) =
+      starRingEnd ℂ (coeff (cosineForcing (w := w) (p := p) ε) n) := by
+  rw [coeff_cosineForcing_neg, coeff_cosineForcing]
+  unfold cosCoeff
+  split_ifs <;> simp [map_ofNat]
+
+/-- The Fourier realization of the signed carrier is the amplitude times the cosine. -/
+theorem realization_cosineForcing (ε t : ℝ) :
+    realization (coeff (cosineForcing (w := w) (p := p) ε)) t =
+      (ε : ℂ) * (Real.cos t : ℂ) := by
+  have hc : coeff (cosineForcing (w := w) (p := p) ε) = (ε : ℂ) • cosCoeff := by
+    funext n
+    exact coeff_cosineForcing ε n
+  rw [hc, realization_smul, realization_cosCoeff]
+
+/-- The triangle bound for the two cosine atoms, with no weight normalization assumption. -/
+theorem norm_cosineForcing_le [Fact (1 ≤ p)] (ε : ℝ) :
+    ‖cosineForcing (w := w) (p := p) ε‖ ≤ |ε| / 2 * (w 1 + w (-1)) := by
+  calc
+    _ ≤ ‖(WeightedLp.single 1 ((ε / 2 : ℝ) : ℂ) : WeightedLp ℤ (WeightedScalar ℂ w) p)‖ +
+        ‖(WeightedLp.single (-1) ((ε / 2 : ℝ) : ℂ) : WeightedLp ℤ (WeightedScalar ℂ w) p)‖ :=
+      norm_add_le _ _
+    _ = _ := by
+      rw [WeightedLp.norm_single, WeightedLp.norm_single]
+      simp only [WeightedScalar.fiberTrivialization_weight, Complex.norm_real, Real.norm_eq_abs,
+        abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      ring
+
+end CarrierCosine
+
+section UnitCosine
+
+open scoped ENNReal
+
+/-- The constant-one scalar frame is positive. -/
+local instance : PosWeight (fun _ : ℤ => (1 : ℝ)) := ⟨fun _ => zero_lt_one⟩
+
+/-- For constant weight one and `1 ≤ p`, signed cosine forcing has norm at most `|ε|`. -/
+theorem norm_cosineForcing_le_unit {p : ℝ≥0∞} [Fact (1 ≤ p)] (ε : ℝ) :
+    ‖cosineForcing (w := fun _ : ℤ => (1 : ℝ)) (p := p) ε‖ ≤ |ε| := by
+  have h := norm_cosineForcing_le (w := fun _ : ℤ => (1 : ℝ)) (p := p) ε
+  norm_num at h
+  exact h
+
+end UnitCosine
 
 end Cosine
 

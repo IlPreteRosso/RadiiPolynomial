@@ -44,27 +44,15 @@ private theorem symbol_conjSymmetric (n : ℤ) (i j : Fin 2) :
     μ (-n) i j = starRingEnd ℂ (μ n i j) := by
   fin_cases i <;> fin_cases j <;> simp [μ, σa, σb, map_ofNat]
 
-/-- The cosine forcing coefficients are the signed amplitude times the cosine family. -/
-private theorem coeff_cosForce (ε : ℝ) : coeff (cosForce ε) = (ε : ℂ) • cosCoeff := by
-  funext n
-  simp only [cosForce, coeff_add, coeff_single, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  by_cases h1 : n = 1 <;> by_cases hm1 : n = -1 <;>
-    simp [cosCoeff, h1, hm1] <;> ring
-
-/-- The first forcing contains the negative constant feed and signed cosine coefficients. -/
-private theorem coeff_g_zero (ε : ℝ) :
-    coeff (g ε 0) = -(Pi.single 0 (1 / 12 : ℂ) + (ε : ℂ) • cosCoeff) := by
-  simp only [g, Matrix.cons_val_zero, coeff_neg, coeff_add, coeff_cosForce, coeff_single]
-
 /-- The cosine forcing and feed have conjugate-symmetric coefficients for either sign of ε. -/
 private theorem forcing_conjSymmetric (ε : ℝ) (i : Fin 2) (n : ℤ) :
     coeff (g ε i) (-n) = starRingEnd ℂ (coeff (g ε i) n) := by
   fin_cases i
-  · change coeff (g ε 0) (-n) = starRingEnd ℂ (coeff (g ε 0) n)
-    rw [coeff_g_zero]
-    simp only [Pi.neg_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_neg, map_add, map_mul]
-    by_cases h0 : n = 0 <;> by_cases h1 : n = 1 <;> by_cases hm1 : n = -1 <;>
-      simp [cosCoeff, neg_eq_iff_eq_neg, h0, h1, hm1, map_ofNat]
+  · change coeff (-(single 0 (1/12 : ℂ) + cosineForcing ε) : X) (-n) =
+      starRingEnd ℂ (coeff (-(single 0 (1/12 : ℂ) + cosineForcing ε) : X) n)
+    simp only [coeff_neg, coeff_add, Pi.neg_apply, Pi.add_apply, map_neg, map_add,
+      coeff_cosineForcing_conj]
+    by_cases hn : n = 0 <;> simp [coeff_single, hn, map_ofNat]
   · simp [g]
 
 /-- The homogeneous centre is conjugate-symmetric. -/
@@ -75,11 +63,10 @@ private theorem centre_conjSymmetric (i : Fin 2) (n : ℤ) :
 /-- The first original forcing realizes the signed cosine and constant feed. -/
 private theorem realization_forcing_zero (ε t : ℝ) :
     realization (coeff (g ε 0)) t = -(1 / 12) - (ε : ℂ) * (Real.cos t : ℂ) := by
-  have hs : Summable fun n => ‖((ε : ℂ) • cosCoeff) n‖ := by
-    rw [← coeff_cosForce ε]
-    exact summable_coeff (cosForce ε)
-  rw [coeff_g_zero, realization_neg, realization_add (summable_norm_single _ _) hs,
-    realization_single, realization_smul, realization_cosCoeff]
+  change realization (coeff (-(single 0 (1/12 : ℂ) + cosineForcing ε) : X)) t = _
+  rw [coeff_neg, realization_neg, coeff_add, coeff_single,
+    realization_add (summable_norm_single _ _) (summable_coeff (cosineForcing ε : X)),
+    realization_single, realization_cosineForcing]
   simp only [Int.cast_zero, zero_mul, Complex.exp_zero, mul_one]
   ring
 

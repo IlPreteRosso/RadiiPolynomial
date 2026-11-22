@@ -17,6 +17,10 @@ The coefficient equations are
 polynomial `f_l(a) = rawEval (f l) (j ↦ coeff (a j))` (raw codomain `Fin L → M → 𝕜`, no
 membership in `X` claimed).
 
+Constant row mixing `S` with `μ' = S μ` and evaluated polynomial/forcing tuples `f'`, `g'`
+equal to `S` applied to `f`, `g` gives `rawF μ' f' g' = S · rawF μ f g` (`rawF_rowMix`).
+For injective `S`, the zero sets agree (`rawF_rowMix_zero_iff`).
+
 ## The preconditioned map
 
 The tail inverse `d(n) = 1_{n ∉ F} μ(n)⁻¹` (`WeightedLp.Pi.tailSymbol`) with bounded entries
@@ -96,6 +100,166 @@ def linPart : (Fin L → WeightedLp M E p) →L[𝕜] (Fin L → WeightedLp M E 
 
 end HeadTail
 
+section RowMix
+
+open scoped Matrix
+
+variable {𝕜 : Type*} [NormedField 𝕜] [NormedAlgebra ℝ 𝕜]
+  {M : Type*} [AddMonoid M] [DecidableEq M] {E : M → Type*}
+  [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
+  {p : ℝ≥0∞} {L : ℕ}
+
+/-- Row mixing of the symbol, evaluated polynomial tuple and forcing mixes the raw residual.
+The new polynomial tuple may be any simplified tuple with the stated evaluated coefficients. -/
+theorem rawF_rowMix (S : Matrix (Fin L) (Fin L) 𝕜)
+    (μ : M → Matrix (Fin L) (Fin L) 𝕜) (f f' : Fin L → CompPoly L)
+    (g g' a : Fin L → WeightedLp M E p)
+    (hf : ∀ i n, Fourier.PolynomialFace.rawEval (f' i) (fun j => coeff (a j)) n =
+      ∑ j, S i j * Fourier.PolynomialFace.rawEval (f j) (fun k => coeff (a k)) n)
+    (hg : ∀ i n, coeff (g' i) n = ∑ j, S i j * coeff (g j) n) (i : Fin L) (n : M) :
+    rawF (fun n => S * μ n) f' g' a i n = ∑ j, S i j * rawF μ f g a j n := by
+  have hlin : ∑ j, (S * μ n) i j * coeff (a j) n =
+      ∑ j, S i j * (∑ k, μ n j k * coeff (a k) n) :=
+    congrFun (Matrix.mulVec_mulVec (fun j => coeff (a j) n) S (μ n)).symm i
+  simp only [rawF]
+  rw [hlin, hf i n, hg i n]
+  simp only [mul_sub, Finset.sum_sub_distrib]
+
+/-- Injective constant row mixing preserves the full raw zero set. No exponent bound or
+convolution admissibility premise is needed for this raw coefficient identity. -/
+theorem rawF_rowMix_zero_iff (S : Matrix (Fin L) (Fin L) 𝕜)
+    (hS : Function.Injective S.mulVec)
+    (μ : M → Matrix (Fin L) (Fin L) 𝕜) (f f' : Fin L → CompPoly L)
+    (g g' a : Fin L → WeightedLp M E p)
+    (hf : ∀ i n, Fourier.PolynomialFace.rawEval (f' i) (fun j => coeff (a j)) n =
+      ∑ j, S i j * Fourier.PolynomialFace.rawEval (f j) (fun k => coeff (a k)) n)
+    (hg : ∀ i n, coeff (g' i) n = ∑ j, S i j * coeff (g j) n) :
+    rawF (fun n => S * μ n) f' g' a = 0 ↔ rawF μ f g a = 0 := by
+  constructor
+  · intro hz
+    funext i n
+    have hm : S *ᵥ (fun j => rawF μ f g a j n) = S *ᵥ 0 := by
+      funext j
+      rw [Matrix.mulVec_zero]
+      exact (rawF_rowMix S μ f f' g g' a hf hg j n).symm.trans
+        (congrFun (congrFun hz j) n)
+    exact congrFun (hS hm) i
+  · intro hz
+    funext i n
+    rw [rawF_rowMix S μ f f' g g' a hf hg, hz]
+    simp
+
+end RowMix
+
+/-! ### Shared physical head/tail coefficient transport -/
+
+section Coefficients
+variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*} [DecidableEq M]
+  {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] {L : ℕ}
+
+local notation "V" => Fin L → WeightedLp M E p
+
+/-- For physical vectors N, g and a, expand the common head/tail preconditioned expression.
+No polynomial structure, convolution admissibility or tail invertibility is needed. -/
+theorem linPart_sub_AX_apply (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
+    (hd : ∀ i j, BddAbove (Set.range fun n => ‖Pi.tailSymbol (F : Set M) μ n i j‖))
+    (Mh : V →L[𝕜] V) (N g a : V) :
+    linPart F μ Mh a - AX F μ hd Mh (N + g) =
+      Mh (Pi.headDiag F μ a - Pi.headProj (𝕜 := 𝕜) F N - Pi.headProj (𝕜 := 𝕜) F g) +
+        Pi.tailProj (𝕜 := 𝕜) F a -
+        Pi.tailDiag (F : Set M) μ hd (N + g) := by
+  simp only [linPart, AX, add_apply, ContinuousLinearMap.comp_apply, map_sub, map_add]
+  abel
+
+variable [FiberTrivialization 𝕜 M E]
+
+/-- Let R be the raw residual of arbitrary physical vectors N, g and a, and let the symbol
+be invertible off F. Then the head/tail expansion of `linPart a − AX (N + g)` has the
+head-solve plus tail coefficient identity. The nonlinear term need not be polynomial
+or differentiable. -/
+theorem coeff_linPart_sub_AX (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
+    (hd : ∀ i j, BddAbove (Set.range fun n => ‖Pi.tailSymbol (F : Set M) μ n i j‖))
+    (Mh : V →L[𝕜] V) (N g a : V) (R : Fin L → M → 𝕜)
+    (hR : ∀ i n, R i n = ∑ j, μ n i j * coeff (a j) n - coeff (N i) n - coeff (g i) n)
+    (hμ : ∀ k ∉ F, IsUnit (μ k).det) (l : Fin L) (n : M) :
+    coeff ((Mh (Pi.headDiag F μ a - Pi.headProj (𝕜 := 𝕜) F N -
+      Pi.headProj (𝕜 := 𝕜) F g) + Pi.tailProj (𝕜 := 𝕜) F a -
+      Pi.tailDiag (F : Set M) μ hd (N + g)) l) n =
+      coeff (Mh (fun i => ∑ k ∈ F, single k (R i k)) l) n +
+        ∑ j, Pi.tailSymbol (F : Set M) μ n l j * R j n := by
+  have hH : Pi.headDiag F μ a - Pi.headProj (𝕜 := 𝕜) F N - Pi.headProj (𝕜 := 𝕜) F g =
+      fun i => ∑ k ∈ F, single k (R i k) :=
+    funext fun i => ext_coeff <| funext fun k => by
+      rw [coeff_sum_single, Pi.sub_apply, Pi.sub_apply, coeff_sub, coeff_sub, Pi.sub_apply,
+        Pi.sub_apply, Pi.coeff_headDiag, Pi.headProj_apply, Pi.headProj_apply, coeff_headProj,
+        coeff_headProj]
+      by_cases hk : k ∈ F
+      · simp only [hk, ite_true, hR]
+      · simp only [hk, ite_false, sub_zero]
+  rw [hH, Pi.sub_apply, Pi.add_apply, coeff_sub, coeff_add,
+    Pi.sub_apply, Pi.add_apply, add_sub_assoc, Pi.tailProj_apply, coeff_tailProj,
+    Pi.coeff_tailDiag]
+  congr 1
+  by_cases hn : n ∈ F
+  · simp only [Pi.tailSymbol_of_mem (Finset.mem_coe.2 hn), hn, ite_true, Matrix.zero_apply,
+      zero_mul, Finset.sum_const_zero, sub_zero]
+  · have hn' : n ∉ (F : Set M) := fun h' => hn (Finset.mem_coe.1 h')
+    have key : ∑ j, Pi.tailSymbol (F : Set M) μ n l j * (∑ m, μ n j m * coeff (a m) n) =
+        coeff (a l) n := by
+      have h1 := congrFun (Matrix.mulVec_mulVec (fun m => coeff (a m) n)
+        (Pi.tailSymbol (F : Set M) μ n) (μ n)) l
+      rw [Pi.tailSymbol_mul_of_notMem hn' (hμ n hn), Matrix.one_mulVec] at h1
+      exact h1
+    simp only [hR, coeff_add, Pi.add_apply, mul_sub, mul_add,
+      Finset.sum_sub_distrib, Finset.sum_add_distrib, ite_eq_right hn, key]
+    abel
+
+end Coefficients
+
+section ZeroTransport
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {M : Type*} [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
+  [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] {L : ℕ}
+
+local notation "V" => Fin L → WeightedLp M E p
+
+/-- Suppose Mh preserves the head, the symbol is invertible off F, the head defect has norm
+less than one, and G has the stated head-solve/tail coefficient identity for a raw map R.
+A unique zero of G in a physical ball is then a unique raw zero of R in the same ball.
+No differentiability, polynomial syntax or convolution admissibility is needed. -/
+theorem existsUnique_raw_of_existsUnique_G (F : Finset M)
+    (μ : M → Matrix (Fin L) (Fin L) 𝕜) (Mh : V →L[𝕜] V) (Lc : V →L[𝕜] V)
+    {G : V → V} {R : V → Fin L → M → 𝕜} {xBar : V} {r : ℝ}
+    (hPMP : Pi.headProj (𝕜 := 𝕜) F ∘L Mh ∘L Pi.headProj (𝕜 := 𝕜) F = Mh ∘L Pi.headProj (𝕜 := 𝕜) F)
+    (hμ : ∀ k ∉ F, IsUnit (μ k).det)
+    (hlt : ‖Pi.headProj (𝕜 := 𝕜) F - Mh ∘L Pi.headBlock F μ Lc‖ < 1)
+    (hcoeff : ∀ a i n, coeff (G a i) n =
+      coeff (Mh (fun j => ∑ k ∈ F, single k (R a j k)) i) n +
+        ∑ j, Pi.tailSymbol (F : Set M) μ n i j * R a j n)
+    (hG : ∃! a ∈ closedBall xBar r, G a = 0) :
+    ∃! a ∈ closedBall xBar r, R a = 0 := by
+  have := Pi.finiteDimensional_range_headProj (ι := Fin L) (𝕜 := 𝕜) (E := E) (p := p) F
+  have hinj : ∀ x : V, Pi.headProj (𝕜 := 𝕜) F x = x → Mh x = 0 → x = 0 :=
+    fun x hx hMx => eq_zero_of_mem_of_norm_sub_comp_lt_one
+      (LinearMap.range (Pi.headProj (𝕜 := 𝕜) (E := E) (p := p) (ι := Fin L) F).toLinearMap)
+      (P := Pi.headProj (𝕜 := 𝕜) F) (M := Mh) (K := Pi.headBlock F μ Lc)
+      (by rintro _ ⟨w, rfl⟩; exact DFunLike.congr_fun (Pi.headProj_comp_headProj F) w)
+      (by
+        rintro _ ⟨w, rfl⟩
+        exact LinearMap.mem_range.2 ⟨Pi.headBlock F μ Lc (Pi.headProj (𝕜 := 𝕜) F w),
+          DFunLike.congr_fun (Pi.headProj_comp_headBlock F μ Lc) _⟩)
+      hlt (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
+  refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_) hG
+  exact (Pi.eq_zero_iff_of_coeff_eq_headSolve F Mh (Pi.tailSymbol (F : Set M) μ)
+    (J := fun f i => ∑ k ∈ F, single k (f i k)) (fun f i k => coeff_sum_single F (f i) k)
+    hPMP hinj (fun k hk => Pi.tailSymbol_of_mem (Finset.mem_coe.2 hk))
+    (fun k hk => Pi.isUnit_tailSymbol_of_notMem (fun h' => hk (Finset.mem_coe.1 h')) (hμ k hk))
+    hcoeff a).symm
+
+end ZeroTransport
+
 /-! ### The preconditioned map, its coefficients and the end theorem -/
 
 section Raw
@@ -139,6 +303,15 @@ theorem hasFDerivAt_G (f : Fin L → CompPoly L) (g a : Fin L → WeightedLp M E
     HasFDerivAt (G h F μ hd Mh f g) (DG h F μ hd Mh f a) a :=
   PolynomialFace.hasFDerivAt_polyMap h _ _ _ _ _ a
 
+/-- The aggregate polynomial map has the common physical preconditioned form. -/
+private theorem G_eq_linPart_sub_AX (f : Fin L → CompPoly L)
+    (g a : Fin L → WeightedLp M E p) :
+    G h F μ hd Mh f g a = linPart F μ Mh a - AX F μ hd Mh (polyTerm h f a + g) := by
+  have e : G h F μ hd Mh f g a =
+      linPart F μ Mh a + -(AX F μ hd Mh (polyTerm h f a)) - AX F μ hd Mh g := rfl
+  rw [e, map_add]
+  abel
+
 /-- `G` in operator form:
 `G a = M_h (Λ_F a − P_F N(a) − P_F g) + Q_F a − T_F (N(a) + g)`. -/
 theorem G_apply (f : Fin L → CompPoly L) (g a : Fin L → WeightedLp M E p) :
@@ -146,11 +319,8 @@ theorem G_apply (f : Fin L → CompPoly L) (g a : Fin L → WeightedLp M E p) :
       Mh (Pi.headDiag F μ a - Pi.headProj (𝕜 := 𝕜) F (polyTerm h f a) -
           Pi.headProj (𝕜 := 𝕜) F g) + Pi.tailProj (𝕜 := 𝕜) F a -
         Pi.tailDiag (F : Set M) μ hd (polyTerm h f a + g) := by
-  have e : G h F μ hd Mh f g a =
-      linPart F μ Mh a + -(AX F μ hd Mh (polyTerm h f a)) - AX F μ hd Mh g := rfl
-  rw [e, linPart, AX]
-  simp only [add_apply, ContinuousLinearMap.comp_apply, map_sub, map_add]
-  abel
+  rw [G_eq_linPart_sub_AX]
+  exact linPart_sub_AX_apply F μ hd Mh (polyTerm h f a) g a
 
 /-- **The coefficient identity of a system**: where `det μ(n)` is a unit off `F`,
 `coeff (G a l) n = coeff (M_h (J_F (rawF a)) l) n + ∑ j, d(n)_{lj} rawF(a)_{j,n}` with the head
@@ -162,31 +332,9 @@ theorem coeff_G (f : Fin L → CompPoly L) (g : Fin L → WeightedLp M E p)
     coeff (G h F μ hd Mh f g a l) n =
       coeff (Mh (fun i => ∑ k ∈ F, single k (rawF μ f g a i k)) l) n +
         ∑ j, Pi.tailSymbol (F : Set M) μ n l j * rawF μ f g a j n := by
-  have hH : Pi.headDiag F μ a - Pi.headProj (𝕜 := 𝕜) F (polyTerm h f a) -
-      Pi.headProj (𝕜 := 𝕜) F g = fun i => ∑ k ∈ F, single k (rawF μ f g a i k) :=
-    funext fun i => ext_coeff <| funext fun k => by
-      rw [coeff_sum_single, Pi.sub_apply, Pi.sub_apply, coeff_sub, coeff_sub, Pi.sub_apply,
-        Pi.sub_apply, Pi.coeff_headDiag, Pi.headProj_apply, Pi.headProj_apply, coeff_headProj,
-        coeff_headProj, coeff_polyTerm]
-      by_cases hk : k ∈ F
-      · simp only [hk, ite_true, rawF]
-      · simp only [hk, ite_false, sub_zero]
-  rw [G_apply, hH, Pi.sub_apply, Pi.add_apply, coeff_sub, coeff_add, Pi.sub_apply, Pi.add_apply,
-    add_sub_assoc, Pi.tailProj_apply, coeff_tailProj, Pi.coeff_tailDiag]
-  congr 1
-  by_cases hn : n ∈ F
-  · simp only [Pi.tailSymbol_of_mem (Finset.mem_coe.2 hn), hn, ite_true, Matrix.zero_apply,
-      zero_mul, Finset.sum_const_zero, sub_zero]
-  · have hn' : n ∉ (F : Set M) := fun h' => hn (Finset.mem_coe.1 h')
-    have key : ∑ j, Pi.tailSymbol (F : Set M) μ n l j * (∑ m, μ n j m * coeff (a m) n) =
-        coeff (a l) n := by
-      have h1 := congrFun (Matrix.mulVec_mulVec (fun m => coeff (a m) n)
-        (Pi.tailSymbol (F : Set M) μ n) (μ n)) l
-      rw [Pi.tailSymbol_mul_of_notMem hn' (hμ n hn), Matrix.one_mulVec] at h1
-      exact h1
-    simp only [rawF, coeff_add, Pi.add_apply, coeff_polyTerm, mul_sub, mul_add,
-      Finset.sum_sub_distrib, Finset.sum_add_distrib, ite_eq_right hn, key]
-    abel
+  rw [G_apply]
+  exact coeff_linPart_sub_AX F μ hd Mh (polyTerm h f a) g a (rawF μ f g a)
+    (by intro i n; simp only [rawF, coeff_polyTerm]) hμ l n
 
 /-- **A unique raw zero of the system in the physical ball.** Let `M_h` map the head into itself,
 `P_F M_h P_F = M_h P_F`, let `det μ(n)` be a unit off `F`, and let the four bounds hold at the
@@ -255,23 +403,9 @@ theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)] [NeZero L]
     have h1 := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
     simp only [Z_bound_general] at h1
     linarith [(mul_nonneg hΛb hN0).trans hZ₂]
-  have := Pi.finiteDimensional_range_headProj (ι := Fin L) (𝕜 := 𝕜) (E := E) (p := p) F
-  have hinj : ∀ x : Fin L → WeightedLp M E p, Pi.headProj F x = x → Mh x = 0 → x = 0 :=
-    fun x hx hMx => eq_zero_of_mem_of_norm_sub_comp_lt_one
-      (LinearMap.range (Pi.headProj (𝕜 := 𝕜) (E := E) (p := p) (ι := Fin L) F).toLinearMap)
-      (P := Pi.headProj F) (M := Mh) (K := Pi.headBlock F μ Lc)
-      (by rintro _ ⟨w, rfl⟩; exact DFunLike.congr_fun (Pi.headProj_comp_headProj F) w)
-      (by
-        rintro _ ⟨w, rfl⟩
-        exact LinearMap.mem_range.2 ⟨Pi.headBlock F μ Lc (Pi.headProj F w),
-          DFunLike.congr_fun (Pi.headProj_comp_headBlock F μ Lc) _⟩)
-      hlt (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
-  refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_) hG
-  exact (Pi.eq_zero_iff_of_coeff_eq_headSolve F Mh (Pi.tailSymbol (F : Set M) μ)
-    (J := fun f i => ∑ k ∈ F, single k (f i k)) (fun f i k => coeff_sum_single F (f i) k)
-    hPMP hinj (fun k hk => Pi.tailSymbol_of_mem (Finset.mem_coe.2 hk))
-    (fun k hk => Pi.isUnit_tailSymbol_of_notMem (fun h' => hk (Finset.mem_coe.1 h')) (hμ k hk))
-    (fun a i k => coeff_G h F μ hd Mh f g hμ a i k) a).symm
+  exact existsUnique_raw_of_existsUnique_G F μ Mh Lc
+    (G := G h F μ hd Mh f g) (R := rawF μ f g) hPMP hμ hlt
+    (fun a i k => coeff_G h F μ hd Mh f g hμ a i k) hG
 
 end Raw
 

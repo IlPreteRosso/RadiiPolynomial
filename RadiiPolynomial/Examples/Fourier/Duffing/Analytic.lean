@@ -18,6 +18,8 @@ parameter-generic faces of `Analysis/SequenceSpace/Fourier/Realization.lean` and
 `ℓ²_{6/5}` ball, as in `duffing_l2_real`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped ComplexConjugate
 
 noncomputable section
@@ -42,9 +44,9 @@ private theorem one_lt_ν₆₅ : 1 < (ν₆₅ : ℝ) := by
 
 private theorem aTilde_spec :
     aTilde ∈ Metric.closedBall abar (1 / 200000) ∧
-      (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) aTilde n = 0) ∧ conjRefl aTilde = aTilde ∧
+      (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) aTilde n = 0) ∧ conjRefl aTilde = aTilde ∧
       ∀ z ∈ Metric.closedBall abar (1 / 200000),
-        (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) z n = 0) → z = aTilde :=
+        (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) z n = 0) → z = aTilde :=
   duffing_l2_real.choose_spec
 
 private theorem coeff_incl_aTilde : coeff (incl aTilde) = coeff aTilde := funext (coeff_incl aTilde)
@@ -71,9 +73,9 @@ Fourier series `∑ ãₙ e^{int}` at every `t`, with the holomorphic extension 
 strip `|Im z| < log (6/5)`. -/
 theorem duffing_analytic_solution :
     aTilde ∈ Metric.closedBall abar (1 / 200000) ∧
-      (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) aTilde n = 0) ∧ conjRefl aTilde = aTilde ∧
+      (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) aTilde n = 0) ∧ conjRefl aTilde = aTilde ∧
       (∀ z ∈ Metric.closedBall abar (1 / 200000),
-        (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) z n = 0) → z = aTilde) ∧
+        (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) z n = 0) → z = aTilde) ∧
       (∀ t : ℝ, HasSum (fun n : ℤ => coeff aTilde n * Complex.exp (n * t * Complex.I))
         (solution t)) ∧
       AnalyticOnNhd ℝ solution Set.univ ∧

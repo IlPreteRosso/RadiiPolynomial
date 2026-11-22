@@ -23,6 +23,8 @@ constant, the radii inequality at `r₀ = 1/250000` with the curvature `3 K (2ρ
 endpoint, the concrete instance of `DuffingMonomial.duffing_existsUnique`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped ENNReal NNReal
 
 noncomputable section
@@ -33,7 +35,7 @@ open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilat
   RadiiPolynomial.Fourier.IkData RadiiPolynomial.Fourier.Monomial
   RadiiPolynomial.Certification.Fourier RadiiPolynomial.Certification.Fourier.Monomial
   FourierDuffing.Cubic.Numbers
-open RadiiPolynomial.Fourier.Duffing (duffing forcing duffing_ne_zero)
+open RadiiPolynomial.Fourier.Duffing (duffing duffing_ne_zero)
 open RadiiPolynomial.Fourier.DuffingMonomial (duffing_existsUnique
   norm_tailSymbol_duffing_mul_sqrt_le_geom_three)
 open FourierDuffing.Certificate (ν₆₅ coe_ν₆₅ control_hN sq_norm_duffing_control hg_data)
@@ -59,7 +61,7 @@ theorem duffing_eq_toC (n : ℤ) : duffing (1 / 10) 4 n = toC (leaf.muQ n) :=
   FourierDuffing.Certificate.duffing_eq_toC n
 
 /-- The forcing bridge: the forcing at `c₃ = 1` is the mirror `forcQ`. -/
-theorem coeff_forcing_eq (n : ℤ) : coeff (forcing 1 : X₂ ℂ ν₆₅) n = toC (leaf.forcQ n) :=
+theorem coeff_forcing_eq (n : ℤ) : coeff (cosineForcing 1 : X₂ ℂ ν₆₅) n = toC (leaf.forcQ n) :=
   FourierDuffing.Certificate.coeff_forcing_eq n
 
 end Objects
@@ -120,7 +122,7 @@ bound, the squared `Z₁` inequality at every tail factor `x` with `(x²)⁻¹ �
 inequality `U² + t² ≤ Kc²` at every `t` with `t² ≤ T2c`, the centre radius and the
 nonnegativity of `Z1c` and `Kc`. -/
 theorem bounds :
-    ‖G hS (headF 10) (duffing (1 / 10) 4) hT cert.M (forcing 1) cert.abar‖ ≤ ((Y0c : ℚ) : ℝ) ∧
+    ‖G hS (headF 10) (duffing (1 / 10) 4) hT cert.M (cosineForcing 1) cert.abar‖ ≤ ((Y0c : ℚ) : ℝ) ∧
     (∀ x : ℝ, (x ^ 2)⁻¹ ≤ ((tailInvSqQ : ℚ) : ℝ) →
       cert.H ^ 2 + (‖centreSymbol (headF 10) cert.abar cert.abar_supp 2‖ / x) ^ 2 ≤
         ((Z1c : ℚ) : ℝ) ^ 2) ∧
@@ -161,7 +163,7 @@ rational centre): the raw Fourier map `F_n(a) = (−n² + i n/10 + 4) aₙ − (
 a unique zero in the closed ball of radius `1/250000` around `ā`. -/
 theorem duffing_cubic_l2_existsUnique :
     ∃! a, a ∈ Metric.closedBall abar (1 / 250000) ∧
-      ∀ n : ℤ, rawF 3 (duffing (1 / 10) 4) (forcing 1) a n = 0 :=
+      ∀ n : ℤ, rawF 3 (duffing (1 / 10) 4) (cosineForcing 1) a n = 0 :=
   duffing_existsUnique (geomSubmul ν₆₅) control_hN hS cert hg_data hT bounds.1 Z1_ok
     bounds.2.2.2.2.1 K_ok bounds.2.2.2.2.2 bounds.2.2.2.1 (by norm_num) radii_r0
 

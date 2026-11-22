@@ -30,10 +30,12 @@ is the route: the `Z₂` bound comes from the directional recursion of the polyn
 convolution algebra, not from a bound of the stored quadratic map.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped ENNReal DiscreteConvolution
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
-open RadiiPolynomial.Fourier.Duffing (forcing forcing_supp duffing_ne_zero
-  norm_tailSymbol_duffing_le summable_sq_tailSymbol_duffing_headF)
+open RadiiPolynomial.Fourier.Duffing
+  (forcing_supp duffing_ne_zero norm_tailSymbol_duffing_le summable_sq_tailSymbol_duffing_headF)
 open FourierDuffing.Certificate (control_hN T2_le)
 open FourierDuffing.Polynomial FourierDuffing.Polynomial.Certificate
 open MvPolyBridge
@@ -70,7 +72,7 @@ theorem AX_eq :
 /-- **The family map at the stored data is the stored preconditioned map.** -/
 theorem G_eq (a : X) :
     Fourier.PolynomialFace.G polyRowBound S μ tail_bdd cert.M sqPoly g a =
-      Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M (forcing 1) a := by
+      Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M (cosineForcing 1) a := by
   rw [Fourier.PolynomialFace.G_apply, Fourier.Quadratic.G, ← g_eq_forcing,
     ← incl_convCLM_eq_prodCLM polyRowBound polyModerate_raw,
     ← ContinuousLinearMap.comp_apply (headReal S) incl, headReal_comp_incl,
@@ -86,14 +88,16 @@ theorem DG_eq :
   have h1 :=
     Fourier.PolynomialFace.hasFDerivAt_G polyRowBound S μ tail_bdd cert.M sqPoly g cert.abar
   rw [show Fourier.PolynomialFace.G polyRowBound S μ tail_bdd cert.M sqPoly g =
-    Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M (forcing 1) from
+    Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M (cosineForcing 1) from
       funext G_eq] at h1
-  have h2 : HasFDerivAt (Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M (forcing 1))
+  have h2 : HasFDerivAt (Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M
+      (cosineForcing 1))
       ((Fourier.Quadratic.DG polyModerate_raw S μ tail_summable cert.M cert.abar).restrictScalars ℝ)
       cert.abar := by
     rw [Fourier.Quadratic.DG_eq, show Fourier.Quadratic.G polyModerate_raw S μ tail_summable cert.M
-      (forcing 1) = _ from funext (Fourier.Quadratic.G_eq polyModerate_raw S μ tail_summable cert.M
-        (forcing 1))]
+      (cosineForcing 1) = _ from
+        funext (Fourier.Quadratic.G_eq polyModerate_raw S μ tail_summable cert.M
+        (cosineForcing 1))]
     exact (hasFDerivAt_quadMap _ _ _ _).restrictScalars ℝ
   exact h1.unique h2
 

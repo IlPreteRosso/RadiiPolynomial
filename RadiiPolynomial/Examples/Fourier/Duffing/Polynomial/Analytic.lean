@@ -25,6 +25,8 @@ analysis is the shipped endpoint `duffing_analytic_solution` of the canonical re
 coefficient zeros in the polynomial ball.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped DiscreteConvolution
 
 noncomputable section
@@ -33,7 +35,7 @@ namespace FourierDuffing.Polynomial
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
 open RadiiPolynomial.Fourier.Quadratic (rawF)
-open RadiiPolynomial.Fourier.Duffing (duffing forcing)
+open RadiiPolynomial.Fourier.Duffing (duffing)
 open FourierDuffing.Certificate (ν₆₅ coe_ν₆₅ aTilde duffing_analytic_solution coeff_forcing_eq)
 
 /-! ### The weight comparison and the embedding -/
@@ -72,7 +74,7 @@ private theorem embed_center : embed FourierDuffing.Certificate.abar = Certifica
     rw [coeff_embed, FourierDuffing.Certificate.coeff_abar, Certificate.coeff_abar]
 
 private theorem raw_embed (x : X₂ ℂ ν₆₅) (n : ℤ) :
-    Certificate.rawF (embed x) n = rawF (duffing (1 / 10) 4) (forcing 1) x n := by
+    Certificate.rawF (embed x) n = rawF (duffing (1 / 10) 4) (cosineForcing 1) x n := by
   rw [Certificate.rawF, RadiiPolynomial.Fourier.Quadratic.rawF, convCoeff, funext (coeff_embed x),
     Certificate.coeff_g, coeff_forcing_eq]
 

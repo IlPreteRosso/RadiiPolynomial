@@ -20,12 +20,14 @@ chain imports, compares their chosen zeros:
 Neither small enclosure is compared: the identification goes through the radius `1/25` only.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 noncomputable section
 
 namespace FourierDuffing.Combined.Comparison
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp
-open RadiiPolynomial.Fourier.Duffing (duffing forcing)
+open RadiiPolynomial.Fourier.Duffing (duffing)
 
 /-- The combined centre transports to the geometric centre, coefficientwise. -/
 theorem center_transport : toX₂ Certificate.abar = FourierDuffing.Certificate.abar :=
@@ -52,7 +54,7 @@ theorem image_large_ball : toX₂ Certificate.xC ∈
 
 /-- The combined raw zero is a raw zero of the geometric map, through `toX₂`. -/
 theorem image_raw_zero (n : ℤ) :
-    Fourier.Quadratic.rawF (duffing (1 / 10) 4) (forcing 1) (toX₂ Certificate.xC) n = 0 :=
+    Fourier.Quadratic.rawF (duffing (1 / 10) 4) (cosineForcing 1) (toX₂ Certificate.xC) n = 0 :=
   (Analytic.rawF_eq_toX₂ Certificate.xC n).symm.trans (congrFun Certificate.xC_zero n)
 
 /-- The geometric chosen zero also lies in the ball of radius `1/25`. -/

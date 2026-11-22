@@ -24,6 +24,8 @@ uniqueness is among raw coefficient zeros in the combined ball; the holomorphic 
 the strip `|Im z| < log (6/5)`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped DiscreteConvolution ComplexConjugate
 
 noncomputable section
@@ -53,7 +55,7 @@ end FourierDuffing.Combined
 namespace FourierDuffing.Combined.Analytic
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
-open RadiiPolynomial.Fourier.Duffing (duffing forcing rawF_duffing)
+open RadiiPolynomial.Fourier.Duffing (duffing rawF_duffing)
 open FourierDuffing.Certificate (ν₆₅ coe_ν₆₅)
 open FourierDuffing.Combined.Certificate (xC abar rawF xC_ball xC_zero unique_eq_xC)
 
@@ -71,7 +73,7 @@ theorem coeff_toX₂_xC : coeff (toX₂ xC) = coeff xC := funext fun n => coeff_
 
 /-- The combined raw map at `x` is the generic Duffing raw map at `toX₂ x`. -/
 theorem rawF_eq_toX₂ (x : X) (n : ℤ) :
-    rawF x n = Fourier.Quadratic.rawF (duffing (1 / 10) 4) (forcing 1) (toX₂ x) n := by
+    rawF x n = Fourier.Quadratic.rawF (duffing (1 / 10) 4) (cosineForcing 1) (toX₂ x) n := by
   rw [rawF, Fourier.Quadratic.rawF, convCoeff, funext (coeff_toX₂ x), Certificate.coeff_g_eq_forcing]
 
 /-- **The real solution** `u(t) = ∑ xCₙ e^{int}`. -/

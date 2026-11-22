@@ -21,6 +21,8 @@ discharges of the family's forcing, tail-factor and tail-sum hypotheses, the rad
 `duffing_existsUnique` and `duffing_existsUnique_real`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing coeff_cosineForcing)
+
 open scoped ENNReal NNReal
 
 noncomputable section
@@ -71,12 +73,10 @@ theorem duffing_eq_toC (n : ℤ) : duffing (1 / 10) 4 n = toC (leaf.muQ n) := by
   · simp [duffing, muQ, c₁Q, sq]
 
 /-- The forcing bridge: the forcing at `c₃ = 1` is the mirror `forcQ`. -/
-theorem coeff_forcing_eq (n : ℤ) : coeff (forcing 1 : X₂ ℂ ν₆₅) n = toC (leaf.forcQ n) := by
-  rw [coeff_forcing]
+theorem coeff_forcing_eq (n : ℤ) : coeff (cosineForcing 1 : X₂ ℂ ν₆₅) n = toC (leaf.forcQ n) := by
+  rw [coeff_cosineForcing, RadiiPolynomial.Fourier.cosCoeff]
   simp only [forcQ]
-  split_ifs
-  · exact Complex.ext (by simp [c₃Q]) (by simp)
-  · exact toC_zero.symm
+  split_ifs <;> norm_num [c₃Q, toC]
 
 end Objects
 
@@ -90,14 +90,15 @@ def cert : Cert (headF 10) (duffing (1 / 10) 4) (geomSubmul ν₆₅) :=
   leaf.cert (geomSubmul ν₆₅) checks chunk_checks hw duffing_eq_toC
 
 /-- **The forcing hypothesis** `supp (c₃ b) ⊆ headF 10` (`forcing_supp`, `1 ≤ 10`). -/
-theorem hg_data : ∀ k ∉ headF 10, coeff (forcing 1 : X₂ ℂ ν₆₅) k = 0 := forcing_supp (by norm_num)
+theorem hg_data : ∀ k ∉ headF 10, coeff (cosineForcing 1 : X₂ ℂ ν₆₅) k = 0 :=
+  forcing_supp (by norm_num)
 
 /-- **The bounds of the certificate** (the adapter's soundness theorem at the leaf): the `Y₀`
 bound, the squared `Z₁` inequality at every tail factor `x` with `(x²)⁻¹ ≤ 100/1369021`, and the
 squared `Z₂` inequality at `T2 = t2Q`. -/
 theorem bounds :
     ‖G (geomSubmul ν₆₅) (headF 10) (duffing (1 / 10) 4)
-      (summable_sq_tailSymbol_duffing_headF control_hN) cert.M (forcing 1) cert.abar‖ ≤
+      (summable_sq_tailSymbol_duffing_headF control_hN) cert.M (cosineForcing 1) cert.abar‖ ≤
         ((Y0c : ℚ) : ℝ) ∧
     (∀ x : ℝ, (x ^ 2)⁻¹ ≤ ((tailInvSqQ : ℚ) : ℝ) →
       cert.H ^ 2 + (‖betaOf (headF 10) cert.abar cert.abar_supp‖ / x) ^ 2 ≤ ((Z1c : ℚ) : ℝ) ^ 2) ∧
@@ -146,23 +147,23 @@ section Endpoints
 `1/200000` around `ā`. -/
 theorem duffing_l2_existsUnique :
     ∃! a, a ∈ Metric.closedBall abar (1 / 200000) ∧
-      ∀ n : ℤ, rawF (duffing (1 / 10) 4) (forcing 1) a n = 0 :=
+      ∀ n : ℤ, rawF (duffing (1 / 10) 4) (cosineForcing 1) a n = 0 :=
   duffing_existsUnique (geomSubmul ν₆₅) control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le
     bounds.2.2.1 bounds.2.2.2.2 (by norm_num) radii_r0
 
 /-- The same at the uniqueness radius `1/25`. -/
 theorem duffing_l2_existsUnique_r1 :
     ∃! a, a ∈ Metric.closedBall abar (1 / 25) ∧
-      ∀ n : ℤ, rawF (duffing (1 / 10) 4) (forcing 1) a n = 0 :=
+      ∀ n : ℤ, rawF (duffing (1 / 10) 4) (cosineForcing 1) a n = 0 :=
   duffing_existsUnique (geomSubmul ν₆₅) control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le
     bounds.2.2.1 bounds.2.2.2.2 (by norm_num) radii_r1
 
 /-- **The enclosure**: the zero in the small ball is the only zero in the ball of radius `1/25`. -/
 theorem duffing_l2_enclosure :
     ∃ a ∈ Metric.closedBall abar (1 / 200000),
-      (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) a n = 0) ∧
+      (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) a n = 0) ∧
         ∀ z ∈ Metric.closedBall abar (1 / 25),
-          (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) z n = 0) → z = a :=
+          (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) z n = 0) → z = a :=
   duffing_enclosure control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
     bounds.2.2.2.2 (by norm_num) (by norm_num) radii_r0 radii_r1
 
@@ -170,9 +171,9 @@ theorem duffing_l2_enclosure :
 (`duffing_existsUnique_real`). -/
 theorem duffing_l2_real :
     ∃ a ∈ Metric.closedBall abar (1 / 200000),
-      (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) a n = 0) ∧ conjRefl a = a ∧
+      (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) a n = 0) ∧ conjRefl a = a ∧
         ∀ z ∈ Metric.closedBall abar (1 / 200000),
-          (∀ n, rawF (duffing (1 / 10) 4) (forcing 1) z n = 0) → z = a :=
+          (∀ n, rawF (duffing (1 / 10) 4) (cosineForcing 1) z n = 0) → z = a :=
   duffing_existsUnique_real control_hN cert hg_data bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
     bounds.2.2.2.2 (by norm_num) radii_r0 (leaf.conjRefl_abar checks)
 

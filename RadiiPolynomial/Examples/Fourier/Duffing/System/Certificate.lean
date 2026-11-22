@@ -40,11 +40,13 @@ maximum norm on `X²`, the head `|n| ≤ 10` for both unknowns and the coefficie
   `Z₂ = 546`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped ENNReal DiscreteConvolution
 open Metric
 open RadiiPolynomial RadiiPolynomial.WeightedLp
-open RadiiPolynomial.Fourier.Duffing (duffing forcing forcing_supp duffing_ne_zero
-  norm_tailSymbol_duffing_le sq_norm_duffing)
+open RadiiPolynomial.Fourier.Duffing
+  (duffing forcing_supp duffing_ne_zero norm_tailSymbol_duffing_le sq_norm_duffing)
 open FourierDuffing.Certificate (control_hN duffing_eq_toC sq_norm_duffing_control)
 open FourierDuffing.Polynomial FourierDuffing.Polynomial.Certificate
 open FourierDuffing.System.Numbers (lam)
@@ -251,7 +253,8 @@ abbrev DGs : (Fin 2 → X) → (Fin 2 → X) →L[ℝ] (Fin 2 → X) :=
 abbrev AXs : (Fin 2 → X) →L[ℂ] (Fin 2 → X) := Fourier.PolynomialSystem.AX S μs tail_bdd Mh
 
 /-- The one-unknown preconditioned map at the stored data. -/
-abbrev Gq : X := Fourier.Quadratic.G polyModerate_raw S μ Face.tail_summable cert.M (forcing 1)
+abbrev Gq : X := Fourier.Quadratic.G polyModerate_raw S μ Face.tail_summable cert.M
+      (cosineForcing 1)
   cert.abar
 
 /-- Every block of the head matrix has its range in the head. -/
@@ -326,13 +329,13 @@ theorem coeff_Gs_xBar (l : Fin 2) (n : ℤ) :
 theorem coeff_Gq (n : ℤ) :
     coeff Gq n =
       coeff (cert.M (head (rawF abar))) n + tailSymbol (S : Set ℤ) μ n * rawF abar n := by
-  have hr : Fourier.Quadratic.rawF μ (forcing 1) cert.abar = rawF abar := by
+  have hr : Fourier.Quadratic.rawF μ (cosineForcing 1) cert.abar = rawF abar := by
     have hc : cert.abar = abar := abar_eq.symm
     rw [hc, ← g_eq_forcing]
     rfl
   have hh : Fourier.headOfRaw S (rawF abar) = head (rawF abar) :=
     ext_coeff (funext fun k => by rw [Fourier.coeff_headOfRaw, coeff_head])
-  rw [Gq, Fourier.Quadratic.coeff_G polyModerate_raw S μ Face.tail_summable cert.M (forcing 1)
+  rw [Gq, Fourier.Quadratic.coeff_G polyModerate_raw S μ Face.tail_summable cert.M (cosineForcing 1)
     (forcing_supp (by norm_num)) (duffing_ne_zero control_hN) cert.abar, Fourier.rawA, hr, hh]
 
 /-- **The `u` row at the centre is the one-unknown preconditioned map.** -/
@@ -359,7 +362,7 @@ theorem norm_sq_Gs_xBar_one :
     ‖Gs xBar 1‖ ^ 2 = ((qsum (idx2 10) System.Numbers.y0wTerm : ℚ) : ℝ) := by
   have hz : ∀ n ∉ S ∪ S.image₂ (· + ·) S, coeff (Gs xBar 1) n = 0 := fun n hn => by
     rw [coeff_G_xBar_one, Fourier.Quadratic.coeff_G_abar_eq_zero polyModerate_raw S μ
-      Face.tail_summable cert.M (forcing 1) cert.hPM cert.abar_supp hn, mul_zero]
+      Face.tail_summable cert.M (cosineForcing 1) cert.hPM cert.abar_supp hn, mul_zero]
   rw [norm_sq_eq_tsum, tsum_eq_sum (s := S ∪ S.image₂ (· + ·) S) fun n hn => by
       rw [norm_apply_eq, hz n hn, norm_zero, zero_mul, sq, zero_mul],
     sum_eq_list (nodup_idx2 10) (mem_support_iff 10), cast_qsum]

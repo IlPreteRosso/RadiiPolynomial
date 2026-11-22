@@ -23,6 +23,8 @@ parameter-generic faces of `Analysis/SequenceSpace/Fourier/Realization.lean` and
 among coefficient zeros in the `ℓ²_{6/5}` ball, as in `even_l2_even`.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing)
+
 open scoped ComplexConjugate
 
 noncomputable section
@@ -47,10 +49,11 @@ private theorem one_lt_ν₆₅ : 1 < (ν₆₅ : ℝ) := by
 
 private theorem aTilde_spec :
     aTilde ∈ Metric.closedBall abar (1 / 500000) ∧
-      (∀ n, rawF (duffing 0 (-1)) (forcing (-4 / 5)) aTilde n = 0) ∧ conjRefl aTilde = aTilde ∧
+      (∀ n, rawF (duffing 0 (-1)) (cosineForcing (-4 / 5)) aTilde n = 0) ∧
+      conjRefl aTilde = aTilde ∧
       refl aTilde = aTilde ∧
       ∀ z ∈ Metric.closedBall abar (1 / 500000),
-        (∀ n, rawF (duffing 0 (-1)) (forcing (-4 / 5)) z n = 0) → z = aTilde :=
+        (∀ n, rawF (duffing 0 (-1)) (cosineForcing (-4 / 5)) z n = 0) → z = aTilde :=
   even_l2_even.choose_spec
 
 private theorem coeff_aTilde_even (n : ℤ) : coeff aTilde (-n) = coeff aTilde n := by
@@ -83,9 +86,10 @@ zero `aTilde` of the raw Fourier map at `(c₁, c₂, c₃) = (0, −1, −4/5)`
 with the holomorphic extension `extension` on the strip `|Im z| < log (6/5)`. -/
 theorem even_analytic_solution :
     aTilde ∈ Metric.closedBall abar (1 / 500000) ∧
-      (∀ n, rawF (duffing 0 (-1)) (forcing (-4 / 5)) aTilde n = 0) ∧ conjRefl aTilde = aTilde ∧
+      (∀ n, rawF (duffing 0 (-1)) (cosineForcing (-4 / 5)) aTilde n = 0) ∧
+      conjRefl aTilde = aTilde ∧
       (∀ z ∈ Metric.closedBall abar (1 / 500000),
-        (∀ n, rawF (duffing 0 (-1)) (forcing (-4 / 5)) z n = 0) → z = aTilde) ∧
+        (∀ n, rawF (duffing 0 (-1)) (cosineForcing (-4 / 5)) z n = 0) → z = aTilde) ∧
       (∀ t : ℝ, HasSum (fun n : ℤ => -coeff aTilde n * Complex.exp (n * t * Complex.I))
         (solution t)) ∧
       AnalyticOnNhd ℝ solution Set.univ ∧

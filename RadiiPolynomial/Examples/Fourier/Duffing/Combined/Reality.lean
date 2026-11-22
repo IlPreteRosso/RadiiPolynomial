@@ -7,14 +7,16 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.RealityConvol
 `R := conjReflL combWeight_neg` is the conjugate reflection on `X = ℓ²_m(ℤ; ℂ)`,
 `m_n = (6/5)^{|n|} (1 + |n|)²`. It fixes `ā` (the leaf's reality clause), commutes with `rawF` up
 to `n ↦ -n` and conjugation (product equivariance `conjReflL_convCLM` at the combined row bound,
-the symbol and forcing symmetries `duffing_conj`, `coeff_forcing_conj`), and is an isometry; the
-uniqueness of the raw zero in the closed ball of radius `3/10000` then gives `R xC = xC`, i.e.
+the symbol and forcing symmetries `duffing_conj`, `coeff_cosineForcing_conj`), and is an isometry.
+The uniqueness of the raw zero in the closed ball of radius `3/10000` then gives `R xC = xC`, i.e.
 `coeff xC (-n) = conj (coeff xC n)`. No geometric certified zero is used.
 -/
 
+open RadiiPolynomial.Fourier (coeff_cosineForcing_conj)
+
 open scoped DiscreteConvolution ComplexConjugate
 open RadiiPolynomial RadiiPolynomial.WeightedLp
-open RadiiPolynomial.Fourier.Duffing (duffing forcing duffing_conj coeff_forcing_conj)
+open RadiiPolynomial.Fourier.Duffing (duffing duffing_conj)
 open RadiiPolynomial.Fourier.IkData (headF)
 open FourierDuffing.Numbers (leaf)
 open FourierDuffing.Certificate (ν₆₅)
@@ -43,7 +45,7 @@ theorem R_abar : R abar = abar :=
 
 /-- The forcing is real: `g₋ₙ = conj gₙ`. -/
 theorem coeff_g_neg (n : ℤ) : coeff g (-n) = conj (coeff g n) := by
-  rw [coeff_g_eq_forcing, coeff_g_eq_forcing, coeff_forcing_conj]
+  rw [coeff_g_eq_forcing, coeff_g_eq_forcing, coeff_cosineForcing_conj]
 
 /-- **Equivariance of the raw map**: `rawF (R x) n = conj (rawF x (-n))`. -/
 theorem rawF_R (x : X) (n : ℤ) : rawF (R x) n = conj (rawF x (-n)) := by

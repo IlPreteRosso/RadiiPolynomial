@@ -33,12 +33,8 @@ private theorem symbol_eq : μs = SystemTransfer.symbol2 c₀ c₁ 0 := by
 
 private theorem forcing_cos (t : ℝ) : realization (coeff (gsys 1)) t = Real.cos t := by
   change realization (coeff Polynomial.Certificate.g) t = _
-  have hc : coeff Polynomial.Certificate.g = cosCoeff := by
-    funext n
-    rw [Polynomial.Certificate.g_eq_forcing, Duffing.coeff_forcing, cosCoeff]
-    push_cast
-    rfl
-  rw [hc, realization_cosCoeff]
+  rw [Polynomial.Certificate.g_eq_forcing, realization_cosineForcing]
+  simp
 
 /-- The real displacement and scaled velocity of the certified system are represented
 by differentiable, `2π`-periodic Fourier series. They satisfy the first-order

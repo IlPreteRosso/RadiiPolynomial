@@ -1,4 +1,5 @@
 import RadiiPolynomial.Applications.Fourier.PolynomialSystem
+import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 
 /-!
 # Forced Gray–Scott equations: Fourier data
@@ -11,6 +12,7 @@ The certificate uses the same ball of radius `1 / 100` for every `|ε| ≤ 1 / 4
 
 open scoped ENNReal NNReal DiscreteConvolution
 open Metric RadiiPolynomial RadiiPolynomial.WeightedLp MvPolyBridge
+open RadiiPolynomial.Fourier (cosineForcing)
 
 noncomputable section
 
@@ -52,11 +54,8 @@ def q : CompPoly 2 := .mul (.mul (.X 0) (.X 1)) (.X 1)
 /-- The original polynomial tuple; rawF subtracts this tuple. -/
 def f : Fin 2 → CompPoly 2 := ![q, .neg q]
 
-/-- The Fourier coefficients of the signed forcing `ε cos x`. -/
-def cosForce (ε : ℝ) : X := single 1 ((ε / 2 : ℝ) : ℂ) + single (-1) ((ε / 2 : ℝ) : ℂ)
-
 /-- The negative feed and cosine, matching the subtraction convention of rawF. -/
-def g (ε : ℝ) : V := ![-(single 0 (1 / 12 : ℂ) + cosForce ε), 0]
+def g (ε : ℝ) : V := ![-(single 0 (1 / 12 : ℂ) + cosineForcing ε), 0]
 
 /-- The homogeneous steady centre. -/
 def xBar : V := ![single 0 (1 / 4 : ℂ), single 0 (1 / 2 : ℂ)]

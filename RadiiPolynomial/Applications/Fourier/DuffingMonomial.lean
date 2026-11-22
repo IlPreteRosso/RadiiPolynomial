@@ -27,6 +27,8 @@ This module instantiates the Fourier family of degree `d`, `RadiiPolynomial.Four
   numbers only.
 -/
 
+open RadiiPolynomial.Fourier (cosineForcing coeff_cosineForcing)
+
 open scoped ENNReal NNReal
 
 noncomputable section
@@ -35,8 +37,8 @@ namespace RadiiPolynomial.Fourier.DuffingMonomial
 
 open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilateral
   RadiiPolynomial.Fourier.Monomial RadiiPolynomial.Fourier.IkData
-open RadiiPolynomial.Fourier.Duffing (duffing forcing coeff_forcing duffing_ne_zero
-  norm_tailSymbol_duffing_le duffing_lower_linear)
+open RadiiPolynomial.Fourier.Duffing
+  (duffing duffing_ne_zero norm_tailSymbol_duffing_le duffing_lower_linear)
 
 /-! ### A. The raw map at the Duffing data -/
 
@@ -47,14 +49,10 @@ variable {m : ℤ → ℝ} [PosWeight m] {c₁ c₂ c₃ : ℝ}
 /-- **The raw Fourier map at the Duffing data of degree `d`**:
 `F_n(a) = (−n² + i c₁ n + c₂) aₙ − (a^{⋆d})ₙ − c₃ bₙ`. -/
 theorem rawF_duffing (d : ℕ) (a : WeightedLp ℤ (WeightedScalar ℂ m) 2) (n : ℤ) :
-    rawF d (duffing c₁ c₂) (forcing c₃) a n =
+    rawF d (duffing c₁ c₂) (cosineForcing c₃) a n =
       (-(n : ℂ) ^ 2 + Complex.I * c₁ * n + c₂) * coeff a n -
         multiConvCoeff (fun _ : Fin d => a) n - c₃ * (if n = 1 ∨ n = -1 then 1 / 2 else 0) := by
-  rw [rawF, duffing, coeff_forcing]
-  split_ifs
-  · push_cast
-    ring
-  · ring
+  rw [rawF, duffing, coeff_cosineForcing, Fourier.cosCoeff]
 
 end RawMap
 
@@ -74,17 +72,17 @@ of radius `r₀` around the candidate. -/
 theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) ^ 2) {e : ℕ}
     (hS : ∀ n, Summable (fibreRatioSq m (e + 1) n))
     (cert : Cert (headF N) (duffing c₁ c₂) hm e)
-    (hg : ∀ k ∉ headF N, coeff (forcing (m := m) c₃) k = 0) {T : ℝ}
+    (hg : ∀ k ∉ headF N, coeff (cosineForcing (w := m) (p := 2) c₃) k = 0) {T : ℝ}
     (hT : ∀ n, ‖tailSymbol ((headF N : Finset ℤ) : Set ℤ) (duffing c₁ c₂) n‖ *
       √(∑' k, fibreRatioSq m (e + 1) n k) ≤ T) {Y₀ Z₁ K ρ r₀ : ℝ}
-    (hY₀ : ‖G hS (headF N) (duffing c₁ c₂) hT cert.M (forcing c₃) cert.abar‖ ≤ Y₀)
+    (hY₀ : ‖G hS (headF N) (duffing c₁ c₂) hT cert.M (cosineForcing c₃) cert.abar‖ ≤ Y₀)
     (hZ₁ : cert.H ^ 2 + (‖centreSymbol (headF N) cert.abar cert.abar_supp e‖ /
       ‖duffing c₁ c₂ ((N : ℤ) + 1)‖) ^ 2 ≤ Z₁ ^ 2) (hZ₁0 : 0 ≤ Z₁)
     (hK : cert.U ^ 2 + T ^ 2 ≤ K ^ 2) (hK0 : 0 ≤ K) (hρ : ‖cert.abar‖ ≤ ρ) (hr₀ : 0 < r₀)
     (hrad : generalRadiiPolynomial Y₀ cert.Z₀ Z₁
       (fun r => ((e + 1 : ℕ) : ℝ) * K * powDivDiff (ρ + r) ρ e) r₀ < 0) :
     ∃! a ∈ Metric.closedBall cert.abar r₀,
-      ∀ n : ℤ, rawF (e + 1) (duffing c₁ c₂) (forcing c₃) a n = 0 := by
+      ∀ n : ℤ, rawF (e + 1) (duffing c₁ c₂) (cosineForcing c₃) a n = 0 := by
   have hZ1' : ‖DG hS (headF N) (duffing c₁ c₂) hT cert.M cert.abar -
       blockMap (headF N) (duffing c₁ c₂)
         (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm)
@@ -96,7 +94,8 @@ theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) 
   have hK' := (norm_id_compContinuousMultilinearMap_le_of_bounds hS (headF N) (duffing c₁ c₂) hT
     cert.M cert.hPM cert.hU).trans ((Real.sqrt_le_sqrt hK).trans_eq (Real.sqrt_sq hK0))
   obtain ⟨a, ⟨ha, hFa⟩, hu⟩ := existsUnique_rawF hm hS (headF N) (duffing c₁ c₂) hT cert.M
-    (forcing c₃) cert.abar_supp cert.hPM hg (duffing_ne_zero hN) hr₀ hY₀ cert.hZ₀ hZ1' hK' hρ hrad
+    (cosineForcing c₃) cert.abar_supp cert.hPM hg (duffing_ne_zero hN)
+    hr₀ hY₀ cert.hZ₀ hZ1' hK' hρ hrad
   exact ⟨a, ⟨ha, fun n => congrFun hFa n⟩, fun z ⟨hz, hz0⟩ => hu z ⟨hz, funext hz0⟩⟩
 
 end Existence
