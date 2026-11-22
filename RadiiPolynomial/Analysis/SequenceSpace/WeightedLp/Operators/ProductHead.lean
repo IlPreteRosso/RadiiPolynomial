@@ -44,8 +44,8 @@ The tail inverse of `μ` off a set `S` of modes is `d n = 0` for `n ∈ S` and t
 
 Let `G u` and a raw family `R u` satisfy the coefficient identity
 `coeff (G u i) k = coeff (M_h (J (R u)) i) k + ∑ j, d k i j * R u j k`, where `J` realizes the head
-of a raw family, `M_h` maps the head range into itself and is injective on it, and `d` vanishes on
-`F` and is a unit off `F`. Then `G u = 0 ↔ R u = 0`
+of a raw family, the projected head solver `P_F M_h` is injective on the head range, and `d`
+vanishes on `F` and is a unit off `F`. Then `G u = 0 ↔ R u = 0`
 (`Pi.eq_zero_iff_of_coeff_eq_headSolve`).
 -/
 
@@ -351,17 +351,17 @@ variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*} [DecidableEq M] {E : M �
 /-- **Raw zeros through the head and matrix-tail solver**: let `G u` and the raw family `R u` be
 related by the coefficient identity
 `coeff (G u i) k = coeff (M_h (J (R u)) i) k + ∑ j, d k i j * R u j k`, where `J` realizes the head
-of a raw family (`coeff (J f i) k = 1_{k ∈ F} f i k`), `M_h` maps the head range into itself
-(`P_F M_h P_F = M_h P_F`) and is injective on it (`hinj`), and the matrices `d k` vanish on `F` and
-are units off `F`. Then `G u = 0 ↔ R u = 0`. Off `F` the identity reads `d k (R u · k) = 0`; on
-`F` it reads `coeff (M_h (J (R u)) i) k = 0`, so `M_h (J (R u)) = 0` and head injectivity gives
-`J (R u) = 0`. No norm, linearity of `J` or bound on `d` is used. -/
+of a raw family (`coeff (J f i) k = 1_{k ∈ F} f i k`), the projected solver `P_F M_h` is
+injective on the head range (`hinj`), and the matrices `d k` vanish on `F` and are units off
+`F`. Then `G u = 0 ↔ R u = 0`. The head equations give `P_F (M_h (J (R u))) = 0`, hence
+`J (R u) = 0`; the remaining equations give `d k (R u · k) = 0` off `F`. No norm bound,
+linearity of `J` or bound on `d` is used. -/
 theorem eq_zero_iff_of_coeff_eq_headSolve (F : Finset M)
     (Mh : (ι → WeightedLp M E p) →L[𝕜] (ι → WeightedLp M E p)) (d : M → Matrix ι ι 𝕜)
     {J : (ι → M → 𝕜) → (ι → WeightedLp M E p)}
     (hJ : ∀ f i k, coeff (J f i) k = if k ∈ F then f i k else 0)
-    (hM : headProj F ∘L Mh ∘L headProj F = Mh ∘L headProj F)
-    (hinj : ∀ x : ι → WeightedLp M E p, headProj (𝕜 := 𝕜) F x = x → Mh x = 0 → x = 0)
+    (hinj : ∀ x : ι → WeightedLp M E p, headProj (𝕜 := 𝕜) F x = x →
+      headProj (𝕜 := 𝕜) F (Mh x) = 0 → x = 0)
     (hd₀ : ∀ k ∈ F, d k = 0) (hd : ∀ k ∉ F, IsUnit (d k))
     {U : Type*} {G : U → (ι → WeightedLp M E p)} {R : U → ι → M → 𝕜}
     (hG : ∀ u i k, coeff (G u i) k = coeff (Mh (J (R u)) i) k + ∑ j, d k i j * R u j k)
@@ -374,19 +374,17 @@ theorem eq_zero_iff_of_coeff_eq_headSolve (F : Finset M)
       funext fun i => ext_coeff <| funext fun k => by
         rw [headProj_apply, coeff_headProj, hJ]
         split_ifs <;> rfl
-    have hoff : ∀ i, ∀ k ∉ F, coeff (Mh (J (R u)) i) k = 0 := fun i k hk => by
-      have e := congrArg (fun z => coeff (z i) k) (DFunLike.congr_fun hM (J (R u)))
-      simp only [ContinuousLinearMap.comp_apply, hP, headProj_apply, coeff_headProj,
-        ite_eq_right hk] at e
-      exact e.symm
-    have hMJ : Mh (J (R u)) = 0 := funext fun i => ext_coeff <| funext fun k => by
-      rw [Pi.zero_apply, coeff_zero, Pi.zero_apply]
-      by_cases hk : k ∈ F
-      · have e := hA i k
-        rwa [hd₀ k hk, Finset.sum_eq_zero (fun j _ => by rw [Matrix.zero_apply, zero_mul]),
-          add_zero] at e
-      · exact hoff i k hk
-    have hJ0 := hinj _ hP hMJ
+    have hPMJ : headProj (𝕜 := 𝕜) F (Mh (J (R u))) = 0 :=
+      funext fun i => ext_coeff <| funext fun k => by
+        rw [headProj_apply, coeff_headProj, Pi.zero_apply, coeff_zero, Pi.zero_apply]
+        by_cases hk : k ∈ F
+        · rw [ite_eq_left hk]
+          have e := hA i k
+          rwa [hd₀ k hk, Finset.sum_eq_zero (fun j _ => by rw [Matrix.zero_apply, zero_mul]),
+            add_zero] at e
+        · exact ite_eq_right hk
+    have hJ0 := hinj _ hP hPMJ
+    have hMJ : Mh (J (R u)) = 0 := by rw [hJ0, map_zero]
     funext i k
     by_cases hk : k ∈ F
     · have e := congrArg (fun z => coeff (z i) k) hJ0
@@ -394,7 +392,7 @@ theorem eq_zero_iff_of_coeff_eq_headSolve (F : Finset M)
       exact e
     · have hv : (d k).mulVec (fun j => R u j k) = 0 := funext fun i => by
         have e := hA i k
-        rw [hoff i k hk, zero_add] at e
+        simp only [hMJ, Pi.zero_apply, coeff_zero, zero_add] at e
         exact e
       exact congrFun ((Matrix.mulVec_injective_iff_isUnit.2 (hd k hk))
         (hv.trans (Matrix.mulVec_zero _).symm)) i

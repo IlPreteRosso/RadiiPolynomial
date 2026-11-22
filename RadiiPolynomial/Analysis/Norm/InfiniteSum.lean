@@ -62,6 +62,18 @@ theorem hasSum_geometric_natAbs {q : ℝ} (hq : |q| < 1) :
   field_simp
   ring
 
+/-- Norm summability is closed under addition, for any index and seminormed additive group. -/
+theorem summable_norm_add {ι E : Type*} [SeminormedAddCommGroup E] {f g : ι → E}
+    (hf : Summable fun i => ‖f i‖) (hg : Summable fun i => ‖g i‖) :
+    Summable fun i => ‖(f + g) i‖ :=
+  (hf.add hg).of_nonneg_of_le (fun _ => norm_nonneg _) fun _ => norm_add_le _ _
+
+/-- Norm summability is closed under subtraction, for any index and seminormed additive group. -/
+theorem summable_norm_sub {ι E : Type*} [SeminormedAddCommGroup E] {f g : ι → E}
+    (hf : Summable fun i => ‖f i‖) (hg : Summable fun i => ‖g i‖) :
+    Summable fun i => ‖(f - g) i‖ :=
+  (hf.add hg).of_nonneg_of_le (fun _ => norm_nonneg _) fun _ => norm_sub_le _ _
+
 end RadiiPolynomial.NormHelpers
 
 namespace RadiiPolynomial.DiscreteConvolution

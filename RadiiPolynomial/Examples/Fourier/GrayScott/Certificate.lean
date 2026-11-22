@@ -137,11 +137,6 @@ theorem det_unit : ∀ n ∉ head, IsUnit (μmix n).det := by
   intro n _
   simp [μmix, Matrix.det_fin_two, σa_ne, σb_ne]
 
-/-- The head operator maps the head into itself. -/
-theorem head_preserved : Pi.headProj head ∘L Mh ∘L Pi.headProj head = Mh ∘L Pi.headProj head :=
-  headProj_comp_comp_headProj head (fun _ => headMatrix)
-    (Pi.headDiag_comp_headProj head _)
-
 /-- Entry bounds for the complete head-plus-tail operator. -/
 def operatorBound : Fin 2 → Fin 2 → ℝ := !![2, 4; 4, 1]
 

@@ -269,12 +269,6 @@ theorem headProj_Bh (l j : Fin 2) (x : X) : headProj (𝕜 := ℂ) S (Bh l j x) 
   refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩ <;>
     simp [Bh, hM, hD, hP]
 
-/-- **The head matrix maps the head into itself**: `P M_h P = M_h P`. -/
-theorem headProj_Mh_headProj : Pi.headProj S ∘L Mh ∘L Pi.headProj S = Mh ∘L Pi.headProj S :=
-  ContinuousLinearMap.ext fun v => funext fun l => by
-    simp only [ContinuousLinearMap.comp_apply, Pi.headProj_apply, Mh, Pi.blockOp_apply, map_sum,
-      headProj_Bh]
-
 /-- `D` in coordinates: `coeff (D x) n = 1_{|n| ≤ 10} i n x_n`. -/
 theorem coeff_Dh (x : X) (n : ℤ) :
     coeff (Dh x) n = if n ∈ S then Complex.I * n * coeff x n else 0 :=

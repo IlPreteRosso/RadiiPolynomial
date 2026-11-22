@@ -4,6 +4,7 @@ import RadiiPolynomial.Analysis.Norm.Exponential
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -88,6 +89,18 @@ theorem norm_exp_mul_I (n : ℤ) (t : ℝ) : ‖Complex.exp (n * t * I)‖ = 1 :
 theorem hasSum_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) (t : ℝ) :
     HasSum (fun n : ℤ => c n * Complex.exp (n * t * I)) (realization c t) :=
   (Summable.of_norm (hc.congr fun n => by rw [norm_mul, norm_exp_mul_I, mul_one])).hasSum
+
+/-- Absolute coefficient summability gives continuity of the complex Fourier realization. -/
+theorem continuous_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) :
+    Continuous (realization c) := by
+  apply continuous_tsum (u := fun n => ‖c n‖) (fun n => by fun_prop) hc
+  intro n t
+  rw [norm_mul, norm_exp_mul_I, mul_one]
+
+/-- Absolute coefficient summability gives continuity of the real Fourier realization. -/
+theorem continuous_realRealization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) :
+    Continuous (realRealization c) :=
+  Complex.continuous_re.comp (continuous_realization hc)
 
 /-- The Fourier realization preserves addition of absolutely summable coefficient families. -/
 theorem realization_add {f g : ℤ → ℂ} (hf : Summable fun n => ‖f n‖)
@@ -297,6 +310,67 @@ theorem hasDerivAt_realRealization {c : ℤ → ℂ} (h : Summable fun n => ‖d
     (t : ℝ) : HasDerivAt (realRealization c) (realRealization (derivCoeff c) t) t :=
   Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_realization h t)
 
+/-- The k-th derivative coefficient has norm |n|^k times the original coefficient norm. -/
+theorem norm_iterate_derivCoeff (c : ℤ → ℂ) (k : ℕ) (n : ℤ) :
+    ‖((derivCoeff^[k]) c) n‖ = |(n : ℝ)|^k * ‖c n‖ := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', norm_derivCoeff, ih]
+    simp only [Nat.cast_natAbs, Int.cast_abs, pow_succ]
+    ring
+
+/-- A summable derivative moment controls every lower nonnegative integer moment. -/
+theorem summable_norm_iterate_derivCoeff_of_le {c : ℤ → ℂ} {k j : ℕ}
+    (hj : j ≤ k) (hk : Summable fun n => ‖((derivCoeff^[k]) c) n‖) :
+    Summable fun n => ‖((derivCoeff^[j]) c) n‖ := by
+  induction k generalizing j with
+  | zero =>
+    have h0 : j = 0 := Nat.eq_zero_of_le_zero hj
+    subst j
+    exact hk
+  | succ k ih =>
+    by_cases he : j = k + 1
+    · subst j; exact hk
+    · apply ih (by omega)
+      apply summable_norm_of_summable_norm_derivCoeff
+      simpa only [Function.iterate_succ_apply'] using hk
+
+/-- A summable k-th coefficient moment identifies the ordinary k-th real derivative. -/
+theorem iteratedDeriv_realRealization {c : ℤ → ℂ} {k : ℕ}
+    (hk : Summable fun n => ‖((derivCoeff^[k]) c) n‖) :
+    iteratedDeriv k (realRealization c) = realRealization ((derivCoeff^[k]) c) := by
+  induction k generalizing c with
+  | zero => rfl
+  | succ k ih =>
+    have h1 : Summable fun n => ‖derivCoeff c n‖ := by
+      have h := summable_norm_iterate_derivCoeff_of_le (c := c) (k := k + 1) (j := 1)
+        (by omega) hk
+      exact h
+    have he : deriv (realRealization c) = realRealization (derivCoeff c) :=
+      funext fun t => (hasDerivAt_realRealization h1 t).deriv
+    rw [iteratedDeriv_succ', he]
+    apply ih
+    simpa only [Function.iterate_succ_apply] using hk
+
+/-- A summable k-th coefficient moment gives a C^k real Fourier realization. -/
+theorem contDiff_realRealization_of_moment {c : ℤ → ℂ} {k : ℕ}
+    (hk : Summable fun n => ‖((derivCoeff^[k]) c) n‖) :
+    ContDiff ℝ k (realRealization c) := by
+  apply contDiff_nat_iff_iteratedDeriv.2
+  constructor
+  · intro j hj
+    have hs := summable_norm_iterate_derivCoeff_of_le hj hk
+    rw [iteratedDeriv_realRealization hs]
+    exact continuous_realRealization hs
+  · intro j hj
+    have hs := summable_norm_iterate_derivCoeff_of_le (Nat.le_of_lt hj) hk
+    have hs' := summable_norm_iterate_derivCoeff_of_le (Nat.succ_le_of_lt hj) hk
+    rw [iteratedDeriv_realRealization hs]
+    intro t
+    apply (hasDerivAt_realRealization (c := (derivCoeff^[j]) c) ?_ t).differentiableAt
+    simpa only [Function.iterate_succ_apply'] using hs'
+
 end Derivative
 
 /-! ### D. Holomorphy on the strip and real analyticity -/
@@ -365,6 +439,14 @@ section CarrierCosine
 open scoped ENNReal
 
 variable {w : ℤ → ℝ} [PosWeight w] {p : ℝ≥0∞}
+
+/-- Every integer derivative moment of the finitely supported cosine family is summable. -/
+theorem summable_norm_iterate_derivCoeff_cosCoeff (k : ℕ) :
+    Summable fun n => ‖((derivCoeff^[k]) cosCoeff) n‖ := by
+  refine summable_of_ne_finset_zero (s := {1, -1}) fun n hn => ?_
+  have h : ¬(n = 1 ∨ n = -1) := by simpa using hn
+  rw [norm_iterate_derivCoeff]
+  simp [cosCoeff, h]
 
 /-- Signed cosine forcing, on any weighted Fourier carrier. -/
 def cosineForcing (ε : ℝ) : WeightedLp ℤ (WeightedScalar ℂ w) p :=
@@ -485,6 +567,32 @@ theorem fourierCoeff_circleLift (ν : PosReal) [Fact (1 ≤ (ν : ℝ))]
     · exact smul_zero _
   simp only [hb]
   exact hasSum_ite_eq n _
+
+/-- The complex Fourier realization has period integral `2π` times its zero mode. -/
+theorem integral_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) :
+    (∫ t in (0 : ℝ)..(2 * Real.pi), realization c t) = (2 * Real.pi : ℝ) • c 0 := by
+  let _ : Fact (1 ≤ ((1 : PosReal) : ℝ)) := ⟨le_rfl⟩
+  let a : lpOneAlg ℤ (geomFiberZ ℂ 1) := ofRaw c (memL1v_one hc)
+  have hcoeff : fourierCoeff (circleLift 1 a) 0 = c 0 := fourierCoeff_circleLift 1 a 0
+  rw [fourierCoeff_eq_intervalIntegral _ _ 0] at hcoeff
+  simp only [zero_add, neg_zero, fourier_zero, one_smul] at hcoeff
+  have hi : (∫ t in (0 : ℝ)..(2 * Real.pi), circleLift 1 a (t : AddCircle (2 * Real.pi))) =
+      (2 * Real.pi : ℝ) • c 0 :=
+    (inv_smul_eq_iff₀ Real.two_pi_pos.ne').1 (by simpa only [one_div] using hcoeff)
+  convert hi using 1
+  apply intervalIntegral.integral_congr
+  intro t _
+  exact (circleLift_apply_coe 1 a t).symm
+
+/-- The real Fourier realization has period integral `2π Re(c₀)`; no reality
+hypothesis on the coefficient family is required. -/
+theorem integral_realRealization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) :
+    (∫ t in (0 : ℝ)..(2 * Real.pi), realRealization c t) = (2 * Real.pi) * (c 0).re := by
+  have hi := Complex.reCLM.intervalIntegral_comp_comm (μ := MeasureTheory.volume)
+    ((continuous_realization hc).intervalIntegrable (0 : ℝ) (2 * Real.pi))
+  change (∫ t in (0 : ℝ)..(2 * Real.pi), Complex.reCLM (realization c t)) = _
+  rw [hi, integral_realization hc, map_smul]
+  rfl
 
 /-- For `ν : PosReal` with `1 ≤ ν`, `circleLift ν` is injective. -/
 theorem circleLift_injective (ν : PosReal) [Fact (1 ≤ (ν : ℝ))] :

@@ -48,7 +48,7 @@ theorem existsUnique_original (ε : ℝ) (he : |ε| ≤ 1 / 400) :
     ∃! a ∈ closedBall xBar radius, raw ε a = 0 := by
   have hz : ∃! a ∈ closedBall xBar radius, law ε a = 0 := by
     apply PolynomialSystem.existsUnique_rawF rowBound head μmix tail_bdd Mh fmix (gmix ε) Lc
-      head_preserved det_unit (Y₀ := (12 / 13) * |ε|) (Z₀ := 0) (Z₁ := 6 / 13)
+      det_unit (Y₀ := (12 / 13) * |ε|) (Z₀ := 0) (Z₁ := 6 / 13)
       (Z₂ := 759 / 50) (Λb := 6) (N := 253 / 10000) (β := ![1 / 4, 1 / 2])
       (δ := fun _ => radius) (by norm_num [radius])
     · exact norm_G_le ε

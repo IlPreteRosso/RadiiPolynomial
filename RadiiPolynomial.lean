@@ -59,6 +59,7 @@ import RadiiPolynomial.Applications.Fourier.Transfer
 import RadiiPolynomial.Applications.Fourier.Eigenpair
 import RadiiPolynomial.Applications.Fourier.EigenpairBox
 import RadiiPolynomial.Applications.Fourier.PolynomialFace
+import RadiiPolynomial.Applications.Fourier.PolynomialRateSystem
 import RadiiPolynomial.Applications.Fourier.PolynomialSystem
 import RadiiPolynomial.Applications.Fourier.SystemReality
 import RadiiPolynomial.Applications.Fourier.SystemTransfer

@@ -245,7 +245,7 @@ lemma radii_negative (ε : ℝ) (he : |ε| ≤ 1/512) :
 theorem existsUnique_original (ε : ℝ) (he : |ε| ≤ 1/512) :
     ∃! a ∈ closedBall (0 : V) (1/32), raw ε a = 0 := by
   apply PolynomialSystem.existsUnique_rawF rowBound head μ tail_bdd Mh f (g ε) Lc
-    (by simp) (fun n _ => det_unit n) (Y₀ := 5*|ε|) (Z₀ := 0) (Z₁ := 0) (Z₂ := 16)
+    (fun n _ => det_unit n) (Y₀ := 5*|ε|) (Z₀ := 0) (Z₁ := 0) (Z₂ := 16)
     (Λb := 5) (N := 99/1024) (β := 0) (δ := fun _ => 1/32) (by norm_num)
   · exact norm_G_le ε
   · simp [P_zero]

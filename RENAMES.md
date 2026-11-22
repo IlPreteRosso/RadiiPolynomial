@@ -13,6 +13,32 @@ except for the label changes listed here. Design: `tmp/autonomous_agenda_2026_09
 3. Ex 14.2.1 function-level theorems: retire only the self-labelled compatibility `main_solution_existsUnique_radius_two`
    (+ `R_traj_le_two`); keep `main_solution_existsUnique`, `_contractive`, `_radius_one`.
 
+## Fourier polynomial rates and projected head solves
+
+Changes below are relative to `3cb5997`, except where the prior interface is explicitly labelled V100 candidate v1. The identity-output bridges and the convective Cahn–Hilliard `classical_of_coeff` were introduced during V100 and do not exist at `3cb5997`.
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| `WeightedLp.Pi.eq_zero_iff_of_coeff_eq_headSolve` | Same name | `Analysis/SequenceSpace/WeightedLp/Operators/ProductHead` | Head injectivity now concerns the projected map `P_F ∘L Mh`. The separate head-preservation premise is removed; an old head-preserving call recovers the new premise as shown below. |
+| `Fourier.PolynomialSystem.AX`, `linPart`, `linPart_sub_AX_apply`, `coeff_linPart_sub_AX` | Same names and types | `Applications/Fourier/PolynomialSystem/Linear` | Moved to the common linear module. |
+| `Fourier.PolynomialSystem.existsUnique_raw_of_existsUnique_G` | Same name | `Applications/Fourier/PolynomialSystem/Linear` | Moved. The head defect now supplies projected injectivity without the `hPMP` argument. |
+| `Fourier.PolynomialSystem.existsUnique_rawF` | Same name | `Applications/Fourier/PolynomialSystem` | Remove the `hPMP` argument between `Lc` and tail invertibility, and remove the `[NeZero L]` premise. The `L = 0` case is handled directly; the nonempty aggregate estimate specializes the rate-system theorem at the identity output matrix. |
+| `Fourier.PolynomialSystem.headProj_comp_comp_headProj` | Retired | `Applications/Fourier/PolynomialSystem` | Its certificate premise was removed. The head-diagonal identity still follows from `Pi.headProj_comp_headDiag`. |
+| `FourierGrayScott.Certificate.head_preserved`, `FourierDuffing.System.Certificate.headProj_Mh_headProj` | Retired | `Examples/Fourier/{GrayScott,Duffing/System}/Certificate` | The two certificates no longer require these head-preservation proofs. |
+| V100 candidate v1: private `Fourier.PolynomialSystem.rawF_identity_output`, `G_identity_output`, `DG_identity_output` | Same mathematical identities, now public | `Applications/Fourier/PolynomialSystem` | Expose the raw map, bounded map and derivative identifications with `PolynomialRateSystem` at the identity output matrix. These declarations were absent at `3cb5997`. |
+| V100 candidate v1: `RadiiPolynomial.Examples.ConvectiveCahnHilliard.classical_of_coeff` with `hz : CoeffEq D ε a` | Same name; only the nonzero-mode equations are required | `Examples/Fourier/ConvectiveCahnHilliard/Regularity` | Replace the full coefficient-equation premise by `∀ n : ℤ, n ≠ 0 → … = 0`, with the same literal nonzero-mode expression. Given the old `hz`, pass `hz.2`; the conjugate-symmetry premise and the `ContDiff ℝ 4` / `Steady` conclusion are unchanged. The declaration was absent at `3cb5997`. |
+
+For an old call to `WeightedLp.Pi.eq_zero_iff_of_coeff_eq_headSolve`, retain the old head-preservation equality `hM : P_F ∘L Mh ∘L P_F = Mh ∘L P_F` locally. Given the old injectivity proof `hinj`, supply the new projected-injectivity argument:
+
+```lean
+fun x hx hPx => hinj x hx (by
+  have e := DFunLike.congr_fun hM x
+  simp only [ContinuousLinearMap.comp_apply, hx] at e
+  exact e.symm.trans hPx)
+```
+
+Here `hx : P_F x = x` makes `e` the equality `P_F (Mh x) = Mh x`, so `hPx : P_F (Mh x) = 0` implies `Mh x = 0`. This recovers the old statement from the new one; it does not restore head-preservation as a premise of the new API.
+
 ## RENAMED
 | old | new | file | step | reason |
 |---|---|---|---|---|

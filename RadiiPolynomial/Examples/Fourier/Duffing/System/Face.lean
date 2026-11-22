@@ -117,7 +117,7 @@ theorem existsUnique_system :
       exact_mod_cast hZ2
     nlinarith
   refine Fourier.PolynomialSystem.existsUnique_rawF polyRowBound S μs tail_bdd Mh fsys gsys Lc
-    headProj_Mh_headProj isUnit_det_μs (β := fun i => ‖xBar i‖)
+    isUnit_det_μs (β := fun i => ‖xBar i‖)
     (δ := fun _ => (Polynomial.Numbers.radiusQ : ℝ)) hr norm_Gs_xBar_le norm_Ds_le
     norm_DG_sub_B_le (fun l => ?_) (fun _ => le_rfl) (fun _ => le_rfl) norm_AX_le hZ2'
     radii_system

@@ -1,5 +1,6 @@
 import RadiiPolynomial.Applications.Fourier.PolynomialSystem
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
+import RadiiPolynomial.Analysis.Norm.InfiniteSum
 
 /-!
 # Fourier realization of polynomial systems with component-dependent order
@@ -26,15 +27,7 @@ noncomputable section
 
 namespace RadiiPolynomial.Fourier.SystemTransfer
 
-/-- The sum of two absolutely summable families has summable norms. -/
-private theorem summable_norm_add {f g : ℤ → ℂ} (hf : Summable fun n => ‖f n‖)
-    (hg : Summable fun n => ‖g n‖) : Summable fun n => ‖(f + g) n‖ :=
-  (hf.add hg).of_nonneg_of_le (fun _ => norm_nonneg _) fun _ => norm_add_le _ _
-
-/-- The difference of two absolutely summable families has summable norms. -/
-private theorem summable_norm_sub {f g : ℤ → ℂ} (hf : Summable fun n => ‖f n‖)
-    (hg : Summable fun n => ‖g n‖) : Summable fun n => ‖(f - g) n‖ :=
-  (hf.add hg).of_nonneg_of_le (fun _ => norm_nonneg _) fun _ => norm_sub_le _ _
+open RadiiPolynomial.NormHelpers
 
 /-! ### The realization of a raw convolution polynomial -/
 
