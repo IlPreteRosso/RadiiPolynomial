@@ -42,6 +42,7 @@ import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Classical
 import RadiiPolynomial.Examples.Characters.DiskAnnulus
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Examples.BBM.Dilation
+import RadiiPolynomial.Examples.Parameterization.HomologicalInverse
 
 
 /-! Production examples included in the default project build. -/
