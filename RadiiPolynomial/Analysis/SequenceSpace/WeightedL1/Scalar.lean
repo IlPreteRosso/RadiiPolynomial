@@ -25,7 +25,7 @@ positive weight function. This provides a single parameterized fiber type that u
   `prodWeight_snd`: invariance under `id × τ` for a `v`-preserving automorphism `τ`),
   with the instances `prodPosWeight` (positive factors) and `prodSubMulWeight` (positive
   submultiplicative factors on additive commutative monoids); no normalization instance.
-  Consumed by the weighted product carrier `WeightedL1/Product`.
+  Consumed by the weighted product carrier `WeightedL1/ProductCarrier`.
 
 The lower bound `∀ m, 1 ≤ w m` is independent of positivity and submultiplicativity.
 Pointwise coefficient estimates can use it with the weighted norm identity

@@ -1,3 +1,4 @@
+import RadiiPolynomial.Applications.Fourier.PolynomialFace
 import RadiiPolynomial.Applications.Fourier.PolynomialRateSystem
 
 /-!

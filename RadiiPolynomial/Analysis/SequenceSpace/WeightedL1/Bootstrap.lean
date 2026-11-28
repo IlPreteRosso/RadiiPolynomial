@@ -1,4 +1,5 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.UniversalProperty
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Scalar
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal
 import Mathlib.Topology.MetricSpace.Contracting

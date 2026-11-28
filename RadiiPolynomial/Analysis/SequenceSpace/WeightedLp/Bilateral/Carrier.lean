@@ -1,6 +1,6 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Carrier
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Scalar
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction
 import RadiiPolynomial.Analysis.Norm.InfiniteSum
 
 /-! Bilateral geometric state X₂ and bounded coefficient codomain Y, with coefficient reconstruction, and the positive submultiplicativity `geomSubmul` of the geometric weight at ν ≥ 1. The coefficients of `ℓ¹_ν` (`ν ≥ 1`) are absolutely summable (`summable_norm_toRealSeq`), and the bounded carrier decays into weighted ℓ¹: the moments `summable_moment_Y` and the coefficient-preserving map `toL1 : Y 𝕜 ν →L[𝕜] ℓ¹_{ν'}` (`0 < ν' < ν`, constant `(1 + ν'/ν) / (1 − ν'/ν)`). No multiplication instance is added. -/

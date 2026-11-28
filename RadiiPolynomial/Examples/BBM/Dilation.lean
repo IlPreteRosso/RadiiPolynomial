@@ -1,5 +1,6 @@
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry.AffineProduct
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 
 /-!
 # One Taylor certificate gives a family of Chebyshev zeros of the BBM member

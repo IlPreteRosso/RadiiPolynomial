@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction
 
 /-!
 # Coefficient-preserving reweighting between weighted ℓᵖ carriers

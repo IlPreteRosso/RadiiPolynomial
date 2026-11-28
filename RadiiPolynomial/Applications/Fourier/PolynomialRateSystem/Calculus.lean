@@ -1,4 +1,5 @@
-import RadiiPolynomial.Applications.Fourier.PolynomialFace
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.Bounds
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Polynomial
 
 /-!
 # Scalar-rate calculus after arbitrary bounded columns

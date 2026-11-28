@@ -2,6 +2,7 @@ import RadiiPolynomial.Applications.BBM.Residual
 import RadiiPolynomial.Applications.BBM.Operators
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.ProductSlice
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Compatibility.WeightedL1Iso
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 
 /-!
 # The BBM member in Taylor time: data and the source certificate

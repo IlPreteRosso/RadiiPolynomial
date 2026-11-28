@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Product
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.ComplexEvaluation
 
 /-!
@@ -15,7 +15,7 @@ for `s ∈ [-1, 1]`.
 Contents (namespace `RadiiPolynomial.lpOneAlg`):
 
 * `chebSlice u μ s : l1Product ℂ u (k ↦ μ^|k|) →L[ℂ] lpOneAlg M (WeightedScalar ℂ u)`, the
-  partial evaluation `evalSnd` (`WeightedL1/Product`) at the family `j ↦ T_j(σ)`, `σ` the
+  partial evaluation `evalSnd` (`WeightedL1/ProductCarrier`) at the family `j ↦ T_j(σ)`, `σ` the
   projection of `s` onto `[-1, 1]` (weight bound from `norm_chebTComplex_le` and `1 ≤ μ`);
   atom laws `chebSlice_single` (`e_(m,j) ↦ T_j(σ) • e_m`, every real `s`) and
   `chebSlice_single_of_mem` (`e_(m,j) ↦ T_j(s) • e_m`, `s ∈ [-1, 1]`).

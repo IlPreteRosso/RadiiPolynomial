@@ -2,6 +2,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductOperator
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Primitive
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.AnchoredPrimitive
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 
 /-!
 # The operators of the BBM family

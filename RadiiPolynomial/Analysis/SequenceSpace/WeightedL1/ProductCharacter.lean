@@ -1,34 +1,54 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Product
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Character
 import RadiiPolynomial.Analysis.NormedAlgebra.ScalarCharacter
 
 /-!
-# Scalar characters of the product carrier
+# Scalar characters of the weighted ℓ¹ product
 
-Over a complete normed field `𝕜`, for additive commutative index monoids `M`, `N` with positive
-submultiplicative weights `u`, `v` (no normalization of either weight), the algebra
-homomorphisms `l1Product 𝕜 u v → 𝕜` correspond to the pairs of algebra homomorphisms of the two
-factors. Namespace `RadiiPolynomial.lpOneAlg`.
+The family `prodChar χ₁ χ₂` multiplies the values of the two scalar families at
+`(m, n)`. For unital multiplicative families bounded by their factor weights,
+`lpOneAlg.tensorCharEval` sends the atom `e_(m,n)` to `χ₁ m * χ₂ n`.
 
-Contents:
-
-* `prodCharHom u v φ₁ φ₂`: the plain algebra homomorphism of the product carrier attached to
-  factor homomorphisms `φ₁`, `φ₂`; it is `tensorCharEval` at the atom families
-  `m ↦ φ₁ e_m`, `n ↦ φ₂ e_n`, each bounded by its own factor weight through
-  `norm_apply_single_le`. Atom law `prodCharHom_single`: `e_(m,n) ↦ φ₁ e_m * φ₂ e_n`.
-* `prodCharEquiv u v`: `(l1Product 𝕜 u v →ₐ[𝕜] 𝕜) ≃ (factor 1 →ₐ[𝕜] 𝕜) × (factor 2 →ₐ[𝕜] 𝕜)`;
-  forward: composition with `embFst`, `embSnd` (`prodCharEquiv_apply`); backward: `prodCharHom`
-  (`prodCharEquiv_symm_apply_single`).
-* `continuousProdCharEquiv u v`: the same correspondence for continuous algebra homomorphisms,
-  transported along `autoContEquiv`; `continuousProdCharEquiv_apply`,
-  `continuousProdCharEquiv_symm_apply_single`.
-
-The atom laws are the specification of the product evaluation `tensorCharEval`. No topology on
-character sets, no n-factor statement and no completed tensor product is stated.
+The equivalences `lpOneAlg.prodCharEquiv` and `lpOneAlg.continuousProdCharEquiv`
+restrict a character along the factor embeddings. Their inverses evaluate the product
+carrier at the families obtained from the two factor characters.
 -/
 
 noncomputable section
 
 namespace RadiiPolynomial
+
+section ProdChar
+
+variable {𝕜 : Type*} [NormedField 𝕜] {M N : Type*}
+
+/-- The product family `(m, n) ↦ χ₁ m * χ₂ n` of two families `χ₁ : M → 𝕜`, `χ₂ : N → 𝕜`. -/
+def prodChar (χ₁ : M → 𝕜) (χ₂ : N → 𝕜) (p : M × N) : 𝕜 := χ₁ p.1 * χ₂ p.2
+
+/-- Unit law: if `χ₁ 0 = 1` and `χ₂ 0 = 1`, then `prodChar χ₁ χ₂ 0 = 1`. -/
+theorem prodChar_zero [Zero M] [Zero N] (χ₁ : M → 𝕜) (χ₂ : N → 𝕜)
+    (h10 : χ₁ 0 = 1) (h20 : χ₂ 0 = 1) : prodChar χ₁ χ₂ 0 = 1 := by
+  show χ₁ 0 * χ₂ 0 = 1
+  rw [h10, h20, one_mul]
+
+/-- Product law: if `χ₁` and `χ₂` are multiplicative, so is `prodChar χ₁ χ₂`. -/
+theorem prodChar_add [Add M] [Add N] (χ₁ : M → 𝕜) (χ₂ : N → 𝕜)
+    (h1mul : ∀ m m', χ₁ (m + m') = χ₁ m * χ₁ m') (h2mul : ∀ n n', χ₂ (n + n') = χ₂ n * χ₂ n')
+    (p q : M × N) : prodChar χ₁ χ₂ (p + q) = prodChar χ₁ χ₂ p * prodChar χ₁ χ₂ q := by
+  show χ₁ (p + q).1 * χ₂ (p + q).2 = χ₁ p.1 * χ₂ p.2 * (χ₁ q.1 * χ₂ q.2)
+  rw [Prod.fst_add, Prod.snd_add, h1mul, h2mul, mul_mul_mul_comm]
+
+/-- Weight bound: `‖χ₁ m‖ ≤ u m` and `‖χ₂ n‖ ≤ v n` give
+`‖prodChar χ₁ χ₂ p‖ ≤ prodWeight u v p` (no index structure and no weight class: `0 ≤ u m`
+follows from `‖χ₁ m‖ ≤ u m`). -/
+theorem norm_prodChar_le (u : M → ℝ) (v : N → ℝ)
+    (χ₁ : M → 𝕜) (χ₂ : N → 𝕜) (h1 : ∀ m, ‖χ₁ m‖ ≤ u m) (h2 : ∀ n, ‖χ₂ n‖ ≤ v n) (p : M × N) :
+    ‖prodChar χ₁ χ₂ p‖ ≤ prodWeight u v p := by
+  show ‖χ₁ p.1 * χ₂ p.2‖ ≤ u p.1 * v p.2
+  rw [norm_mul]
+  exact mul_le_mul (h1 p.1) (h2 p.2) (norm_nonneg _) ((norm_nonneg _).trans (h1 p.1))
+
+end ProdChar
 
 namespace lpOneAlg
 
@@ -37,6 +57,16 @@ section ProductCharacter
 variable {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜]
 variable {M N : Type*} [AddCommMonoid M] [AddCommMonoid N] [DecidableEq M] [DecidableEq N]
 variable (u : M → ℝ) (v : N → ℝ) [SubMulWeightBase u] [SubMulWeightBase v]
+
+/-- Evaluation of the product carrier at the product `prodChar χ₁ χ₂` of a unital multiplicative
+family `χ₁` dominated by `u` and a unital multiplicative family `χ₂` dominated by `v`:
+`e_(m,n) ↦ χ₁ m * χ₂ n`. It is `charEval` at `prodChar χ₁ χ₂`. -/
+abbrev tensorCharEval (χ₁ : M → 𝕜) (h10 : χ₁ 0 = 1)
+    (h1mul : ∀ m m', χ₁ (m + m') = χ₁ m * χ₁ m') (h1 : ∀ m, ‖χ₁ m‖ ≤ u m) (χ₂ : N → 𝕜)
+    (h20 : χ₂ 0 = 1) (h2mul : ∀ n n', χ₂ (n + n') = χ₂ n * χ₂ n') (h2 : ∀ n, ‖χ₂ n‖ ≤ v n) :
+    l1Product 𝕜 u v →A[𝕜] 𝕜 :=
+  charEval (prodWeight u v) (prodChar χ₁ χ₂) (prodChar_zero χ₁ χ₂ h10 h20)
+    (prodChar_add χ₁ χ₂ h1mul h2mul) (norm_prodChar_le u v χ₁ χ₂ h1 h2)
 
 /-- The algebra homomorphism of the product carrier attached to factor homomorphisms `φ₁`, `φ₂`:
 `tensorCharEval` at the atom families `m ↦ φ₁ e_m` and `n ↦ φ₂ e_n`. -/

@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Product
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Scalar
 
 /-!
@@ -17,7 +17,7 @@ Contents (namespace `RadiiPolynomial.lpOneAlg`):
 * `geomSliceFam ρ t n = (projIcc (-ρ) ρ _ t)ⁿ` (an `RCLike` field) with the weight bound
   `norm_geomSliceFam_le` (`‖geomSliceFam ρ t n‖ ≤ ρⁿ`).
 * `geomSlice u ρ t : l1Product 𝕜 u (n ↦ ρ^n) →L[𝕜] lpOneAlg M (WeightedScalar 𝕜 u)`, the
-  partial evaluation `evalSnd` (`WeightedL1/Product`) at the family `geomSliceFam ρ t`, with
+  partial evaluation `evalSnd` (`WeightedL1/ProductCarrier`) at the family `geomSliceFam ρ t`, with
   the atom law `geomSlice_single` (`e_(m,n) ↦ geomSliceFam ρ t n • e_m`).
 
 Consumed by the slice law of `CrossGeometry/AffineProduct` and the source curve of `Examples/BBM/TaylorSource`.

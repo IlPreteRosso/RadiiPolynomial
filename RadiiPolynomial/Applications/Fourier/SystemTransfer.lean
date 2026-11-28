@@ -1,4 +1,5 @@
-import RadiiPolynomial.Applications.Fourier.PolynomialSystem
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.Convolution
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 import RadiiPolynomial.Analysis.Norm.InfiniteSum
 
@@ -20,7 +21,7 @@ first- and second-order transfer statements are corollaries of the mixed-order t
 -/
 
 open scoped ComplexConjugate DiscreteConvolution
-open RadiiPolynomial RadiiPolynomial.WeightedLp MvPolyBridge
+open RadiiPolynomial MvPolyBridge
 open Complex (I)
 
 noncomputable section

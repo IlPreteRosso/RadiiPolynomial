@@ -30,6 +30,9 @@ the scalar coordinates and the scalar atoms of this file:
   (`summable_norm_coeff_of_summable_inv_sq`) and at exponent `1` when `ω` is bounded below by a
   positive constant (`summable_norm_coeff_one`).
 
+The coordinate reconstruction and carrier completeness lemmas live in `SymbolAction.lean`
+with the bounded shifts that use them.
+
 ## Finite synthesis
 
 Finite-p atom-span density (`dense_span_single`) and the bounded extension of finite atom sums

@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.LiftBound
 import RadiiPolynomial.Algebra.Convolution.Ring
 import Mathlib.Analysis.Normed.Lp.lpHolder

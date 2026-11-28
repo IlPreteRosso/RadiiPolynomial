@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ScalarInstances
 import Mathlib.Analysis.Normed.Lp.lpHolder
 import Mathlib.Analysis.Normed.Operator.Mul
@@ -539,7 +539,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {v : M → ℝ} {Cm : ℝ} {a : M → 𝕜}
   (ha : MemL1v v a) (hC : Moderate (FiberTrivialization.weight (E := E)) v Cm)
 
-/-- **The Schur operator of the Laurent kernel is the symbol operator** of `WeightedLp/Module`. -/
+/-- **The Schur operator of the Laurent kernel is the symbol operator** of `WeightedLp/SymbolAction`. -/
 theorem kernelCLM_laurent_eq_symbolSeries :
     kernelCLM (E := E) (F := E) (p := p) (schurBound_laurent FiberTrivialization.weight_pos hC ha) =
       symbolSeries a ha hC :=

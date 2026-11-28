@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Product
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Scalar
 

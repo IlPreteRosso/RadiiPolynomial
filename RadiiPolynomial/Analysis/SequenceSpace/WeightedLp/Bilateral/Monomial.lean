@@ -12,7 +12,7 @@ monomial nonlinearity `a ↦ a^{⋆d}` on `X`, built on the smoothed `d`-fold co
 * **The symbol of a power.** For `a ∈ X` vanishing off a finite set `F`, the power
   `multiConvCoeff (fun _ : Fin e => a)` vanishes off the `e`-fold sumset of `F`, and
   `powSymbol F a ha e ∈ ℓ¹_m` is its finitely supported symbol (`finSymbol` of
-  `WeightedLp/Module.lean`, `rawSymbol_powSymbol`). Under `hm : Moderate m m 1` the raw `(e + 1)`-fold convolution of
+  `WeightedLp/SymbolAction.lean`, `rawSymbol_powSymbol`). Under `hm : Moderate m m 1` the raw `(e + 1)`-fold convolution of
   `(a, …, h in slot i, …, a)` is the coefficient of the symbol action of `powSymbol F a ha e`
   on `h`, for every slot `i` (`multiConvCoeff_update_eq_coeff_symbolAction₀`).
 * **The derivative at a finitely supported centre.** For a multiplier `τ` with

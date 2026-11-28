@@ -1,4 +1,5 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductMap
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 
 /-!
 # The operator acting in each factor of the product carrier

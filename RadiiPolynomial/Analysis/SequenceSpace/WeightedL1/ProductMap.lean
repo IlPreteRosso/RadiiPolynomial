@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Product
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 
 /-!
 # The product extension of a factor map in the second index

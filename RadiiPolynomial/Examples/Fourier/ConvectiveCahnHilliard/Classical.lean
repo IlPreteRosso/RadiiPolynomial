@@ -1,6 +1,6 @@
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Certificate
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Regularity
-import RadiiPolynomial.Applications.Fourier.SystemReality
+import RadiiPolynomial.Applications.Fourier.PolynomialReality
 
 /-!
 # A classical forced convective Cahn–Hilliard steady state

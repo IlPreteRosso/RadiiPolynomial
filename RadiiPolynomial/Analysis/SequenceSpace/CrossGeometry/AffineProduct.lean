@@ -2,6 +2,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry.Affine
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductOperator
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.ProductSlice
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.ProductSlice
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
 
 /-!
 # The affine substitutions on the product carrier

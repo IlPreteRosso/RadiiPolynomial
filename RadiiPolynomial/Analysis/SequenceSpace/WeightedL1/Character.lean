@@ -25,9 +25,9 @@ Contents (namespace `RadiiPolynomial.lpOneAlg`):
   `weightedCharEquiv_apply_ofAdd`, `weightedCharEquiv_symm_apply_single` specify the
   evaluation construction `charEval`. The weight need not be normalized.
 
-Consumers: the product evaluation (`WeightedL1/Product`) and the product character
-correspondence (`WeightedL1/ProductCharacter`). Staged: consumed by the complex Chebyshev
-evaluation (`Chebyshev/ComplexEvaluation`).
+Consumed by product evaluation and the product character correspondence
+(`WeightedL1/ProductCharacter`), and by complex Chebyshev evaluation
+(`Chebyshev/ComplexEvaluation`).
 -/
 
 noncomputable section

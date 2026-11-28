@@ -1,6 +1,6 @@
 import RadiiPolynomial.Algebra.Convolution.Basic
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Carrier
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Module
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import Mathlib.Analysis.Complex.Norm
