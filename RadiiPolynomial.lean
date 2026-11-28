@@ -1,8 +1,8 @@
--- Root import for the RadiiPolynomial library.
---
--- The order mirrors the intended layering: sequence/Banach infrastructure, abstract
--- radii-polynomial theorem, algebraic polynomial bridge, numerical/tactic support,
--- domain-specific IVP/Chebyshev infrastructure, then production examples.
+-- Root import: the library facades, the endpoint modules imported separately, then the production examples.
+
+
+
+
 
 -- Algebra and analysis
 import RadiiPolynomial.Algebra.Convolution
@@ -70,24 +70,24 @@ import RadiiPolynomial.Certification.Fourier.Head
 import RadiiPolynomial.Certification.Fourier.Monomial
 import RadiiPolynomial.Examples
 
--- Core theory
 
--- Algebraic polynomial bridge
 
--- Finite and block-diagonal operators
 
--- Certification adapters
 
--- Tactics
 
--- Taylor IVP application
 
--- Chebyshev IVP application
 
--- Galerkin application
 
--- Finite-dimensional application
 
--- Power-series application
 
--- Examples
+
+
+
+
+
+
+
+
+
+
+

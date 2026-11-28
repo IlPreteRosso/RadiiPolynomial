@@ -6,7 +6,7 @@ import RadiiPolynomial.Examples.Fourier.Duffing.Even.Numbers
 # The even Duffing instance on `ℓ²_{6/5}`: the numerical closure
 
 PlasmaLean's periodic quadratic problem `u'' − u + u² = (4/5) cos x`
-(`exterior/tmp/external_repos/PlasmaLean/PlasmaLean/Design/ValidatedBVP.lean`, Apache-2.0) read
+(PlasmaLean, `PlasmaLean/Design/ValidatedBVP.lean`, Apache-2.0) read
 in the Duffing convention `v = −u`: `v'' + 0 · v' + (−1) v − v² = (−4/5) cos t`, the Duffing family
 of `Applications/Fourier/Duffing.lean` at `(c₁, c₂, c₃) = (0, −1, −4/5)`, `N = 10`, `ν = 6/5`. The
 concrete certificate at our own rational centre (Newton started from PlasmaLean's candidate,

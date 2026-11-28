@@ -9,7 +9,7 @@ Function-space reading of `Certificate.lean`'s `even_l2_even`. The certified coe
 (`b_{±1} = 1/2`; the Duffing family at `(c₁, c₂, c₃) = (0, −1, −4/5)`), unique in the closed ball of
 radius `1/500000` around `ā`, conjugate-symmetric and even, realizes `v(t) = ∑ ãₙ e^{int}`, a
 solution of `v'' − v − v² = −(4/5) cos t`; PlasmaLean's unknown is `u = −v`
-(`exterior/tmp/external_repos/PlasmaLean/PlasmaLean/Design/ValidatedBVP.lean`, Apache-2.0).
+(PlasmaLean, `PlasmaLean/Design/ValidatedBVP.lean`, Apache-2.0).
 The endpoint states, for `u = solution = −v`: the Fourier sum `u(t) = ∑ (−ãₙ) e^{int}` at every `t`,
 real analyticity on `ℝ`, `2π`-periodicity, the holomorphic extension
 `extension z = −∑ ãₙ e^{inz}` on the full strip `|Im z| < log (6/5)`, evenness `u(−t) = u(t)`, and

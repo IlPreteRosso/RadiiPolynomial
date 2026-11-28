@@ -76,12 +76,7 @@ def data : ChebyshevIVP.StdChebIVPData ν_val L N where
   hν := ν_val_eq_q
   habar_size := fun _ => by decide +kernel
 
-/-! ## 4. Audit witnesses
 
-The three theorems below are not consumed by the certificate: `Certificate.lean` checks
-the stored Jacobian through its own exact-ℚ folds (`Z₀_finBlockNorm_le`, the `Z₁` column
-computation). They are independent `native_decide` witnesses that the stored matrix
-`DF_col` is the one the polynomial generates. -/
 
 
 

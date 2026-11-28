@@ -2,11 +2,10 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Evaluation
 
 /-!
-# Analytic extensionality for Taylor coefficient sequences
+# The coefficient series as a power series on the weight ball
 
-An element of `l1Weighted ν` is determined by its analytic realization near the
-expansion centre.  This is the elementwise counterpart to the generator
-extensionality used for morphisms out of the Taylor coefficient algebra.
+`hasFPowerSeriesOnBall_eval`: the coefficients of `a : l1Weighted ν` form a power series of
+`l1Weighted.eval a` on the ball of radius `ν`.
 -/
 
 open Filter

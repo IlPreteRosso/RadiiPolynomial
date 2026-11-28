@@ -11,7 +11,7 @@ Scalar IVP: x' = x(x-1), x(0) = 1/2, with N = 10, ν = 1.
 Uses `StdIVPData` to auto-derive all standard IVP constructions (approxInverse,
 approxDeriv, tailCancel, abar, G, differentiable_G, composedApprox, Z₀, etc.).
 
-Only equation-specific code remains: f, Df, fderiv proofs, the ℚ initial datum `x₀_q`.
+Only equation-specific code remains: the polynomial system `f_cpoly`, its evaluation `f`, the operator `F` and the ℚ initial datum `x₀_q`.
 -/
 
 open scoped BigOperators Topology
@@ -61,14 +61,14 @@ def f (a : Fin L → l1Weighted ν_val) (l : Fin L) : l1Weighted ν_val :=
 
 
 
-/-! ## 4. Fréchet derivative Df -/
 
 
 
 
 
 
-/-! ## 5. DF Correctness (Jacobian matches numerical data) -/
+
+
 
 
 
@@ -83,7 +83,7 @@ def F (a : XL1 ν_val L) : SystemCoeff L :=
   fun l n => IVP.ivpCoeffs f x₀ a l n
 
 
-/-! ## 7. Norm bounds for ā components -/
+
 
 
 

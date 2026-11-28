@@ -4,6 +4,8 @@
 
 This is a Lean 4 formalization of radii polynomial methods for rigorous ODE solution verification, based on the reference book at `docs/reference_book/`.
 
+The paths this file names outside the tracked tree (`../../AGENTS.md`, the git-ignored `docs/reference_book/`, `exterior/…` and `../exterior/book/`) are local to the author's workspace; a clone of the published repository does not contain them.
+
 ## Project structure
 
 ```
@@ -18,7 +20,6 @@ RadiiPolynomial/
     Certification/               -- witness reductions, the LeanCert adapter, and the IVP/, PowerSeries/,
                                     Rational/ certificate faces (residual correction, formerly Residual/, is staged in
                                     exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP{1,2}.lean)
-    Tactic/                      -- no shipped module (finmatrix_bound deleted 2026-10-23, RENAMES; pderiv_simp: B4/U34, RENAMES B4; auto_poly_fderiv and compPolyOf%: B5; all retired)
     Applications/IVP/            -- shared vector field (VectorField.lean); the split boundary `IVP.SplitBoundary` (formerly Boundary.lean) is staged (staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordIVPBoundaryP5.lean`);
       Taylor/                    --   Taylor IVP operator, theorem, Jacobian, and analytic bridge
       Chebyshev/                 --   Chebyshev IVP operator and block-diagonal realization
@@ -26,7 +27,7 @@ RadiiPolynomial/
     Applications/FiniteDimensional/ -- the row-sum face on R^n and rational polynomial systems
     Applications/Galerkin/       -- the polynomial Galerkin face on the finite Chebyshev carrier
     Applications/Fourier/        -- Fourier equation transfers, quadratic equations and the bordered eigenpair problem
-  (2026-11-06 batch 8: the raw Fourier realization — circle algebra lift, moment-form derivatives, strip analyticity, recovery — is `Analysis/SequenceSpace/Fourier/Realization.lean`; the Y→ℓ¹ coefficient bridge is in `WeightedLp/Bilateral/Carrier`; `Applications/Fourier/Transfer.lean` holds the real second-order/first-order/Duffing/linear transfers; `Quadratic.lean`, the quadratic Fourier family on ℓ² (namespace `RadiiPolynomial.Fourier.Quadratic`: raw map `rawF`, bounded residual `G`, defect, four bound faces, radii existence and transfer of zeros, conjugate reflection); `IkData.lean`, the first-order symbol `i k` tail data; end consumers `Examples/Fourier/Duffing/` and `Examples/Fourier/Riccati/`.)
+    Analysis/SequenceSpace/Fourier/ -- the Fourier realization
     Examples/                    -- grouped by problem family and discretization
 ```
 
@@ -46,7 +47,7 @@ The semantic bridge from the sequence-space zero F(a) = 0 back to the original e
 - `Applications/IVP/Taylor/Analytic.lean` — packages both for any `StdIVPData`:
   `IsBallSolution`, canonical solution `x_analytic`, and `analytic_existsUnique`
   on (-ν, ν)
-- Example81/83 `Analytic.lean` instantiate `analytic_existsUnique`; Example77 `Analytic.lean` proves the pinning theorem `x_analytic_sq_eq` (eval(x̃,t)² = λ₀ + t via `eval_mul`/Mertens)
+- Example81/83 `Analytic.lean` prove their `analytic_existsUnique` from the face `analytic_existsUnique_of_compPoly_of_radii`; Example77 `Analytic.lean` proves the pinning theorem `x_analytic_sq_eq` (eval(x̃,t)² = λ₀ + t via `eval_mul`/Mertens)
 
 **Algebra architecture:**
 - `lpOneAlg M E` (`Analysis/SequenceSpace/WeightedL1/Carrier.lean`; the convolution ring in `Algebra.lean`) — generic ℓ¹

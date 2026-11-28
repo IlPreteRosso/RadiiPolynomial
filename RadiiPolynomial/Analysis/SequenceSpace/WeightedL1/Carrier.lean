@@ -317,7 +317,7 @@ stated). The scalar single `single m x = fiberSingle m (θ_m x)` is the frame's 
 
 The column-norm bounds realize the ℓ¹ principle: out of a weighted ℓ¹ space, an
 operator's norm is controlled by the sup of its weighted column norms. Promoted
-from the Example 14.2.1 toolkit (2026-08-25). -/
+from the Example 14.2.1 toolkit. -/
 
 namespace lpOneAlg
 

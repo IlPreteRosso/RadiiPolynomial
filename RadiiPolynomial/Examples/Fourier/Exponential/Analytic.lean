@@ -11,8 +11,8 @@ coefficient zero `uTilde ∈ ℓ¹_{6/5}(ℤ; ℂ)` of the symmetrized map
 `F̃(u) = −u + Λ(P_e u + a (e^(P_e u) − 1))` (`a = 51/50`, `Λ = diag(1/(1+k²))`), in the open ball of
 radius `10⁻⁵` around `ū`, unique among the zeros of `F̃` in the closed ball of radius `1/100`, even
 and real, realizes `ψ(t) = ∑ ũₙ e^{int}`, the even `2π`-periodic solution of PlasmaLean's slab
-equation `ψ'' + a (e^ψ − 1) = 0` (`exterior/tmp/external_repos/PlasmaLean/PlasmaLean/Design/
-ValidatedSlabEquilibrium.lean`, Apache-2.0).
+equation `ψ'' + a (e^ψ − 1) = 0` (PlasmaLean,
+`PlasmaLean/Design/ValidatedSlabEquilibrium.lean`, Apache-2.0).
 
 Nothing structural is stated here: the exponential is realized by `Fourier.realization_exp`
 (`map_exp` through the algebra lift `circleLift`), the analysis by the inclusion

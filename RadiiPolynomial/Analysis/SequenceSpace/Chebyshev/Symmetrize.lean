@@ -26,7 +26,7 @@ def l1Chebyshev.IsSymmetric (a : l1Chebyshev ν) : Prop :=
 /-! #### Symmetrization: the section `l1Bordered`-style storage → symmetric bilateral
 
 `symmetrize a = (a_{|k|})_k`: symmetric output, reads only non-negative input
-modes. Promoted from Example 14.2.1 (2026-08-25), where it is the correct way
+modes. Promoted from Example 14.2.1, where it is the correct way
 to write a physical Chebyshev nonlinearity on the bilateral carrier. -/
 
 namespace l1Chebyshev

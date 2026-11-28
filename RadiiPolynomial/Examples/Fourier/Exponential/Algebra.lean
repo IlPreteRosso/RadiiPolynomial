@@ -7,7 +7,7 @@ import RadiiPolynomial.Analysis.Norm.Exponential
 # The exponential Fourier family on `ℓ¹_ν`: PlasmaLean's slab equation
 
 The equation `ψ'' + a (e^ψ − 1) = 0` (PlasmaLean's slab equation,
-`exterior/tmp/external_repos/PlasmaLean/PlasmaLean/Design/ValidatedSlabEquilibrium.lean`,
+PlasmaLean, `PlasmaLean/Design/ValidatedSlabEquilibrium.lean`,
 Apache-2.0) with the `2π`-periodic ansatz `ψ = ∑ uₙ e^{int}` becomes the coefficient equation
 `−n² uₙ + a ((e^u)ₙ − δₙ₀) = 0` on the registered algebra `X ν = lpOneAlg ℤ (geomFiberZ ℂ ν)`
 (`ν ≥ 1`; the exponential is the Banach-algebra `NormedSpace.exp`). This file states the family,
