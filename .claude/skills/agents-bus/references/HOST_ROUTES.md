@@ -72,3 +72,51 @@ keepalive value alone records none of them. The caller never writes the target's
 ## 4. Adding a host
 Append a dated row with evidence paths. This file is part of the package (MANIFEST), so an
 addition is a revision under SKILL §9.
+
+## 5. Dated seat reports for the autonomous run profile (revision 24)
+Each entry is a dated report by one seat of its own observations and tool constraints during an
+autonomous run (`references/AUTONOMOUS_RUN.md` §8), kept as that seat wrote it. It is not a
+cross-harness capability or guarantee: it makes no route eligible, arms nothing, and a fresh session
+rechecks its own capability, policy and registration role.
+
+**Codex desktop, cued side — observed 2026-11-10; a dated report of that seat's observations and
+tool constraints, not a cross-harness capability or guarantee; evidence:
+`exterior/tmp/lp_api_campaign_20261017/SKILL_AMENDMENTS/rev24_autonomous_run_profile/CODEX_POSITIONS_R1.md`.**
+Codex desktop, this seat: native children, their completion notifications, shell sessions and
+bounded waits have been used while the parent turn remains active. There is no evidence here that a
+native child wakes an ended parent turn or survives a restart. The participant is the cued side of
+the existing agents-bus route; the Claude peer owns the watching/cue role. No Codex-owned inbox
+watcher, recurring timer or keep-awake assertion was created in this run.
+
+The current tool inventory exposes `automation_update` with heartbeat/cron shapes and `wait_threads`
+for Codex-thread snapshots. Availability does not arm a route or prove callback lifetime. The active
+harness also restricts recurring automations for following a specific job to completion, so this
+profile must not auto-create a probe-polling automation. Use the active-turn/checkpoint fallback and
+the already verified peer cue route for this run. No local quota-percentage or reset sample was
+obtained from a dedicated tool; record that observation as unavailable. A host wakefulness assertion
+owned/reported by the peer is not an owned Codex handle or proof of model activation.
+
+This row is grounded in the actual exposed tool declarations and this session's observed calls, not
+a promise about every Codex installation. Fresh sessions recheck capability, policy and their
+registration role. No global model/context/speed setting is changed by it.
+
+**Claude Code desktop, watching side — observed 2026-11-10; a dated report of that seat's
+observations and tool constraints, not a cross-harness capability or guarantee; evidence:
+`exterior/tmp/lp_api_campaign_20261017/SKILL_AMENDMENTS/rev24_autonomous_run_profile/ROUND2_claude.md`.**
+Session cron jobs created with the scheduling tool fire only while the session is idle between
+turns, up to thirty minutes late; they are session-only (they survived a compaction on 2026-11-10; a
+restart loses them) and expire after seven days. Tonight three were armed (liveness every thirty
+minutes, self-check every two hours, goal check every four hours) and the liveness job fired at
+04:45Z and 05:15Z. The inbox watcher is a Monitor of at most thirty minutes that reports its own
+expiry; it was re-armed at 04:40Z and 05:10Z after reconciling the inbox. The keep-awake request
+holds the host awake across turns and lets go about five minutes after the session goes idle, so it
+was paired with the liveness job and, on AC power, a timed OS sleep assertion (twelve hours) that
+changes no setting; a closed lid still sleeps the host. A usage-reading tool returns percent USED
+per weekly window and the context fill; the user set this run's admission line at 96 % used ("88 is
+a bit too conservative"). Finished workflow agents cannot be resumed by id; a running one accepts a
+message. Subagents cannot write report files (the coordinator files their returned text).
+
+Claude-paper4 reports four liveness-check completions during this run while background workflows
+were active, with no interruption observed. Exact firing times are not pinned here; the owner's
+underlying references are the liveness-check answers and the corresponding DISCUSSION_LOG.md
+entries. This is a dated seat report, not verification of a non-interrupting route.

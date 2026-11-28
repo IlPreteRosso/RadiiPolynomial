@@ -250,11 +250,13 @@ moment too, so a different remaining percent over a `resets_at` already elapsed,
 reset for a timer to sit at, is a new observation and still no timer.
 
 **Self-wakeup admission.** Warning bands are §4; §7 only records per-harness sources. Routine sampling happens at
-active-turn checkpoints and requires no wakeup timer. A self-wakeup timer is admissible only on one of three justifications
-recorded with its evidence — `cap-near` (a fresh binding-window observation satisfying §4's WARN/LOW or valid-forecast
-condition — §4 is in REMAINING capacity, so remaining at or BELOW WARN; 80 % remaining ALONE does not qualify, while a valid §4 forecast still can), `resume-after-pause`
-(this section's timer, bound to its pause generation) or `poll-external` (a named external state the harness cannot notify
-about, with its expected change rate) — never on a routine fallback, a keep-alive or an 'in case' wakeup; a non-quota
-justification records its pause generation `not-applicable`; and a justification authorizes nothing by itself. No
-self-wakeup timer is armed over a potentially active owned worker or in-flight tool call absent a verified non-interrupting
-delivery route (SKILL §7); an earlier idle timer is reconciled and cancelled before protected work resumes.
+active-turn checkpoints and requires no wakeup timer. A self-wakeup timer is admissible only on one of the following
+justifications recorded with its evidence — `cap-near` (a fresh binding-window observation satisfying §4's WARN/LOW or
+valid-forecast condition — §4 is in REMAINING capacity, so remaining at or BELOW WARN; 80 % remaining ALONE does not
+qualify, while a valid §4 forecast still can), `resume-after-pause` (this section's timer, bound to its pause generation)
+or `poll-external` (a named external state the harness cannot notify about, with its expected change rate) — or, outside
+quota handling, on `run-liveness` under SKILL §7's Autonomous run profile paragraph or on `timed-check` under SKILL §7's
+Timed self-check paragraph — never on a routine fallback, a keep-alive or an 'in case' wakeup; a non-quota justification
+records its pause generation `not-applicable`; and a justification authorizes nothing by itself. No self-wakeup timer is
+armed over a potentially active owned worker or in-flight tool call absent a verified non-interrupting delivery route
+(SKILL §7); an earlier idle timer is reconciled and cancelled before protected work resumes.

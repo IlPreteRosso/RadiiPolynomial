@@ -652,18 +652,20 @@ observations; Codex exercises the cue-only / no-watcher branch, its native worke
 case, and independent evidence checks. BOTH sides check the state table independently and compare
 outputs.
 CASES:
-1. a JUSTIFIED timer, decided against the three-justification ADMISSION PREDICATE of SKILL §7 and
-   `references/QUOTA.md` §8 as the oracle: expected outcome = the entry names exactly one of
-   `cap-near`, `resume-after-pause` or `poll-external` with its evidence, its owner, target,
-   verified route and its work and pause generations, and the independent gates (no self-wakeup
-   over owned work; route authorization) are checked separately. `cap-near` is decided
-   DIRECTIONALLY against QUOTA §4, which is expressed in REMAINING capacity: a fresh
-   binding-window observation of 20 % remaining against the default 25 % WARN threshold ADMITS,
-   and so does a valid §3 forecast blocker on that window; 80 % remaining with NO valid forecast DOES
-   NOT — above WARN it is `observe`, and an entry claiming `cap-near` on it is INADMISSIBLE. Oracle:
-   20 % / no forecast → numeric purpose satisfied; 80 % / no forecast → not satisfied; 80 % / valid
-   forecast → forecast purpose satisfied (purpose-predicate results only; every separate arming gate
-   is retained). Silence authorizes no
+1. a JUSTIFIED timer, decided against the ADMISSION PREDICATE of SKILL §7 and `references/QUOTA.md`
+   §8 as the oracle: expected outcome = the entry names exactly one justification — `cap-near`,
+   `resume-after-pause`, `poll-external`, `run-liveness` or `timed-check` — with its evidence, and
+   names its owner, target, verified route and its work and pause generations (pause generation
+   `not-applicable` for a non-quota justification); `run-liveness` is admissible only when all
+   prerequisites of SKILL §7's Autonomous run profile paragraph hold, and `timed-check` only under
+   the conditions of SKILL §7's Timed self-check paragraph; and the applicable SKILL §7 non-overlap
+   and route-authorization gates are checked separately. `cap-near` is decided DIRECTIONALLY against
+   QUOTA §4, which is expressed in REMAINING capacity: a fresh binding-window observation of 20 %
+   remaining against the default 25 % WARN threshold ADMITS, and so does a valid §3 forecast blocker
+   on that window; 80 % remaining with NO valid forecast DOES NOT — above WARN it is `observe`, and
+   an entry claiming `cap-near` on it is INADMISSIBLE. Oracle: 20 % / no forecast → numeric purpose
+   satisfied; 80 % / no forecast → not satisfied; 80 % / valid forecast → forecast purpose satisfied
+   (purpose-predicate results only; every separate arming gate is retained). Silence authorizes no
    retry, no takeover and no lock release.
 2. an UNJUSTIFIED timer — a routine fallback, keep-alive or 'in case' wakeup: expected outcome =
    INADMISSIBLE under the same predicate, planned for retirement at A.7 and performed as an

@@ -278,9 +278,11 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   This Bessel characterization is mathematical; its named general Lean interface is currently deferred. Producers include Schur
   bounds with test-vector hypotheses, finite weighted Gram/PSD witnesses (the current rational LDLᵀ producer is real), exact
   diagonals, module estimates, compatible block-diagonal head⊕tail max bounds and direct composite bounds. Schur is sufficient,
-  never the characterization. Exact norm, upper enclosure and attainment are distinct claims. The convolution-algebra design
-  is uniform over 1 ≤ p ≤ ∞ under explicit convolution-compatibility hypotheses, not for arbitrary weights; scratch prototypes
-  and a pending API-v2 port are not installed interfaces.
+  never the characterization. Exact norm, upper enclosure and attainment are distinct claims. The convolution product
+  is uniform over 1 ≤ p ≤ ∞ under an explicit row bound (`RowBound m q K` on the ratio rows, q the Hölder conjugate of p), not
+  for arbitrary weights: `WeightedLp/Convolution` ships the bounded bilinear `convCLM h` with ‖convCLM h‖ ≤ K, and
+  `WeightedLp/ConvolutionAlgebra` ships the separate renormed algebra `ConvolutionAlgebra E p h` (a ring for p ≠ ∞). The
+  physical space `WeightedLp` carries no multiplication instance.
 - Retirement of an API follows a capability inventory (what each consumer takes from it), never constant agreement alone, and never
   with compatibility aliases.
 - **Three objects, kept distinct.** The coefficient algebra ℓ¹_v of a positive submultiplicative weight (the literature's Beurling weight; name the two conditions, not the person — they are all the algebra uses, and v(0) = 1 is only the unit-norm normalization), the state space ℓ^p_m and its represented convolution
@@ -301,9 +303,11 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   nonnegative square root may be defined as κ₀; a supplied K₀ ≥ 0 generally witnesses Σ1/ω ≤ K₀², not equality.
   `psi1 N` = ψ₁(N+1) = Σ_{k>N}k⁻².
 - **Keep the current design distinct from archived experiments.** Consult the project's live research compass and capability
-  inventory for current endpoints and retired routes; historical notes do not revive them. The selected convolution realization
-  uses a tagged carrier with coherent global instances under its compatibility hypotheses, distinct from pointwise ℓ∞ operations;
-  `ConvLp` is the scratch name, and its pending port is not an installed API. Keep residual codomains at their specified raw or
+  inventory for current endpoints and retired routes; historical notes do not revive them. The shipped convolution realization
+  is the one-field structure `ConvolutionAlgebra E p h` over a row bound (`WeightedLp/ConvolutionAlgebra`): its instances are
+  built on the structure itself, its norm is K‖·‖, and `toRing h` carries `convCLM h` to the multiplication;
+  `WeightedLp/Polynomial` evaluates `CompPoly` expressions there (`coeff_evalBanach`, `jacX`). It is distinct from pointwise ℓ∞
+  operations. `ConvLp` was the scratch name of the earlier prototype and names no installed API. Keep residual codomains at their specified raw or
   bundled boundary; do not infer closure from formal coefficient expressions. Automation handles are opt-in, not default global
   `grind` attributes.
 
