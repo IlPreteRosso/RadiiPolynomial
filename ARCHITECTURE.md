@@ -172,6 +172,7 @@ Examples/
   Characters/DiskAnnulus
   BBM/TaylorSource
   BBM/Dilation
+  Fourier/ComplexHeat
   Fourier/Duffing
   Fourier/Duffing/Even
   Fourier/Duffing/Polynomial
@@ -180,7 +181,6 @@ Examples/
   Fourier/Duffing/Cubic
   Fourier/Riccati
   Fourier/Exponential
-  Fourier/ComplexHeat
 ```
 
 Book example numbers remain in paths and namespaces, while the parent directories expose
