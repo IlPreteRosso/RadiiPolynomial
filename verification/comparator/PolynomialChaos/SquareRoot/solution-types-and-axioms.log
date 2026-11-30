@@ -1,0 +1,10 @@
+'BredenTable1.pointwise_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1_1]
+'BredenTable1.mean_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1_1]
+BredenTable1.pointwise_enclosure : ∀ t ∈ Set.Icc (-1) 1, |√(BredenTable1.input t) - BredenTable1.center t| ≤ 74e-3
+BredenTable1.mean_enclosure : |(BredenTable1.uniformMean fun t => √(BredenTable1.input t)) - 1.397466142483791| ≤ 74e-3
