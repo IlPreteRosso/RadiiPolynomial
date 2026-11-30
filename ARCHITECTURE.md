@@ -166,6 +166,7 @@ Examples/
   IVP/Taylor/Example83
   IVP/Chebyshev/Example1421
   Polynomial/Chebyshev
+  Parameterization/HomologicalInverse
   Galerkin/Fisher
   Galerkin/Diblock
   Characters/DiskAnnulus
@@ -177,8 +178,12 @@ Examples/
   Fourier/Duffing/Polynomial/Eigenpair
   Fourier/Duffing/Combined
   Fourier/Duffing/Cubic
+  Fourier/Duffing/System
   Fourier/Riccati
   Fourier/Exponential
+  Fourier/GrayScott
+  Fourier/FitzHughNagumo
+  Fourier/ConvectiveCahnHilliard
 ```
 
 Book example numbers remain in paths and namespaces, while the parent directories expose
