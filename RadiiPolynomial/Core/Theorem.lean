@@ -34,6 +34,8 @@ Neumann rungs (section `NeumannSeries`), the radii polynomials and the implicati
 `p(r₀) < 0 ⟹ Z(r₀) < 1` (sections `RadiiPolynomialDefinitions` and
 `RadiiPolynomialImplications`), and the finite-dimensional face with its output record
 `Enclosure` (section `FiniteDimensionalFace`).
+Section `RadialTheorem` carries `exists_zero_of_radial_derivative`, a zero in the open ball
+from an affine radial bound on the derivative, with derivative data inside the open ball only.
 -/
 
 namespace RadiiPolynomial
@@ -351,6 +353,33 @@ theorem isInvertible_of_injective_of_norm_id_sub_comp_lt_one
     simpa using congrArg (fun L : E →L[ℝ] E => L (A y)) hU₁
   exact ⟨ContinuousLinearEquiv.equivOfInverse D (U.comp A) hL hR, rfl⟩
 
+/-- Solve on a complete invariant subset. A comparison fixed point in the closure of the
+Lipschitz domain needs continuity only from within that domain. -/
+private theorem fixedPoint_of_invariant {X : Type*} [MetricSpace X]
+    {T : X → X} {s B : Set X} {q : ℝ}
+    (hBs : B ⊆ s) (hB : IsComplete B) (hB₀ : ∃ x, x ∈ B)
+    (hmap : MapsTo T B B)
+    (hLip : ∀ x ∈ s, ∀ y ∈ s, dist (T x) (T y) ≤ q * dist x y)
+    (hq : q < 1) :
+    ∃ x ∈ B, T x = x ∧
+      ∀ z ∈ closure s, ContinuousWithinAt T s z → T z = z → z = x := by
+  obtain ⟨x₀, hx₀⟩ := hB₀
+  have hcontract : ContractingWith (Real.toNNReal q) (hmap.restrict T B B) :=
+    ⟨Real.toNNReal_lt_one.mpr hq,
+      LipschitzWith.of_dist_le' fun x y => hLip x (hBs x.2) y (hBs y.2)⟩
+  obtain ⟨x, hx, hfix, _⟩ := hcontract.exists_fixedPoint' hB hmap hx₀ (edist_ne_top _ _)
+  refine ⟨x, hx, hfix.eq, fun z hz hcont hzf => ?_⟩
+  have hleft : ContinuousWithinAt (fun y => dist (T y) (T x)) s z :=
+    hcont.dist continuousWithinAt_const
+  have hright : ContinuousWithinAt (fun y => q * dist y x) s z :=
+    (continuous_const.mul (continuous_id.dist continuous_const)).continuousWithinAt
+  have hd := ContinuousWithinAt.closure_le hz hleft hright (fun y hy => hLip y hy x (hBs hx))
+  rw [hzf, hfix.eq] at hd
+  apply dist_eq_zero.mp
+  by_contra hn
+  exact (not_le_of_gt (mul_lt_of_lt_one_left
+    (lt_of_le_of_ne dist_nonneg (Ne.symm hn)) hq)) hd
+
 /-- **Local fixed-point theorem** (local form of Theorem 7.6.1). Let `T : E → E` have derivative
 `DT x` within the closed ball `B̄_{r₀}(x̄)` at every point of it, with `‖T x̄ - x̄‖ ≤ Y₀`,
 `‖DT c‖ ≤ Z(r₀)` on the ball and `(Z(r₀) - 1) r₀ + Y₀ < 0`. Then `T` has a fixed point `x̃` in
@@ -383,17 +412,11 @@ theorem general_fixed_point_theorem_local
     have h2 : ‖x - xBar‖ ≤ r₀ := by rw [← dist_eq_norm]; exact hx
     exact ((norm_sub_le_norm_sub_add_norm_sub _ (T xBar) _).trans
       (add_le_add (h1.trans (mul_le_mul_of_nonneg_left h2 hZ0)) h_bound_Y)).trans_lt hlt
-  have h_maps : Set.MapsTo T (closedBall xBar r₀) (closedBall xBar r₀) := fun x hx =>
-    ball_subset_closedBall (hball x hx)
-  have h_contr : ContractingWith (Real.toNNReal (Z r₀)) (h_maps.restrict T _ _) :=
-    ⟨Real.toNNReal_lt_one.mpr hZ1, LipschitzWith.of_dist_le' fun ⟨x, hx⟩ ⟨y, hy⟩ =>
-      hlip x hx y hy⟩
-  obtain ⟨x, hx, hfix, -⟩ :=
-    h_contr.exists_fixedPoint' isClosed_closedBall.isComplete h_maps hxBar (edist_ne_top _ _)
-  refine ⟨x, hfix.eq ▸ hball x hx, hfix.eq, fun z hz hzf => ?_⟩
-  have hz' : Function.IsFixedPt (h_maps.restrict T _ _) ⟨z, hz⟩ := Subtype.ext hzf
-  have hx' : Function.IsFixedPt (h_maps.restrict T _ _) ⟨x, hx⟩ := Subtype.ext hfix.eq
-  exact congrArg Subtype.val (h_contr.fixedPoint_unique' hz' hx')
+  obtain ⟨x, hx, hfix, hu⟩ := fixedPoint_of_invariant (subset_refl _)
+    isClosed_closedBall.isComplete ⟨xBar, hxBar⟩
+    (fun x hx => ball_subset_closedBall (hball x hx)) hlip hZ1
+  exact ⟨x, hfix ▸ hball x hx, hfix,
+    fun z hz hzf => hu z (subset_closure hz) (hT z hz).continuousWithinAt hzf⟩
 
 /-- **Local radii polynomial theorem, single-`Z` form.** With derivative data `Df` of
 `f : E → F` within the closed ball `B̄_{r₀}(x̄)`, an injective `A : F →L[ℝ] E`,
@@ -464,6 +487,116 @@ theorem general_radii_polynomial_theorem_local
 
 
 end LocalTheorems
+
+section RadialTheorem
+/-!
+## Radial ball theorem
+
+A zero of `G : E → E` in the open ball from an affine radial bound
+`‖DG x - DG c‖ ≤ K * ‖x - c‖` on the derivative, with derivative data inside the open ball only.
+Invariance holds on the inner closed ball of radius `Y + Z * r + K * r ^ 2 / 2`; the
+contraction factor is `Z + K * r`.
+-/
+
+/-- On a convex set, the radial bound `‖DT z‖ ≤ Z + K ‖z - c‖` integrates to
+`‖T x - c‖ ≤ Y + Z ‖x - c‖ + K ‖x - c‖² / 2`. -/
+private theorem norm_displacement_of_radial_bound {T : E → E} {DT : E → E →L[ℝ] E}
+    {c x : E} {s : Set E} {Y Z K : ℝ} (hs : Convex ℝ s) (hc : c ∈ s) (hx : x ∈ s)
+    (hT : ∀ z ∈ s, HasFDerivWithinAt T (DT z) (s) z)
+    (hY : ‖T c - c‖ ≤ Y)
+    (hbound : ∀ z ∈ s, ‖DT z‖ ≤ Z + K * ‖z - c‖) :
+    ‖T x - c‖ ≤ Y + Z * ‖x - c‖ + K * ‖x - c‖ ^ 2 / 2 := by
+  let g := (AffineMap.lineMap c x : ℝ → E)
+  let f : ℝ → E := fun t => T (g t) - c
+  have hg : MapsTo g (Icc (0 : ℝ) 1) (s) :=
+    hs.mapsTo_lineMap hc hx
+  have hDf : ∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt f (DT (g t) (x - c)) (Icc 0 1) t := by
+    intro t ht
+    exact ((hT (g t) (hg ht)).comp_hasDerivWithinAt t
+      AffineMap.hasDerivWithinAt_lineMap hg).sub_const c
+  let B : ℝ → ℝ := fun t => Y + (Z * ‖x - c‖) * t + (K * ‖x - c‖ ^ 2 / 2) * t ^ 2
+  have hB (t : ℝ) :
+      HasDerivAt B (Z * ‖x - c‖ + K * ‖x - c‖ ^ 2 * t) t := by
+    convert (((hasDerivAt_const t Y).add ((hasDerivAt_id t).const_mul (Z * ‖x - c‖))).add
+      (((hasDerivAt_id t).mul (hasDerivAt_id t)).const_mul (K * ‖x - c‖ ^ 2 / 2))) using 1
+    · funext u
+      simp only [B, Pi.add_apply, Pi.mul_apply, id_eq, pow_two]
+    · simp only [id_eq]
+      ring
+  have hf0 : ‖f 0‖ ≤ B 0 := by simpa [f, g, B] using hY
+  have hf' : ∀ t ∈ Ico (0 : ℝ) 1,
+      HasDerivWithinAt f (DT (g t) (x - c)) (Ici t) t := fun t ht =>
+    (hDf t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
+  have hmajor : ∀ t ∈ Ico (0 : ℝ) 1,
+      ‖DT (g t) (x - c)‖ ≤ Z * ‖x - c‖ + K * ‖x - c‖ ^ 2 * t := by
+    intro t ht
+    have he : g t - c = t • (x - c) := by simp [g, AffineMap.lineMap_apply_module']
+    calc
+      ‖DT (g t) (x - c)‖ ≤ (Z + K * ‖g t - c‖) * ‖x - c‖ :=
+        le_of_opNorm_le _ (hbound (g t) (hg (Ico_subset_Icc_self ht))) _
+      _ = _ := by rw [he, norm_smul, Real.norm_of_nonneg ht.1]; ring
+  simpa [f, g, B] using
+    image_norm_le_of_norm_deriv_right_le_deriv_boundary
+      (fun t ht => (hDf t ht).continuousWithinAt) hf' hf0 hB hmajor
+      (x := 1) (right_mem_Icc.mpr zero_le_one)
+
+/-- **Radial ball theorem.** Let `G : E → E` have derivative `DG x` within the open ball
+`B_r(c)` at every point of it, with `‖G c‖ ≤ Y`, `‖I - DG c‖ ≤ Z` and `‖DG x - DG c‖ ≤ K ‖x - c‖`
+on the ball. If `Y + Z r + K r² / 2 < r` and `Z + K r < 1`, then `G` has a zero `x` in the open
+ball, `DG x` is invertible, and every zero in the closed ball at which `G` is continuous
+within the open ball equals `x`. -/
+theorem exists_zero_of_radial_derivative [CompleteSpace E]
+    {G : E → E} {DG : E → E →L[ℝ] E} {c : E} {r Y Z K : ℝ}
+    (hr : 0 < r) (hK : 0 ≤ K)
+    (hG : ∀ x ∈ ball c r, HasFDerivWithinAt G (DG x) (ball c r) x)
+    (hY : ‖G c‖ ≤ Y) (hZ : ‖ContinuousLinearMap.id ℝ E - DG c‖ ≤ Z)
+    (hvar : ∀ x ∈ ball c r, ‖DG x - DG c‖ ≤ K * ‖x - c‖)
+    (hinv : Y + Z * r + K * r ^ 2 / 2 < r) (hcon : Z + K * r < 1) :
+    ∃ x ∈ ball c r, G x = 0 ∧ IsUnit (DG x) ∧
+      ∀ z ∈ closedBall c r, ContinuousWithinAt G (ball c r) z → G z = 0 → z = x := by
+  let T : E → E := fun x => x - G x
+  let DT : E → E →L[ℝ] E := fun x => ContinuousLinearMap.id ℝ E - DG x
+  have hT : ∀ x ∈ ball c r, HasFDerivWithinAt T (DT x) (ball c r) x :=
+    fun x hx => (hasFDerivWithinAt_id x _).sub (hG x hx)
+  have hc := mem_ball_self (x := c) hr
+  have hTc : ‖T c - c‖ ≤ Y := by simpa [T, sub_sub_cancel_left, norm_neg] using hY
+  have hDT (x : E) (hx : x ∈ ball c r) : ‖DT x‖ ≤ Z + K * ‖x - c‖ := by
+    dsimp only [DT]
+    rw [show ContinuousLinearMap.id ℝ E - DG x =
+      (ContinuousLinearMap.id ℝ E - DG c) - (DG x - DG c) by abel]
+    exact (norm_sub_le _ _).trans (add_le_add hZ (hvar x hx))
+  have hn (x : E) (hx : x ∈ ball c r) : ‖x - c‖ ≤ r := by
+    simpa only [mem_closedBall, dist_eq_norm] using ball_subset_closedBall hx
+  have hDT' (x : E) (hx : x ∈ ball c r) : ‖DT x‖ ≤ Z + K * r :=
+    (hDT x hx).trans (add_le_add_right (mul_le_mul_of_nonneg_left (hn x hx) hK) Z)
+  have hLip : ∀ x ∈ ball c r, ∀ z ∈ ball c r, dist (T x) (T z) ≤ (Z + K * r) * dist x z :=
+    fun x hx z hz => by simpa only [dist_eq_norm] using
+      (convex_ball c r).norm_image_sub_le_of_norm_hasFDerivWithin_le hT hDT' hz hx
+  let ρ := Y + Z * r + K * r ^ 2 / 2
+  have hY₀ := (norm_nonneg _).trans hY
+  have hZ₀ := (norm_nonneg _).trans hZ
+  have hρ₀ : 0 ≤ ρ := by dsimp only [ρ]; positivity
+  have hsub : closedBall c ρ ⊆ ball c r := fun z hz =>
+    mem_ball.mpr ((mem_closedBall.mp hz).trans_lt hinv)
+  have hmaps : MapsTo T (closedBall c ρ) (closedBall c ρ) := by
+    intro x hx
+    have hx' := hsub hx
+    have hn₂ : ‖x - c‖ ^ 2 ≤ r ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) (hn x hx') 2
+    rw [mem_closedBall, dist_eq_norm]
+    exact (norm_displacement_of_radial_bound (convex_ball c r) hc hx' hT hTc hDT).trans
+      (add_le_add (add_le_add_right (mul_le_mul_of_nonneg_left (hn x hx') hZ₀) Y)
+        (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hn₂ hK) (by norm_num)))
+  obtain ⟨x, hx, hfix, hu⟩ := fixedPoint_of_invariant hsub isClosed_closedBall.isComplete
+    ⟨c, mem_closedBall_self hρ₀⟩ hmaps hLip hcon
+  refine ⟨x, hsub hx, sub_eq_self.mp hfix,
+    isUnit_of_norm_sub_id_lt_one ((hDT' x (hsub hx)).trans_lt hcon), ?_⟩
+  intro z hz hcont hzG
+  have hzcl : z ∈ closure (ball c r) := by rwa [closure_ball c hr.ne']
+  exact hu z hzcl (continuous_id.continuousWithinAt.sub hcont) (by simp [T, hzG])
+
+end RadialTheorem
 
 section GeneralRadiiPolynomialTheorem
 /-!
