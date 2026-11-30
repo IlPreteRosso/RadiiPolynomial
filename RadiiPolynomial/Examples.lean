@@ -40,6 +40,7 @@ import RadiiPolynomial.Examples.Fourier.GrayScott.Analytic
 import RadiiPolynomial.Examples.Fourier.FitzHughNagumo
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Classical
 import RadiiPolynomial.Examples.Fourier.ComplexHeat.Face
+import RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Face
 import RadiiPolynomial.Examples.Characters.DiskAnnulus
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Examples.BBM.Dilation

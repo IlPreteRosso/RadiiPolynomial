@@ -21,7 +21,8 @@ positive weight function. This provides a single parameterized fiber type that u
 - `SubMulWeightBase w`: positive submultiplicative weight (→ ring and normed-ring
   structure on lpOneAlg, through `WeightedScalar.instLpOneAlgWeightMul`)
 - `NormalizedWeight w`: independent normalization `w 0 = 1` (adds a norm-one unit)
-- `unitWeight`: the reducible unit weight `fun _ => 1`, with the instance `instPosWeightUnit`
+- `unitWeight`: the reducible unit weight `fun _ => 1`, with the instances
+  `instPosWeightUnit`, `instSubMulWeightBaseUnit` and `instNormalizedWeightUnit`
 - `prodWeight u v`: the product weight `(m, n) ↦ u m * v n` on `M × N` (`prodWeight_apply`;
   `prodWeight_snd`: invariance under `id × τ` for a `v`-preserving automorphism `τ`),
   with the instances `prodPosWeight` (positive factors) and `prodSubMulWeight` (positive
@@ -74,6 +75,17 @@ abbrev unitWeight {M : Type*} : M → ℝ := fun _ => 1
 /-- The unit weight is positive; no structure on the index is used. -/
 instance instPosWeightUnit {M : Type*} : PosWeight (unitWeight (M := M)) where
   weight_pos _ := zero_lt_one
+
+/-- The unit weight is submultiplicative on an additive commutative monoid. -/
+instance instSubMulWeightBaseUnit {M : Type*} [AddCommMonoid M] :
+    SubMulWeightBase (unitWeight (M := M)) where
+  toPosWeight := instPosWeightUnit
+  submul _ _ := by change (1 : ℝ) ≤ 1 * 1; rw [one_mul]
+
+/-- The unit weight is normalized at the zero index. -/
+instance instNormalizedWeightUnit {M : Type*} [Zero M] :
+    NormalizedWeight (unitWeight (M := M)) where
+  weight_zero := rfl
 
 /-! ### Product weights -/
 

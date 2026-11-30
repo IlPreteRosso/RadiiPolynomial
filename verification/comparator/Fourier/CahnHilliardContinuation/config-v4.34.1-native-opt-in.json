@@ -1,0 +1,27 @@
+{
+  "challenge_module": "ChallengeNative",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CahnHilliardContinuationComparator.neumann_branch_exists"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.NumericNorms.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.center_mass._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.NumericNorms.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.inverse_mass._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.centerSnapMass._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.head_checked._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.inverseSnapMass._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.raw_checked._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.signedCoarseDefect_gate._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.BetaRealize.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.table_match._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.ExceptionalTail.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.headMass_gate._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.ExceptionalTail.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.tailMass_gate._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.MultiplierData.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.beta_width_data._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.PackedDerivative.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.dCheck._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.PackedExceptional.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.exceptionCheck._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.WitnessMass.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.headMass._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Proof.WitnessMass.0.RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Validation.tailMass._native.native_decide.ax_1_1"
+  ]
+}
