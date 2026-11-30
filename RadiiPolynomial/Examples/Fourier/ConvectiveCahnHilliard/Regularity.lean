@@ -57,7 +57,7 @@ private theorem finish_chemical (D ε m : ℝ) (u b : ℝ → ℝ) (hu : ContDif
 /-- The unit-weight physical carrier has absolutely summable coefficients. -/
 theorem summable_coeff (a : X) : Summable fun n => ‖coeff a n‖ :=
   summable_norm_coeff_one (c := 1) one_pos
-    (fun n => by rw [WeightedScalar.fiberTrivialization_weight]; exact le_rfl) a
+    (fun n => by rw [WeightedScalar.fiberTrivialization_weight]) a
 
 private theorem cos_moment_zero : Summable fun n => ‖cosCoeff n‖ :=
   summable_norm_iterate_derivCoeff_cosCoeff 0

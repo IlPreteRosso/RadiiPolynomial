@@ -22,7 +22,7 @@ namespace FourierGrayScott.Analytic
 /-- The unit weight makes every species coefficient family absolutely summable. -/
 private theorem summable_coeff (x : X) : Summable fun n => ‖coeff x n‖ :=
   summable_norm_coeff_one (c := 1) one_pos
-    (fun n => by rw [WeightedScalar.fiberTrivialization_weight]; exact le_rfl) x
+    (fun n => by rw [WeightedScalar.fiberTrivialization_weight]) x
 
 /-- The real Fourier profile of one of the two species. -/
 def profile (a : V) (j : Fin 2) : ℝ → ℝ := realRealization (coeff (a j))

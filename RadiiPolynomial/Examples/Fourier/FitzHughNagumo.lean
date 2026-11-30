@@ -26,9 +26,7 @@ noncomputable section
 namespace FourierFitzHughNagumo
 
 /-- The constant Fourier weight for the unweighted species space. -/
-def unitW (_ : ℤ) : ℝ := 1
-/-- The unit weight is strictly positive. -/
-instance : PosWeight unitW := ⟨fun _ => zero_lt_one⟩
+abbrev unitW : ℤ → ℝ := unitWeight
 /-- Complex scalar fibres with the unit weight. -/
 abbrev E := WeightedScalar ℂ unitW
 /-- The full bilateral complex ℓ¹ species space. -/
@@ -39,7 +37,7 @@ abbrev V := Fin 2 → X
 local instance : Fact ((1 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
 /-- The derived frame weight is one at every frequency. -/
 @[simp] theorem weight_one (n : ℤ) : FiberTrivialization.weight (E := E) n = 1 := by
-  rw [WeightedScalar.fiberTrivialization_weight]; rfl
+  rw [WeightedScalar.fiberTrivialization_weight]
 
 /-- The unit weight supplies the product bound with constant one. -/
 theorem rowBound : RowBound (FiberTrivialization.weight (E := E)) ∞ 1 :=

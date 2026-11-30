@@ -37,7 +37,8 @@ Contents (namespace `RadiiPolynomial.Parameterization.HomologicalInverse`):
 * `layerOp`: `L_α⁻¹` on `Layer ν = lpOneAlg ℤ (geomFiberZ ℂ ν)` as a `lpOneAlg.diagCLM`.
 * `norm_layerOp_le`: `‖L_α⁻¹‖ ≤ 1 / (|α| |R|)`; coefficients in `toRealSeq_layerOp`.
 * `den_mul_toRealSeq_layerOp`: `(-i ω k - ⟨α, λ⟩) (L_α⁻¹ h)_k = h_k`.
-* `Tail ν`: `l1Product ℂ (fun _ => 1) (fun k => ν^|k|)` on `(ℕ × ℕ) × ℤ` (local weight instance).
+* `Tail ν`: `l1Product ℂ (fun _ => 1) (fun k => ν^|k|)` on `(ℕ × ℕ) × ℤ`
+  (library `unitWeight` instance).
 * `tailOp`: the extension by zero `T`, the diagonal of `tailSymbol`; coefficients in
   `toRealSeq_tailOp`.
 * `norm_tailOp_le`: `‖T‖ ≤ 1 / ((M + 1) |R|)`.
@@ -134,11 +135,6 @@ theorem den_mul_toRealSeq_layerOp (nu : PosReal) (omega : ℝ) {l1 l2 : ℂ} {R 
     mul_inv_cancel₀ (den_ne_zero omega h1 h2 hR al hal k), one_mul]
 
 /-! ### The two-index tail -/
-
-/-- File-local instance for the constant weight `1` on the Taylor index. The library has no
-global `PosWeight` instance for a constant weight (a file-local one exists in
-`Fourier/Realization.lean`, on `ℤ`). -/
-local instance instPosWeightOne : PosWeight (fun _ : ℕ × ℕ => (1 : ℝ)) := ⟨fun _ => zero_lt_one⟩
 
 /-- The ambient Fourier–Taylor space for `tailOp` has index `(α, k) ∈ ℕ² × ℤ` and weight
 `1 · ν^|k|` (library `prodWeight`), so

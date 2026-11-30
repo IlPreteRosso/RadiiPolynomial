@@ -17,8 +17,7 @@ open RadiiPolynomial.Fourier
 noncomputable section
 namespace RadiiPolynomial.Examples.ConvectiveCahnHilliard
 
-def unitW (_ : ℤ) : ℝ := 1
-instance : PosWeight unitW := ⟨fun _ => zero_lt_one⟩
+abbrev unitW : ℤ → ℝ := unitWeight
 abbrev E := WeightedScalar ℂ unitW
 abbrev X := WeightedLp ℤ E 1
 abbrev V := Fin 1 → X
