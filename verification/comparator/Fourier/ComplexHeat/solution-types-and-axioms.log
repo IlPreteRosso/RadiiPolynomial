@@ -1,0 +1,38 @@
+ComplexHeatComparator.contour_endpoints : ComplexHeatComparator.ContourGoal
+def ComplexHeatComparator.ContourGoal : Prop :=
+∃ upper lower,
+  (upper 0) 0 = ComplexHeatComparator.initial ∧
+    (lower 0) 0 = ComplexHeatComparator.initial ∧
+      (∀ (i : ℕ), i + 1 < 256 → (upper (i + 1)) 0 = (upper i) 1 ∧ (lower (i + 1)) 0 = (lower i) 1) ∧
+        (∀ i < 256,
+            ∀ t ∈ Set.Ioo 0 1,
+              ∀ (k : ℤ),
+                HasDerivAt
+                    (fun s => RadiiPolynomial.WeightedLp.coeff (ComplexHeatComparator.pathExtension (upper i) s) k)
+                    (ComplexHeatComparator.rightHandSide (ComplexHeatComparator.stepIncrement i)
+                      (ComplexHeatComparator.pathExtension (upper i) t) k)
+                    t ∧
+                  HasDerivAt
+                    (fun s => RadiiPolynomial.WeightedLp.coeff (ComplexHeatComparator.pathExtension (lower i) s) k)
+                    (ComplexHeatComparator.rightHandSide ((starRingEnd ℂ) (ComplexHeatComparator.stepIncrement i))
+                      (ComplexHeatComparator.pathExtension (lower i) t) k)
+                    t) ∧
+          ‖(upper 255) 1 - ComplexHeatComparator.archivedCenter‖ < 22 / 1000 ∧
+            1320987 / 1000 ≤ ‖(upper 255) 1 - (lower 255) 1‖ ∧
+              1668 / 10 < (RadiiPolynomial.WeightedLp.coeff ((upper 255) 1) 0).im ∧
+                ∃ x,
+                  (ComplexHeatComparator.profile ((upper 255) 1) x).im ≠ 0 ∧
+                    ComplexHeatComparator.profile ((upper 255) 1) x ≠ ComplexHeatComparator.profile ((lower 255) 1) x
+'ComplexHeatComparator.contour_endpoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.archive_observation_q._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.centerMajorant_pass._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.packedPolynomial_checks._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.packedScalar_checks._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.replay_rounded_endpoint._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.replay_rows_pass._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Fourier.ComplexHeat.scaled_components_exact._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Fourier.ComplexHeat.DefectPerturbation.0.RadiiPolynomial.Examples.Fourier.ComplexHeat.center_bound_1610._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Fourier.ComplexHeat.TrajectoryData.0.RadiiPolynomial.Examples.Fourier.ComplexHeat.archiveMajorant_pass._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Fourier.ComplexHeat.TrajectoryData.0.RadiiPolynomial.Examples.Fourier.ComplexHeat.jumpMajorant_pass._native.native_decide.ax_1_1]
