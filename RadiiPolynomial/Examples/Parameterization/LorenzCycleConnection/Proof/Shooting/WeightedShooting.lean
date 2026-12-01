@@ -1,3 +1,4 @@
+import RadiiPolynomial.Core.FixedPoint
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ShootingNumbers
 
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData
@@ -7,7 +8,6 @@ principle. The signed arithmetic and interval producers are separate. -/
 noncomputable section
 namespace RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting
 open Set Metric
-open scoped NNReal
 
 theorem normalized_error_of_closedBall {u : Coordinates}
     (hu : u ∈ closedBall normalCenter shootingRadius) (i : Index) :
@@ -89,18 +89,10 @@ theorem root_of_return_bounds (F : Coordinates → Coordinates)
   have hmaps : MapsTo (step F) C C := by
     intro x hx
     exact mem_closedBall.mpr (by simpa only [dist_eq_norm] using (hstep x hx).le)
-  have hK : ContractingWith (1/5 : ℝ≥0) (hmaps.restrict (step F) C C) := by
-    constructor
-    · norm_num
-    · apply LipschitzWith.of_dist_le_mul
-      intro x y
-      change dist (step F (x : Coordinates)) (step F (y : Coordinates)) ≤
-        ((1/5 : ℝ≥0) : ℝ) * dist (x : Coordinates) (y : Coordinates)
-      simpa only [dist_eq_norm, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
-        using hQ _ x.2 _ y.2
-  have hComplete : IsComplete C := isClosed_closedBall.isComplete
-  obtain ⟨u, hu, hfix, _⟩ := hK.exists_fixedPoint' hComplete hmaps hc
-    (edist_ne_top normalCenter (step F normalCenter))
+  obtain ⟨u, hu, hfix⟩ := exists_fixedPoint_of_mapsTo
+    isClosed_closedBall.isComplete ⟨normalCenter, hc⟩ hmaps
+    (fun x hx y hy => by simpa only [dist_eq_norm] using hQ x hx y hy)
+    (by norm_num : (1 / 5 : ℝ) < 1)
   refine ⟨u, mem_ball.mpr ?_, (step_eq_self_iff F u).mp hfix.eq⟩
   have hb := hstep u hu
   rwa [hfix.eq] at hb

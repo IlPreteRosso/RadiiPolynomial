@@ -15,7 +15,7 @@ Application discretizations
 Concrete examples and certificates
 ```
 
-The arrows run from supporting layers to their consumers. `Core/Theorem` imports only Mathlib. The convolution modules support the sequence spaces, and some polynomial modules use results from `Analysis`. Specialized `Certification` adapters use application theorems and supply checks to examples.
+The arrows run from supporting layers to their consumers. `Core/Theorem` uses `Core/FixedPoint` to obtain a fixed point on a complete nonempty invariant subset from a pairwise distance bound with factor q < 1. `Core/FixedPoint` imports Mathlib's contraction theorem. The convolution modules support the sequence spaces, and some polynomial modules use results from `Analysis`. Specialized `Certification` adapters use application theorems and supply checks to examples.
 
 `Certification` is an adapter layer. It may consume the mathematical
 layers, but the mathematical layers must not depend on it.

@@ -1,7 +1,7 @@
 import RadiiPolynomial.Examples.Fourier.ComplexHeat.Certificate
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.ContinuousMap.Interval
-import Mathlib.Topology.MetricSpace.Contracting
+import RadiiPolynomial.Core.FixedPoint
 
 /-!
 The local fixed-point argument uses a strongly continuous contractive family acting on
@@ -189,11 +189,8 @@ theorem exists_mildStep
     refine (norm_mildMap_sub_le S hS hcontract B a hκ hκ0 u v).trans ?_
     gcongr
     linarith [hQ u hu, hQ v hv]
-  have hcontracting :
-      ContractingWith (Real.toNNReal (κ * (2 * (P + r)))) (hmaps.restrict T Q Q) :=
-    ⟨Real.toNNReal_lt_one.mpr hcon, LipschitzWith.of_dist_le' fun x y => hLip x x.2 y y.2⟩
-  obtain ⟨u, hu, hfix, _⟩ := hcontracting.exists_fixedPoint' isClosed_closedBall.isComplete
-    hmaps (mem_closedBall_self hr) (edist_ne_top _ _)
+  obtain ⟨u, hu, hfix⟩ := exists_fixedPoint_of_mapsTo
+    isClosed_closedBall.isComplete ⟨p, mem_closedBall_self hr⟩ hmaps hLip hcon
   refine ⟨u, by simpa [Q, dist_eq_norm] using hu, hfix.eq, ?_⟩
   rw [← hfix.eq]
   simp [T, mildMap_at_start, hs0]

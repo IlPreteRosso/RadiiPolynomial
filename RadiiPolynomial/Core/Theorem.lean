@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.MetricSpace.Contracting
+import RadiiPolynomial.Core.FixedPoint
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Order.Interval.Set.OrdConnectedComponent
@@ -363,11 +363,8 @@ private theorem fixedPoint_of_invariant {X : Type*} [MetricSpace X]
     (hq : q < 1) :
     ∃ x ∈ B, T x = x ∧
       ∀ z ∈ closure s, ContinuousWithinAt T s z → T z = z → z = x := by
-  obtain ⟨x₀, hx₀⟩ := hB₀
-  have hcontract : ContractingWith (Real.toNNReal q) (hmap.restrict T B B) :=
-    ⟨Real.toNNReal_lt_one.mpr hq,
-      LipschitzWith.of_dist_le' fun x y => hLip x (hBs x.2) y (hBs y.2)⟩
-  obtain ⟨x, hx, hfix, _⟩ := hcontract.exists_fixedPoint' hB hmap hx₀ (edist_ne_top _ _)
+  obtain ⟨x, hx, hfix⟩ := exists_fixedPoint_of_mapsTo hB hB₀ hmap
+    (fun x hx y hy => hLip x (hBs hx) y (hBs hy)) hq
   refine ⟨x, hx, hfix.eq, fun z hz hcont hzf => ?_⟩
   have hleft : ContinuousWithinAt (fun y => dist (T y) (T x)) s z :=
     hcont.dist continuousWithinAt_const
