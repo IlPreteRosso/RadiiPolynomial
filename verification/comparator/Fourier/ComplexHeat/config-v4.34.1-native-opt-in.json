@@ -1,0 +1,22 @@
+{
+  "challenge_module": "ChallengeNative",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ComplexHeatComparator.contour_endpoints"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.archive_observation_q._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.centerMajorant_pass._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.packedPolynomial_checks._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.packedScalar_checks._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.replay_rounded_endpoint._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.replay_rows_pass._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.Fourier.ComplexHeat.scaled_components_exact._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.ComplexHeat.DefectPerturbation.0.RadiiPolynomial.Examples.Fourier.ComplexHeat.center_bound_1610._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.ComplexHeat.TrajectoryData.0.RadiiPolynomial.Examples.Fourier.ComplexHeat.archiveMajorant_pass._native.native_decide.ax_1_1",
+    "_private.RadiiPolynomial.Examples.Fourier.ComplexHeat.TrajectoryData.0.RadiiPolynomial.Examples.Fourier.ComplexHeat.jumpMajorant_pass._native.native_decide.ax_1_1"
+  ]
+}

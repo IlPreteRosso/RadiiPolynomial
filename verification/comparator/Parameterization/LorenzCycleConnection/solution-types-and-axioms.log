@@ -1,0 +1,510 @@
+RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ab_to_aab_connection : RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ConnectionGoal
+LorenzCycleConnectionComparator.ab_to_aab_connection : LorenzCycleConnectionComparator.ConnectionGoal
+def RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ConnectionGoal : Prop :=
+∃ x y,
+  x ∈
+      Metric.ball
+        (RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.centerState
+          RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Label.ab)
+        ↑(RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.correctionRadius
+            RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Label.ab) ∧
+    y ∈
+        Metric.ball
+          (RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.centerState
+            RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Label.aab)
+          ↑(RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.correctionRadius
+              RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Label.aab) ∧
+      RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.PeriodicSolution
+          (RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.motion x 0)
+          (2 * Real.pi / RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.omega x) ∧
+        RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.PeriodicSolution
+            (RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.motion y 0)
+            (2 * Real.pi / RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.omega y) ∧
+          (¬∃ d,
+                ∀ (t : ℝ),
+                  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.motion x 0 t =
+                    RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.motion y 0 (t + d)) ∧
+            ∃ α β L,
+              |α - ↑RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.unstablePhaseCenter| < 1 / 10 ^ 7 ∧
+                |β - ↑RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.stablePhaseCenter| < 1 / 10 ^ 7 ∧
+                  |L - ↑RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.flightCenter| < 1 / 10 ^ 7 ∧
+                    ∃ γ,
+                      (∀ (t : ℝ),
+                          HasDerivAt γ
+                            (RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.lorenz (γ t)) t) ∧
+                        RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.InPhysicalWindow 0 (γ 0) ∧
+                          RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.InPhysicalWindow 1 (γ L) ∧
+                            Filter.Tendsto
+                                (fun t =>
+                                  γ t -
+                                    RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.motion x
+                                      0 (t + α))
+                                Filter.atBot (nhds 0) ∧
+                              Filter.Tendsto
+                                (fun t =>
+                                  γ t -
+                                    RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.motion y
+                                      0 (t - L + β))
+                                Filter.atTop (nhds 0)
+def RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.PeriodicSolution : (ℝ →
+    RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.Spatial) →
+  ℝ → Prop :=
+fun u T =>
+  0 < T ∧
+    Function.Periodic u T ∧
+      (∃ s t, u s ≠ u t) ∧
+        ∀ (t : ℝ),
+          HasDerivAt u (RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.lorenz (u t)) t
+'RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ab_to_aab_connection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.frozen_schedule._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.checked_stored_state._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.checked_stored_var._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Q._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Y._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.physical_windows_checked._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.LocalFlow.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.tubeGate._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_inverse_gate._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_cover._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_trace_budgets._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_cover._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_trace_budgets._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.center_chart_size._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.center_chart_size._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.chart_entries_small._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.chart_entries_small._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.imported_lead_rows._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.imported_lead_rows._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.reference_packets_exact._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.reference_packets_exact._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.typed_gate_AAB._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.typed_gate_AB._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.AB2_return_pass._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.archive_far_nonneg._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.archive_far_nonneg._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB10._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB11._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB12._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB13._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB14._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB15._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB17._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB20._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB24._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB31._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB42._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB60._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB9._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.near_down_pos._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.aab_residual_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.aab_windows._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.ab_residual_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.ab_windows._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_00._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_00._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_01._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_01._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_02._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_02._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_03._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_03._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_04._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_04._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_05._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_05._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_06._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_06._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_07._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_07._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_08._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_08._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_09._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_09._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_10._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_10._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_11._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_11._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_12._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_12._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_13._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_13._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_14._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_14._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_15._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_15._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_16._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_16._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_17._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_17._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_18._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_18._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.near_columns_checked._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.near_columns_checked._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numberTables._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numberTables._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.stencil_exact._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.stencil_exact._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.tables_checked._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.tables_checked._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.FiniteChart.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.cap_index._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.FiniteChart.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.cap_index._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.kernel_digit_limits._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.kernel_digit_limits._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.matrix_digit_limits._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.matrix_digit_limits._native.native_decide.ax_1_3,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleColumnCosts.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.max_row_mass._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleColumnCosts.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.max_row_mass._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleMatrices.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checked_lookup._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleMatrices.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checked_lookup._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleNorm.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.head_down_pos._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DerivativeModes.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.center_scalar_data._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DerivativeModes.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.center_scalar_data._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DistinctCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.separated_centers._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.HeadEntries.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.actual_entries._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.HeadEntries.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.actual_entries._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_3,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_4,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numerical_signs._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numerical_signs._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_3,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_4,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.real_data._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.real_data._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.StencilRows.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.key_nodup._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_3,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_4]
+'LorenzCycleConnectionComparator.ab_to_aab_connection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.frozen_schedule._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.checked_stored_state._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.checked_stored_var._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Q._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Y._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.physical_windows_checked._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.LocalFlow.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.tubeGate._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_inverse_gate._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_cover._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_trace_budgets._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_cover._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_trace_budgets._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.center_chart_size._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.center_chart_size._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.chart_entries_small._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.chart_entries_small._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.imported_lead_rows._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.imported_lead_rows._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.reference_packets_exact._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.reference_packets_exact._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.typed_gate_AAB._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.typed_gate_AB._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.AB2_return_pass._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.archive_far_nonneg._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.archive_far_nonneg._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB10._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB11._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB12._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB13._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB14._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB15._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB17._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB20._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB24._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB31._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB42._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB60._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB9._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.near_down_pos._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.aab_residual_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.aab_windows._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.ab_residual_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.ab_windows._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_00._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_00._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_01._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_01._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_02._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_02._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_03._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_03._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_04._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_04._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_05._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_05._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_06._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_06._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_07._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_07._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_08._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_08._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_09._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_09._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_10._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_10._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_11._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_11._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_12._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_12._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_13._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_13._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_14._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_14._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_15._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_15._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_16._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_16._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_17._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_17._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_18._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_18._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.near_columns_checked._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.near_columns_checked._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numberTables._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numberTables._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.stencil_exact._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.stencil_exact._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.tables_checked._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.tables_checked._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.FiniteChart.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.cap_index._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.FiniteChart.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.cap_index._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.kernel_digit_limits._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.kernel_digit_limits._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.matrix_digit_limits._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.matrix_digit_limits._native.native_decide.ax_1_3,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleColumnCosts.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.max_row_mass._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleColumnCosts.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.max_row_mass._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleMatrices.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checked_lookup._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleMatrices.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checked_lookup._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleNorm.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.head_down_pos._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DerivativeModes.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.center_scalar_data._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DerivativeModes.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.center_scalar_data._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DistinctCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.separated_centers._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.HeadEntries.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.actual_entries._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.HeadEntries.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.actual_entries._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_3,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_4,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numerical_signs._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numerical_signs._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_3,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_4,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.real_data._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.real_data._native.native_decide.ax_1_2,
+ _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.StencilRows.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.key_nodup._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_3,
+ RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_4]
+CHECKED-AXIOM propext
+CHECKED-AXIOM Classical.choice
+CHECKED-AXIOM Quot.sound
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.frozen_schedule._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.checked_stored_state._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.checked_stored_var._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Q._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Y._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.physical_windows_checked._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.LocalFlow.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.tubeGate._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_inverse_gate._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_cover._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_trace_budgets._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_cover._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_trace_budgets._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.center_chart_size._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.center_chart_size._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.chart_entries_small._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.chart_entries_small._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.imported_lead_rows._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.imported_lead_rows._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.reference_packets_exact._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.reference_packets_exact._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.typed_gate_AAB._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.typed_gate_AB._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.AB2_return_pass._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.archive_far_nonneg._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.archive_far_nonneg._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB2._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB3._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB4._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB5._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB6._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB7._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAAB8._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB10._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB11._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB12._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB13._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB14._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB15._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB17._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB20._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB24._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB3._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB31._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB4._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB42._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB5._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB6._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB60._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB7._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB8._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checkedAB9._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.near_down_pos._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.aab_residual_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.aab_windows._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.ab_residual_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.ab_windows._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_00._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_00._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_01._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_01._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_02._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_02._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_03._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_03._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_04._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_04._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_05._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_05._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_06._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_06._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_07._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_07._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_08._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_08._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_09._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_09._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_10._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_10._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_11._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_11._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_12._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_12._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_13._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_13._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_14._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_14._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_15._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_15._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_16._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_16._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_17._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_17._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_18._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.defect_block_18._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.near_columns_checked._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.near_columns_checked._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numberTables._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numberTables._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.stencil_exact._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.stencil_exact._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.tables_checked._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.tables_checked._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.FiniteChart.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.cap_index._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.FiniteChart.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.cap_index._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.kernel_digit_limits._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.kernel_digit_limits._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.matrix_digit_limits._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleCandidate.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.matrix_digit_limits._native.native_decide.ax_1_3
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleColumnCosts.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.max_row_mass._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleColumnCosts.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.max_row_mass._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleMatrices.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checked_lookup._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleMatrices.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.checked_lookup._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.SampleNorm.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head.head_down_pos._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DerivativeModes.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.center_scalar_data._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DerivativeModes.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.center_scalar_data._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.DistinctCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.separated_centers._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.HeadEntries.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.actual_entries._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.HeadEntries.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.actual_entries._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_3
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.NonconstantCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.nonzero_data._native.native_decide.ax_1_4
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numerical_signs._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealCycles.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.numerical_signs._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_3
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.paired._native.native_decide.ax_1_4
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.real_data._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.RealEquation.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.real_data._native.native_decide.ax_1_2
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cycles.StencilRows.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.key_nodup._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_3
+CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_4
+QUALIFIED-SOURCE 2014 431
+CANDIDATE-MODULES 31 [RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Scalar,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.FiberTrivialization,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Carrier,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ScalarInstances,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Carrier,
+ RadiiPolynomial.Analysis.SequenceSpace.Geometric.Scalar,
+ RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Scalar,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.LinearLift,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction,
+ RadiiPolynomial.Algebra.Convolution.Basic,
+ RadiiPolynomial.Algebra.Convolution.Finite,
+ RadiiPolynomial.Algebra.Convolution.CauchyProduct,
+ RadiiPolynomial.Algebra.Convolution.Ring,
+ RadiiPolynomial.Analysis.Norm.InfiniteSum,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Carrier,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Algebra,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.UniversalProperty,
+ RadiiPolynomial.Analysis.Norm.Exponential,
+ RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization,
+ RadiiPolynomial.Operators.Matrix.SupNorm,
+ RadiiPolynomial.Core.Theorem,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal,
+ RadiiPolynomial.Examples.Parameterization.HomologicalInverse,
+ RadiiPolynomial.Core.Quadratic,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.Schur,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDiagonal,
+ RadiiPolynomial.Analysis.Norm.FiniteSum,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.HeadProj,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDefect,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock]
+
+All 135 named native axioms resolve in ChallengeNative.
+
+Neutral specification axioms: [propext, Classical.choice, Quot.sound]
+RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.PeriodicSolution : (ℝ →
+    RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.Spatial) →
+  ℝ → Prop

@@ -1,0 +1,457 @@
+[
+  {
+    "encoding": "Lean reconstructed dyadic jets",
+    "accepted_literal_sha256": "6760f03e5cdda914627b896bce2f4d7d203a1881f5bcd769c777173b5b61750c",
+    "accepted_literal_bytes": 1487997
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-2.b64",
+    "sha256": "bb7d0913015e710ee73e54c20c3a5fa8db41bb732f9e74945d3b719a52dcc7f0",
+    "bytes": 391052,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-2.xz",
+    "archive_sha256": "6cf088f30900093cd8a7e5b5cdb7075201ec59e6c46942d1fd8d4459d05cb3a9",
+    "expanded_sha256": "1cd21c5037fc8a8819804411c1424c83ed5faab70eccc0b6c7e581890b7cb259",
+    "accepted_literal_sha256": "2b89ac6c10288d4e4bbffc0a72215c54bf2a5b2664bcb9a32769f0a2ad2bd922"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-3.b64",
+    "sha256": "f7bfb26a5340bc3e2ec8c39899b10797e96667412e8e9d36d18be201fcae1839",
+    "bytes": 376840,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-3.xz",
+    "archive_sha256": "796a937ef2fc4a206db964bea8151991c0b0cc85034c6caac025ec72216cea45",
+    "expanded_sha256": "91eb2653fc855330f7448b41b17c2c98542568b338356703da876b4a8f0bea40",
+    "accepted_literal_sha256": "647e36d6a6492243937fa5c9cce56099e9cd8be0e67675c6aee3e43cb5ca9b29"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-4.b64",
+    "sha256": "a113f5b3277085368b539074e160ae8a4b14473f48404329404f442c210aa5e5",
+    "bytes": 364880,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-4.xz",
+    "archive_sha256": "d7a5ba57fe7e71f3123609c53009320a371a0cfd7b50553eb2229185283b937c",
+    "expanded_sha256": "e312da0e331d06be5f0e791ae607ec9aaf6b6724dd7b840b7d81dc54b5aca24f",
+    "accepted_literal_sha256": "37295dca8eb0e99fdc319c3ac32d2446b52dff0c1394e37c30e471c0cb3415b6"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-5.b64",
+    "sha256": "614159c70bb168865f8caec9e6d2cc8f6b63f1a8c77fda035aafe310af394833",
+    "bytes": 354652,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-5.xz",
+    "archive_sha256": "05cedbfbac164ba3cd0a7ca60a0bb15d7a069c8b37dd8da7db856ff432af6eaf",
+    "expanded_sha256": "25d65bd64f349dafb5564a77825c3c692497e9aa295d1c9ff6baaa73482834d0",
+    "accepted_literal_sha256": "12d5b6836a0b2127296ee2a169eacfacf8891de6cf89d443537ff07aa1f045d1"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-6.b64",
+    "sha256": "b5851ca06704baf65622eac66f5a64c6952431b4359f8d3db9cc2e9f7d0b82d5",
+    "bytes": 345736,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-6.xz",
+    "archive_sha256": "310b07118d1623c5cf5d079538efe8e9dfe015373b1ba47d5053a3942d854d1a",
+    "expanded_sha256": "63c9a66f2c2ffe1ef3767c3326bc4cab31166dafdc4f0b11c00c1260031726da",
+    "accepted_literal_sha256": "6b9c4050f56edf7c0871c7470044d641ccb9f0d615dc86960c5b5c6288d28d33"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-7.b64",
+    "sha256": "507142500915219120831f26baef9f57b8eceb80704161d76e7164055a7640db",
+    "bytes": 337576,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-7.xz",
+    "archive_sha256": "02f2158648fbd3f5d7fc541c8ec235cdeb231da9c119d0522cd1e3db33cc8775",
+    "expanded_sha256": "cddf4b42651528f84f100063dfd534e33c25ea8ba5615e3d562ec53bbb3bdab9",
+    "accepted_literal_sha256": "3f6467dd74edf1f3a5e999ddd12988804b847db83040eb29c8af0bdab97a14b9"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-8.b64",
+    "sha256": "f18a1ab4fc69ca19992e3807f2ad432a2f6c997fe4700612d9f90d58fd8fb98f",
+    "bytes": 329468,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 2,
+    "archive": "AAB-homological-8.xz",
+    "archive_sha256": "bc91ad0979d8992b0531cbf95c30e01218c8ff72e88cef06e05723d456ed6d67",
+    "expanded_sha256": "2a307989abf88a1dd7f2e2ca2117d9a197338c77bfc464f1cbb590a1c9e19820",
+    "accepted_literal_sha256": "5a16c8f55609daba9514c1733cdcaba5a4df5e845539516e95bd596d0b3e8941"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-bounds.txt",
+    "sha256": "c2f2c001679c29249f953fb5142b5c44cc5055233cc5865f4fc41cfcedddedf4",
+    "bytes": 1519,
+    "encoding": "literal",
+    "accepted_literal_sha256": "c2f2c001679c29249f953fb5142b5c44cc5055233cc5865f4fc41cfcedddedf4"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-chart.txt",
+    "sha256": "513329ae6ad1d03b12e79998029d5e5af0181aeaa292d3b4852c3dce18c6a93f",
+    "bytes": 145106,
+    "encoding": "literal",
+    "accepted_literal_sha256": "513329ae6ad1d03b12e79998029d5e5af0181aeaa292d3b4852c3dce18c6a93f"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AAB-ref.txt",
+    "sha256": "aa945fc115d21540a0fdccf7d9fb193650d873552eba23b3e26858455143d413",
+    "bytes": 22696,
+    "encoding": "literal",
+    "accepted_literal_sha256": "aa945fc115d21540a0fdccf7d9fb193650d873552eba23b3e26858455143d413"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-10.b64",
+    "sha256": "94f0dde60992c08d82c8cebf2c4cf0d63dd9ec5270d58a54cbb77077d1cd8457",
+    "bytes": 137012,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-10.xz",
+    "archive_sha256": "cd958ef1fa5ee412a8aeb6938f354290f36ea653781d0671ed10d06a0e138693",
+    "expanded_sha256": "c28458a2e55887f29e706961e006037d293f8cf5eb7014f8a985b066c77229c2",
+    "accepted_literal_sha256": "0c31d8597d133977e82f824d09af918a58335f310518902de8bed70a96fbf8dd"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-11.b64",
+    "sha256": "4fa9852647ca47eb6cc3f241f4e96065d2bc4ecc7fddb31ae6401ff653cbc891",
+    "bytes": 135736,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-11.xz",
+    "archive_sha256": "1598014c3566cf000d72d3cb53c704c2c2ab6e4362a318651b7505b415c4358a",
+    "expanded_sha256": "95403e5a711512c6f6d759e9f0a7621b23b992943c70eb97368ac2bed54e66d9",
+    "accepted_literal_sha256": "c045186b28b0e6fe79d8a2dbac46736241859ffa9310ed258c513b2b009b3496"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-12.b64",
+    "sha256": "b7e4c331cb2f1a3831ab7749849ae223beb66bfa27f480d99dbfbafa9d7af4b7",
+    "bytes": 134728,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-12.xz",
+    "archive_sha256": "ca470d27d385f87d88963fa19ce2aff073ae10d9366eda06401108a68d0180f0",
+    "expanded_sha256": "6bf827d4f6decbc6077918e5d12dd6843465e5608462d90683afca4bf20025bd",
+    "accepted_literal_sha256": "a76ffbb4d5af465cd9ef191a6b5d3509dcad9f468e0a7b9ebaac95be83538eb6"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-13.b64",
+    "sha256": "7ef5bf18d8429b74c55ee0ac6e84ff16f9631569ab5ca466c588b8ee10ffcce2",
+    "bytes": 133940,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-13.xz",
+    "archive_sha256": "fa396c02ddf1dc03102b39384b74e5187d5e765cba7e35e8a38f0d639f189a29",
+    "expanded_sha256": "c6552c0d48a3eadaf85289a0bcac162b29877348103e989985eb1a06e976803a",
+    "accepted_literal_sha256": "b099dcf0db3e6d86995e4818e6aa3086780e55f23e1207103c0d2ea8a21c4c8c"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-14.b64",
+    "sha256": "31070fd5c8bf66a4a4acac6f25b718363264cbaa0ccaf760b9d6311e351542f8",
+    "bytes": 133324,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-14.xz",
+    "archive_sha256": "76e8048d0ab30cd15e44d27081cb61b92be7683146395a8930d1a90f81549cc0",
+    "expanded_sha256": "d1feaa0b68fbdb310401ccc15320299717c1f76f917ae6efe62b5048520a3fa5",
+    "accepted_literal_sha256": "9dc4fb7993d1a6c4ffad28344edee259245b1ff37b5e785cb445ec834d426b15"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-15.b64",
+    "sha256": "91593365f011011e7c97f2de3185a1eb7c773cb753a33f139603b369c11e0bcd",
+    "bytes": 132884,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-15.xz",
+    "archive_sha256": "e5bdfd5066bcf924586f8ba26365f5b43b2b91f26aa28fc04d95a3e985780095",
+    "expanded_sha256": "23af06a67034252d5cfcc035f0d5459c50240df347fe1799208a82c3830cdc48",
+    "accepted_literal_sha256": "0c09ff224e7046d828119ffa290d01abfa9a46ca446e35790602ec09fae1bc16"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-17.b64",
+    "sha256": "b4a79a37bead59434f3aff0146a12464b4f203f217a4779f3b99c67a4c9112cd",
+    "bytes": 132140,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-17.xz",
+    "archive_sha256": "282652e177c583ecd785c2f76b328df8ce420a411460e6eac7a300535ed631e4",
+    "expanded_sha256": "e301ae31cb96d6bf788de58a6fde3b767102a850628c115ff4e77ec0715de255",
+    "accepted_literal_sha256": "3afdb079b6a7f0dc3fdbdb39952983a39a917475090eaa0c11f4eb292fc3b8b5"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-2.b64",
+    "sha256": "d2010e8d8d1c5410ea97a8a3601a57e9c0564e4f8fb9900e65e1f6ae37931d0b",
+    "bytes": 152940,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-2.xz",
+    "archive_sha256": "2420e00ced391f841c4ca16a71b8f7cccb090b0c68ba971cb69a9a078976b2b8",
+    "expanded_sha256": "c8a83020941f8079df2235035d1133b360a5444aa1c331084b3036a9129b0db8",
+    "accepted_literal_sha256": "8e8122ef43df4874a78b2a9623ca22aab0df07f00dfa7fd74d1a54196a08bf34"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-20.b64",
+    "sha256": "4cfca9366e448b8e768927d1acd8fd58413c393874d74ddb7f9e570b5a4721d7",
+    "bytes": 131180,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-20.xz",
+    "archive_sha256": "a5354fd1cc4f760027a2cc4bbf56009d53ce1cc4ecdf42a7c2edce85ca927c96",
+    "expanded_sha256": "1fa24ca8108c14e0781133adbc0cd236967bbc43baeaff738435babc02e944eb",
+    "accepted_literal_sha256": "1de2ef0f45abe428f6f237a181b9b762784869dd39e5a7137d400c0f50e12ad7"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-24.b64",
+    "sha256": "b4b5919046e322dee472ddad6d1dd4f20e801420d5a08e25b1ac9642986f4217",
+    "bytes": 129964,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-24.xz",
+    "archive_sha256": "cf26e145913bf264b55a95cdaed8cd085cb8443430fcd748fe0dedc3180d4599",
+    "expanded_sha256": "f1619eeadc44dcc13ad72f4d08c5a8ef4f9511721eb526ef5de8c58afbc1fa0b",
+    "accepted_literal_sha256": "2b81c09003b4ed87e42b07cc8a50602c1062721734ef59d48ecfc3ef8ebbf4d5"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-3.b64",
+    "sha256": "96d7d7e4b73892712b5c2639ccf85853235448bb49b843a648f743540b9e30fd",
+    "bytes": 149856,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-3.xz",
+    "archive_sha256": "6f9749382d33878d3e13c5d00cbe79eba02e242be3dfdb33923a9de7ec500ee0",
+    "expanded_sha256": "8ece74d3fb9052d9d7bcb37e4d314af5c1e5cef7763ec1cc8bb9d82eda47e330",
+    "accepted_literal_sha256": "9faad3a6a1a8e7bfae555955dfd2e87e41dc3f7eb2823ec854ff488af5aa1e63"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-31.b64",
+    "sha256": "8aaeeb2fdd1af71515e63f66712e8a3582feea3d9bec25aa63275f437c48a548",
+    "bytes": 128280,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-31.xz",
+    "archive_sha256": "eb74ba257bc03525dbd7c6c58d73047f6054c1c94b411e02ee633678be342709",
+    "expanded_sha256": "846db222d4eebf2aa520838191dcd21b7e6deb2fbcec2100aaa2d5c5729edf60",
+    "accepted_literal_sha256": "6638a0cd269e89973e9c39d3fbe05693869175239e28cd2ca9a06ad20ce84bab"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-4.b64",
+    "sha256": "eeaca46666e3d8dcd547b1691363e26d5e588e0485b87ad4f2f744e34eb21db6",
+    "bytes": 147432,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-4.xz",
+    "archive_sha256": "1658d826f9194fe8e412f377e0cdff06615bb9b8f26af6720e0e95a628475572",
+    "expanded_sha256": "15b2eabae3a9def6260a6906291ec57b1e57b46d0fc0db5ae482dd0f47925532",
+    "accepted_literal_sha256": "f54a06cafc89c876e680e538412dafdcd54442592bcf0dde5a5a4a840e05564a"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-42.b64",
+    "sha256": "3ff256c5a3e25d233c1a6722ab564fd082e537c3c9550cea22e8fe61bf265aa4",
+    "bytes": 125952,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-42.xz",
+    "archive_sha256": "740b56ba69409f84c9851184e017ab6b893ab7a7fb9b6914d57fa6cd9bf9599e",
+    "expanded_sha256": "c2bc10a3a9a969ffaba1197513f73030b1f383b42e5486eb952f7e5e4e953e68",
+    "accepted_literal_sha256": "c76be4c632d233b32e0b5c378f68855420fd481d893ffdae48dce53fbe0a9310"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-5.b64",
+    "sha256": "bf4dd8281f4975e62b3a5d534bf40b7b330085bf13eacdb3758e485b2a2277ca",
+    "bytes": 145492,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-5.xz",
+    "archive_sha256": "e001eee33acb15287d1ef21ac2dc532044bb6436c3e802ba09eb3fdc47b601c3",
+    "expanded_sha256": "873d8955b3015463f9887fd2279c66393248b285b5dca93e9458f92da6b16308",
+    "accepted_literal_sha256": "2eeea1a40750ccc125354be74c1d4c031369baa8305cd3a9cafcb4127060c178"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-6.b64",
+    "sha256": "8dea2c903ecfbd379172e83e94184f1e62f28f4b0a3a465303d789410bdf8c33",
+    "bytes": 143420,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-6.xz",
+    "archive_sha256": "10c7fe4e54f7ff220b948a3727926ec33001c4ec516718bec6fe3265f4ef73c1",
+    "expanded_sha256": "5aec9771970a61ed0e44c9f534fe4178b4c8d4641a68cacdfa047c595fbdbd35",
+    "accepted_literal_sha256": "9484f4f05c70d98eeda70afd45366b966f3bf2283fda5f77d4640c9ba2e44a3f"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-60.b64",
+    "sha256": "3686be0dff13980b0c630c31a67111194832d89ee7cca6e4e2c12c4fba84cac8",
+    "bytes": 122544,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-60.xz",
+    "archive_sha256": "5a923d80e85428adaf92bca6d50642be75cbbe804b8d7f520a04e06f98fe58ee",
+    "expanded_sha256": "3859345d1f4db24ce13fb23c7af9abe18bd2f174c7caed61000ed38a7d3a26c1",
+    "accepted_literal_sha256": "95593e231a2a598374a489cc9534a293a210755276c5c953ab5fef0d4a043fad"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-7.b64",
+    "sha256": "c628bc1b644b546bde9e1955ab8fd476526c9555b8fc9c5019937931c36a8f02",
+    "bytes": 141616,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-7.xz",
+    "archive_sha256": "10a9894a89b6c5dfcde202b655bb962f46ef849dac9e98515a0168554540241b",
+    "expanded_sha256": "c62b23961061aa81144b8d31841400db63041d41f9e10467c3ebbda06f9037de",
+    "accepted_literal_sha256": "c94e63e21cba8a832b863e96e87c435bfaf9921da87dad9ff7d7800f977a8be1"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-8.b64",
+    "sha256": "ac1303313c8f25248510f55df2d189908bf179a7c7c39216aece2dd1f20ea018",
+    "bytes": 139892,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-8.xz",
+    "archive_sha256": "01048e2e7e699f0a599b76365580229d0fff26c3c1857d5d41376bd89874302e",
+    "expanded_sha256": "c2b55ce3d2a4b019c82c244fb0ef65ee4f8cff9344663a94d5d394b04d2a6bdf",
+    "accepted_literal_sha256": "baf0182ca75adb4a69c5e985038399513caf60f23f5beba2d86e9d0c84a88072"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-9.b64",
+    "sha256": "11ed323ce67c3e84c6b12ca4a4e7f28367e32be43a6bae3c5421d97ea1c02a3c",
+    "bytes": 138332,
+    "encoding": "reflected sparse columns",
+    "dimension": 603,
+    "label": 1,
+    "archive": "AB-homological-9.xz",
+    "archive_sha256": "cc03578aec0828f0e45143e279f743a0f7493b28e38b0d9342bf165815a3e829",
+    "expanded_sha256": "ba1b072f4130832ade56cf3cb9b5c0307691f782187385bf88dc9fcc484fe294",
+    "accepted_literal_sha256": "088b307e80d66b7b1f4790d3db899dbb63d27befed634ee2070ac701047a1a7b"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-bounds.txt",
+    "sha256": "90faa94528f3a7b1636d0571e3e3e9305bd3e68ed643afc026205231b042049d",
+    "bytes": 5321,
+    "encoding": "literal",
+    "accepted_literal_sha256": "90faa94528f3a7b1636d0571e3e3e9305bd3e68ed643afc026205231b042049d"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-chart.txt",
+    "sha256": "ae35d88fa08611fe0e60d671e8718faeba4b62b5a53506e6bef8db41ede3d4a4",
+    "bytes": 97956,
+    "encoding": "literal",
+    "accepted_literal_sha256": "ae35d88fa08611fe0e60d671e8718faeba4b62b5a53506e6bef8db41ede3d4a4"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/data/AB-ref.txt",
+    "sha256": "be2fffabcef873958ac32248d438bc1984885bd18d71ea7599a7669b03f530fe",
+    "bytes": 19595,
+    "encoding": "literal",
+    "accepted_literal_sha256": "be2fffabcef873958ac32248d438bc1984885bd18d71ea7599a7669b03f530fe"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Cycles/aab.b64",
+    "sha256": "2c78d2a02ebf4872eb187f8893208d2abcf34c5f1b04238f2715db6d1934f297",
+    "bytes": 1245228,
+    "encoding": "reflected sparse columns",
+    "dimension": 1208,
+    "label": 2,
+    "archive": "AAB-cycle-floquet.xz",
+    "archive_sha256": "09de9f48023e20c2d8eba0f27a1d9a56bc1a619056c3574918128a4cf2c77e21",
+    "expanded_sha256": "b1e8eed418e873e755d9f5a2e4ebd871440c0f542188d9eb32c0025cd8eef5f8",
+    "accepted_literal_sha256": "74bfae4d86c43ff77c984abfcb891183cc9eb4dc6af785e1e6020864b91aa032"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Cycles/aab.gauges",
+    "sha256": "6d9617e1765aea453d5091168368b1e5fd379d900cfacce041644859ed49514d",
+    "bytes": 74,
+    "encoding": "literal",
+    "accepted_literal_sha256": "6d9617e1765aea453d5091168368b1e5fd379d900cfacce041644859ed49514d"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Cycles/ab.b64",
+    "sha256": "b3daffa5f2a06240979bfed955e984c74d0265819fa5fab78a488ab7d7d726b3",
+    "bytes": 415016,
+    "encoding": "reflected sparse columns",
+    "dimension": 1208,
+    "label": 1,
+    "archive": "AB-cycle-floquet.xz",
+    "archive_sha256": "7e9d33527c134ac12b941777b6edc5983b30d63b2aaf7dddc0bdb048c5b1c020",
+    "expanded_sha256": "bfdc8b407ab0ffecf1116fccd1bb7263d32d910bdc85de61b5396073e648ebe7",
+    "accepted_literal_sha256": "1cb15fdfc09814ddf77283356c9285fe8cd1385abbfaf60968b012b90d0cbb65"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Cycles/ab.gauges",
+    "sha256": "b69ba230aed622ab45c24d5b2e7886f6c4a1329b8891c905daec026e389c4819",
+    "bytes": 75,
+    "encoding": "literal",
+    "accepted_literal_sha256": "b69ba230aed622ab45c24d5b2e7886f6c4a1329b8891c905daec026e389c4819"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Shooting/data/A.b64",
+    "sha256": "cd852761770b571ab79c7bc3c56706e627de3fbc8a415bc5852a14dd6ecd3989",
+    "bytes": 2488416,
+    "encoding": "exact little-endian binary64",
+    "archive": "A-160.f64le",
+    "expanded_sha256": "9c6f0a61eb432945974e53deac2cc8e5ba819c1976bf30d9eef5a41422e4baed",
+    "accepted_literal_sha256": "b9c36ac89ba50508bc5efc558195ceb17e4fd810967a80dd473be057512335d3"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Shooting/data/Brows.txt",
+    "sha256": "45c7a40b10ab0eaa91457512d3d4b2fa975f505ec5067edbcb02a514955887a0",
+    "bytes": 42704,
+    "encoding": "literal",
+    "accepted_literal_sha256": "45c7a40b10ab0eaa91457512d3d4b2fa975f505ec5067edbcb02a514955887a0"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Shooting/data/charts.txt",
+    "sha256": "9a7749cc35e9987ccf9a2a019530f5e632ecab91a4f5e5f99ec856e6ca16c6de",
+    "bytes": 7836,
+    "encoding": "literal",
+    "accepted_literal_sha256": "9a7749cc35e9987ccf9a2a019530f5e632ecab91a4f5e5f99ec856e6ca16c6de"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/aab.center",
+    "sha256": "77053dc1d93245e9b94f419ce2135e575dbeaa2ca279a2b491122b6808aa1e09",
+    "bytes": 40445,
+    "encoding": "literal",
+    "accepted_literal_sha256": "77053dc1d93245e9b94f419ce2135e575dbeaa2ca279a2b491122b6808aa1e09"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/ab.center",
+    "sha256": "a7595215f2c0fb4bc63dd11b0747639319928c68c56eeac7a36e2c6c8aa621d9",
+    "bytes": 17645,
+    "encoding": "literal",
+    "accepted_literal_sha256": "a7595215f2c0fb4bc63dd11b0747639319928c68c56eeac7a36e2c6c8aa621d9"
+  },
+  {
+    "path": "RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/data/nodes.b64",
+    "sha256": "75dd38dd865f2f73d52c91f88ceffbbaf43d87b86ecadce87c4e0d97425f20a9",
+    "bytes": 5120,
+    "encoding": "exact little-endian binary64",
+    "archive": "nodes-160.f64le",
+    "expanded_sha256": "51c69e0c3c80eacaf217668cfe80f936954f4dcea36e99b4008e3906ff9b89c8",
+    "accepted_literal_sha256": "4fdd2ee41cffb53aeb585992c14427ba744b416cde00ad83b297dc8dd843fc1d"
+  }
+]

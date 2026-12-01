@@ -1,0 +1,535 @@
+{
+  "RadiiPolynomial/Examples/Marchal/data/inverse-0.b64": {
+    "author_archive": "exact-residual/inverse-bits-0.tsv",
+    "author_archive_sha256": "59abb9f4b15f51af1db308b72673e69556e1518d2069737e67e589888b8f205a",
+    "bits": 52,
+    "bytes": 870052,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "2dde1dcc091deed485727c478391d5e06e1c5dbb480643673a8e7b4d8b825cde",
+    "entries": 192192,
+    "grid80_pairs_sha256": "1d616364fb47f78403a541a25a12d055d5df8ed282113c9ddb8407598f2eff9b",
+    "sha256": "bb3c16b5bc80360ae962476b0f2d5ce07a3ee45aeee83c87a5719b5484f1c3fc"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-1.b64": {
+    "author_archive": "exact-residual/inverse-bits-1.tsv",
+    "author_archive_sha256": "ec912d16cce601e35f814617454193abeaec0a725e724db32c1e9b8404ebeab3",
+    "bits": 52,
+    "bytes": 841064,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "2cca501064fb4a6484887d018413874754f59089d1d5e9af3411c87892624604",
+    "entries": 192192,
+    "grid80_pairs_sha256": "904ef2791a23fb111a605a7eee6c39e6d762ad23fda2c5db377502e54cf8ff81",
+    "sha256": "3f9d9643f8596318390ef1dcf92bd7601be241515ad1c638a753c7eeeb1dcc9a"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-2.b64": {
+    "author_archive": "exact-residual/inverse-bits-2.tsv",
+    "author_archive_sha256": "ed3525e97d7a1d9000c7d2fdb523d88d76d8a96a2748caeb833780605121a881",
+    "bits": 52,
+    "bytes": 851880,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "22cb646f15cad44f517b89e6fcbdae7538f7f821f059d08311ca6225b521f63b",
+    "entries": 192192,
+    "grid80_pairs_sha256": "700a1618e77ad7e044d5c489781058c8f2efb29bff92f67652284f04806489b0",
+    "sha256": "64cd4184e4f0135ab5fb9c1133b754c0c92def762c8ec596cdb3d522281a48b5"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-3.b64": {
+    "author_archive": "exact-residual/inverse-bits-3.tsv",
+    "author_archive_sha256": "3e13474e1ce0bb3cae5803f1847a30e45d0a2741d6902ccc17ed14feba6f2b5a",
+    "bits": 52,
+    "bytes": 896792,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "8266e147660e9ddbcf7b074d612ed96decaa8716bd3dfa5bf90bd7bd60e164b8",
+    "entries": 192192,
+    "grid80_pairs_sha256": "ca16ec3e2dcf99eccb6d04d90f5d02039db064189fd934ff61c7df9b07dd9f77",
+    "sha256": "424afb51dba597579a5787d1c0188875d0616657b76286258f1741a5c3a28577"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-4.b64": {
+    "author_archive": "exact-residual/inverse-bits-4.tsv",
+    "author_archive_sha256": "c98232e4f5a688eed30fe6aa8d6f54f91514318ae2f0965a19f0f5c8d698b7e3",
+    "bits": 52,
+    "bytes": 920612,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "ebbdb553bacc23c8c516fd7ab4d692f907f490931a503769d3a557004a185532",
+    "entries": 192192,
+    "grid80_pairs_sha256": "d29ff3e9a91fd0a3819d2e1ed462b76df6f8acbcb48464f9f54157bd2eb2c887",
+    "sha256": "b15a2df4e515d6aa3978b512556aa7de4d4712521917c4baad8c13defc2bedeb"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-5.b64": {
+    "author_archive": "exact-residual/inverse-bits-5.tsv",
+    "author_archive_sha256": "66cbeea41b84cfa1fa16478be779871d8cdf678aa1bcc745d0b4c4dab1f5220b",
+    "bits": 52,
+    "bytes": 954196,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "e035ff2f6a68028e85257be34a482c6395c728c63fee32813e86672cc2f080e8",
+    "entries": 192192,
+    "grid80_pairs_sha256": "23a9fafb9c97b6a183f289715c114bada6cf6cd988b3bada5b69a673ff406322",
+    "sha256": "f4e68d1f21803f9d22a0554b5e387e11c8c893d669b161d79c89cc87fa034a30"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-6.b64": {
+    "author_archive": "exact-residual/inverse-bits-6.tsv",
+    "author_archive_sha256": "226b04dcc1e395517c5a60754717fab56407600d440f4d1ec64776fe8a526280",
+    "bits": 52,
+    "bytes": 891828,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "4d3d890c20e1019052eae212569f8fa788e5598269e8d843055f13ac6f99a920",
+    "entries": 192192,
+    "grid80_pairs_sha256": "6497d9dcf717beb728943c426ff8617dfbff2e12c1ef989d673712a76b2c55a7",
+    "sha256": "ecc0c488c41e584ad17450a8af1982496ce7919e90f2c55c1a23f5f0a53b7976"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-7.b64": {
+    "author_archive": "exact-residual/inverse-bits-7.tsv",
+    "author_archive_sha256": "4f85f1b23cb17109126ef7290e862f3b8e0b330e19feefcb7ec015a3ee8a6a41",
+    "bits": 52,
+    "bytes": 1363548,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "436506c04e55b3ce324b3acc2739b865b23fa14975fb04f103aaa5096d36adc8",
+    "entries": 192192,
+    "grid80_pairs_sha256": "6bac02fdc4a29418c374a55ab8c9e15a52c3d2dc09505d76e08f1ab51f2b7f73",
+    "sha256": "4c6764150489db0641f469154358ba3f9d25bfbfbcbc8302864834dd565c701d"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/inverse-8.b64": {
+    "author_archive": "exact-residual/inverse-bits-8.tsv",
+    "author_archive_sha256": "19bc561a8f74e9eafafaceaff2fb0be493d7981aea4cc02e73394637b32fa081",
+    "bits": 52,
+    "bytes": 1090596,
+    "codec": "signed base-128 dyadic pairs",
+    "dyadic_pairs_sha256": "eba8cd9a3041f8e32ced34b79a6eaf783db0110ccf24f73cd0b6fe5c8776302e",
+    "entries": 180180,
+    "grid80_pairs_sha256": "f71d95a19aff014a4ab3513ce0d053a5b186d71af54368f159951f36ce1edafb",
+    "sha256": "692611488313c4c64da42bbe8d9fc88b1e5e2ca8208a75047340ce417231d7b7"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/0-2-value-x.modes": {
+    "author_archive": "derivative/multipliers/0-2-value-x.modes",
+    "author_archive_sha256": "d137ce78cfe8beda8dd6a21201b6f17aea83c4417363d4cbc97d4345e771d59a",
+    "bytes": 124,
+    "codec": "literal",
+    "sha256": "d137ce78cfe8beda8dd6a21201b6f17aea83c4417363d4cbc97d4345e771d59a"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/0-9-none-x.modes": {
+    "author_archive": "derivative/multipliers/0-9-none-x.modes",
+    "author_archive_sha256": "965a5cc37fee1c0f67d37b67f4eebbecc2277d9880fba34d365c084cf8b01d19",
+    "bytes": 39966,
+    "codec": "literal",
+    "sha256": "965a5cc37fee1c0f67d37b67f4eebbecc2277d9880fba34d365c084cf8b01d19"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/1-3-none-x.modes": {
+    "author_archive": "derivative/multipliers/1-3-none-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/2-9-none-x.modes": {
+    "author_archive": "derivative/multipliers/2-9-none-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/3-1-mean-x.modes": {
+    "author_archive": "derivative/multipliers/3-1-mean-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/3-2-value-d1.modes": {
+    "author_archive": "derivative/multipliers/3-2-value-d1.modes",
+    "author_archive_sha256": "c036c08620ab28fa35315053354d5c247e7b7eb204594e9f05f35ab97eb4b7e4",
+    "bytes": 84,
+    "codec": "literal",
+    "sha256": "c036c08620ab28fa35315053354d5c247e7b7eb204594e9f05f35ab97eb4b7e4"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/3-3-none-d1.modes": {
+    "author_archive": "derivative/multipliers/3-3-none-d1.modes",
+    "author_archive_sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9",
+    "bytes": 9849,
+    "codec": "literal",
+    "sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/3-3-none-d2.modes": {
+    "author_archive": "derivative/multipliers/3-3-none-d2.modes",
+    "author_archive_sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9",
+    "bytes": 9849,
+    "codec": "literal",
+    "sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/3-3-none-x.modes": {
+    "author_archive": "derivative/multipliers/3-3-none-x.modes",
+    "author_archive_sha256": "d3594ff87f2dec720a113f01b1f4464c6284f4a94a7b769853ace7188aed1060",
+    "bytes": 5,
+    "codec": "literal",
+    "sha256": "d3594ff87f2dec720a113f01b1f4464c6284f4a94a7b769853ace7188aed1060"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/3-9-none-d1.modes": {
+    "author_archive": "derivative/multipliers/3-9-none-d1.modes",
+    "author_archive_sha256": "18662463c20b6bd9c415d4b7a89f703272ad13ff3e1f38b093e2d15f13ca903a",
+    "bytes": 22709,
+    "codec": "literal",
+    "sha256": "18662463c20b6bd9c415d4b7a89f703272ad13ff3e1f38b093e2d15f13ca903a"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/4-2-value-d1.modes": {
+    "author_archive": "derivative/multipliers/4-2-value-d1.modes",
+    "author_archive_sha256": "e612a11f71188445fd6b7ffc8ed30780eccc075aa4409e65b8be3732d72a4e1e",
+    "bytes": 84,
+    "codec": "literal",
+    "sha256": "e612a11f71188445fd6b7ffc8ed30780eccc075aa4409e65b8be3732d72a4e1e"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/4-4-none-d1.modes": {
+    "author_archive": "derivative/multipliers/4-4-none-d1.modes",
+    "author_archive_sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9",
+    "bytes": 9849,
+    "codec": "literal",
+    "sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/4-4-none-d2.modes": {
+    "author_archive": "derivative/multipliers/4-4-none-d2.modes",
+    "author_archive_sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9",
+    "bytes": 9849,
+    "codec": "literal",
+    "sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/4-4-none-x.modes": {
+    "author_archive": "derivative/multipliers/4-4-none-x.modes",
+    "author_archive_sha256": "d3594ff87f2dec720a113f01b1f4464c6284f4a94a7b769853ace7188aed1060",
+    "bytes": 5,
+    "codec": "literal",
+    "sha256": "d3594ff87f2dec720a113f01b1f4464c6284f4a94a7b769853ace7188aed1060"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/4-9-none-d1.modes": {
+    "author_archive": "derivative/multipliers/4-9-none-d1.modes",
+    "author_archive_sha256": "8179206bb1f808068f9b56969afbf97bc7413eff010d4a68c9eb386cc6f0441b",
+    "bytes": 22899,
+    "codec": "literal",
+    "sha256": "8179206bb1f808068f9b56969afbf97bc7413eff010d4a68c9eb386cc6f0441b"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/5-0-value-x.modes": {
+    "author_archive": "derivative/multipliers/5-0-value-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/5-2-value-d1.modes": {
+    "author_archive": "derivative/multipliers/5-2-value-d1.modes",
+    "author_archive_sha256": "bda340aad35035ce9a7a0e1911ff2c5fe52c8090d0be1cd8c41376f4ae93a66a",
+    "bytes": 104,
+    "codec": "literal",
+    "sha256": "bda340aad35035ce9a7a0e1911ff2c5fe52c8090d0be1cd8c41376f4ae93a66a"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/5-5-none-d1.modes": {
+    "author_archive": "derivative/multipliers/5-5-none-d1.modes",
+    "author_archive_sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9",
+    "bytes": 9849,
+    "codec": "literal",
+    "sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/5-5-none-d2.modes": {
+    "author_archive": "derivative/multipliers/5-5-none-d2.modes",
+    "author_archive_sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9",
+    "bytes": 9849,
+    "codec": "literal",
+    "sha256": "0baa633f6a858cb544b03e3335ca5c49e824e652ec424ca03ef603d97f148af9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/5-9-none-d1.modes": {
+    "author_archive": "derivative/multipliers/5-9-none-d1.modes",
+    "author_archive_sha256": "f2937b1292bf5a2a3fe3c6429c728e304d63ed3ef50f48ee772a7d9d88434c34",
+    "bytes": 28311,
+    "codec": "literal",
+    "sha256": "f2937b1292bf5a2a3fe3c6429c728e304d63ed3ef50f48ee772a7d9d88434c34"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/6-4-none-x.modes": {
+    "author_archive": "derivative/multipliers/6-4-none-x.modes",
+    "author_archive_sha256": "ccbcf1cdbeb12af74c3b88ae886114409a5e9f7b11a6dd2e4fee85222548037b",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "ccbcf1cdbeb12af74c3b88ae886114409a5e9f7b11a6dd2e4fee85222548037b"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/6-6-none-x.modes": {
+    "author_archive": "derivative/multipliers/6-6-none-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/6-9-none-d1.modes": {
+    "author_archive": "derivative/multipliers/6-9-none-d1.modes",
+    "author_archive_sha256": "1e8c34bb7177cbff06412bf5db6584343f9c81c0e9eeedc53dfc3ffdfa0afc81",
+    "bytes": 22405,
+    "codec": "literal",
+    "sha256": "1e8c34bb7177cbff06412bf5db6584343f9c81c0e9eeedc53dfc3ffdfa0afc81"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/7-3-none-x.modes": {
+    "author_archive": "derivative/multipliers/7-3-none-x.modes",
+    "author_archive_sha256": "ccbcf1cdbeb12af74c3b88ae886114409a5e9f7b11a6dd2e4fee85222548037b",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "ccbcf1cdbeb12af74c3b88ae886114409a5e9f7b11a6dd2e4fee85222548037b"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/7-7-none-x.modes": {
+    "author_archive": "derivative/multipliers/7-7-none-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/7-9-none-d1.modes": {
+    "author_archive": "derivative/multipliers/7-9-none-d1.modes",
+    "author_archive_sha256": "dee26555db5d169c525a8aa96f1510e4da560fefbf84e879e32208ca795aeac9",
+    "bytes": 22623,
+    "codec": "literal",
+    "sha256": "dee26555db5d169c525a8aa96f1510e4da560fefbf84e879e32208ca795aeac9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/8-8-none-x.modes": {
+    "author_archive": "derivative/multipliers/8-8-none-x.modes",
+    "author_archive_sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c",
+    "bytes": 4,
+    "codec": "literal",
+    "sha256": "2dd01bd53f96a75c966f8245468cbe61d32c2576f4c99df382142590149ee50c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/8-9-none-d1.modes": {
+    "author_archive": "derivative/multipliers/8-9-none-d1.modes",
+    "author_archive_sha256": "63b8b95937bc8d9ef34159c928ae32b7a0d6947e21ff61497b5b6861db559e3a",
+    "bytes": 28035,
+    "codec": "literal",
+    "sha256": "63b8b95937bc8d9ef34159c928ae32b7a0d6947e21ff61497b5b6861db559e3a"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-2-value-x.modes": {
+    "author_archive": "derivative/multipliers/9-2-value-x.modes",
+    "author_archive_sha256": "75aa007013473d308d0cdeeaa37522dfdb51d88ae13fa28f9aa5639af1caead2",
+    "bytes": 124,
+    "codec": "literal",
+    "sha256": "75aa007013473d308d0cdeeaa37522dfdb51d88ae13fa28f9aa5639af1caead2"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-3-none-ref.modes": {
+    "author_archive": "derivative/multipliers/9-3-none-ref.modes",
+    "author_archive_sha256": "b8260f6f666f3c537fe0af0689ee15630c13eee31fbb9a7e063e5c6a3546a64c",
+    "bytes": 13910,
+    "codec": "literal",
+    "sha256": "b8260f6f666f3c537fe0af0689ee15630c13eee31fbb9a7e063e5c6a3546a64c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-3-none-x.modes": {
+    "author_archive": "derivative/multipliers/9-3-none-x.modes",
+    "author_archive_sha256": "b8260f6f666f3c537fe0af0689ee15630c13eee31fbb9a7e063e5c6a3546a64c",
+    "bytes": 13910,
+    "codec": "literal",
+    "sha256": "b8260f6f666f3c537fe0af0689ee15630c13eee31fbb9a7e063e5c6a3546a64c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-4-none-ref.modes": {
+    "author_archive": "derivative/multipliers/9-4-none-ref.modes",
+    "author_archive_sha256": "a9f60062d1fc08d93dff16792f1cfb93e11ae049e8f3b85621410ca43bd1bda5",
+    "bytes": 14069,
+    "codec": "literal",
+    "sha256": "a9f60062d1fc08d93dff16792f1cfb93e11ae049e8f3b85621410ca43bd1bda5"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-4-none-x.modes": {
+    "author_archive": "derivative/multipliers/9-4-none-x.modes",
+    "author_archive_sha256": "a9f60062d1fc08d93dff16792f1cfb93e11ae049e8f3b85621410ca43bd1bda5",
+    "bytes": 14069,
+    "codec": "literal",
+    "sha256": "a9f60062d1fc08d93dff16792f1cfb93e11ae049e8f3b85621410ca43bd1bda5"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-5-none-ref.modes": {
+    "author_archive": "derivative/multipliers/9-5-none-ref.modes",
+    "author_archive_sha256": "210fbb4f263fbe373a0176d1bdbf15f4b4a9d43535d3ec1771da01190adfe143",
+    "bytes": 13922,
+    "codec": "literal",
+    "sha256": "210fbb4f263fbe373a0176d1bdbf15f4b4a9d43535d3ec1771da01190adfe143"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-5-none-x.modes": {
+    "author_archive": "derivative/multipliers/9-5-none-x.modes",
+    "author_archive_sha256": "210fbb4f263fbe373a0176d1bdbf15f4b4a9d43535d3ec1771da01190adfe143",
+    "bytes": 13922,
+    "codec": "literal",
+    "sha256": "210fbb4f263fbe373a0176d1bdbf15f4b4a9d43535d3ec1771da01190adfe143"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/multipliers/9-9-none-x.modes": {
+    "author_archive": "derivative/multipliers/9-9-none-x.modes",
+    "author_archive_sha256": "896f41a6ecb069fcc4537ae70d4fddbea6caf6e9e1c67b596c1cb3695e634f01",
+    "bytes": 33900,
+    "codec": "literal",
+    "sha256": "896f41a6ecb069fcc4537ae70d4fddbea6caf6e9e1c67b596c1cb3695e634f01"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-0.b64": {
+    "author_archive": "derivative/near-input/head-0.tsv",
+    "author_archive_sha256": "5b6d5fcd49b075fdce5fd86ba4dee2b3e2e1b5705f03c230ec945129c974ebef",
+    "bytes": 479120,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "eb9e2cbf0b6d901bb13449a298ca25621b9fbf0dafda95c2c0478c571873f589"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-1.b64": {
+    "author_archive": "derivative/near-input/head-1.tsv",
+    "author_archive_sha256": "53ce2ff27d00b2952a96260dabafc16fd6baf83fb08d5a5b3043e256e9138422",
+    "bytes": 252924,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "bd2389a317f14a30a886d3b007dc27597aeaedfb9a4dad718e03a448e8b56a1b"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-10.b64": {
+    "author_archive": "derivative/near-input/head-10.tsv",
+    "author_archive_sha256": "183ad02ebf7712a31ddcdae48400e463cc06f473fba197f3b4cfc65040db0853",
+    "bytes": 103784,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "e61218458bc69401a36ca9fb076683779f2648310e197bedd780c6ae91de454a"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-11.b64": {
+    "author_archive": "derivative/near-input/head-11.tsv",
+    "author_archive_sha256": "41d8cde79d9d9b7407ae5f6d4928c582124d1bb6fb14da6c7f729485256c5eea",
+    "bytes": 358120,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "9a701f350c9b42386897adb136a5b22039b87e97b185c3281358c86667eec376"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-12.b64": {
+    "author_archive": "derivative/near-input/head-12.tsv",
+    "author_archive_sha256": "20bb5c74e344fbc0b03c504dd33983173af0b012e0dbea052aa5d7419b66fb08",
+    "bytes": 185028,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "7ed50315c41ae547fdbf9c8655f510de8f6c0254ecde82af98033905775ba8c8"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-2.b64": {
+    "author_archive": "derivative/near-input/head-2.tsv",
+    "author_archive_sha256": "f268e37bcf5368e5940ab607c1fdfc455c49ed1dc2b8ace89cd3f43c069e87c0",
+    "bytes": 361004,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "c507804472a3099c68e22fa6bc8257c61e6b14af56f8597cf8ff785b85bfd67c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-3.b64": {
+    "author_archive": "derivative/near-input/head-3.tsv",
+    "author_archive_sha256": "d105383ae8f7e671bfe846ea3795fda681fbc8153cf9c70e3224d462fbb6942e",
+    "bytes": 327564,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "41deea8a3b6ed2d10078236a6ccb4376397b14af29d00f3a38b97a5b1b200c49"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-4.b64": {
+    "author_archive": "derivative/near-input/head-4.tsv",
+    "author_archive_sha256": "79920e66fa7ff5ee7012dcee397f6c97467e07e9a3c74283838b669a80c84219",
+    "bytes": 286832,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "ab909219cdc27c93b468932c91090aa9245d6ced65dba9d8b8eee6d3e9217559"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-5.b64": {
+    "author_archive": "derivative/near-input/head-5.tsv",
+    "author_archive_sha256": "56860c71ebb6e81f2a239244c5c6a1374f8d62b307845b5630fc838b95105ba5",
+    "bytes": 418576,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "6e9c674d22a56e6bf05b8a201bf364b413f67ac2f6a6b9eb56a6c9ec9bb015a9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-6.b64": {
+    "author_archive": "derivative/near-input/head-6.tsv",
+    "author_archive_sha256": "b272b89ebe3e5e0a535752e5ea684b336113fed8fec3a2d3c5f81ef6933998bf",
+    "bytes": 165592,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "3161fbe34e81df58cd4d106357607ed8006ce3f862a3018e655cc133f6788f78"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-7.b64": {
+    "author_archive": "derivative/near-input/head-7.tsv",
+    "author_archive_sha256": "9acab6a639fded95e5b6c9419f311ee18807d320405e966cf1df1069381fb4a1",
+    "bytes": 333912,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "f0d9efca6d7282c54730f77a4c8023b39e4ae65c249ef184d7a036e9a8443f50"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-8.b64": {
+    "author_archive": "derivative/near-input/head-8.tsv",
+    "author_archive_sha256": "293368f813b2274b3bb090341153877ac52d50d0d512ab7bd97ebd8fc87047c6",
+    "bytes": 84748,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "b845029bcdb3d646585b9a5f89c417078510a13e72ed5565ac419fc9e2519c3b"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-input/head-9.b64": {
+    "author_archive": "derivative/near-input/head-9.tsv",
+    "author_archive_sha256": "d499df221a7aa707b83d5edfc705c82589bdb41a7a41c4684b06c5f5f09d6607",
+    "bytes": 392796,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "247f2b43d90300c970e452c8702a216a489d6c7237def5e6629feeb677d22f57"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-416.b64": {
+    "author_archive": "derivative/near-pieces/head-416.tsv",
+    "author_archive_sha256": "699102c45f5b8f95ba2591b98c9b951c7b853642f206fbdf7ef33076a8d391be",
+    "bytes": 9028,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "0c7c6c1ea6ef291abec6f3f5d84404099ea163ef9bd7c7d7d5a913839a2e5b40"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-432.b64": {
+    "author_archive": "derivative/near-pieces/head-432.tsv",
+    "author_archive_sha256": "3a408e7cb3c3ec0b0495332ca3aa2a642b7cd0cf0e8dc56571c68e9b63dfa006",
+    "bytes": 84196,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "8990a95734e22a1ea9dd7c8b94874faf41b65988916aaab808cfad7c74986ed7"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-448.b64": {
+    "author_archive": "derivative/near-pieces/head-448.tsv",
+    "author_archive_sha256": "fc6abddea53b82e9251480ea34be959eb310cbe8e42ba7134aab7fb0c8f12ba6",
+    "bytes": 318004,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "dfa22ee215b9216cf1d8af49ac0d368e3b6844cc70b9f7e7708b9f8e81c7f172"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-464.b64": {
+    "author_archive": "derivative/near-pieces/head-464.tsv",
+    "author_archive_sha256": "f9fa65fda40234f254a0021c45ca3c998b494587c8d5008b382d2074d0c11e3c",
+    "bytes": 588048,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "62b9155a2b911070c9aad05611b18b7ded929a08879b6d59c6dac3d3f511664c"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-480.b64": {
+    "author_archive": "derivative/near-pieces/head-480.tsv",
+    "author_archive_sha256": "df0e2c11ef274294147f94d0ae7ed84cbd62d1da7d13b1cfe5ae3c6cb9a962df",
+    "bytes": 595260,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "d836f9f918200dcf0bc21aa46a04a4c249a7a8c2bfec703ee1c09e7610c445af"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-496.b64": {
+    "author_archive": "derivative/near-pieces/head-496.tsv",
+    "author_archive_sha256": "545bd7a7d1a5ad210684b9a24ee0c3ca55b75aeee201d5df8c611fb9ea476753",
+    "bytes": 612140,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "be34bb6f08be84ca4055b26f71fb23fafc6c37fe4d8c9e28481f3c1ae611f00b"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-512.b64": {
+    "author_archive": "derivative/near-pieces/head-512.tsv",
+    "author_archive_sha256": "0ae90bb890ac88fa2b3ede1a3e55cffd6dd816b4dab86ab6dd61fe9b3687a44a",
+    "bytes": 577212,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "b1d22f916865762d67aaa3c3ef6230e54b2ca180c0f06bce69316f02b0f4cce7"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-528.b64": {
+    "author_archive": "derivative/near-pieces/head-528.tsv",
+    "author_archive_sha256": "531a45641fccc78888e41165f4ceb824bdb4094820b3f110fed783c62b8b2337",
+    "bytes": 298844,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "087470053dc7a6802916a719cb2e5651714a9fd291bb542fa7273b5c5cc91bb9"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-544.b64": {
+    "author_archive": "derivative/near-pieces/head-544.tsv",
+    "author_archive_sha256": "6d5c9ea6e4aa5f020c4a67eff9237dca1d083566b91e9d35ee4813b66355cb30",
+    "bytes": 75376,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "b23826daf42dae7cbe35e7ae966cb54915180461106c75a33a6dc0eb261aca85"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/derivative/near-pieces/head-560.b64": {
+    "author_archive": "derivative/near-pieces/head-560.tsv",
+    "author_archive_sha256": "e4781f50915446c4acb5a4cf9bc06a8ba9aca53d03d71daef13b2821bb9b414c",
+    "bytes": 4172,
+    "codec": "base-128 signed delta/integers decoded to shard TSV",
+    "sha256": "fc71f8357eaaa79950aa3e099c2b8ce28dd7a6f41f354c1e28375a9e988de7bd"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/exact-gamma/gamma.numerator.tsv": {
+    "author_archive": "exact-gamma/gamma.numerator.tsv",
+    "author_archive_sha256": "3db10aa289ad7e0befcfd47f7a50e3a87414e8b06ff301a00b9c6b31d4eaf4c4",
+    "bytes": 18899,
+    "codec": "literal",
+    "sha256": "3db10aa289ad7e0befcfd47f7a50e3a87414e8b06ff301a00b9c6b31d4eaf4c4"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/julia/branch-interval-input.tsv": {
+    "author_archive": "julia/branch-interval-input.tsv",
+    "author_archive_sha256": "294a671706ac0f51ccb538fbecace55e1cc66df435d3a7c078e54cba57fda34e",
+    "bytes": 1547136,
+    "codec": "literal",
+    "sha256": "294a671706ac0f51ccb538fbecace55e1cc66df435d3a7c078e54cba57fda34e"
+  },
+  "RadiiPolynomial/Examples/Marchal/data/replay/julia/head-inverse-layout.tsv": {
+    "author_archive": "julia/head-inverse-layout.tsv",
+    "author_archive_sha256": "9773b83f09e1906d362bd018d7bdab774697b4b384dc749fe583cef11d5547d1",
+    "bytes": 2707,
+    "codec": "literal",
+    "sha256": "9773b83f09e1906d362bd018d7bdab774697b4b384dc749fe583cef11d5547d1"
+  }
+}

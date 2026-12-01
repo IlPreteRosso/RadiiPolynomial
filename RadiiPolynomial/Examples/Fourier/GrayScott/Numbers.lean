@@ -19,10 +19,7 @@ noncomputable section
 namespace FourierGrayScott
 
 /-- The unit amplitude weight on the full Fourier index. -/
-def oneW (_ : ℤ) : ℝ := 1
-
-/-- The unit weight is strictly positive. -/
-instance : PosWeight oneW := ⟨fun _ => zero_lt_one⟩
+abbrev oneW : ℤ → ℝ := unitWeight
 
 /-- Complex scalar fibres with unit weight. -/
 abbrev E := WeightedScalar ℂ oneW

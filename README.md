@@ -82,6 +82,8 @@ Taylor and Chebyshev share the coefficient algebra, polynomial syntax and finite
 
 The examples verify finite numerical conditions, and soundness theorems convert them into analytic bounds. `decide +kernel` evaluates a decision in the kernel. `native_decide` uses compiled evaluation; `#print axioms` shows which native checks a particular theorem depends on. Each such check enters the proof as its own axiom, so accepting it means trusting the compiler for that check. Example 8.1 checks $Y_0$ by `native_decide`; Example 14.2.1 uses kernel evaluation for its finite certificate checks.
 
+Build the five data-backed literature examples on demand with `lake build RadiiPolynomial.Examples.Literature`. Each [reader package](verification/comparator/) identifies the mathematical claim, its numerical inputs, and the Lean proof.
+
 ## 5. Examples with a different kind of output
 
 | Example (under [`RadiiPolynomial/Examples/`](RadiiPolynomial/Examples/)) | Final statement |

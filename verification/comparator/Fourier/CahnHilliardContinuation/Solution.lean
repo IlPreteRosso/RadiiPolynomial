@@ -1,0 +1,9 @@
+import Paper
+import RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Face
+
+namespace CahnHilliardContinuationComparator
+
+theorem neumann_branch_exists : ContinuationGoal :=
+  RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.neumann_branch_exists
+
+end CahnHilliardContinuationComparator

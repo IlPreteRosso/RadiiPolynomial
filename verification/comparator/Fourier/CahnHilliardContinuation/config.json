@@ -1,0 +1,8 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CahnHilliardContinuationComparator.neumann_branch_exists"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

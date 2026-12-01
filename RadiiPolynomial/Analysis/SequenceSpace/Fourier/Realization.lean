@@ -502,9 +502,6 @@ section UnitCosine
 
 open scoped ENNReal
 
-/-- The constant-one scalar frame is positive. -/
-local instance : PosWeight (fun _ : ℤ => (1 : ℝ)) := ⟨fun _ => zero_lt_one⟩
-
 /-- For constant weight one and `1 ≤ p`, signed cosine forcing has norm at most `|ε|`. -/
 theorem norm_cosineForcing_le_unit {p : ℝ≥0∞} [Fact (1 ≤ p)] (ε : ℝ) :
     ‖cosineForcing (w := fun _ : ℤ => (1 : ℝ)) (p := p) ε‖ ≤ |ε| := by

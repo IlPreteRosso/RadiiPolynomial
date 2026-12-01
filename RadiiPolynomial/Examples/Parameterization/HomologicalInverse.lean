@@ -1,6 +1,5 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal
-import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Scalar
+import RadiiPolynomial.Applications.Parameterization.HomologicalInverse
 
 /-!
 # The diagonal inverse in Fourier–Taylor homological equations
@@ -16,6 +15,8 @@ frequency `ω` and `⟨α, λ⟩ = α₁ λ₁ + α₂ λ₂`. If `Re λ₁ = Re
   `(T x)_(α,k) = 1_(M < |α|) x_(α,k) / (-i ω k - ⟨α, λ⟩)` on the weighted ℓ¹ space over
   `ℕ² × ℤ` with weight `1 · ν^|k|`, satisfies `‖T‖ ≤ 1 / ((M + 1) |R|)`, uniformly in `α`.
 
+Apply the shared Fourier-layer inverse at frequency `-ω` and shift `-⟨α, λ⟩`.
+The real part of that shift is `- |α| R`, which gives the bound printed in the paper.
 The symbol can depend jointly on both indices and need not factor as `b(α) g(k)`.
 
 Source: M. Murray and J. D. Mireles James, Computer assisted proof of homoclinic chaos in the
@@ -37,7 +38,8 @@ Contents (namespace `RadiiPolynomial.Parameterization.HomologicalInverse`):
 * `layerOp`: `L_α⁻¹` on `Layer ν = lpOneAlg ℤ (geomFiberZ ℂ ν)` as a `lpOneAlg.diagCLM`.
 * `norm_layerOp_le`: `‖L_α⁻¹‖ ≤ 1 / (|α| |R|)`; coefficients in `toRealSeq_layerOp`.
 * `den_mul_toRealSeq_layerOp`: `(-i ω k - ⟨α, λ⟩) (L_α⁻¹ h)_k = h_k`.
-* `Tail ν`: `l1Product ℂ (fun _ => 1) (fun k => ν^|k|)` on `(ℕ × ℕ) × ℤ` (local weight instance).
+* `Tail ν`: `l1Product ℂ (fun _ => 1) (fun k => ν^|k|)` on `(ℕ × ℕ) × ℤ`
+  (library `unitWeight` instance).
 * `tailOp`: the extension by zero `T`, the diagonal of `tailSymbol`; coefficients in
   `toRealSeq_tailOp`.
 * `norm_tailOp_le`: `‖T‖ ≤ 1 / ((M + 1) |R|)`.
@@ -51,7 +53,6 @@ Contents (namespace `RadiiPolynomial.Parameterization.HomologicalInverse`):
 * `resonance_without_hR`, `resonance_without_hal`: without them the factor can vanish.
 * `layer_nonvacuity`, `tail_nonvacuity`: `ν = 2`, `ω = 1`, `λ = -1 ± i`, `M = 6` (example data).
 
-Terminal module: no library module imports it.
 -/
 
 noncomputable section
@@ -70,75 +71,81 @@ def den (omega : ℝ) (l1 l2 : ℂ) (al : ℕ × ℕ) (k : ℤ) : ℂ :=
 def symbol (omega : ℝ) (l1 l2 : ℂ) (al : ℕ × ℕ) (k : ℤ) : ℂ :=
   (den omega l1 l2 al k)⁻¹
 
+/-- The constant part of the printed homological factor. -/
+private def taylorShift (l1 l2 : ℂ) (al : ℕ × ℕ) : ℂ :=
+  -(al.1 * l1 + al.2 * l2)
+
+private theorem layerDenominator_eq_den (omega : ℝ) (l1 l2 : ℂ) (al : ℕ × ℕ) (k : ℤ) :
+    layerDenominator (-omega) (taylorShift l1 l2 al) k = den omega l1 l2 al k := by
+  simp [layerDenominator, taylorShift, den, sub_eq_add_neg]
+
+private theorem taylorShift_re {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
+    (al : ℕ × ℕ) :
+    (taylorShift l1 l2 al).re = -(((al.1 : ℝ) + al.2) * R) := by
+  simp [taylorShift, Complex.mul_re, h1, h2]
+  ring
+
+private theorem abs_re_taylorShift {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
+    (al : ℕ × ℕ) : |(taylorShift l1 l2 al).re| = ((al.1 : ℝ) + al.2) * |R| := by
+  rw [taylorShift_re h1 h2 al, abs_neg, abs_mul, abs_of_nonneg (by positivity)]
+
+private theorem taylorShift_re_ne_zero {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
+    (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2) :
+    (taylorShift l1 l2 al).re ≠ 0 := by
+  have hdegree : (0 : ℝ) < (al.1 : ℝ) + al.2 := by
+    exact_mod_cast (show 0 < al.1 + al.2 by omega)
+  rw [taylorShift_re h1 h2 al, neg_ne_zero]
+  exact mul_ne_zero hdegree.ne' hR
+
 /-- The real part of the factor is `-(|α| R)`; `ω` real makes `-i ω k` purely imaginary. -/
 theorem re_den (omega : ℝ) {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
     (al : ℕ × ℕ) (k : ℤ) :
     (den omega l1 l2 al k).re = -(((al.1 : ℝ) + al.2) * R) := by
-  simp [den, Complex.mul_re, h1, h2]
-  ring
+  rw [← layerDenominator_eq_den, layerDenominator_re, taylorShift_re h1 h2 al]
 
 /-- The factor does not vanish (non-resonance from `R ≠ 0` and `|α| ≥ 1`). -/
 theorem den_ne_zero (omega : ℝ) {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
     (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2) (k : ℤ) :
     den omega l1 l2 al k ≠ 0 := by
-  intro h
-  have hre := re_den omega h1 h2 al k
-  rw [h, Complex.zero_re] at hre
-  have hn : (0 : ℝ) < (al.1 : ℝ) + al.2 := by exact_mod_cast (show 0 < al.1 + al.2 by omega)
-  have hprod : ((al.1 : ℝ) + al.2) * R = 0 := by linarith
-  rcases mul_eq_zero.mp hprod with h' | h'
-  · linarith
-  · exact hR h'
+  rw [← layerDenominator_eq_den]
+  exact layerDenominator_ne_zero (-omega) (taylorShift_re_ne_zero h1 h2 hR al hal) k
 
 /-- The bound (29): `‖1 / (-i ω k - ⟨α, λ⟩)‖ ≤ 1 / (|α| |R|)`. -/
 theorem norm_symbol_le (omega : ℝ) {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
     (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2) (k : ℤ) :
     ‖symbol omega l1 l2 al k‖ ≤ 1 / (((al.1 : ℝ) + al.2) * |R|) := by
-  have hn : (0 : ℝ) < (al.1 : ℝ) + al.2 := by exact_mod_cast (show 0 < al.1 + al.2 by omega)
-  have hpos : 0 < ((al.1 : ℝ) + al.2) * |R| := mul_pos hn (abs_pos.mpr hR)
-  have hle : ((al.1 : ℝ) + al.2) * |R| ≤ ‖den omega l1 l2 al k‖ := by
-    refine Eq.trans_le ?_ (Complex.abs_re_le_norm _)
-    rw [re_den omega h1 h2 al k, abs_neg, abs_mul, abs_of_pos hn]
-  rw [symbol, norm_inv, one_div]
-  exact inv_anti₀ hpos hle
+  simpa only [layerDenominator_eq_den, symbol, abs_re_taylorShift h1 h2 al] using
+    norm_layerDenominator_inv_le (-omega) (taylorShift_re_ne_zero h1 h2 hR al hal) k
 
 /-! ### One Fourier layer -/
 
-/-- The Fourier layer `ℓ¹_ν(ℤ)` with weight `ν^|k|` (the library carrier `geomFiberZ`). -/
-abbrev Layer (nu : PosReal) := lpOneAlg ℤ (geomFiberZ ℂ nu)
-
-/-- `L_α⁻¹` on one Fourier layer: the library diagonal with the symbol at fixed `α`. -/
+/-- `L_α⁻¹` on one Fourier layer for the paper's two-exponent symbol. -/
 def layerOp (nu : PosReal) (omega : ℝ) {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R) (h2 : l2.re = R)
     (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2) : Layer nu →L[ℂ] Layer nu :=
-  diagCLM (G := geomFiberZ ℂ nu) (symbol omega l1 l2 al) (1 / (((al.1 : ℝ) + al.2) * |R|))
-    (norm_symbol_le omega h1 h2 hR al hal)
+  inverse (-omega) (taylorShift_re_ne_zero h1 h2 hR al hal)
 
 /-- Coefficient formula of `layerOp`. -/
 theorem toRealSeq_layerOp (nu : PosReal) (omega : ℝ) {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R)
     (h2 : l2.re = R) (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2) (x : Layer nu) (k : ℤ) :
-    toRealSeq (layerOp nu omega h1 h2 hR al hal x) k = symbol omega l1 l2 al k * toRealSeq x k :=
-  toRealSeq_diagCLM _ _ _ x k
+    toRealSeq (layerOp nu omega h1 h2 hR al hal x) k = symbol omega l1 l2 al k * toRealSeq x k := by
+  rw [layerOp, toRealSeq_inverse, layerDenominator_eq_den, symbol]
 
 /-- Operator norm bound (29) for `layerOp`. -/
 theorem norm_layerOp_le (nu : PosReal) (omega : ℝ) {l1 l2 : ℂ} {R : ℝ} (h1 : l1.re = R)
     (h2 : l2.re = R) (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2) :
-    ‖layerOp nu omega h1 h2 hR al hal‖ ≤ 1 / (((al.1 : ℝ) + al.2) * |R|) :=
-  norm_diagCLM_le _ _ _ (by positivity)
+    ‖layerOp nu omega h1 h2 hR al hal‖ ≤ 1 / (((al.1 : ℝ) + al.2) * |R|) := by
+  simpa only [layerOp, abs_re_taylorShift h1 h2 al] using
+    norm_inverse_le (-omega) (taylorShift_re_ne_zero h1 h2 hR al hal)
 
 /-- Inverse property on coefficients: `(-i ω k - ⟨α, λ⟩) (L_α⁻¹ h)_k = h_k`. -/
 theorem den_mul_toRealSeq_layerOp (nu : PosReal) (omega : ℝ) {l1 l2 : ℂ} {R : ℝ}
     (h1 : l1.re = R) (h2 : l2.re = R) (hR : R ≠ 0) (al : ℕ × ℕ) (hal : 1 ≤ al.1 + al.2)
     (x : Layer nu) (k : ℤ) :
     den omega l1 l2 al k * toRealSeq (layerOp nu omega h1 h2 hR al hal x) k = toRealSeq x k := by
-  rw [toRealSeq_layerOp, symbol, ← mul_assoc,
-    mul_inv_cancel₀ (den_ne_zero omega h1 h2 hR al hal k), one_mul]
+  simpa only [layerOp, layerDenominator_eq_den] using
+    layerDenominator_mul_toRealSeq_inverse (-omega) (taylorShift_re_ne_zero h1 h2 hR al hal) x k
 
 /-! ### The two-index tail -/
-
-/-- File-local instance for the constant weight `1` on the Taylor index. The library has no
-global `PosWeight` instance for a constant weight (a file-local one exists in
-`Fourier/Realization.lean`, on `ℤ`). -/
-local instance instPosWeightOne : PosWeight (fun _ : ℕ × ℕ => (1 : ℝ)) := ⟨fun _ => zero_lt_one⟩
 
 /-- The ambient Fourier–Taylor space for `tailOp` has index `(α, k) ∈ ℕ² × ℤ` and weight
 `1 · ν^|k|` (library `prodWeight`), so
