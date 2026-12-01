@@ -1,6 +1,7 @@
 import RadiiPolynomial.Examples.Marchal.Proof.Family.Observation
 import RadiiPolynomial.Examples.Marchal.Proof.Derivative.FamilyRealization
 import RadiiPolynomial.Examples.Marchal.Proof.Derivative.FullDefectCertificate
+import RadiiPolynomial.Core.Theorem
 
 /-! Contractivity and uniqueness descend to a parameter fibre using
 the norm-one constant insertion on the marked spatial subspace. -/
@@ -130,34 +131,20 @@ theorem stepNewton_lip (x y : ClosedState)
     (hx : x∈ball regeneratedCenter (1/10^6))
     (hy : y∈ball regeneratedCenter (1/10^6)) :
     ‖stepNewton x-stepNewton y‖ ≤ (161/200:ℝ)*‖x-y‖ := by
-  let c := regeneratedCenter
-  let r : ℝ := 1/10^6
-  let T : ClosedState→ClosedState := fun x => x-validatedStep x
-  let DT : ClosedState→(ClosedState→L[ℝ] ClosedState) :=
-    fun x => ContinuousLinearMap.id ℝ ClosedState-closedRealDerivative x
-  have hB (x : ClosedState) (hx : x∈ball c r) : ‖DT x‖ ≤ 161/200 := by
-    have hd : ‖x-c‖≤r := by
-      simpa only [mem_closedBall,dist_eq_norm] using ball_subset_closedBall hx
-    have hc : ‖c-regeneratedCenter‖≤(1/10^6:ℝ) := by
-      rw [show c=regeneratedCenter from rfl,sub_self,norm_zero]
-      norm_num
-    have hVar := closedRealCurvature x c hd hc
-    have hDef : ‖DT c‖≤7/10 := by
-      unfold DT c
-      rw [realDefect_eq]
-      exact actual_centre_defect
-    have he : DT x=DT c-(closedRealDerivative x-closedRealDerivative c) := by
-      dsimp [DT]
-      abel
-    rw [he]
-    refine (norm_sub_le (DT c) (closedRealDerivative x-closedRealDerivative c)).trans ?_
-    refine (add_le_add hDef hVar).trans ?_
-    change ‖x-c‖≤(1/10^6:ℝ) at hd
-    linarith
-  have hDT (x : ClosedState) (_hx : x∈ball c r) :
-      HasFDerivWithinAt T (DT x) (ball c r) x :=
-    (hasFDerivWithinAt_id x _).sub (closed_real_hasFDerivAt x).hasFDerivWithinAt
-  exact (convex_ball c r).norm_image_sub_le_of_norm_hasFDerivWithin_le hDT hB hy hx
+  have hZreal : ‖ContinuousLinearMap.id ℝ ClosedState - closedRealDerivative regeneratedCenter‖ ≤
+      7/10 := by
+    rw [realDefect_eq]
+    exact actual_centre_defect
+  calc
+    ‖stepNewton x - stepNewton y‖ ≤ ((7/10:ℝ) + 105000 * (1/10^6)) * ‖x-y‖ :=
+      norm_step_sub_step_le_of_radial_derivative
+        (G := validatedStep) (DG := closedRealDerivative) (c := regeneratedCenter)
+        (fun z _ => (closed_real_hasFDerivAt z).hasFDerivWithinAt) hZreal
+        (fun z hz => closedRealCurvature z regeneratedCenter
+          (by simpa only [mem_closedBall, dist_eq_norm] using ball_subset_closedBall hz)
+          (by norm_num))
+        hx hy
+    _ = _ := by norm_num
 
 theorem fibre_point_contraction (θ : ℝ) (y z : Fibre)
     (hy : hasFibreMarks y) (hz : hasFibreMarks z)

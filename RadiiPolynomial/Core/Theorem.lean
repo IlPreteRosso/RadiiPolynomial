@@ -34,8 +34,8 @@ Neumann rungs (section `NeumannSeries`), the radii polynomials and the implicati
 `p(r₀) < 0 ⟹ Z(r₀) < 1` (sections `RadiiPolynomialDefinitions` and
 `RadiiPolynomialImplications`), and the finite-dimensional face with its output record
 `Enclosure` (section `FiniteDimensionalFace`).
-Section `RadialTheorem` carries `exists_zero_of_radial_derivative`, a zero in the open ball
-from an affine radial bound on the derivative, with derivative data inside the open ball only.
+Section `RadialTheorem` gives step and zero enclosures from an affine radial derivative
+bound on the open ball, as well as `exists_zero_of_radial_derivative`.
 -/
 
 namespace RadiiPolynomial
@@ -538,6 +538,90 @@ private theorem norm_displacement_of_radial_bound {T : E → E} {DT : E → E �
       (fun t ht => (hDf t ht).continuousWithinAt) hf' hf0 hB hmajor
       (x := 1) (right_mem_Icc.mpr zero_le_one)
 
+private theorem norm_step_derivative_le {DG : E → E →L[ℝ] E} {c x : E} {Z K : ℝ}
+    (hZ : ‖ContinuousLinearMap.id ℝ E - DG c‖ ≤ Z)
+    (hvar : ‖DG x - DG c‖ ≤ K * ‖x - c‖) :
+    ‖ContinuousLinearMap.id ℝ E - DG x‖ ≤ Z + K * ‖x - c‖ := by
+  rw [show ContinuousLinearMap.id ℝ E - DG x =
+    (ContinuousLinearMap.id ℝ E - DG c) - (DG x - DG c) by abel]
+  exact (norm_sub_le _ _).trans (add_le_add hZ hvar)
+
+private theorem radial_slope_nonneg {DG : E → E →L[ℝ] E} {c x : E} {K : ℝ}
+    (hvar : ‖DG x - DG c‖ ≤ K * ‖x - c‖) (hxc : x ≠ c) : 0 ≤ K :=
+  nonneg_of_mul_nonneg_left ((norm_nonneg _).trans hvar)
+    (norm_pos_iff.mpr (sub_ne_zero.mpr hxc))
+
+/-- Distances between steps `x - G x` and `y - G y` on the open ball are bounded by
+`(Z + K * r) * ‖x - y‖`. -/
+theorem norm_step_sub_step_le_of_radial_derivative
+    {G : E → E} {DG : E → E →L[ℝ] E} {c : E} {r Z K : ℝ} {x y : E}
+    (hG : ∀ z ∈ ball c r, HasFDerivWithinAt G (DG z) (ball c r) z)
+    (hZ : ‖ContinuousLinearMap.id ℝ E - DG c‖ ≤ Z)
+    (hvar : ∀ z ∈ ball c r, ‖DG z - DG c‖ ≤ K * ‖z - c‖)
+    (hx : x ∈ ball c r) (hy : y ∈ ball c r) :
+    ‖(x - G x) - (y - G y)‖ ≤ (Z + K * r) * ‖x - y‖ := by
+  by_cases hxy : x = y
+  · simp [hxy]
+  have hK : 0 ≤ K := by
+    by_cases hxc : x = c
+    · exact radial_slope_nonneg (hvar y hy) (fun hyc => hxy (hxc.trans hyc.symm))
+    · exact radial_slope_nonneg (hvar x hx) hxc
+  have hstep (z : E) (hz : z ∈ ball c r) :
+      HasFDerivWithinAt (fun w => w - G w) (ContinuousLinearMap.id ℝ E - DG z)
+        (ball c r) z :=
+    (hasFDerivWithinAt_id z _).sub (hG z hz)
+  have hbound (z : E) (hz : z ∈ ball c r) :
+      ‖ContinuousLinearMap.id ℝ E - DG z‖ ≤ Z + K * r := by
+    have hzr : ‖z - c‖ ≤ r := by
+      simpa only [mem_closedBall, dist_eq_norm] using ball_subset_closedBall hz
+    exact (norm_step_derivative_le hZ (hvar z hz)).trans
+      (add_le_add_right (mul_le_mul_of_nonneg_left hzr hK) Z)
+  exact (convex_ball c r).norm_image_sub_le_of_norm_hasFDerivWithin_le hstep hbound hy hx
+
+/-- Integrating the radial derivative bound along the segment from the center
+gives a quadratic displacement bound for the step. -/
+theorem norm_step_sub_center_le_of_radial_derivative
+    {G : E → E} {DG : E → E →L[ℝ] E} {c : E} {r Y Z K : ℝ} {x : E}
+    (hG : ∀ z ∈ ball c r, HasFDerivWithinAt G (DG z) (ball c r) z)
+    (hY : ‖G c‖ ≤ Y) (hZ : ‖ContinuousLinearMap.id ℝ E - DG c‖ ≤ Z)
+    (hvar : ∀ z ∈ ball c r, ‖DG z - DG c‖ ≤ K * ‖z - c‖)
+    (hx : x ∈ ball c r) :
+    ‖(x - G x) - c‖ ≤ Y + Z * ‖x - c‖ + K * ‖x - c‖ ^ 2 / 2 := by
+  have hc := mem_ball_self (x := c) (pos_of_mem_ball hx)
+  apply norm_displacement_of_radial_bound (T := fun z => z - G z)
+    (DT := fun z => ContinuousLinearMap.id ℝ E - DG z) (convex_ball c r) hc hx
+  · exact fun z hz => (hasFDerivWithinAt_id z _).sub (hG z hz)
+  · simpa [sub_sub_cancel_left, norm_neg] using hY
+  · exact fun z hz => norm_step_derivative_le hZ (hvar z hz)
+
+/-- A zero already in the open ball lies within distance `Y / (1 - Z - K * r / 2)`
+of the center whenever the denominator is positive. -/
+theorem norm_zero_sub_center_le_of_radial_derivative
+    {G : E → E} {DG : E → E →L[ℝ] E} {c : E} {r Y Z K : ℝ} {x : E}
+    (hG : ∀ z ∈ ball c r, HasFDerivWithinAt G (DG z) (ball c r) z)
+    (hY : ‖G c‖ ≤ Y) (hZ : ‖ContinuousLinearMap.id ℝ E - DG c‖ ≤ Z)
+    (hvar : ∀ z ∈ ball c r, ‖DG z - DG c‖ ≤ K * ‖z - c‖)
+    (hx : x ∈ ball c r) (hz : G x = 0) (hden : Z + K * r / 2 < 1) :
+    ‖x - c‖ ≤ Y / (1 - Z - K * r / 2) := by
+  have hpositive : 0 < 1 - Z - K * r / 2 := by linarith
+  by_cases hxc : x = c
+  · rw [hxc, sub_self, norm_zero]
+    exact div_nonneg ((norm_nonneg _).trans hY) hpositive.le
+  have hK := radial_slope_nonneg (hvar x hx) hxc
+  have hstep := norm_step_sub_center_le_of_radial_derivative hG hY hZ hvar hx
+  rw [hz, sub_zero] at hstep
+  have hxr : ‖x - c‖ ≤ r := by
+    simpa only [mem_closedBall, dist_eq_norm] using ball_subset_closedBall hx
+  have hquad : K * ‖x - c‖ ^ 2 / 2 ≤ (K * r / 2) * ‖x - c‖ := by
+    calc
+      K * ‖x - c‖ ^ 2 / 2 = (K * ‖x - c‖ / 2) * ‖x - c‖ := by ring
+      _ ≤ _ := by gcongr
+  apply (le_div_iff₀ hpositive).mpr
+  calc
+    ‖x - c‖ * (1 - Z - K * r / 2) =
+        ‖x - c‖ - Z * ‖x - c‖ - (K * r / 2) * ‖x - c‖ := by ring
+    _ ≤ Y := by linarith
+
 /-- **Radial ball theorem.** Let `G : E → E` have derivative `DG x` within the open ball
 `B_r(c)` at every point of it, with `‖G c‖ ≤ Y`, `‖I - DG c‖ ≤ Z` and `‖DG x - DG c‖ ≤ K ‖x - c‖`
 on the ball. If `Y + Z r + K r² / 2 < r` and `Z + K r < 1`, then `G` has a zero `x` in the open
@@ -553,23 +637,11 @@ theorem exists_zero_of_radial_derivative [CompleteSpace E]
     ∃ x ∈ ball c r, G x = 0 ∧ IsUnit (DG x) ∧
       ∀ z ∈ closedBall c r, ContinuousWithinAt G (ball c r) z → G z = 0 → z = x := by
   let T : E → E := fun x => x - G x
-  let DT : E → E →L[ℝ] E := fun x => ContinuousLinearMap.id ℝ E - DG x
-  have hT : ∀ x ∈ ball c r, HasFDerivWithinAt T (DT x) (ball c r) x :=
-    fun x hx => (hasFDerivWithinAt_id x _).sub (hG x hx)
-  have hc := mem_ball_self (x := c) hr
-  have hTc : ‖T c - c‖ ≤ Y := by simpa [T, sub_sub_cancel_left, norm_neg] using hY
-  have hDT (x : E) (hx : x ∈ ball c r) : ‖DT x‖ ≤ Z + K * ‖x - c‖ := by
-    dsimp only [DT]
-    rw [show ContinuousLinearMap.id ℝ E - DG x =
-      (ContinuousLinearMap.id ℝ E - DG c) - (DG x - DG c) by abel]
-    exact (norm_sub_le _ _).trans (add_le_add hZ (hvar x hx))
   have hn (x : E) (hx : x ∈ ball c r) : ‖x - c‖ ≤ r := by
     simpa only [mem_closedBall, dist_eq_norm] using ball_subset_closedBall hx
-  have hDT' (x : E) (hx : x ∈ ball c r) : ‖DT x‖ ≤ Z + K * r :=
-    (hDT x hx).trans (add_le_add_right (mul_le_mul_of_nonneg_left (hn x hx) hK) Z)
   have hLip : ∀ x ∈ ball c r, ∀ z ∈ ball c r, dist (T x) (T z) ≤ (Z + K * r) * dist x z :=
-    fun x hx z hz => by simpa only [dist_eq_norm] using
-      (convex_ball c r).norm_image_sub_le_of_norm_hasFDerivWithin_le hT hDT' hz hx
+    fun x hx z hz => by simpa only [dist_eq_norm, T] using
+      norm_step_sub_step_le_of_radial_derivative hG hZ hvar hx hz
   let ρ := Y + Z * r + K * r ^ 2 / 2
   have hY₀ := (norm_nonneg _).trans hY
   have hZ₀ := (norm_nonneg _).trans hZ
@@ -582,13 +654,17 @@ theorem exists_zero_of_radial_derivative [CompleteSpace E]
     have hn₂ : ‖x - c‖ ^ 2 ≤ r ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) (hn x hx') 2
     rw [mem_closedBall, dist_eq_norm]
-    exact (norm_displacement_of_radial_bound (convex_ball c r) hc hx' hT hTc hDT).trans
+    exact (norm_step_sub_center_le_of_radial_derivative hG hY hZ hvar hx').trans
       (add_le_add (add_le_add_right (mul_le_mul_of_nonneg_left (hn x hx') hZ₀) Y)
         (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hn₂ hK) (by norm_num)))
   obtain ⟨x, hx, hfix, hu⟩ := fixedPoint_of_invariant hsub isClosed_closedBall.isComplete
     ⟨c, mem_closedBall_self hρ₀⟩ hmaps hLip hcon
-  refine ⟨x, hsub hx, sub_eq_self.mp hfix,
-    isUnit_of_norm_sub_id_lt_one ((hDT' x (hsub hx)).trans_lt hcon), ?_⟩
+  have hx' := hsub hx
+  have hunit : IsUnit (DG x) := by
+    apply isUnit_of_norm_sub_id_lt_one
+    exact (norm_step_derivative_le hZ (hvar x hx')).trans_lt
+      ((add_le_add_right (mul_le_mul_of_nonneg_left (hn x hx') hK) Z).trans_lt hcon)
+  refine ⟨x, hx', sub_eq_self.mp hfix, hunit, ?_⟩
   intro z hz hcont hzG
   have hzcl : z ∈ closure (ball c r) := by rwa [closure_ball c hr.ne']
   exact hu z hzcl (continuous_id.continuousWithinAt.sub hcont) (by simp [T, hzG])

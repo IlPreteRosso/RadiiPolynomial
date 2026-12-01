@@ -6,13 +6,14 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Evaluation at `t ∈ [-1, 1]` is a character of the even Laurent algebra of norm at most one that
 sends the generator to `t`. It carries the coefficient root of
-`table1_positive_square_root_series` to the positive square root of the input, which lies within
-`0.074` of the center on the whole interval (Breden, arXiv:2203.02404, Proposition 2.16). Its
-uniform mean lies within `0.074` of the constant Legendre coefficient of the center (Remark 2.17).
+`table1_positive_square_root_series_with_error` to the positive square root of the input.
+The radial error bound `325500 / 4403747` controls the error from the center on the whole
+interval and the error in the uniform mean. The original `0.074` enclosures of Breden
+(arXiv:2203.02404, Proposition 2.16 and Remark 2.17) follow.
 -/
 
 open RadiiPolynomial
-open ChaosSquareRoot.Face (table1_positive_square_root_series)
+open ChaosSquareRoot.Face (table1_positive_square_root_series_with_error)
 open scoped BigOperators
 
 noncomputable section
@@ -88,21 +89,25 @@ private theorem physical_root {x : EvenLaurent} (hx : x * x = input)
   rw [map_mul, real_input, ← pow_two] at hsq
   rw [← hsq, Real.sqrt_sq hpos]
 
-/-- Such a square root gives the uniform error `0.074` of the center at every `t ∈ [-1, 1]`. -/
-private theorem center_uniform_error {x : EvenLaurent} (hx : x * x = input)
-    (hn : ‖x - center‖ ≤ 0.074) {t : ℝ} (ht : |t| ≤ 1) :
-    |Real.sqrt (sourceInput t) - sourceCenter t| ≤ 0.074 := by
-  rw [← physical_root hx hn ht, ← real_center t ht, ← map_sub]
-  exact (eval_le _ t ht).trans hn
+/-- The radial coefficient error also bounds the pointwise error of the positive square
+root on `[-1, 1]`. -/
+theorem table1_uniform_square_root_enclosure_tight :
+    ∀ t ∈ Set.Icc (-1 : ℝ) 1,
+      |Real.sqrt (sourceInput t) - sourceCenter t| ≤ 325500 / 4403747 := by
+  obtain ⟨x, hb, hx, hn, _⟩ := table1_positive_square_root_series_with_error
+  have hball : ‖x - center‖ ≤ 0.074 := by
+    simpa only [Metric.mem_closedBall, dist_eq_norm] using hb
+  intro t ht
+  have ht' := abs_le.mpr ht
+  rw [← physical_root hx hball ht', ← real_center t ht', ← map_sub]
+  exact (eval_le _ t ht').trans hn
 
 /-- On `[-1, 1]`, the positive square root of the input of Table 1 lies within `0.074` of the
 center (Breden, arXiv:2203.02404, Proposition 2.16). -/
 theorem table1_uniform_square_root_enclosure :
     ∀ t ∈ Set.Icc (-1 : ℝ) 1, |Real.sqrt (sourceInput t) - sourceCenter t| ≤ 0.074 := by
-  obtain ⟨x, ⟨hb, hx⟩, _⟩ := table1_positive_square_root_series
-  have hn : ‖x - center‖ ≤ 0.074 := by
-    simpa only [Metric.mem_closedBall, dist_eq_norm] using hb
-  exact fun _ ht => center_uniform_error hx hn (abs_le.mpr ht)
+  intro t ht
+  exact (table1_uniform_square_root_enclosure_tight t ht).trans (by norm_num)
 
 /-- The mean of `f` for the uniform probability measure on `[-1, 1]`. -/
 def uniformMean (f : ℝ → ℝ) : ℝ := (1/2) * ∫ t in (-1 : ℝ)..1, f t
@@ -145,18 +150,19 @@ private theorem continuous_input : Continuous (sourceInput : ℝ → ℝ) := by
   rw [h]
   fun_prop
 
-/-- The uniform mean of the square root of the input lies within `0.074` of the constant
-Legendre coefficient of the center (Remark 2.17). -/
-theorem table1_uniform_mean_enclosure :
-    |uniformMean (fun t => Real.sqrt (sourceInput t)) - 1.397466142483791| ≤ 0.074 := by
+/-- The radial error bounds the uniform mean's distance from the constant Legendre coefficient
+of the center. -/
+theorem table1_uniform_mean_enclosure_tight :
+    |uniformMean (fun t => Real.sqrt (sourceInput t)) - 1.397466142483791| ≤
+      325500 / 4403747 := by
   have hI := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := (-1 : ℝ)) (b := 1) (C := (0.074 : ℝ))
+    (a := (-1 : ℝ)) (b := 1) (C := (325500 / 4403747 : ℝ))
     (f := fun t => Real.sqrt (sourceInput t) - sourceCenter t)
     (fun t ht => by
       rw [Real.norm_eq_abs]
       have ht' := Set.uIoc_subset_uIcc ht
       rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at ht'
-      exact table1_uniform_square_root_enclosure t ht')
+      exact table1_uniform_square_root_enclosure_tight t ht')
   have hs : IntervalIntegrable (fun t : ℝ => Real.sqrt (sourceInput t))
       MeasureTheory.volume (-1) 1 :=
     (Real.continuous_sqrt.comp continuous_input).intervalIntegrable (-1) 1
@@ -168,5 +174,11 @@ theorem table1_uniform_mean_enclosure :
   rw [Real.norm_eq_abs] at hI
   norm_num at hI ⊢
   linarith
+
+/-- The uniform mean of the square root of the input lies within `0.074` of the constant
+Legendre coefficient of the center (Remark 2.17). -/
+theorem table1_uniform_mean_enclosure :
+    |uniformMean (fun t => Real.sqrt (sourceInput t)) - 1.397466142483791| ≤ 0.074 :=
+  table1_uniform_mean_enclosure_tight.trans (by norm_num)
 
 end ChaosSquareRoot.Analytic
