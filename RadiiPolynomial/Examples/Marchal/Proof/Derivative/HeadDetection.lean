@@ -85,17 +85,10 @@ theorem archivedHead_injective
     Function.Injective archivedHeadLinear := by
   classical
   apply OrzechProperty.injective_of_surjective_endomorphism
-  choose z hz using archivedHead_basisLift hZ
-  intro x
-  refine ⟨∑ i : Fin activeRows, x i • z i,?_⟩
-  rw [map_sum]
-  funext j
-  simp only [map_smul,hz,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro i _ hi
-    simp [Pi.single_eq_of_ne (Ne.symm hi)]
-  · simp
+  rw [← LinearMap.range_eq_top,
+    Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun Parameters (Fin activeRows))]
+  intro i
+  simpa only [Pi.basisFun_apply, LinearMap.mem_range] using archivedHead_basisLift hZ i
 
 theorem step_zero_detects_head
     (hZ : ‖ContinuousLinearMap.id ℂ ClosedState-closedDerivative regeneratedCenter‖ ≤ 7/10)

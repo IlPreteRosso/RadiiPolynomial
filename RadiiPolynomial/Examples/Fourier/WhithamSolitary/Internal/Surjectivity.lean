@@ -20,12 +20,10 @@ theorem block_injective_of_surjective {H : Type*} [NormedAddCommGroup H] [InnerP
   apply block_injective K B M _ hM
   apply (LinearMap.injective_iff_surjective (f := B.toLinearMap)).2
   intro y
-  obtain ⟨x,hx⟩ := h (y : H)
-  refine ⟨K.orthogonalProjectionOnto x, ?_⟩
+  obtain ⟨x, hx⟩ := h (y : H)
+  use K.orthogonalProjectionOnto x
   change B (K.orthogonalProjectionOnto x) = y
-  rw [← project_block K B M x, hx]
-  apply Subtype.ext
-  exact K.starProjection_eq_self_iff.2 y.2
+  rw [← project_block K B M x, hx, K.orthogonalProjectionOnto_mem_subspace_eq_self]
 
 theorem graphPreconditioner_injective_of_surjective {N : ℕ} {s : ℝ} (hs : s ≠ 0)
     {d : ℝ} (hd : 0 < d) (U : Matrix (Fin (N+1)) (Fin (N+1)) ℚ)
