@@ -11,3 +11,16 @@ In the example namespace `RadiiPolynomial.Examples.Fourier.WhithamSolitary.Whith
 The default Comparator profile permits `propext`, `Classical.choice`, and `Quot.sound`. For the pinned numerical proof, `config-v4.34.1-native-opt-in.json` lists the additional finite checks and uses `ChallengeNative.lean` to load their declarations.
 
 Lean 4.34.1 compiled the reader challenge and solution separately. The public theorem and solution have matching types and axiom lists. The external Comparator command was not run.
+
+To reproduce the Lean module checks, run these commands from the repository root:
+
+```sh
+lake build RadiiPolynomial.Examples.Fourier.WhithamSolitary.Face
+reader="$PWD/verification/comparator/Fourier/WhithamSolitary"
+objects="$(mktemp -d)"
+lake env sh -ec '
+  for module in Paper Challenge ChallengeNative Solution; do
+    LEAN_PATH="$1:$LEAN_PATH" lean -R "$2" -o "$1/$module.olean" "$2/$module.lean"
+  done
+' sh "$objects" "$reader"
+```

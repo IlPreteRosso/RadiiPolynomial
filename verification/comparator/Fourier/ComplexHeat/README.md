@@ -13,6 +13,7 @@ The candidate uses Lean 4.34.1. The four reader modules were compiled from this 
 Comparator itself has not been run on this setup. To reproduce the Lean module checks, start at the repository root with the example built and run:
 
 ```sh
+lake build RadiiPolynomial.Examples.Fourier.ComplexHeat.Face
 reader="$PWD/verification/comparator/Fourier/ComplexHeat"
 objects=$(mktemp -d)
 (

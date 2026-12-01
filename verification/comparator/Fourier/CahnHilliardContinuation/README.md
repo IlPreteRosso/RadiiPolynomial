@@ -15,6 +15,7 @@ The strict profile [config.json](config.json) permits the standard three axioms.
 Prepare the comparison from a built Lean 4.34.1 checkout. From the repository root, run the four modules in separate Lean invocations:
 
 ~~~sh
+lake build RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Face
 reader="$PWD/verification/comparator/Fourier/CahnHilliardContinuation"
 objects="$(mktemp -d)"
 lake env sh -ec '
