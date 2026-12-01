@@ -1,5 +1,7 @@
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.HomologicalTail
 
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
+
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 
 import Mathlib.Analysis.Calculus.FDeriv.Extend

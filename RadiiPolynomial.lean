@@ -65,6 +65,7 @@ import RadiiPolynomial.Applications.Fourier.SystemReality
 import RadiiPolynomial.Applications.Fourier.SystemTransfer
 import RadiiPolynomial.Applications.BBM.Residual
 import RadiiPolynomial.Applications.BBM.Operators
+import RadiiPolynomial.Applications.Parameterization.HomologicalInverse
 import RadiiPolynomial.Certification.Fourier.Quadratic
 import RadiiPolynomial.Certification.Fourier.Head
 import RadiiPolynomial.Certification.Fourier.Monomial

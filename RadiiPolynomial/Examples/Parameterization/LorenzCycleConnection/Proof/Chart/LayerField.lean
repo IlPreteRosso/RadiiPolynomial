@@ -1,5 +1,7 @@
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.HomologicalTail
 
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.UniversalProperty
+
 import Mathlib.Tactic.FinCases
 
 /-! The Lorenz linearization and ordered quadratic forcing on the

@@ -1,4 +1,4 @@
-import RadiiPolynomial.Examples.Parameterization.HomologicalInverse
+import RadiiPolynomial.Applications.Parameterization.HomologicalInverse
 
 import RadiiPolynomial.Core.Theorem
 
@@ -25,34 +25,30 @@ def coeff {ν : PosReal} (x : Stage ν) (i : Fin 3) (k : ℤ) : ℂ := toRealSeq
 def denominator (ω ell : ℝ) (n : ℕ) (k : ℤ) : ℂ :=
   Complex.I * ω * k + n * ell
 
-private theorem den_eq (ω ell : ℝ) (n : ℕ) (k : ℤ) :
-    den (-ω) (-(ell:ℂ)) (-(ell:ℂ)) (n,0) k=denominator ω ell n k := by
-  simp [den,denominator]
+private theorem shift_re_ne_zero (ell : ℝ) {n : ℕ} (hn : 0 < n) (hRate : ell ≠ 0) :
+    ((n : ℂ) * (ell : ℂ)).re ≠ 0 := by
+  simpa [Complex.mul_re] using
+    mul_ne_zero (by exact_mod_cast hn.ne' : (n : ℝ) ≠ 0) hRate
 
 def scalarInverse (ν : PosReal) (ω ell : ℝ) {n : ℕ}
     (hn : 0<n) (hRate : ell≠0) : Layer ν →L[ℂ] Layer ν :=
-  layerOp ν (-ω) (l1:=-(ell:ℂ)) (l2:=-(ell:ℂ)) (R:=-ell)
-    (by simp) (by simp) (neg_ne_zero.mpr hRate) (n,0) (by omega)
+  inverse ω (shift_re_ne_zero ell hn hRate)
 
 theorem scalarInverse_norm (ν : PosReal) (ω ell : ℝ) {n : ℕ}
     (hn : 0<n) (hRate : ell≠0) :
     ‖scalarInverse ν ω ell hn hRate‖ ≤ 1/((n:ℝ)*|ell|) := by
-  simpa only [scalarInverse,Prod.fst,Prod.snd,Nat.cast_zero,add_zero,abs_neg] using
-    norm_layerOp_le ν (-ω) (l1:=-(ell:ℂ)) (l2:=-(ell:ℂ)) (R:=-ell)
-      (by simp) (by simp) (neg_ne_zero.mpr hRate) (n,0) (by omega)
+  have hn' : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  simpa [scalarInverse, Complex.mul_re, abs_mul, abs_of_nonneg hn'] using
+    norm_inverse_le ω (shift_re_ne_zero ell hn hRate)
 
 theorem scalarInverse_rows (ν : PosReal) (ω ell : ℝ) {n : ℕ}
     (hn : 0<n) (hRate : ell≠0) (x : Layer ν) (k : ℤ) :
-    denominator ω ell n k * toRealSeq (scalarInverse ν ω ell hn hRate x) k=toRealSeq x k := by
-  rw [←den_eq]
-  exact den_mul_toRealSeq_layerOp ν (-ω) (l1:=-(ell:ℂ)) (l2:=-(ell:ℂ)) (R:=-ell)
-    (by simp) (by simp) (neg_ne_zero.mpr hRate) (n,0) (by omega) x k
+    denominator ω ell n k * toRealSeq (scalarInverse ν ω ell hn hRate x) k=toRealSeq x k :=
+  layerDenominator_mul_toRealSeq_inverse ω (shift_re_ne_zero ell hn hRate) x k
 
 theorem denominator_ne_zero (ω ell : ℝ) {n : ℕ} (hn : 0<n) (hRate : ell≠0) (k : ℤ) :
-    denominator ω ell n k≠0 := by
-  rw [←den_eq]
-  exact den_ne_zero (-ω) (l1:=-(ell:ℂ)) (l2:=-(ell:ℂ)) (R:=-ell)
-    (by simp) (by simp) (neg_ne_zero.mpr hRate) (n,0) (by omega) k
+    denominator ω ell n k≠0 :=
+  layerDenominator_ne_zero ω (shift_re_ne_zero ell hn hRate) k
 
 private def stageEquiv (ν : PosReal) : Stage ν ≃L[ℂ] (Fin 3→Layer ν) :=
   PiLp.continuousLinearEquiv 1 ℂ (fun _ : Fin 3 => Layer ν)
