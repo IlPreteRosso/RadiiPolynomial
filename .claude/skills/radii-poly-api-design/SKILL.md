@@ -20,6 +20,41 @@ Codex and Antigravity mirrors byte-identical to it (symlinks under `~/.claude/sk
 - Search existing APIs before adding declarations. Consult `docs/reference_book/` when extending
   a book theorem or certificate. Do not commit or push unless asked.
 
+## A reader's entry point to a numerical example
+
+Start each paper-based example with the exact problem the reader should check. In
+`verification/comparator/Challenge.lean` (or the example's equivalent Comparator folder),
+cite the paper version and theorem/equation/table. State the claim in mathematical language
+and as a Lean declaration. Identify the data, norm, normalization, radius and physical
+observable where they affect its meaning. A reader should be able to compare this file
+with the paper before opening the proof. Keep the challenge's definitions and trusted imports
+independent of the solution. A small shared input-only module is appropriate for large data.
+
+Keep the normal example modules and give each a clear role:
+
+- `Numbers.lean` owns the actual numerical input: exact values, or a pinned artifact with a
+  reproducible decoder into Lean data. Show how the indices, rounding and scaling denote the
+  quantities in the claim. A source hash identifies bytes; a correctness argument identifies
+  the mathematical values they represent.
+- `Certificate.lean` derives the residual, derivative defect, finite and infinite-tail bounds
+  that the chosen theorem consumes. For interval data, verify the enclosures or replay a
+  checkable certificate for them. Reading archived upper bounds and checking the final
+  radii inequality leaves the operator estimates as premises.
+- `Face.lean` applies the validation theorem to obtain existence and the stated uniqueness
+  or enclosure. The physical-return module, often `Analytic.lean`, proves the correspondence
+  needed for any claim about functions, trajectories, or observations.
+- Beside the challenge, `Solution.lean` proves the same reader-facing declaration using the
+  implementation. Include the Comparator configuration appropriate to the pinned toolchain
+  and one short reader map from the paper locator to the challenge, input, bounds, and
+  final theorem. Record the check actually run and its axiom policy. A Lean build/type and
+  axiom audit and a successful Comparator run are distinct evidence. Name any permitted
+  finite native computation explicitly.
+
+A completed numerical existence example connects **its own data → proved bounds → theorem
+→ existence → claimed physical conclusion**. Equivalent proof paths are welcome. Keep a
+conditional solver, whole-ball observation or reconstruction that assumes the paper's enclosure
+as a labeled intermediate result, with the first open implication named.
+
 ## Universal Properties Specify the API
 
 - For a universal construction, expose the induced arrow, its computation on generators,
