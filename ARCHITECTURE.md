@@ -174,6 +174,7 @@ Examples/
   BBM/Dilation
   Fourier/ComplexHeat
   Fourier/CahnHilliardContinuation
+  Fourier/WhithamSolitary
   Fourier/Duffing
   Fourier/Duffing/Even
   Fourier/Duffing/Polynomial
