@@ -1,0 +1,9 @@
+import Paper
+import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Face
+
+namespace LorenzCycleConnectionComparator
+
+theorem ab_to_aab_connection : ConnectionGoal :=
+  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ab_to_aab_connection
+
+end LorenzCycleConnectionComparator

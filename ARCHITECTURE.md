@@ -166,6 +166,7 @@ Examples/
   IVP/Taylor/Example81
   IVP/Taylor/Example83
   IVP/Chebyshev/Example1421
+  Parameterization/LorenzCycleConnection
   Polynomial/Chebyshev
   Galerkin/Fisher
   Galerkin/Diblock
