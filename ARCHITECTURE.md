@@ -27,7 +27,8 @@ layers, but the mathematical layers must not depend on it.
 | Extend a weight-bounded family of atom values to a bounded linear map, including a scalar functional | `WeightedL1/LinearLift` |
 | Extend a multiplicative family of atom values to a unital algebra map | `WeightedL1/UniversalProperty` |
 | Act on a weighted ℓᵖ state by a sum of shifts | `WeightedLp/SymbolAction` for the bounded linear map. `WeightedLp/Module` supplies the algebra representation for a submultiplicative symbol weight. |
-| Form a two-index coefficient space, embed its factors, or evaluate one index | `WeightedL1/ProductCarrier`. For classification of scalar characters use `WeightedL1/ProductCharacter`. |
+| Form a two-index coefficient space, embed its factors, or take linear slices | `WeightedL1/ProductCarrier`. For classification of scalar characters use `WeightedL1/ProductCharacter`. |
+| Retain one index while evaluating a character on the other, preserving convolution and the norm bound | `WeightedL1/PartialEvaluation`. For source weight w and retained weight u, the caller verifies ‖χ(n)‖ u(m) ≤ w(m,n); the map is contractive. |
 | Evaluate a polynomial on raw coefficient families | `Algebra/Polynomial/CompPoly/Convolution`. For evaluation and the Jacobian on a weighted convolution algebra use `WeightedLp/Polynomial`. |
 
 The short paths starting with `WeightedL1` and `WeightedLp` are under `Analysis/SequenceSpace`. For a fixed symbol acting on a state, the symbol norm and the operator norm can differ. The polynomial-weighted Duffing eigenpair certificate uses `WeightedLp/Operators/Schur` to bound the action of its approximate eigenvector.

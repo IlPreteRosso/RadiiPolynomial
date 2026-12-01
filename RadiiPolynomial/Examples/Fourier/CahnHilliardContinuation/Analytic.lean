@@ -1,5 +1,5 @@
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.ComplexEvaluation
-import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.PartialEvaluation
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.Complex.Arg
@@ -190,41 +190,28 @@ abbrev familyAtom (n : Grid) : Family := single n 1
 def phase (s : Point) (n : Grid) : ℂ :=
   circleChar (Real.arccos s.1) n.2.1 * circleChar (Real.arccos s.2) n.2.2
 
-private theorem phase_add (s : Point) (m n : Grid) :
-    phase s (m+n) = phase s m * phase s n := by
-  simp only [phase, Prod.fst_add, Prod.snd_add, circleChar_add]
+private abbrev parameterPhase (s : Point) (n : ℤ × ℤ) : ℂ := phase s (0, n)
+
+private theorem parameterPhase_add (s : Point) (m n : ℤ × ℤ) :
+    parameterPhase s (m + n) = parameterPhase s m * parameterPhase s n := by
+  simp only [parameterPhase, phase, Prod.fst_add, Prod.snd_add, circleChar_add]
   ring
-
-private def sliceColumn (s : Point) (n : Grid) : Spatial := phase s n • spatialAtom n.1
-
-private theorem sliceCol_bound (s : Point) (n : Grid) :
-    ‖sliceColumn s n‖ ≤ 1 * FiberTrivialization.weight (E := WeightedScalar ℂ unitWeight) n := by
-  rw [sliceColumn, norm_smul, norm_single, WeightedScalar.fiberTrivialization_weight,
-    WeightedScalar.fiberTrivialization_weight]
-  simp [phase, norm_circleChar, unitWeight]
-
-private theorem sliceCol_zero (s : Point) : sliceColumn s 0 = 1 := by
-  simp [sliceColumn, phase, circleChar_zero, one_eq_single_zero]
-
-private theorem sliceCol_add (s : Point) (m n : Grid) :
-    sliceColumn s (m+n) = sliceColumn s m * sliceColumn s n := by
-  simp only [sliceColumn, phase_add, Prod.fst_add, smul_mul_smul_comm,
-    single_mul_single, mul_one]
 
 /-- Partial evaluation in both parameter coordinates, retaining all spatial modes.
 It is multiplicative on Laurent storage, and on the even parameter sector it evaluates the
 two Chebyshev series through `s_j = cos(arccos(s_j))`. -/
 def slice (s : Point) : Family →A[ℂ] Spatial :=
-  liftAlgHom (sliceColumn s) 1 (sliceCol_bound s) (sliceCol_zero s) (sliceCol_add s)
+  evalSndAlg unitWeight unitWeight (parameterPhase s)
+    (by simp [parameterPhase, phase, circleChar_zero])
+    (parameterPhase_add s)
+    (fun _ n => by simp [parameterPhase, phase, norm_circleChar, unitWeight])
 
 theorem slice_atom (s : Point) (n : Grid) :
     slice s (familyAtom n) = phase s n • spatialAtom n.1 :=
-  liftAlgHom_single _ _ _ _ _ n
+  (evalSndAlg_single _ _ _ _ _ _ n.1 n.2).trans (single_smul n.1 (phase s n))
 
-theorem slice_contracts (s : Point) (u : Family) : ‖slice s u‖ ≤ ‖u‖ := by
-  unfold slice
-  simpa only [one_mul] using
-    norm_liftAlgHom_apply_le (sliceColumn s) 1 (sliceCol_bound s) (sliceCol_zero s) (sliceCol_add s) u
+theorem slice_contracts (s : Point) (u : Family) : ‖slice s u‖ ≤ ‖u‖ :=
+  norm_evalSndAlg_apply_le _ _ _ _ _ _ u
 
 def gen₁ : Family := (1/2 : ℂ) • (familyAtom (0,1,0) + familyAtom (0,-1,0))
 def gen₂ : Family := (1/2 : ℂ) • (familyAtom (0,0,1) + familyAtom (0,0,-1))
@@ -325,13 +312,11 @@ def familyDropConstant : Family →L[ℂ] Family :=
 
 private theorem slice_diag (s : Point) (a : ℤ → ℂ) (h : ∀ k, ‖a k‖ ≤ 1) :
     (slice s).toContinuousLinearMap.comp (diagCLM (a ∘ Prod.fst) 1 (fun n : Grid => h n.1))
-      = (diagCLM a 1 h).comp (slice s).toContinuousLinearMap := by
-  apply continuousLinearMap_ext
-  intro n
-  simp only [ContinuousLinearMap.comp_apply, ContinuousAlgHom.coe_toContinuousLinearMap]
-  rw [diagCLM_single, mul_one, single_smul, map_smul, slice_atom, map_smul,
-    diagCLM_single, mul_one, single_smul, smul_smul, smul_smul]
-  rw [Function.comp_apply, mul_comm]
+      = (diagCLM a 1 h).comp (slice s).toContinuousLinearMap :=
+  comp_fstDiag_eq_of_evalSnd_single (parameterPhase s) (slice s).toContinuousLinearMap
+    (fun k n => by
+      rw [ContinuousAlgHom.coe_toContinuousLinearMap, slice_atom, single_smul k]
+      rfl) a 1 h
 
 /-- The spatial constant embedding is the scalar multiple of the zeroth Fourier atom. -/
 def spatialConstant (c : ℝ) : Spatial := (c : ℂ) • 1
@@ -507,10 +492,11 @@ theorem slice_is_chebyshev {s : Point} (hs : s ∈ square) {u : Family}
     exact norm_chebTComplex_le hs.1 n.2.1) u
   calc
     slice s u = ∑' n, F₀ n := by
-      rw [slice, liftAlgHom_apply, liftCLM_apply]
+      rw [slice, evalSndAlg_apply]
       apply tsum_congr
       intro n
-      rw [sliceColumn, smul_smul]
+      change toRealSeq u n • single n.1 (phase s n) = F₀ n
+      rw [single_smul n.1, smul_smul]
     _ = ∑' n, F₁ n := by
       rw [sum_reflection_average h₀ flipS₁]
       apply tsum_congr
