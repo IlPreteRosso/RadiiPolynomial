@@ -59,9 +59,7 @@ theorem norm_coeffValue_le (g : MultiplierTable) (p : ℤ×ℤ) :
 
 private theorem fold_cost (l : List ℕ) (f : ℕ → ℕ) (a : ℕ) :
     l.foldl (fun z n => z+f n) a = a+(l.map f).sum := by
-  induction l generalizing a with
-  | nil => simp
-  | cons n l ih => simp [ih,add_assoc]
+  rw [← List.foldl_map, List.foldl_eq_apply_foldr, ← List.sum_eq_foldr]
 
 theorem magnitudeAtMode_eq (g : MultiplierTable) (data : Array (ℤ×ℤ)) (k : ℕ) :
     magnitudeAtMode g data k =

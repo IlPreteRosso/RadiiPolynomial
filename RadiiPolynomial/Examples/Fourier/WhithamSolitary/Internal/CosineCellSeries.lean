@@ -33,12 +33,7 @@ theorem graphCellSeries_real (u : GraphState) (i : ℤ) :
   exact (restrictToCell_even_real d u).2 i
 
 theorem ofReal_re_eq_of_conj (z : ℂ) (h : conj z=z) : (z.re:ℂ)=z := by
-  apply Complex.ext
-  · simp
-  · have hi := congrArg Complex.im h
-    rw [Complex.conj_im] at hi
-    simp
-    linarith
+  exact Complex.conj_eq_iff_re.mp h
 
 theorem periodCoeff_congr_cell (f g : ℝ→ℂ)
     (h : f =ᵐ[volume.restrict (Ioo (-d) d)] g) (i : ℤ) :

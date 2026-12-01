@@ -38,10 +38,8 @@ theorem raw_head_center (o : Label) (i : Fin dim) :
 
 private theorem range_complex_sum (f : Nat → ℂ) (n : Nat) :
     ((List.range n).map f).sum = ∑ j : Fin n, f j.val := by
-  have hr : (List.finRange n).map Fin.val = List.range n := by
-    apply List.ext_getElem <;> simp [List.finRange]
-  rw [←List.sum_ofFn,List.ofFn_eq_map,←hr,List.map_map]
-  rfl
+  rw [Fin.sum_univ_eq_sum_range, ← List.toFinset_range,
+    List.sum_toFinset f (List.nodup_range)]
 
 /-- The exact hY equality, with both scalar gauges and the complete doubled Fourier box. -/
 theorem actual_returned_residual (o : Label) :

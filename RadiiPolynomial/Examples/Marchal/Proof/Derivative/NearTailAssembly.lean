@@ -38,12 +38,8 @@ def analyticalNearTail (g : MultiplierTable) (j : Fin 10) (k : ℤ) : ℝ :=
 private theorem list_triangle {X : Type*} [NormedAddCommGroup X] {ι : Type*}
     (l : List ι) (f : ι→X) (cost : ι→ℝ) (h : ∀ a∈l, ‖f a‖ ≤ cost a) :
     ‖(l.map f).sum‖ ≤ (l.map cost).sum := by
-  induction l with
-  | nil => simp
-  | cons a r ih =>
-    simp only [List.map_cons,List.sum_cons]
-    exact (norm_add_le _ _).trans (add_le_add (h a (by simp))
-      (ih (fun b hb => h b (List.mem_cons_of_mem _ hb))))
+  apply (List.le_sum_of_subadditive norm norm_zero.le norm_add_le _).trans
+  simpa only [List.map_map, Function.comp_def] using List.sum_le_sum h
 
 private theorem direction_scalar_unit (j : Fin 10) (k : ℤ) (p : ℤ×(ℤ×ℤ))
     (hp : p∈directionAtoms j k) : ‖gaussianValue p.2‖=1 := by

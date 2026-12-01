@@ -49,14 +49,10 @@ theorem normalized_cut (x : Family) :
 
 private theorem drop_parameter (p : ℤ×ℤ) (x : Family) :
     familyDropConstant (x*familyAtom (0,p)) = familyDropConstant x*familyAtom (0,p) := by
-  have h : familyDropConstant.comp (parameterShift p) =
-      (parameterShift p).comp familyDropConstant := by
-    apply continuousLinearMap_ext
-    intro n
-    simp only [ContinuousLinearMap.comp_apply,parameterShift,mulRightCLM_apply,single_mul_single,mul_one]
-    rw [dropAtom,dropAtom,smul_mul_assoc,single_mul_single,mul_one]
-    simp only [Prod.fst_add,add_zero]
-  exact congrArg (fun L : Family →L[ℂ] Family => L x) h
+  apply ext_toRealSeq
+  funext n
+  simp only [familyDropConstant, toRealSeq_diagCLM, toRealSeq_mul_single, mul_one,
+    Function.comp_apply, Prod.fst_sub, sub_zero]
 
 private theorem normalized_parameter (p : ℤ×ℤ) (x : Family) :
     normalizedPreconditioner (x*familyAtom (0,p)) = normalizedPreconditioner x*familyAtom (0,p) := by
@@ -72,37 +68,9 @@ theorem normalized_mul_parameter (x : Family) (b : parameterRing) :
 
 private theorem project_parameter (p : ℤ×ℤ) (j : ℤ) (x : Family) :
     projectRow j (x*familyAtom (0,p)) = projectRow j x*familyAtom (0,p) := by
-  have h : (projectRow j).comp (parameterShift p) = (parameterShift p).comp (projectRow j) := by
-    apply continuousLinearMap_ext
-    intro n
-    simp only [ContinuousLinearMap.comp_apply,parameterShift,mulRightCLM_apply,single_mul_single,mul_one]
-    -- Compare the selected low spatial mode before shifting the parameter.
-    have hh (n : Grid) : projectRow j (familyAtom n) =
-         if n.1=j then familyAtom (0,n.2) else 0 := by
-      apply ext_toRealSeq
-      funext k
-      rw [projectRow_coeff,toRealSeq_single]
-      by_cases h : n.1=j
-      · rw [ite_eq_left h,toRealSeq_single]
-        by_cases hk : k.1=0
-        · rw [ite_eq_left hk]
-          have hh : (j,k.2)=n ↔ k=(0,n.2) := by
-            constructor
-            · intro hq
-              exact Prod.ext hk (@congrArg Grid (ℤ×ℤ) (j,k.2) n Prod.snd hq)
-            · intro hq
-              exact Prod.ext h.symm (@congrArg Grid (ℤ×ℤ) k (0,n.2) Prod.snd hq)
-          simp only [hh]
-        · rw [ite_eq_right hk,ite_eq_right (fun he => hk (congrArg Prod.fst he))]
-      · rw [ite_eq_right h]
-        simp only [toRealSeq_zero,Pi.zero_apply]
-        have ht : (j,k.2)≠n := fun he=> h ((congrArg Prod.fst he).symm)
-        simp only [ht,ite_false,ite_self]
-    rw [hh,hh,Prod.fst_add,add_zero]
-    by_cases hm : n.1=j
-    · simp only [hm,ite_true,single_mul_single,mul_one,Prod.snd_add,Prod.mk_add_mk,zero_add]
-    · rw [ite_eq_right hm,ite_eq_right hm,zero_mul]
-  exact congrArg (fun L : Family →L[ℂ] Family => L x) h
+  apply ext_toRealSeq
+  funext n
+  simp only [projectRow_coeff, toRealSeq_mul_single, mul_one, Prod.fst_sub, Prod.mk_sub_mk, sub_zero, Prod.snd_sub]
 
 theorem project_mul_parameter (j : ℤ) (x : Family) (b : parameterRing) :
     projectRow j (x*(b:Family)) = projectRow j x*(b:Family) :=

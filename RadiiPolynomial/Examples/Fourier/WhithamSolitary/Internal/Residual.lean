@@ -1,6 +1,6 @@
 import RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Bilinear
 import RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.GraphExistence
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+import RadiiPolynomial.Core.Quadratic
 
 /-! The normalized residual for the two graph models, and the derivative
 and variation bound for its composition with a bounded preconditioner. -/
@@ -27,13 +27,12 @@ def residualDerivative (s : ℝ) (B : GraphBilinear) (u : GraphState) :
 set_option maxHeartbeats 2000000 in
 theorem residual_hasFDerivAt (s : ℝ) (B : GraphBilinear) (u : GraphState) :
     HasFDerivAt (residual s B) (residualDerivative s B u) u := by
-  have hI := hasFDerivAt_id (𝕜 := ℝ) u
-  have hl : HasFDerivAt (fun z : GraphState => s • z) (s • ContinuousLinearMap.id ℝ GraphState) u :=
-    (s • ContinuousLinearMap.id ℝ GraphState).hasFDerivAt
-  have hq : HasFDerivAt (fun z : GraphState => B z z) (B u + B.flip u) u := by
-    have h := B.hasFDerivAt_of_bilinear hI hI
-    convert h using 1 <;> rfl
-  exact hl.add hq
+  have he : quadMap (0 : GraphState) (s • ContinuousLinearMap.id ℝ GraphState) B = residual s B := by
+    funext x
+    simp [quadMap, residual]
+  rw [← he]
+  simpa [residualDerivative, quadDeriv, add_assoc] using
+    hasFDerivAt_quadMap (0 : GraphState) (s • ContinuousLinearMap.id ℝ GraphState) B u
 
 theorem residual_derivative_variation (s : ℝ) (B : GraphBilinear) {K : ℝ} (hK : 0 ≤ K)
     (hB : ∀ u v, ‖B u v‖ ≤ K * ‖u‖ * ‖v‖) (u v : GraphState) :

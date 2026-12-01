@@ -24,10 +24,7 @@ theorem norm_tanh_bound_half {z : ℂ} (hz : |z.im| ≤ 1/2) :
   nlinarith
 
 theorem norm_le_abs_coordinates (z : ℂ) : ‖z‖ ≤ |z.re|+|z.im| := by
-  conv_lhs => rw [← Complex.re_add_im z]
-  refine (norm_add_le _ _).trans_eq ?_
-  rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Complex.norm_real,
-    Real.norm_eq_abs, Real.norm_eq_abs]
+  exact Complex.norm_le_abs_re_add_abs_im z
 
 private theorem gravity_lift_for_strip {z : ℂ} (hz : |z.im| ≤ 1/2) :
     (1/4 : ℝ)*(1+z.re^2) ≤ ‖1+(gravityModel.lift : ℂ)*z^2‖ := by

@@ -208,12 +208,8 @@ private theorem mode_left_face (x : State) (m n : Fin 2) (i j : Fin 3) (l k : In
 
 private theorem list_range_sum {α : Type*} [AddCommMonoid α] (N : Nat) (f : Nat → α) :
     ((List.range N).map f).sum = ∑ i : Fin N, f i.val := by
-  have he : (List.range N).map f = List.ofFn (fun i : Fin N => f i.val) := by
-    apply List.ext_getElem
-    · simp
-    · intro i _ _
-      simp
-  rw [he, List.sum_ofFn]
+  rw [Fin.sum_univ_eq_sum_range, ← List.toFinset_range,
+    List.sum_toFinset f (List.nodup_range)]
 
 private theorem cast_xyCoefficient (v : Array GI) (j n : Nat) (k : Int) :
     (xyCoefficient v j n k : ℂ) =

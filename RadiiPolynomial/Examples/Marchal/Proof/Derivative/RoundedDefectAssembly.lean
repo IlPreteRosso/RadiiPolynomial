@@ -27,12 +27,9 @@ private theorem directionAtoms_shape (j : Fin 10) (k : ℤ) (a : ℤ×(ℤ×ℤ)
 private theorem norm_sum_list_le_count {U : Type*} [NormedAddCommGroup U] {ι : Type*}
     (f : ι→U) (l : List ι) (c : ℝ) (h : ∀ i∈l, ‖f i‖ ≤ c) :
     ‖(l.map f).sum‖ ≤ (l.length:ℝ)*c := by
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.cast_succ,add_mul,one_mul]
-    exact (norm_add_le _ _).trans ((add_le_add (h i (by simp))
-      (ih fun j hj => h j (List.mem_cons_of_mem _ hj))).trans_eq (add_comm _ _))
+  apply (List.le_sum_of_subadditive norm norm_zero.le norm_add_le _).trans
+  simpa only [List.map_map, Function.comp_def, List.length_map, nsmul_eq_mul] using
+    List.sum_le_length_nsmul (l.map (fun i => ‖f i‖)) c (by simpa using h)
 
 private theorem norm_direction_from_single (T : Ambient→L[ℂ] Ambient)
     (j : Fin 10) (k n : ℤ) (C : ℝ)

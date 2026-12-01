@@ -146,9 +146,7 @@ theorem gammaM_value :
   rw [gammaM_parameter,gammaDecoded,atTimeZero,h,map_sub,map_one]
 
 private theorem sumList (f : ℕ → ℤ) : ((List.range 141).map f).sum = ∑ i ∈ Finset.range 141, f i := by
-  calc
-    _ = ∑ i ∈ (List.range 141).toFinset, f i := (List.sum_toFinset _ List.nodup_range).symm
-    _ = _ := by rw [List.toFinset_range]
+  simpa only [List.toFinset_range] using (List.sum_toFinset f List.nodup_range).symm
 
 theorem firstM_value : firstM.value = atTimeZero (regenerated 5) - 1 := by
   let f : ℤ → ℂ := fun n => (scaleNat:ℂ)⁻¹ * gauss (sumAt 5 n).1 (sumAt 5 n).2

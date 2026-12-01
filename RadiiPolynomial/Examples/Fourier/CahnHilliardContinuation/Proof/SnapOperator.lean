@@ -20,12 +20,8 @@ private theorem piSquare_ge_one : 1 ≤ Real.pi^2 := by
   simpa using pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 1) h 2
 
 theorem intSquare_ge_one (k : ℤ) (hk : k ≠ 0) : 1 ≤ (k : ℝ)^2 := by
-  have h : (1 : ℤ) ≤ |k| := by
-    rcases lt_or_gt_of_ne hk with h | h
-    · rw [abs_of_neg h]; omega
-    · rw [abs_of_pos h]; omega
-  have hr : (1 : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast h
-  simpa only [one_pow, sq_abs] using pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 1) hr 2
+  rw [one_le_sq_iff_one_le_abs]
+  exact_mod_cast Int.one_le_abs hk
 
 def reciprocalDifference (k : ℤ) : ℝ :=
     (-(Real.pi^2 * (k:ℝ)^2))⁻¹ - (-(piSquareQ * (k:ℝ)^2))⁻¹

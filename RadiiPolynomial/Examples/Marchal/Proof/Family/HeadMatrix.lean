@@ -42,8 +42,7 @@ variable {R I J : Type*} [NormedRing R] [NormedSpace ℂ R] [SMulCommClass ℂ R
 omit [NormedSpace ℂ R] [SMulCommClass ℂ R R] in
 private theorem norm_sumOnRows {K : Type*} [Fintype K] (x : PiLp 1 (fun _ : K => R)) :
     ‖x‖ = ∑ k, ‖x k‖ := by
-  rw [PiLp.norm_eq_sum (by norm_num : 0 < (1 : ℝ≥0∞).toReal)]
-  norm_num
+  exact PiLp.norm_eq_of_L1 x
 
 /-- Bounded matrix action on norm-normalized time rows with a Banach
 parameter coefficient in each row. -/

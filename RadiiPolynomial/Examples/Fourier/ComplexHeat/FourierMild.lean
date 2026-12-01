@@ -56,52 +56,32 @@ theorem heatSemigroup_at_zero (z : ℂ) (hz : 0 ≤ z.re) :
 
 theorem continuous_heatSemigroup_apply (z : ℂ) (hz : 0 ≤ z.re) (a : State) :
     Continuous (fun t : ℝ => heatSemigroup z hz t a) := by
-  refine continuous_iff_continuousAt.2 fun t => tendsto_iff_norm_sub_tendsto_zero.2 ?_
-  simp_rw [state_norm_eq, coeff_sub, Pi.sub_apply, coeff_heatSemigroup]
-  let f := fun t' (k : ℤ) =>
-    ‖heatMultiplier z t' k * coeff a k - heatMultiplier z t k * coeff a k‖
-  have hf (t' : ℝ) (k : ℤ) : ‖f t' k‖ ≤ 2 * ‖coeff a k‖ := by
-    simp only [f, norm_norm]
-    calc
-      _ ≤ ‖heatMultiplier z t' k * coeff a k‖ + ‖heatMultiplier z t k * coeff a k‖ := norm_sub_le _ _
-      _ ≤ 1 * ‖coeff a k‖ + 1 * ‖coeff a k‖ := by
-        simp only [norm_mul]
-        gcongr <;> exact norm_heatMultiplier_le hz _ _
-      _ = _ := by ring
-  have hc (k : ℤ) : Continuous (fun t' => f t' k) := by
-    unfold f heatMultiplier
-    fun_prop
-  have h0 (k : ℤ) : f t k = 0 := by simp [f]
-  simpa [f, h0, sub_self] using
-    tendsto_tsum_of_dominated_convergence ((summable_coeff_norm a).mul_left 2)
-      (f := f) (g := fun _ => 0) (fun k => (h0 k) ▸ (hc k).continuousAt.tendsto)
-      (Eventually.of_forall hf)
+  let term (k : ℤ) (t : ℝ) : State := single k (heatMultiplier z t k * coeff a k)
+  have hsum (t : ℝ) : (∑' k, term k t) = heatSemigroup z hz t a := by
+    rw [← (hasSum_single_coeff ENNReal.one_ne_top (heatSemigroup z hz t a)).tsum_eq]
+    exact tsum_congr fun k => congrArg (single k) (coeff_heatSemigroup z hz t a k).symm
+  simp_rw [← hsum]
+  refine continuous_tsum (u := fun k => ‖coeff a k‖) ?_ (summable_coeff_norm a) ?_
+  · intro k
+    have hk : Continuous (fun t => heatMultiplier z t k * coeff a k) := by
+      unfold heatMultiplier
+      fun_prop
+    have heq : term k = fun t => (heatMultiplier z t k * coeff a k) • (single k 1 : State) :=
+      funext fun t => single_eq_smul k _
+    rw [heq]
+    exact hk.smul continuous_const
+  · intro k t
+    change ‖(single k (heatMultiplier z t k * coeff a k) : State)‖ ≤ _
+    rw [norm_single, WeightedScalar.fiberTrivialization_weight, mul_one, norm_mul]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right
+      (norm_heatMultiplier_le hz t k) (norm_nonneg (coeff a k))
 
 theorem continuous_heatSemigroup (z : ℂ) (hz : 0 ≤ z.re) :
     Continuous (fun a : ℝ × State => heatSemigroup z hz a.1 a.2) := by
-  apply continuous_iff_continuousAt.2
-  intro a
-  rw [Metric.continuousAt_iff]
-  intro ε hε
-  obtain ⟨δ, hδ, ht⟩ := Metric.continuousAt_iff.1
-    (continuous_heatSemigroup_apply z hz a.2).continuousAt (ε / 2) (by positivity)
-  refine ⟨min δ (ε / 2), lt_min hδ (by positivity), fun b hb => ?_⟩
-  rw [Prod.dist_eq, max_lt_iff] at hb
-  have ht' := ht (hb.1.trans_le (min_le_left _ _))
-  have hx' := hb.2.trans_le (min_le_right δ (ε / 2))
-  simp only [dist_eq_norm] at ht' hx' ⊢
-  have hpath : ‖heatSemigroup z hz b.1 (b.2 - a.2)‖ ≤ ‖b.2 - a.2‖ := by
-    refine ((heatSemigroup z hz b.1).le_opNorm _).trans ?_
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right
-      (norm_heatSemigroup_le z hz b.1) (norm_nonneg (b.2 - a.2))
-  calc
-    _ = ‖heatSemigroup z hz b.1 (b.2 - a.2) +
-          (heatSemigroup z hz b.1 a.2 - heatSemigroup z hz a.1 a.2)‖ := by
-      rw [map_sub]
-      congr 1
-      abel
-    _ ≤ _ + _ := norm_add_le _ _
-    _ < ε := by linarith
+  refine continuous_prod_of_continuous_lipschitzWith' _ 1 (fun t => ?_)
+    (continuous_heatSemigroup_apply z hz)
+  exact ContinuousLinearMap.lipschitzWith_of_opNorm_le
+    (f := heatSemigroup z hz t) (K := 1) (norm_heatSemigroup_le z hz t)
 
 private theorem heatRowBound :
     WeightedLp.RowBound (FiberTrivialization.weight

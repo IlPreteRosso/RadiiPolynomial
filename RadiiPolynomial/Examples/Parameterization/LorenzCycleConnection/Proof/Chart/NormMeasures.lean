@@ -68,11 +68,7 @@ theorem exactCap_sound (z : GI) : ‖(z:ℂ)‖≤(exactCap z:ℝ) := by
   next _ => exact (Nat.lt_succ_sqrt' n).le
 
 theorem taxicabCap_sound (z : GI) : ‖(z:ℂ)‖≤((z.re.natAbs+z.im.natAbs:ℕ):ℝ) := by
-  refine (Complex.norm_le_abs_re_add_abs_im _).trans_eq ?_
-  rw [GaussianInt.re_toComplex,GaussianInt.im_toComplex]
-  push_cast
-  norm_cast
-  simp []
+  simpa using Complex.norm_le_abs_re_add_abs_im (z : ℂ)
 
 theorem productWeight_bound {k : ℤ} (hk : k.natAbs≤300) (z : GI) (D : ℕ)
     (hD : 0<D) :

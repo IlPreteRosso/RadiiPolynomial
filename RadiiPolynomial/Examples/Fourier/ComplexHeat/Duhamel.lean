@@ -87,8 +87,7 @@ theorem heatMildStep_deriv (z : ℂ) (hz : 0 ≤ z.re) {a : State} {u : Segment 
     Filter.Eventually.mono (IsOpen.mem_nhds isOpen_Ioo ht) fun s hs => he s hs
   refine (hd.congr_of_eventuallyEq heq.symm).congr_deriv ?_
   have hmul : Complex.exp (c * t) * Complex.exp (-c * t) = 1 := by
-    rw [← Complex.exp_add]
-    simp
+    rw [neg_mul, Complex.exp_neg, mul_inv_cancel₀ (Complex.exp_ne_zero _)]
   have hquad : coeff (segmentExtend q t) k = z *
       ∑' m : ℤ, coeff (segmentExtend u t) (k - m) * coeff (segmentExtend u t) m :=
     coeff_heatBilinear z _ _ _
@@ -117,8 +116,7 @@ private theorem linear_ode_integrating_factor
   rw [show Complex.exp (-c * (0 : ℝ)) = 1 by simp, one_mul]
   rw [show g 0 + (Complex.exp (-c * (t : ℝ)) * g t - g 0) =
     Complex.exp (-c * (t : ℝ)) * g t by ring]
-  rw [← mul_assoc, ← Complex.exp_add]
-  rw [show c * (t : ℝ) + -c * (t : ℝ) = 0 by ring, Complex.exp_zero, one_mul]
+  rw [neg_mul, Complex.exp_neg, ← mul_assoc, mul_inv_cancel₀ (Complex.exp_ne_zero _), one_mul]
 
 /-- A continuous defect with the exact residual identity bounds the mild-map
 displacement. The initial jump is kept separate from the polynomial defect. -/

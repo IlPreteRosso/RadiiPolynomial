@@ -9,9 +9,8 @@ open scoped ComplexConjugate
 set_option maxRecDepth 4096
 
 private theorem spatial_coeff_summable (v : Spatial) : Summable (fun k => ‖toRealSeq v k‖) := by
-  apply (summable_norm v).congr
-  intro k
-  rw [lpOneAlg.norm_eq_abs_toReal_mul_weight,WeightedScalar.fiberTrivialization_weight,unitWeight,mul_one]
+  exact lpOneAlg.summable_norm_toRealSeq (fun _ => by
+    simp [WeightedScalar.fiberTrivialization_weight, unitWeight]) v
 
 private def spatialEval (t : ℝ) : Spatial →A[ℂ] ℂ :=
   liftAlgHom (fun k : ℤ => Complex.exp (k*t*I)) 1
@@ -71,16 +70,11 @@ private theorem profile_first (v : Spatial)
 
 private theorem reflection_neumann (f : ℝ → ℝ) (a : ℝ)
     (h : DifferentiableAt ℝ f a) (he : ∀ y, f (2*a-y)=f y) : deriv f a=0 := by
-  have h1 : HasDerivAt (fun y => 2*a-y) (-1) a := by
-    change HasDerivAt ((fun _ : ℝ => 2*a) - id) _ a
-    simpa only [zero_sub] using (hasDerivAt_const a (2*a)).sub (hasDerivAt_id a)
-  have hpos : 2*a-a=a := by ring
-  have h' : HasDerivAt f (deriv f a) (2*a-a) := by rw [hpos]; exact h.hasDerivAt
-  have h2 := h'.comp a h1
-  have heq : (fun y => f (2*a-y))=f := funext he
-  change HasDerivAt (fun y => f (2*a-y)) _ a at h2
-  rw [heq] at h2
-  linarith [h2.deriv]
+  have hf : HasDerivAt f (deriv f a) (2*a-a) := by
+    simpa only [two_mul, add_sub_cancel_right] using h.hasDerivAt
+  have hs := (hf.comp_const_sub (2*a) a).deriv
+  rw [funext he] at hs
+  linarith
 
 /-- A real even steady mode solution gives a twice continuously
 differentiable Neumann profile solving the stationary equation. -/

@@ -14,10 +14,8 @@ def digits (B z : ℤ) : ℕ → List ℤ
 
 private theorem eval_divX (p : ℤ[X]) (B : ℤ) :
     p.eval B=p.coeff 0+B*(p.divX.eval B) := by
-  have h := congrArg (Polynomial.eval B) (divX_mul_X_add p)
-  simp only [eval_add,eval_mul,eval_X,eval_C] at h
-  rw [←h]
-  ring
+  simpa only [eval_add, eval_mul, eval_X, eval_C, add_comm] using
+    (congrArg (Polynomial.eval B) (X_mul_divX_add p)).symm
 
 private theorem digit_once (B z a R : ℤ) (h : z=a+B*R) (ha : -(B/2) ≤ a) (hb : a<B-(B/2)) :
     digit B z=a := by

@@ -40,15 +40,11 @@ theorem abs_pi_error : |Real.pi - (piHat : ℝ)| ≤ (1 : ℝ) / 10^20 := by
 
 private theorem sqrtThree_error :
     0 ≤ Real.sqrt 3 - (sqrtThreeHat : ℝ) ∧ Real.sqrt 3 - (sqrtThreeHat : ℝ) ≤ 1/10^20 := by
-  have h := Real.sq_sqrt (x := 3) (by norm_num)
-  have hn := Real.sqrt_nonneg 3
-  have h₁ : ((sqrtThreeHat : ℝ)^2) ≤ 3 := by norm_num [sqrtThreeHat]
-  have h₂ : (3 : ℝ) ≤ ((sqrtThreeHat : ℝ) + 1/10^20)^2 := by norm_num [sqrtThreeHat]
-  have hpos : 0 ≤ (sqrtThreeHat : ℝ) := by norm_num [sqrtThreeHat]
-  have hpos' : 0 ≤ (sqrtThreeHat : ℝ) + 1/10^20 := by positivity
-  have hl : (sqrtThreeHat : ℝ) ≤ Real.sqrt 3 := by nlinarith
-  have hu : Real.sqrt 3 ≤ (sqrtThreeHat : ℝ) + 1/10^20 := by nlinarith
-  exact ⟨by linarith, by linarith⟩
+  have hl : (sqrtThreeHat : ℝ) ≤ Real.sqrt 3 :=
+    Real.le_sqrt_of_sq_le (by norm_num [sqrtThreeHat])
+  have hu : Real.sqrt 3 ≤ (sqrtThreeHat : ℝ) + 1/10^20 :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num [sqrtThreeHat], by norm_num [sqrtThreeHat]⟩
+  exact ⟨sub_nonneg.mpr hl, sub_le_iff_le_add.mpr (by simpa only [add_comm] using hu)⟩
 
 theorem norm_incrementHat_error (i : ℕ) :
     ‖replayIncrement i - incrementHat i‖ ≤ ((replayLength : ℝ)/2) * (1/10^20) := by

@@ -35,8 +35,7 @@ theorem norm_center_at_cost (j : Fin 10) : ‖regenerated j‖ ≤ (actualCenter
   exact le_of_eq (by ring)
 
 theorem coordinate_le_sum (x : Ambient) (j : Fin 10) : ‖x j‖≤‖x‖ := by
-  rw [sumNorm]
-  exact Finset.single_le_sum (fun _ _ => norm_nonneg _) (Finset.mem_univ j)
+  exact PiLp.norm_apply_le x j
 
 theorem ceiling_apply (x : Ambient) (hx : ‖x-regeneratedAmbient‖ ≤ 1/10^6) (j : Fin 10) :
     ‖x j‖≤(coordinateCeiling j:ℝ) := by

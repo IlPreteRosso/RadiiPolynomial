@@ -23,9 +23,7 @@ theorem diagonal_on_high {N : ℕ} {x : SeriesL2} (hx : High N x) (f : ℤ → �
   rw [he];exact diagonalLp_norm_le _ _ _ _ x
 
 private theorem abs_index (j : ℤ) : (j.natAbs:ℝ)=|(j:ℝ)| := by
-  cases j with
-  | ofNat i => simp
-  | negSucc i => simp [Int.natAbs];rw [abs_of_nonpos (by linarith [Nat.cast_nonneg (α:=ℝ) i])];ring
+  rw [Nat.cast_natAbs, Int.cast_abs]
 
 def highCap (L : ℝ) (N : ℕ) : Power → ℝ
   | .zero => L | .one => 2*L/((N:ℝ)+1) | .two => L/((N:ℝ)+1)^2

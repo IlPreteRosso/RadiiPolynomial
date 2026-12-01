@@ -16,11 +16,7 @@ private theorem add_forIn (L : List ℕ) (f : ℕ→ℕ) (z : ℕ) :
 
 private theorem sum_list_range (n : ℕ) (f : ℕ→ℕ) :
     ((List.range n).map f).sum = ∑ i : Fin n, f i.val := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ,List.map_append,List.sum_append,Fin.sum_univ_castSucc]
-    simp only [List.map_singleton,List.sum_cons,List.sum_nil,add_zero,Fin.val_castSucc,Fin.val_last,ih]
+  rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range, Fin.sum_univ_eq_sum_range]
 
 theorem boundaryColumn_read (p : TailPacket) (j : ℕ) :
     boundaryColumn p j =

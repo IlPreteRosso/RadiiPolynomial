@@ -28,7 +28,7 @@ def segmentExtend (u : Segment E) (t : ℝ) : E :=
 
 omit [NormedSpace ℝ E] [CompleteSpace E] in
 theorem continuous_segmentExtend (u : Segment E) : Continuous (segmentExtend u) :=
-  u.continuous.comp continuous_projIcc
+  (ContinuousMap.IccExtendCM u).continuous
 
 omit [NormedSpace ℝ E] [CompleteSpace E] in
 private theorem norm_segmentExtend_le (u : Segment E) (t : ℝ) : ‖segmentExtend u t‖ ≤ ‖u‖ :=

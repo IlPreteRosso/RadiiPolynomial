@@ -16,14 +16,10 @@ attribute [local irreducible] stateJet variationalJet stored
 private theorem eval_expansion (p : ℝ[X]) (s : Finset ℕ)
     (h : ∀ k ∉ s, p.coeff k=0) (t : ℝ) :
     p.eval t = ∑ k ∈ s, p.coeff k*t^k := by
-  have he : p = ∑ k ∈ s, monomial k (p.coeff k) := by
-    ext k
-    simp only [finsetSum_coeff,coeff_monomial,sum_ite_eq']
-    by_cases hk : k∈s
-    · rw [ite_eq_left hk]
-    · rw [ite_eq_right hk,h k hk]
-  conv_lhs => rw [he]
-  simp only [eval_finsetSum,eval_monomial]
+  rw [eval_eq_sum, sum_def]
+  apply Finset.sum_subset (fun k hk => ?_) (fun k _ hk => by simp [notMem_support_iff.mp hk])
+  by_contra hks
+  exact (mem_support_iff.mp hk) (h k hks)
 
 theorem coeff_mass_bounds_eval (p : ℝ[X]) (s : Finset ℕ)
     (h : ∀ k ∉ s, p.coeff k=0) {t : ℝ} (ht : t ∈ unitTime) :

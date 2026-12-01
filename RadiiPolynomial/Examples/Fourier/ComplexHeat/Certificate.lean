@@ -107,10 +107,9 @@ theorem imagPart_margin {a approximation : State} {error margin : ℝ}
     (henclosure : ‖a - approximation‖ ≤ error)
     (hmargin : margin ≤ ‖imagPart approximation‖ - error) :
     margin ≤ ‖imagPart a‖ := by
-  have h := norm_sub_le (imagPart approximation - imagPart a) (-imagPart a)
-  rw [sub_neg_eq_add, sub_add_cancel, norm_neg, ← map_sub] at h
-  have hcontract := norm_imagPart_le (approximation - a)
-  rw [norm_sub_rev approximation a] at hcontract
+  have h := norm_sub_norm_le (imagPart approximation) (imagPart a)
+  rw [norm_sub_rev (imagPart approximation) (imagPart a), ← map_sub] at h
+  have hcontract := (norm_imagPart_le (a - approximation)).trans henclosure
   linarith
 
 /-- At the real endpoint z_C = 0.0145, read the numerical bounds from §7.1.

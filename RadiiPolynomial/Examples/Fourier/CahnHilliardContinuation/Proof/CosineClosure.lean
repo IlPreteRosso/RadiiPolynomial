@@ -38,21 +38,13 @@ theorem axisAction_atom (e : Grid ≃+ Grid) (n : Grid) :
 
 theorem axisAction_coeff (e : Grid ≃+ Grid) (x : Family) (k : Grid) :
     toRealSeq (axisAction e x) k = toRealSeq x (e.symm k) := by
-  let c : Family →L[ℂ] ℂ := coeffCLM k
-  have h := (hasSum_single_mapCLM (axisAction e).toContinuousLinearMap x).mapL c
-  change c (axisAction e x) = _
-  refine h.unique ?_
-  convert hasSum_ite_eq (e.symm k) (toRealSeq x (e.symm k)) using 1
-  funext n
-  simp only [ContinuousAlgHom.coe_toContinuousLinearMap]
-  rw [single_smul,map_smul,axisAction_atom,map_smul,coeffCLM_apply,toRealSeq_single,smul_eq_mul]
-  by_cases hn : n = e.symm k
-  · rw [ite_eq_left (by rw [hn,AddEquiv.apply_symm_apply]),ite_eq_left hn,mul_one,hn]
-  · have he : k≠e n := by
-      intro he
-      apply hn
-      simpa using congrArg e.symm he.symm
-    rw [ite_eq_right he,ite_eq_right hn,mul_zero]
+  have h : (coeffCLM k : Family →L[ℂ] ℂ).comp (axisAction e).toContinuousLinearMap =
+      coeffCLM (e.symm k) := by
+    apply continuousLinearMap_ext
+    intro n
+    have hk : k = e n ↔ e.symm k = n := (e.symm_apply_eq).symm
+    simp [axisAction_atom, toRealSeq_single, hk]
+  exact congrArg (fun T : Family →L[ℂ] ℂ => T x) h
 
 private theorem axis_fixed_iff (e : Grid ≃+ Grid) (x : Family) :
     axisAction e x = x ↔ ∀ n, toRealSeq x (e.symm n) = toRealSeq x n := by
@@ -72,16 +64,13 @@ theorem real_fixed_iff (x : Family) :
     realConj x = x ↔ ∀ n, (toRealSeq x n).im = 0 := by
   constructor
   · intro h n
-    have he := congrArg (fun y : Family => (toRealSeq y n).im) h
-    rw [realConj_coeff,Complex.conj_im] at he
-    linarith
+    apply Complex.conj_eq_iff_im.mp
+    simpa only [realConj_coeff] using congrArg (fun y : Family => toRealSeq y n) h
   · intro h
     apply ext_toRealSeq
     funext n
     rw [realConj_coeff]
-    apply Complex.ext
-    · simp
-    · simp [h n]
+    exact Complex.conj_eq_iff_im.mpr (h n)
 
 theorem cosine_iff_fixed (x : Family) :
     CosineFamily x ↔ axisAction spatialAxis x = x ∧

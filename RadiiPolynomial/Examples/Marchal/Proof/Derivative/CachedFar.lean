@@ -41,15 +41,11 @@ theorem normalizedFar_identity (g : MultiplierTable) (h : g.observation=.identit
 
 private theorem sum_fst (l : List (ℚ×ℚ)) :
     l.sum.1=(l.map Prod.fst).sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simpa using congrArg (fun q : ℚ => a.1+q) ih
+  exact map_list_sum (AddMonoidHom.fst ℚ ℚ) l
 
 private theorem sum_snd (l : List (ℚ×ℚ)) :
     l.sum.2=(l.map Prod.snd).sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => simpa using congrArg (fun q : ℚ => a.2+q) ih
+  exact map_list_sum (AddMonoidHom.snd ℚ ℚ) l
 
 theorem normalizedFar_cost (g : MultiplierTable) (hk : g.k ≤ 350)
     (hZero : g.observation=.atZero → g.k=0) :

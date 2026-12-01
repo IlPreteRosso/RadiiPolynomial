@@ -219,8 +219,7 @@ def gen₂ : Family := (1/2 : ℂ) • (familyAtom (0,0,1) + familyAtom (0,0,-1)
 private theorem cheb_first (t : ℝ) :
     circleChar (Real.arccos t) 1 + circleChar (Real.arccos t) (-1) =
       2 * ((Real.cos (Real.arccos t) : ℝ) : ℂ) := by
-  rw [circleChar_add_neg]
-  simp [chebTComplex, Polynomial.Chebyshev.T_one]
+  simp [circleChar_add_neg, chebTComplex, Polynomial.Chebyshev.T_one]
 
 private theorem slice_gen₁ {s : Point} (hs : s ∈ square) :
     slice s gen₁ = (s.1 : ℂ) • (1 : Spatial) := by
@@ -282,16 +281,10 @@ private theorem lapRescale_bound (k : ℤ) : ‖lapRescale k‖ ≤ 1 := by
   unfold lapRescale
   split_ifs with hk
   · simp
-  · have hki : (1 : ℤ) ≤ |k| := by
-      rcases lt_or_gt_of_ne hk with hn | hp
-      · rw [abs_of_neg hn]
-        omega
-      · rw [abs_of_pos hp]
-        omega
-    have hk' : (1 : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast hki
+  · have hk' : (1 : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast Int.one_le_abs hk
     have hπ : (1 : ℝ) ≤ Real.pi := by linarith [Real.one_le_pi_div_two]
     have hprod : 1 ≤ Real.pi * |(k : ℝ)| := by
-      simpa using mul_le_mul hπ hk' zero_le_one (le_of_lt Real.pi_pos)
+      simpa using mul_le_mul hπ hk' zero_le_one Real.pi_pos.le
     rw [norm_inv, lap, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_pow, abs_mul,
       abs_of_pos Real.pi_pos, inv_le_one_iff₀]
     exact Or.inr (one_le_pow₀ hprod)

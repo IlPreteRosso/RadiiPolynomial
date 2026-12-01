@@ -77,11 +77,9 @@ private theorem injective_mul_of_squareRoot_defect {a c : X} {Z : ℝ}
   have h := norm_mul_le (1 - 2 * a * c) (x - y)
   rw [hfix] at h
   have hb := h.trans (mul_le_mul_of_nonneg_right hZ (norm_nonneg (x - y)))
-  have hnorm : ‖x - y‖ = 0 := by
-    by_contra! hn
-    exact (not_le_of_gt
-      (mul_lt_of_lt_one_left (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hn)) hz)) hb
-  exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
+  by_contra hne
+  have hp : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
+  exact hz.not_ge ((mul_le_mul_iff_left₀ hp).mp (by simpa only [one_mul] using hb))
 
 /-- A Banach-algebra square root from three bounds on the actual multiplier.
 The half compensates for the two derivative contributions of the quadratic term. -/
@@ -96,7 +94,6 @@ private theorem squareRoot_radial_closed [CompleteSpace X] {a c input : X} {Y Z 
       ∀ z ∈ closedBall c r, z * z = input → z = x := by
   let B := ContinuousLinearMap.mul ℝ X
   let A := B a
-  have hC0 : 0 ≤ C := (norm_nonneg _).trans hC
   have hDef : ‖ContinuousLinearMap.id ℝ X - A.comp (quadDeriv 0 B c)‖ ≤ Z := by
     have heq : ContinuousLinearMap.id ℝ X - A.comp (quadDeriv 0 B c) = B (1 - 2 * a * c) := by
       ext x
@@ -106,20 +103,16 @@ private theorem squareRoot_radial_closed [CompleteSpace X] {a c input : X} {Y Z 
     rw [heq]
     exact (ContinuousLinearMap.opNorm_mul_apply_le _ _ _).trans hZ
   have hCurv : ‖quadComp A B + (quadComp A B).flip‖ ≤ 2 * C := by
-    have hb : ‖quadComp A B‖ ≤ C := by
-      refine opNorm_le_bound₂ _ hC0 fun x y => ?_
-      change ‖a * (x * y)‖ ≤ C * ‖x‖ * ‖y‖
-      calc
-        _ ≤ ‖a‖ * ‖x * y‖ := norm_mul_le _ _
-        _ ≤ C * (‖x‖ * ‖y‖) :=
-          mul_le_mul hC (norm_mul_le _ _) (norm_nonneg _) hC0
-        _ = _ := by ring
-    exact (norm_quadComp_add_flip_le _ _).trans
-      (mul_le_mul_of_nonneg_left hb (by norm_num))
+    have hb : quadComp A B = mulLeftRight ℝ X a := by
+      ext x y
+      simp [A, B, mul_assoc, mul_comm x y]
+    refine (norm_quadComp_add_flip_le A B).trans (mul_le_mul_of_nonneg_left ?_ zero_le_two)
+    rw [hb]
+    exact (opNorm_mulLeftRight_apply_le ℝ X a).trans hC
   have hRes : ‖A (quadMap (-input) 0 B c)‖ ≤ Y := by
     change ‖a * (-input + 0 + c * c)‖ ≤ _
     simpa only [add_zero, add_comm, sub_eq_add_neg] using hY
-  have h0 : Z < 1 := by nlinarith
+  have h0 : Z < 1 := by nlinarith [show 0 ≤ C from (norm_nonneg _).trans hC]
   obtain ⟨x, hx, hFx, herror, hu⟩ := quadratic_radial_closed hr hRes hDef hCurv
     (by linarith) hcon (injective_mul_of_squareRoot_defect hZ h0)
   simp only [quadMap, zero_apply, add_zero, B, mul_apply', neg_add_eq_sub, sub_eq_zero] at hFx hu

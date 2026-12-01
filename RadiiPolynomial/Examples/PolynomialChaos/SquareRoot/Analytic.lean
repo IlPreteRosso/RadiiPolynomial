@@ -143,11 +143,8 @@ private theorem continuous_center : Continuous (sourceCenter : ℝ → ℝ) := b
 
 /-- The input polynomial is continuous. -/
 private theorem continuous_input : Continuous (sourceInput : ℝ → ℝ) := by
-  have h : (sourceInput : ℝ → ℝ) = fun t => 2 - t - (63 * t^5 - 70 * t^3 + 15 * t) / 16 := by
-    funext t
-    norm_num [sourceInput, legendre, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
-    ring
-  rw [h]
+  unfold sourceInput
+  simp only [legendre, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
   fun_prop
 
 /-- The radial error bounds the uniform mean's distance from the constant Legendre coefficient

@@ -19,8 +19,7 @@ abbrev Head := PiLp 1 (fun _ : Fin activeRows => Parameters)
 
 theorem sumNorm {ι V : Type*} [Fintype ι] [NormedAddCommGroup V]
     (x : PiLp 1 (fun _ : ι => V)) : ‖x‖ = ∑ i, ‖x i‖ := by
-  rw [PiLp.norm_eq_sum (by norm_num : 0 < (1 : ℝ≥0∞).toReal)]
-  norm_num
+  exact PiLp.norm_eq_of_L1 x
 
 def injectL {ι V : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup V]
     [NormedSpace ℂ V] (i : ι) : V →L[ℂ] PiLp 1 (fun _ : ι => V) := by

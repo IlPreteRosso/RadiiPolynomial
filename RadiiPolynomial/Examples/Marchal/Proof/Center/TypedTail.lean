@@ -14,11 +14,8 @@ noncomputable section
 set_option maxRecDepth 4096
 
 theorem norm_gauss_le (a b : ℤ) : ‖gauss a b‖ ≤ (a.natAbs+b.natAbs : ℝ) := by
-  have h (z : ℤ) : ‖(z:ℂ)‖ = (z.natAbs:ℝ) := by
-    rw [Complex.norm_intCast,←Int.cast_abs,←Nat.cast_natAbs]
-  unfold gauss
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_mul,Complex.norm_I,one_mul,h,h]
+  simpa [gauss, ← Int.cast_abs, ← Nat.cast_natAbs] using
+    Complex.norm_le_abs_re_add_abs_im (gauss a b)
 
 def finiteTailCost (j : Fin 10) (p : ℤ×ℤ) : ℚ :=
   if p.1.natAbs ≤ 70 then 0 else

@@ -39,11 +39,9 @@ private theorem list_bound {X : Type*} [SeminormedAddCommGroup X] {α : Type*}
     (v : α → X) (m : α → Nat) (c : ℝ) (l : List α)
     (h : ∀ a∈l, ‖v a‖ ≤ c*(m a:ℝ)) :
     ‖(l.map v).sum‖ ≤ c*((l.map m).sum:ℝ) := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.map_cons,List.sum_cons,Nat.cast_add,mul_add]
-    exact (norm_add_le _ _).trans (add_le_add (h _ (by simp)) (ih fun x hx => h _ (by simp [hx])))
+  refine (List.le_sum_of_subadditive norm norm_zero.le norm_add_le _).trans ?_
+  rw [Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left]
+  simpa only [List.map_map, Function.comp_def] using List.sum_le_sum h
 
 theorem far_column (o : Label) (n : Fin 2) (j : Fin 3) (k : Int) (hk : 200<k.natAbs) :
     ‖offColumn o n j k‖ ≤ (nearThousand o:ℝ)/1000 * geom k := by

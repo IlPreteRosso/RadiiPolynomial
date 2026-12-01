@@ -47,30 +47,18 @@ private theorem projectRow_atom (j : ℤ) (n : Grid) :
 
 theorem projectRow_coeff (j : ℤ) (x : Family) (n : Grid) :
     toRealSeq (projectRow j x) n = if n.1=0 then toRealSeq x (j,n.2) else 0 := by
-  let c : Family →L[ℂ] ℂ := coeffCLM n
-  have hsum := (hasSum_single_mapCLM (projectRow j) x).mapL c
-  change c (projectRow j x) = _
-  rw [← hsum.tsum_eq]
-  have hi (i : Grid) : c (projectRow j (single i (toRealSeq x i))) =
-      if i.1=j ∧ n=(0,i.2) then toRealSeq x i else 0 := by
-    rw [single_smul,map_smul,projectRow_atom,projectRowColumn,map_smul,coeffCLM_apply]
-    by_cases h : i.1=j
-    · simp [h,toRealSeq_single,smul_eq_mul]
-    · simp [h,toRealSeq_zero]
-  simp_rw [hi]
-  by_cases h : n.1=0
-  · rw [ite_eq_left h,tsum_eq_single (j,n.2)]
-    · have hn : n=(0,n.2) := by rcases n with ⟨k,p⟩; simp_all
-      exact ite_eq_left ⟨rfl,hn⟩
-    · intro i hi
-      apply ite_eq_right
-      rintro ⟨h₁,h₂⟩
-      have he : n.2=i.2 := @congrArg Grid (ℤ×ℤ) n (0,i.2) Prod.snd h₂
-      exact hi (Prod.ext h₁ he.symm)
-  · rw [ite_eq_right h]
-    have ho (i : Grid) : ¬(i.1=j ∧ n=(0,i.2)) :=
-      fun ht => h (congrArg Prod.fst ht.2)
-    simp_rw [ite_eq_right (ho _),tsum_zero]
+  let read := (coeffCLM n : Family →L[ℂ] ℂ).comp (projectRow j)
+  let expected : Family →L[ℂ] ℂ := if n.1 = 0 then coeffCLM (j,n.2) else 0
+  have hr : read = expected := by
+    apply continuousLinearMap_ext
+    intro i
+    rcases n with ⟨a,b⟩
+    rcases i with ⟨c,d⟩
+    by_cases ha : a = 0 <;> by_cases hc : c = j <;>
+      simp [read, expected, projectRow_atom, projectRowColumn, toRealSeq_single,
+        toRealSeq_zero, ha, hc, show j = c ↔ c = j from eq_comm]
+  have h := congrArg (fun L : Family →L[ℂ] ℂ => L x) hr
+  by_cases hn : n.1 = 0 <;> simpa [read, expected, hn] using h
 
 theorem projectRow_parameter {x : Family} (hx : CosineFamily x) (j : ℤ) :
     projectRow j x ∈ parameterRing := by

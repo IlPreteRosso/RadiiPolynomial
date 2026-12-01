@@ -27,24 +27,13 @@ def diagonalLp (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
 theorem diagonalLp_norm_le (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
     (hC : ∀ i, ‖w i‖ ≤ C) (u : SeriesL2) :
     ‖diagonalLp w C hC₀ hC u‖ ≤ C*‖u‖ := by
-  have h2 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-  have hu := (lp.memℓp u).summable h2
-  have hD := (lp.memℓp (diagonalLp w C hC₀ hC u)).summable h2
-  have hSum : (∑' i : ℤ, ‖diagonalLp w C hC₀ hC u i‖^2) ≤ C^2*(∑' i : ℤ, ‖u i‖^2) := by
-    rw [← tsum_mul_left]
-    apply (show Summable (fun i : ℤ => ‖diagonalLp w C hC₀ hC u i‖^2) from
-      by simpa [Real.rpow_two] using hD).tsum_le_tsum ?_
-      ((show Summable (fun i : ℤ => ‖u i‖^2) from by simpa [Real.rpow_two] using hu).mul_left _)
-    intro i
-    change ‖w i*u i‖^2 ≤ _
-    rw [norm_mul,mul_pow]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hC i) 2) (sq_nonneg _)
-  rw [lp.norm_eq_tsum_rpow h2, lp.norm_eq_tsum_rpow h2]
-  simp only [ENNReal.toReal_ofNat,Real.rpow_two]
-  rw [← Real.sqrt_eq_rpow,← Real.sqrt_eq_rpow]
-  apply (Real.sqrt_le_left (by positivity)).2
-  rw [mul_pow,Real.sq_sqrt (tsum_nonneg (fun _ => sq_nonneg _))]
-  exact hSum
+  calc
+    _ ≤ ‖C • u‖ := by
+      apply lp.norm_mono (by norm_num)
+      intro i
+      rw [lp.coeFn_smul, Pi.smul_apply, norm_smul, Real.norm_eq_abs, abs_of_nonneg hC₀]
+      exact (norm_mul _ _).trans_le (mul_le_mul_of_nonneg_right (hC i) (norm_nonneg _))
+    _ = _ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hC₀]
 
 def diagonalOperator (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
     (hC : ∀ i, ‖w i‖ ≤ C) : SeriesL2 →L[ℂ] SeriesL2 :=

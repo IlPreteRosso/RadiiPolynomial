@@ -37,15 +37,11 @@ private theorem eval_sub {c d : ℤ→ℂ} (hc : Summable fun k => ‖c k‖)
 private theorem eval_const_change {c : ℤ→ℂ} (hc : Summable fun k => ‖derivCoeff c k‖)
     {d : ℝ} (hD : (∑' k, ‖derivCoeff c k‖) ≤ d) (t s : ℝ) :
     |realRealization c t-realRealization c s| ≤ d*|t-s| := by
-  let f := realRealization c
-  let g := realRealization (derivCoeff c)
-  obtain ⟨a,ha,h⟩ := RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.scalar_secant f g
-    (fun x _ => (hasDerivAt_realRealization hc x).hasDerivWithinAt)
-    (show t∈Icc (min t s) (max t s) from ⟨min_le_left ..,le_max_left ..⟩)
-    (show s∈Icc (min t s) (max t s) from ⟨min_le_right ..,le_max_right ..⟩)
-  change |f t-f s| ≤ _
-  rw [h,abs_mul]
-  exact mul_le_mul_of_nonneg_right ((eval_abs_le hc a).trans hD) (abs_nonneg _)
+  simpa only [Real.norm_eq_abs] using
+    Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun x _ => (hasDerivAt_realRealization hc x).hasDerivWithinAt)
+      (fun x _ => (Real.norm_eq_abs _).trans_le ((eval_abs_le hc x).trans hD))
+      convex_univ (mem_univ s) (mem_univ t)
 
 theorem geom_weight_at_least_one {ν : ℝ} (hν : 1≤ν) (k : ℤ) :
     1 ≤ ν^k.natAbs := one_le_pow₀ hν

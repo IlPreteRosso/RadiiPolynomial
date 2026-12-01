@@ -1,5 +1,6 @@
 import RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.SpatialTail
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -24,22 +25,9 @@ theorem exp_abs_integrals {a : ℝ} (ha : 0 < a) :
     unfold IntegrableOn at *
     rwa [← Measure.restrict_congr_set Iio_ae_eq_Iic]
   have hf : Integrable f := integrableOn_univ.mp (by simpa only [Ioi_union_Iic] using hfPos.union hfNeg)
-  have hpos : (∫ x in Ioi (0 : ℝ), f x) = a⁻¹ := by
-    calc
-      _ = ∫ x in Ioi (0 : ℝ), Real.exp (-a*x) := by
-        apply setIntegral_congr_fun measurableSet_Ioi
-        intro x hx
-        unfold f
-        rw [abs_of_pos (show 0 < x from hx)]
-      _ = _ := by rw [integral_exp_mul_Ioi (neg_lt_zero.2 ha)]; simp
-  have hneg : (∫ x in Iic (0 : ℝ), f x) = a⁻¹ := by
-    have h := hM.setIntegral_preimage_emb (Homeomorph.neg ℝ).measurableEmbedding f (Ioi 0)
-    rw [hs, Measure.restrict_congr_set Iio_ae_eq_Iic, hpos] at h
-    simpa only [hEven] using h
-  refine ⟨hf,?_⟩
-  change (∫ x, f x) = 2/a
-  rw [← integral_add_compl (s := Ioi 0) measurableSet_Ioi hf, compl_Ioi, hpos, hneg]
-  ring
+  refine ⟨hf, ?_⟩
+  rw [integral_comp_abs (f := fun x => Real.exp (-a*x)), integral_exp_mul_Ioi (neg_lt_zero.2 ha)]
+  simp [div_eq_mul_inv]
 
 private theorem shift_exp_abs (a c : ℝ) (ha : 0 < a) :
     Integrable (fun x : ℝ => Real.exp (-a*|x+c|)) ∧

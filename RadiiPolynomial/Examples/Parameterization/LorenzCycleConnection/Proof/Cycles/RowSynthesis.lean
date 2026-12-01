@@ -24,9 +24,7 @@ def dWaveAtom (t : ℝ) (n : Fin 2) (j : Fin 3) : Slot → ℂ
 
 private theorem geom_one (k : ℤ) : 1≤geom k := by unfold geom; exact one_le_pow₀ (by norm_num)
 private theorem abs_cast (k : ℤ) : (k.natAbs:ℝ)=|(k:ℝ)| := by
-  cases k with
-  | ofNat i => simp [Int.natAbs]
-  | negSucc i => simp [Int.natAbs];rw [abs_of_nonpos (by linarith [Nat.cast_nonneg (α:=ℝ) i])];ring
+  exact (Nat.cast_natAbs k).trans Int.cast_abs
 private theorem geom_degree (k : ℤ) : max 1 |(k:ℝ)| ≤ 100*geom k := by
   have hh := one_add_mul_le_pow (a:=(3/100:ℝ)) (by norm_num) k.natAbs
   have hc : (1+(3/100:ℝ))=(103/100:ℝ) := by norm_num

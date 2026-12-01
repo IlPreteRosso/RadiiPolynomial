@@ -24,31 +24,18 @@ private def qNorm (a : AddMonoidAlgebra ℚ ℤ) : ℚ := a.coeff.sum fun _ q =>
 /-- For data with indices in `[-N, N]`, the ℓ¹ mass equals `normOn N`. -/
 private theorem qNorm_eq {a : FinCoeff ℤ ℚ} {N : ℕ} (ha : bounded N a) :
     qNorm a.toAddMonoidAlgebra = normOn N a := by
-  classical
-  unfold qNorm Finsupp.sum normOn
-  let m : Fin (2 * N + 1) → ℤ := fun i => (i : ℕ) - (N : ℤ)
-  let iMap : Fin (2 * N + 1) ↪ ℤ := ⟨m, by
-    intro i j h
-    apply Fin.ext
-    dsimp [m] at h
-    omega⟩
-  have hsub : a.toAddMonoidAlgebra.coeff.support ⊆ Finset.univ.map iMap := by
+  have hs : a.toAddMonoidAlgebra.coeff.support ⊆ Finset.Icc (-(N : ℤ)) N := by
     intro k hk
-    have hne : a.toAddMonoidAlgebra.coeff k ≠ 0 := Finsupp.mem_support_iff.mp hk
-    have hrange : -(N : ℤ) ≤ k ∧ k ≤ (N : ℤ) := by
-      by_contra! h
-      exact hne (by rw [FinCoeff.coeff_toAddMonoidAlgebra,
-        coeff_zero_of_outside a ha (by omega)])
-    simp only [Finset.mem_map, Finset.mem_univ, true_and, iMap]
-    refine ⟨⟨(k + N).toNat, by omega⟩, ?_⟩
-    change (↑((k + N).toNat) : ℤ) - N = k
-    omega
-  calc
-    _ = ∑ k ∈ Finset.univ.map iMap, |a.toAddMonoidAlgebra.coeff k| := by
-      apply Finset.sum_subset hsub
-      intro k _ hk
-      simp [Finsupp.notMem_support_iff.mp hk]
-    _ = _ := by simp only [Finset.sum_map, FinCoeff.coeff_toAddMonoidAlgebra]; rfl
+    rw [Finset.mem_Icc]
+    by_contra! hout
+    exact (Finsupp.mem_support_iff.mp hk) (by
+      rw [FinCoeff.coeff_toAddMonoidAlgebra, coeff_zero_of_outside a ha (by omega)])
+  have hsize : ((N : ℤ) + 1 - -(N : ℤ)).toNat = 2 * N + 1 := by omega
+  rw [qNorm, Finsupp.sum_of_support_subset _ hs _ (by simp), Int.Icc_eq_finset_map,
+    hsize, Finset.sum_map, normOn,
+    Fin.sum_univ_eq_sum_range (fun i : ℕ => |a.coeff ((i : ℤ) - N)|)]
+  simp only [Function.Embedding.trans_apply, Nat.castEmbedding_apply, addLeftEmbedding_apply,
+    FinCoeff.coeff_toAddMonoidAlgebra, sub_eq_add_neg, add_comm]
 
 /-- The radius one satisfies `1 ≤ ν`. -/
 scoped instance factOneLeOne : Fact (1 ≤ ((1 : PosReal) : ℝ)) := ⟨le_rfl⟩
@@ -94,8 +81,7 @@ private theorem complete_norm_le (p : AddMonoidAlgebra ℚ ℤ) :
   simp only [qNorm, Finsupp.sum, Rat.cast_sum]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
   rw [complete_single, scalar_eq, norm_smul, lpOneAlg.norm_single, geomFiberZ_weight]
-  norm_num [show ((1 : PosReal) : ℝ) = 1 from rfl, Real.norm_eq_abs, Rat.cast_abs]
-  rw [← Rat.norm_cast_real, Real.norm_eq_abs]
+  norm_num [show ((1 : PosReal) : ℝ) = 1 from rfl, ← Rat.norm_cast_real, Real.norm_eq_abs]
 
 /-- The inclusion of the even subalgebra as a rational algebra map. -/
 private def includeEven : EvenLaurent →ₐ[ℚ] Laurent where
@@ -136,8 +122,7 @@ abbrev evenGenerator : EvenLaurent := CrossGeometry.joukowskiGenSymm 1
 /-- The finite value `2` decodes to `2`. -/
 private theorem toAddMonoidAlgebra_two :
     FinCoeff.toAddMonoidAlgebra (2 : FinCoeff ℤ ℚ) = 2 := by
-  change AddMonoidAlgebra.single 0 2 + 0 = 2
-  rw [add_zero]
+  rw [show (2 : FinCoeff ℤ ℚ) = FinCoeff.const 2 from rfl, FinCoeff.toAddMonoidAlgebra_const]
   exact map_ofNat (AddMonoidAlgebra.singleZeroRingHom (R := ℚ) (M := ℤ)) 2
 
 /-- Decoding commutes with the Legendre recurrence. -/

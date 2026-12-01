@@ -65,19 +65,11 @@ theorem farDivisor_le (m k : ℤ) (h₁ : 140<k.natAbs) (h₂ : 70<(m+k).natAbs)
 theorem lp_norm_le_of_atoms {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℂ F] [CompleteSpace F] (T : Family →L[ℂ] F) (C : ℝ) (hC : 0≤C)
     (h : ∀ p : ℤ×ℤ, ‖T (single p 1)‖ ≤ C*timeWeight p.1) : ‖T‖≤C := by
-  let f : ℤ×ℤ → F := fun p => T (single p 1)
-  have h' : ∀ p, ‖f p‖ ≤ C*FiberTrivialization.weight
-      (E := WeightedScalar ℂ (prodWeight timeWeight parameterWeight)) p := by
-    intro p
-    rw [WeightedScalar.fiberTrivialization_weight]
-    change ‖T (single p 1)‖ ≤ C*(timeWeight p.1*1)
-    rw [mul_one]
-    exact h p
-  have he : T=liftCLM f C h' := by
-    apply continuousLinearMap_ext
-    intro q
-    rw [liftCLM_single,one_smul]
-  exact he ▸ norm_liftCLM_le f h' hC
+  refine T.opNorm_le_bound hC (norm_le_of_cols T ?_)
+  intro p
+  rw [WeightedScalar.fiberTrivialization_weight]
+  change ‖T (single p 1)‖ ≤ C*(timeWeight p.1*1)
+  simpa only [mul_one] using h p
 
 def farReturnAtom (p : ℤ×ℤ) (c : ℂ) : Family →L[ℂ] Family :=
   tailDiag.comp ((mulLeftCLM (single p c : Family)).comp farProject)

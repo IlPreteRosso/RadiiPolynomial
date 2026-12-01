@@ -21,18 +21,9 @@ private def positiveIndex : ℕ ↪ ℤ :=
 
 private theorem icc_eq_shifted_range (N : ℕ) :
     Finset.Icc (1:ℤ) (N:ℤ) = (Finset.range N).map positiveIndex := by
-  ext x
-  constructor
-  · intro hx
-    have hi := Finset.mem_Icc.mp hx
-    exact Finset.mem_map.mpr ⟨(x-1).toNat,Finset.mem_range.mpr (by omega),by
-      change (((x-1).toNat:ℕ):ℤ)+1=x
-      omega⟩
-  · intro hx
-    obtain ⟨n,hn,he⟩ := Finset.mem_map.mp hx
-    have hn' := Finset.mem_range.mp hn
-    change (n:ℤ)+1=x at he
-    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  rw [Int.Icc_eq_finset_map, show ((N : ℤ) + 1 - 1).toNat = N by simp]
+  congr 1
+  exact Function.Embedding.ext (fun k : ℕ => add_comm (1 : ℤ) (k : ℤ))
 
 theorem parameterValue_even_cheb_fin (θ : ℝ) (N : ℕ) (f : ℤ→ℂ)
     (hEven : ∀ n : ℤ, n.natAbs ≤ N → f (-n)=f n) :

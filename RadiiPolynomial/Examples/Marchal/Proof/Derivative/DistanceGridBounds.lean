@@ -41,9 +41,7 @@ theorem norm_gauss_le_upper (p : ℤ×ℤ) : ‖gaussianValue p‖ ≤ (gaussNor
 
 private theorem costFold (l : List (Fin 71)) (f : Fin 71→ℕ) (n : ℕ) :
     l.foldl (fun b k => b+f k) n=n+(l.map f).sum := by
-  induction l generalizing n with
-  | nil => simp
-  | cons k l ih => simp [ih,add_assoc]
+  rw [← List.foldl_map, List.foldl_eq_apply_foldr, ← List.sum_eq_foldr]
 
 theorem distanceGridLower_sum (j : ℤ) :
     distanceGridLower distanceMonomials j =

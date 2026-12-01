@@ -15,9 +15,7 @@ private theorem affine_abs_on_interval {m b l u x R : ℝ} (hl : l ≤ x) (hu : 
       (add_le_add (mul_le_mul_of_nonpos_left hl hm) le_rfl).trans hlu⟩
 
 private theorem cast_natAbs_real (z : ℤ) : (z.natAbs:ℝ)=|(z:ℝ)| := by
-  calc
-    _ = ((z.natAbs:ℤ):ℝ) := by simp
-    _ = _ := by rw [Int.natCast_natAbs,Int.cast_abs]
+  rw [Nat.cast_natAbs, Int.cast_abs]
 
 private theorem nat_div_round_up (a b : ℕ) (hb : 0 < b) :
     a ≤ b*((a+b-1)/b) := by

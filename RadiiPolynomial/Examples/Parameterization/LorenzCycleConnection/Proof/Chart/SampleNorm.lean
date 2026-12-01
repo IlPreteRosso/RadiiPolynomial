@@ -10,15 +10,9 @@ open RadiiPolynomial RadiiPolynomial.Examples.Parameterization.LorenzCycleConnec
 
 private theorem le_foldl_max (q : ℚ) (l : List ℚ) (b : ℚ)
     (hb : q≤b ∨ q∈l) : q≤l.foldl max b := by
-  induction l generalizing b with
-  | nil => simpa using hb
-  | cons a l ih =>
-    apply ih
-    rcases hb with h | h
-    · exact Or.inl (h.trans (le_max_left _ _))
-    · rcases List.mem_cons.mp h with rfl | h
-      · exact Or.inl (le_max_right _ _)
-      · exact Or.inr h
+  rcases hb with h | h
+  · exact h.trans (List.le_max_of_mem (by simp : b ∈ b :: l))
+  · exact List.le_max_of_mem (List.mem_cons_of_mem b h)
 
 theorem headBound_ratio (x : Array ℕ) (j : Key) :
     finiteHeadMassRatio x j≤headBound x := by

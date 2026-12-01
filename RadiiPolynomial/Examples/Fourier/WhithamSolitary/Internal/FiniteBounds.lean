@@ -15,36 +15,32 @@ theorem matrixCLM_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
 
 theorem matrixCLM_comp {n : ℕ} (M D : Matrix (Fin n) (Fin n) ℝ) :
     (matrixCLM M).comp (matrixCLM D) = matrixCLM (M*D) := by
-  ext1 x
-  exact congrArg (WithLp.toLp 2) (Matrix.mulVec_mulVec x.ofLp M D)
+  exact ((Matrix.toEuclideanCLM (𝕜 := ℝ)).map_mul M D).symm
 
 theorem matrixCLM_sub {n : ℕ} (M D : Matrix (Fin n) (Fin n) ℝ) :
     matrixCLM M - matrixCLM D = matrixCLM (M-D) := by
-  ext1 x
-  change WithLp.toLp 2 (M *ᵥ x.ofLp) - WithLp.toLp 2 (D *ᵥ x.ofLp) =
-    WithLp.toLp 2 ((M-D) *ᵥ x.ofLp)
-  rw [Matrix.sub_mulVec, WithLp.toLp_sub]
+  exact (map_sub (Matrix.toEuclideanCLM (𝕜 := ℝ)) M D).symm
 
 theorem matrixCLM_one (n : ℕ) : matrixCLM (1 : Matrix (Fin n) (Fin n) ℝ) =
     ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin n)) := by
-  ext1 x
-  exact congrArg (WithLp.toLp 2) (Matrix.one_mulVec x.ofLp)
+  exact (map_one (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n))).trans rfl
 
 def frobeniusSq {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   ∑ i, ∑ j, (M i j)^2
 
+open scoped Matrix.Norms.Frobenius in
 theorem matrixCLM_norm_le_frobenius {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
     ‖matrixCLM M‖ ≤ Real.sqrt (frobeniusSq M) := by
-  apply (matrixCLM M).opNorm_le_bound (Real.sqrt_nonneg _)
+  have hM : ‖M‖ = Real.sqrt (frobeniusSq M) := by
+    simp [Matrix.frobenius_norm_def, Real.sqrt_eq_rpow, frobeniusSq,
+      Real.norm_eq_abs, sq_abs]
+  rw [← hM]
+  apply (matrixCLM M).opNorm_le_bound (norm_nonneg _)
   intro x
-  have hF : 0 ≤ frobeniusSq M := by unfold frobeniusSq; positivity
-  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).1
-  rw [mul_pow, Real.sq_sqrt hF, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-  calc
-    _ = ∑ i, (∑ j, M i j * x j)^2 := by simp only [Real.norm_eq_abs, sq_abs, matrixCLM_apply]
-    _ ≤ ∑ i, (∑ j, (M i j)^2)*(∑ j, (x j)^2) :=
-      Finset.sum_le_sum fun i _ => Finset.sum_mul_sq_le_sq_mul_sq _ _ _
-    _ = _ := by simp [frobeniusSq, Finset.sum_mul, Real.norm_eq_abs, sq_abs]
+  have hCol : M * Matrix.replicateCol Unit x.ofLp =
+      Matrix.replicateCol Unit (matrixCLM M x).ofLp := rfl
+  simpa only [hCol, Matrix.frobenius_norm_replicateCol, WithLp.toLp_ofLp] using
+    Matrix.frobenius_norm_mul M (Matrix.replicateCol Unit x.ofLp)
 
 theorem finiteDefect_le_frobenius (m : GraphModel) (p : WaveData)
     (B : Matrix (Fin (p.order+1)) (Fin (p.order+1)) ℚ) :

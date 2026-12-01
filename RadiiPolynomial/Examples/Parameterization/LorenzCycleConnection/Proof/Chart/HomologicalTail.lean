@@ -17,8 +17,7 @@ open RadiiPolynomial.Parameterization.HomologicalInverse
 abbrev Stage (ν : PosReal) := PiLp 1 (fun _ : Fin 3 => Layer ν)
 
 theorem stage_norm (ν : PosReal) (x : Stage ν) : ‖x‖=∑ i : Fin 3, ‖x i‖ := by
-  rw [PiLp.norm_eq_sum (by norm_num : 0<(1:ℝ≥0∞).toReal)]
-  norm_num
+  exact PiLp.norm_eq_of_L1 x
 
 def coeff {ν : PosReal} (x : Stage ν) (i : Fin 3) (k : ℤ) : ℂ := toRealSeq (x i) k
 
