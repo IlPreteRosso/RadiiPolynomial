@@ -69,6 +69,8 @@ import RadiiPolynomial.Applications.Parameterization.HomologicalInverse
 import RadiiPolynomial.Certification.Fourier.Quadratic
 import RadiiPolynomial.Certification.Fourier.Head
 import RadiiPolynomial.Certification.Fourier.Monomial
+import RadiiPolynomial.Certification.Arithmetic.PackedPolynomial
+import RadiiPolynomial.Certification.Arithmetic.Rectangular
 import RadiiPolynomial.Examples
 
 

@@ -168,6 +168,7 @@ Examples/
   IVP/Taylor/Example83
   IVP/Chebyshev/Example1421
   Parameterization/LorenzCycleConnection
+  Marchal
   Polynomial/Chebyshev
   Galerkin/Fisher
   Galerkin/Diblock
@@ -189,6 +190,13 @@ Examples/
 
 Book example numbers remain in paths and namespaces, while the parent directories expose
 the mathematical problem family and discretization.
+
+`Examples/Literature.lean` aggregates the five examples that follow computations of research papers
+and read data files at compile time: `Fourier/ComplexHeat`, `Fourier/CahnHilliardContinuation`,
+`Fourier/WhithamSolitary`, `Parameterization/LorenzCycleConnection` and `Marchal`. They are maintained
+and are built by `lake build RadiiPolynomial.Examples.Literature`. `Examples.lean` and the root module
+do not import them, so the default build does not compile them; the root module imports
+`Certification/Arithmetic/PackedPolynomial` and `Certification/Arithmetic/Rectangular` directly.
 
 `Examples/tests/<family>` holds regression witnesses outside the default build: no library module
 imports them, and each is built by its module name. Families: `CH`, `FD`, `GC`, `PS`, `CV`

@@ -1,0 +1,990 @@
+RadiiPolynomial.Examples.Marchal.triangle_to_figure_eight : RadiiPolynomial.Examples.Marchal.BranchGoal
+MarchalComparator.triangle_to_figure_eight : MarchalComparator.BranchGoal
+RadiiPolynomial.Examples.Marchal.Internal.Center.literal_Y : ‖RadiiPolynomial.Examples.Marchal.Internal.Center.sourceReturn
+      RadiiPolynomial.Examples.Marchal.Internal.Center.literalAmbient‖ <
+  1 / 10 ^ 8
+RadiiPolynomial.Examples.Marchal.Internal.Validation.actual_centre_defect : ‖ContinuousLinearMap.id ℂ
+        RadiiPolynomial.Examples.Marchal.Internal.Validation.ClosedState -
+      RadiiPolynomial.Examples.Marchal.Internal.Validation.closedDerivative
+        RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter‖ ≤
+  7 / 10
+RadiiPolynomial.Examples.Marchal.Internal.Validation.raw_zero_iff_validatedStep : ‖ContinuousLinearMap.id ℂ
+          RadiiPolynomial.Examples.Marchal.Internal.Validation.ClosedState -
+        RadiiPolynomial.Examples.Marchal.Internal.Validation.closedDerivative
+          RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter‖ ≤
+    7 / 10 →
+  ∀ (x : RadiiPolynomial.Examples.Marchal.Internal.Validation.ClosedState),
+    (∀ (j : Fin 10) (p : ℤ × ℤ),
+        RadiiPolynomial.Examples.Marchal.Internal.FamilyResidual.rawResidual (fun i => (↑x).ofLp i) j p = 0) ↔
+      RadiiPolynomial.Examples.Marchal.Internal.Validation.validatedStep x = 0
+RadiiPolynomial.Examples.Marchal.Internal.Validation.fibre_point_contraction : ∀ (θ : ℝ)
+  (y z : RadiiPolynomial.Examples.Marchal.Internal.Validation.Fibre)
+  (hy : RadiiPolynomial.Examples.Marchal.Internal.Validation.hasFibreMarks y)
+  (hz : RadiiPolynomial.Examples.Marchal.Internal.Validation.hasFibreMarks z),
+  ‖y -
+          RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint θ
+            ↑RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter‖ <
+      1 / 10 ^ 6 →
+    ‖z -
+            RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint θ
+              ↑RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter‖ <
+        1 / 10 ^ 6 →
+      RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint θ
+            ↑(RadiiPolynomial.Examples.Marchal.Internal.Validation.validatedStep
+                (RadiiPolynomial.Examples.Marchal.Internal.Validation.centredLift θ y hy)) =
+          0 →
+        RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint θ
+              ↑(RadiiPolynomial.Examples.Marchal.Internal.Validation.validatedStep
+                  (RadiiPolynomial.Examples.Marchal.Internal.Validation.centredLift θ z hz)) =
+            0 →
+          y = z
+def RadiiPolynomial.Examples.Marchal.BranchGoal : Prop :=
+∃ x,
+  Dist.dist (↑x) RadiiPolynomial.Examples.Marchal.CenterInput.ambient < 1 / 10 ^ 6 ∧
+    ‖↑x - RadiiPolynomial.Examples.Marchal.CenterInput.ambient‖ ≤ 1 / 19500000 ∧
+      RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint Real.pi ↑x =
+          RadiiPolynomial.Examples.Marchal.Internal.Validation.exactEndpointFibre ∧
+        (∀ (θ ψ : ℝ),
+            ‖RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint θ ↑x -
+                  RadiiPolynomial.Examples.Marchal.Internal.Validation.fibrePoint ψ ↑x‖ ≤
+              (3 / 500 + 20 ^ 2 * ‖RadiiPolynomial.Examples.Marchal.CenterInput.ambient‖) * |Real.cos θ - Real.cos ψ|) ∧
+          (∀ ω ∈ Set.Icc 0 1,
+              ∃ θ,
+                RadiiPolynomial.Examples.Marchal.Internal.Validation.frequency θ = ω ∧
+                  573 / 500 * (1 - ω) ≤ RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitude x θ ∧
+                    RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre ω 1
+                      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.verticalScale x θ)
+                      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x θ)
+                      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x θ)
+                      (RadiiPolynomial.Examples.Marchal.Internal.Validation.readReal x θ 9)) ∧
+            RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint x
+structure RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre (ω a z₀ : ℝ) (u v : Fin 3 → ℝ → ℝ)
+  (w : ℝ → ℝ) : Prop
+number of parameters: 6
+fields:
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.positionPeriodic : ∀ (i : Fin 3),
+      Function.Periodic (u i) (2 * Real.pi)
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.velocityPeriodic : ∀ (i : Fin 3),
+      Function.Periodic (v i) (2 * Real.pi)
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.distancePeriodic : Function.Periodic w
+      (2 * Real.pi)
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.distancePositive : ∀ (t : ℝ), 9 / 50 < w t
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.distanceIdentity : ∀ (t : ℝ),
+      (w t)⁻¹ ^ 2 =
+        RadiiPolynomial.Examples.Marchal.Internal.Validation.distanceSquare a RadiiPolynomial.Examples.Marchal.angle u t
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.verticalAnchor : u 2 0 = z₀
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.kinematics : ∀ (i : Fin 3) (t : ℝ),
+      HasDerivAt (u i) (v i t) t
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.accelerationOne : ∀ (t : ℝ),
+      HasDerivAt (v 0)
+        (ω ^ 2 * u 0 t - 2 * ω * v 1 t -
+            w t ^ 3 *
+              RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                RadiiPolynomial.Examples.Marchal.angle (u 0) t +
+          w (t + 2 * RadiiPolynomial.Examples.Marchal.angle) ^ 3 *
+            RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+              RadiiPolynomial.Examples.Marchal.angle (u 0) (t + 2 * RadiiPolynomial.Examples.Marchal.angle))
+        t
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.accelerationTwo : ∀ (t : ℝ),
+      HasDerivAt (v 1)
+        (ω ^ 2 * u 1 t + 2 * ω * v 0 t -
+            w t ^ 3 *
+              RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                RadiiPolynomial.Examples.Marchal.angle (u 1) t +
+          w (t + 2 * RadiiPolynomial.Examples.Marchal.angle) ^ 3 *
+            RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+              RadiiPolynomial.Examples.Marchal.angle (u 1) (t + 2 * RadiiPolynomial.Examples.Marchal.angle))
+        t
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.accelerationThree : ∀ (t : ℝ),
+      HasDerivAt (v 2)
+        (-w t ^ 3 *
+            RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+              RadiiPolynomial.Examples.Marchal.angle (u 2) t +
+          w (t + 2 * RadiiPolynomial.Examples.Marchal.angle) ^ 3 *
+            RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+              RadiiPolynomial.Examples.Marchal.angle (u 2) (t + 2 * RadiiPolynomial.Examples.Marchal.angle))
+        t
+constructor:
+  RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre.mk {ω a z₀ : ℝ} {u v : Fin 3 → ℝ → ℝ} {w : ℝ → ℝ}
+    (positionPeriodic : ∀ (i : Fin 3), Function.Periodic (u i) (2 * Real.pi))
+    (velocityPeriodic : ∀ (i : Fin 3), Function.Periodic (v i) (2 * Real.pi))
+    (distancePeriodic : Function.Periodic w (2 * Real.pi)) (distancePositive : ∀ (t : ℝ), 9 / 50 < w t)
+    (distanceIdentity :
+      ∀ (t : ℝ),
+        (w t)⁻¹ ^ 2 =
+          RadiiPolynomial.Examples.Marchal.Internal.Validation.distanceSquare a RadiiPolynomial.Examples.Marchal.angle u
+            t)
+    (verticalAnchor : u 2 0 = z₀) (kinematics : ∀ (i : Fin 3) (t : ℝ), HasDerivAt (u i) (v i t) t)
+    (accelerationOne :
+      ∀ (t : ℝ),
+        HasDerivAt (v 0)
+          (ω ^ 2 * u 0 t - 2 * ω * v 1 t -
+              w t ^ 3 *
+                RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                  RadiiPolynomial.Examples.Marchal.angle (u 0) t +
+            w (t + 2 * RadiiPolynomial.Examples.Marchal.angle) ^ 3 *
+              RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                RadiiPolynomial.Examples.Marchal.angle (u 0) (t + 2 * RadiiPolynomial.Examples.Marchal.angle))
+          t)
+    (accelerationTwo :
+      ∀ (t : ℝ),
+        HasDerivAt (v 1)
+          (ω ^ 2 * u 1 t + 2 * ω * v 0 t -
+              w t ^ 3 *
+                RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                  RadiiPolynomial.Examples.Marchal.angle (u 1) t +
+            w (t + 2 * RadiiPolynomial.Examples.Marchal.angle) ^ 3 *
+              RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                RadiiPolynomial.Examples.Marchal.angle (u 1) (t + 2 * RadiiPolynomial.Examples.Marchal.angle))
+          t)
+    (accelerationThree :
+      ∀ (t : ℝ),
+        HasDerivAt (v 2)
+          (-w t ^ 3 *
+              RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                RadiiPolynomial.Examples.Marchal.angle (u 2) t +
+            w (t + 2 * RadiiPolynomial.Examples.Marchal.angle) ^ 3 *
+              RadiiPolynomial.Examples.Marchal.Internal.Validation.shiftedDifference
+                RadiiPolynomial.Examples.Marchal.angle (u 2) (t + 2 * RadiiPolynomial.Examples.Marchal.angle))
+          t) :
+    RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre ω a z₀ u v w
+structure RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint
+  (x : RadiiPolynomial.Examples.Marchal.Internal.Validation.ClosedState) : Prop
+number of parameters: 1
+fields:
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint.planar : ∀ (t : ℝ),
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 0 t = 0 ∧
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 0 t = 0
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint.lobes : RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes
+      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 1)
+      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 2)
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint.transverse : RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity
+            x 0 1 (Real.pi / 2) *
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 2 (-(Real.pi / 2)) -
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 2 (Real.pi / 2) *
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 1 (-(Real.pi / 2)) ≠
+      0
+constructor:
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint.mk
+    {x : RadiiPolynomial.Examples.Marchal.Internal.Validation.ClosedState}
+    (planar :
+      ∀ (t : ℝ),
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 0 t = 0 ∧
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 0 t = 0)
+    (lobes :
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes
+        (RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 1)
+        (RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 2))
+    (transverse :
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 1 (Real.pi / 2) *
+            RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 2 (-(Real.pi / 2)) -
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 2 (Real.pi / 2) *
+            RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 1 (-(Real.pi / 2)) ≠
+        0) :
+    RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint x
+structure RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes (y z : ℝ → ℝ) : Prop
+number of parameters: 2
+fields:
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.continuous : Continuous
+      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z)
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.initialOrigin : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve
+        y z (-(Real.pi / 2)) =
+      (0, 0)
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.middleOrigin : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve
+        y z (Real.pi / 2) =
+      (0, 0)
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.finalOrigin : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve
+        y z (Real.pi / 2 + Real.pi) =
+      (0, 0)
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.firstSimple : Set.InjOn
+      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z) (Set.Ico (-(Real.pi / 2)) (Real.pi / 2))
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.secondSimple : Set.InjOn
+      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z)
+      (Set.Ico (Real.pi / 2) (Real.pi / 2 + Real.pi))
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.firstPositive : ∀
+      t ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2), 0 < z t
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.secondNegative : ∀
+      t ∈ Set.Ioo (Real.pi / 2) (Real.pi / 2 + Real.pi), z t < 0
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.reflected : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve
+          y z ''
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.secondLobe =
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.reflectHeight ''
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z ''
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.firstLobe
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.intersection : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve
+            y z ''
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.firstLobe ∩
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z ''
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.secondLobe =
+      {(0, 0)}
+constructor:
+  RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes.mk {y z : ℝ → ℝ}
+    (continuous : Continuous (RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z))
+    (initialOrigin : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z (-(Real.pi / 2)) = (0, 0))
+    (middleOrigin : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z (Real.pi / 2) = (0, 0))
+    (finalOrigin : RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z (Real.pi / 2 + Real.pi) = (0, 0))
+    (firstSimple :
+      Set.InjOn (RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z)
+        (Set.Ico (-(Real.pi / 2)) (Real.pi / 2)))
+    (secondSimple :
+      Set.InjOn (RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z)
+        (Set.Ico (Real.pi / 2) (Real.pi / 2 + Real.pi)))
+    (firstPositive : ∀ t ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2), 0 < z t)
+    (secondNegative : ∀ t ∈ Set.Ioo (Real.pi / 2) (Real.pi / 2 + Real.pi), z t < 0)
+    (reflected :
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z ''
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.secondLobe =
+        RadiiPolynomial.Examples.Marchal.Internal.Geometry.reflectHeight ''
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z ''
+            RadiiPolynomial.Examples.Marchal.Internal.Geometry.firstLobe)
+    (intersection :
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z ''
+            RadiiPolynomial.Examples.Marchal.Internal.Geometry.firstLobe ∩
+          RadiiPolynomial.Examples.Marchal.Internal.Geometry.planarCurve y z ''
+            RadiiPolynomial.Examples.Marchal.Internal.Geometry.secondLobe =
+        {(0, 0)}) :
+    RadiiPolynomial.Examples.Marchal.Internal.Geometry.TwoSimpleLobes y z
+'RadiiPolynomial.Examples.Marchal.CenterInput.ambient_eq_proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RadiiPolynomial.Examples.Marchal.branchGoal_iff_author' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.CenterState.0.RadiiPolynomial.Examples.Marchal.Internal.Center.insideCenterSymmetries._native.native_decide.ax_1_1]
+'RadiiPolynomial.Examples.Marchal.BranchGoal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarchalComparator.triangle_to_figure_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.Marchal.Internal.Center.actualCenterCost_le._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Center.cachedTailBudget_le._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Center.roundColumnUpper_le._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_column_caps._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_shape_budget._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_shape_nodes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.center_zero_mode._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.center_zero_mode._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.crossing_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.signed_pair_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.signed_pair_check._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.vertical_constant_dominates._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.PackedGamma.input_shape._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith1._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck1._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headSymmetryAt._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck1._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck9._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawWitnessSizes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.raw_sizes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.sourceHeadWeights._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitudeBernstein_distinct_nodes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitudeBernstein_positive_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogueTimeBand._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_cover._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_unique._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.center_conjugate_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.coordinateCeiling_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.distance_nodes_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.distance_slope_sum_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointBox_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointRadiusHi_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointRadiusLo_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.firstNear._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group0_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group0_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group10_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group10_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group11_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group11_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group12_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group12_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group13_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group13_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group14_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group14_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group15_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group15_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group16_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group16_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group17_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group17_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group18_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group18_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group19_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group19_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group1_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group1_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group20_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group20_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group21_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group21_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group22_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group22_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group23_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group23_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group24_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group24_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group25_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group25_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group26_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group26_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group27_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group27_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group28_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group28_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group29_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group29_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group2_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group2_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group30_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group30_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group31_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group31_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group32_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group32_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group33_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group33_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group34_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group34_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group35_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group35_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group3_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group3_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group4_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group4_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group5_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group5_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group6_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group6_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group7_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group7_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group8_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group8_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group9_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group9_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock128._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock160._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock192._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock224._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock256._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock288._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock32._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock320._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock352._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock384._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock416._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock432._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock448._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock464._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock480._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock496._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock512._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock528._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock544._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock560._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock64._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock96._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput0Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput128Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput160Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput192Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput224Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput256Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput288Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput320Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput32Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput352Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput384Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput416Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput432Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput448Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput464Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput480Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput496Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput512Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput528Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput544Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput560Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput64Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput96Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headWeightGrid_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.layoutInHead._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.layout_sine_positive._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_active._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_atZero._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_average._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearEvolutionary._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearInHead._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearLayout_bound._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearShardCoverage._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearSinePositive._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.phaseRawError._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.planarCentre_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.principalTarget_iff._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock128._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock160._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock192._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock224._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock256._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock288._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock32._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock320._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock352._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock384._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock416._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock432._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock448._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock464._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock480._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock496._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock512._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock528._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock544._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock560._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock64._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock96._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tail0Bound._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound142._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound284._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound426._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.totalPhase_small._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.totalSlope_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.totalVariation_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.wholeFarTail._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Anchor.PackedGamma.0.RadiiPolynomial.Examples.Marchal.Internal.PackedGamma.gammaCheck._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.CenterState.0.RadiiPolynomial.Examples.Marchal.Internal.Center.insideCenterSymmetries._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.GammaObservation.0.RadiiPolynomial.Examples.Marchal.Internal.Center.gammaObservationGrid._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadAction.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headK_le._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadAction.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headSinePos._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadCoordinates.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headKey_injective._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.ReturnHeadSymmetry.0.RadiiPolynomial.Examples.Marchal.Internal.Center.layoutMarks._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.ColumnSums.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_den._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.NearLayoutSound.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.nearLane_length._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.NearLayoutSound.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.near_coverage_grid._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.StepReadback.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.layoutInHead._native.native_decide.ax_1_1]
+CHECKED-AXIOM propext
+CHECKED-AXIOM Classical.choice
+CHECKED-AXIOM Quot.sound
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Center.actualCenterCost_le._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Center.cachedTailBudget_le._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Center.roundColumnUpper_le._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_column_caps._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_shape_budget._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_shape_nodes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.center_zero_mode._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.center_zero_mode._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.crossing_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.signed_pair_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.signed_pair_check._native.native_decide.ax_1_2
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Geometry.vertical_constant_dominates._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.PackedGamma.input_shape._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith0._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith1._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith2._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith3._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith4._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith5._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith6._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith7._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith8._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck0._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck1._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck2._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck3._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck4._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck5._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck6._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck7._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck8._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.headSymmetryAt._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck0._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck1._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck2._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck3._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck4._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck5._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck6._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck7._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck8._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck9._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.rawWitnessSizes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.raw_sizes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Residual.sourceHeadWeights._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitudeBernstein_distinct_nodes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitudeBernstein_positive_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogueTimeBand._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_cover._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_unique._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.center_conjugate_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.coordinateCeiling_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.distance_nodes_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.distance_slope_sum_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointBox_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointRadiusHi_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointRadiusLo_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.firstNear._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group0_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group0_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group10_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group10_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group11_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group11_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group12_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group12_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group13_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group13_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group14_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group14_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group15_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group15_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group16_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group16_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group17_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group17_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group18_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group18_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group19_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group19_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group1_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group1_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group20_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group20_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group21_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group21_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group22_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group22_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group23_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group23_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group24_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group24_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group25_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group25_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group26_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group26_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group27_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group27_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group28_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group28_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group29_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group29_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group2_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group2_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group30_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group30_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group31_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group31_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group32_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group32_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group33_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group33_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group34_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group34_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group35_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group35_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group3_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group3_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group4_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group4_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group5_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group5_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group6_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group6_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group7_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group7_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group8_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group8_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group9_geometry._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.group9_modes._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock128._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock160._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock192._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock224._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock256._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock288._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock32._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock320._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock352._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock384._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock416._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock432._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock448._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock464._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock480._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock496._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock512._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock528._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock544._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock560._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock64._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock96._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput0Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput128Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput160Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput192Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput224Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput256Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput288Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput320Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput32Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput352Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput384Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput416Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput432Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput448Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput464Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput480Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput496Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput512Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput528Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput544Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput560Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput64Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput96Readback._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.headWeightGrid_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.layoutInHead._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.layout_sine_positive._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_active._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_atZero._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_average._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.nearEvolutionary._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.nearInHead._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.nearLayout_bound._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.nearShardCoverage._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.nearSinePositive._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.phaseRawError._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.planarCentre_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.principalTarget_iff._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock0._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock128._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock160._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock192._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock224._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock256._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock288._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock32._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock320._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock352._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock384._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock416._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock432._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock448._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock464._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock480._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock496._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock512._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock528._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock544._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock560._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock64._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock96._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.tail0Bound._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound142._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound284._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound426._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.totalPhase_small._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.totalSlope_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.totalVariation_check._native.native_decide.ax_1_1
+CHECKED-AXIOM RadiiPolynomial.Examples.Marchal.Internal.Validation.wholeFarTail._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Anchor.PackedGamma.0.RadiiPolynomial.Examples.Marchal.Internal.PackedGamma.gammaCheck._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Center.CenterState.0.RadiiPolynomial.Examples.Marchal.Internal.Center.insideCenterSymmetries._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Center.GammaObservation.0.RadiiPolynomial.Examples.Marchal.Internal.Center.gammaObservationGrid._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadAction.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headK_le._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadAction.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headSinePos._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadCoordinates.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headKey_injective._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Center.ReturnHeadSymmetry.0.RadiiPolynomial.Examples.Marchal.Internal.Center.layoutMarks._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.ColumnSums.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_den._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.NearLayoutSound.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.nearLane_length._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.NearLayoutSound.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.near_coverage_grid._native.native_decide.ax_1_1
+CHECKED-AXIOM _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.StepReadback.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.layoutInHead._native.native_decide.ax_1_1
+
+All 231 named native axioms resolve in ChallengeNative.
+
+RadiiPolynomial.Examples.Marchal.PhysicalPath.continuous_branch : ∃
+  x ∈ Metric.ball RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter (1 / 10 ^ 6),
+  ‖x - RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter‖ ≤ 1 / 19500000 ∧
+    RadiiPolynomial.Examples.Marchal.PhysicalPath.coefficientCurve x ⟨1, ⋯⟩ =
+        RadiiPolynomial.Examples.Marchal.Internal.Validation.exactEndpointFibre ∧
+      RadiiPolynomial.Examples.Marchal.Internal.Geometry.FigureEightEndpoint x ∧
+        Continuous (RadiiPolynomial.Examples.Marchal.PhysicalPath.physicalPositions x) ∧
+          Continuous (RadiiPolynomial.Examples.Marchal.PhysicalPath.physicalVelocities x) ∧
+            (∀ (i : Fin 3) (t : ℝ),
+                (RadiiPolynomial.Examples.Marchal.PhysicalPath.physicalPositions x ⟨0, ⋯⟩ i) ↑t =
+                    RadiiPolynomial.Examples.Marchal.Internal.Geometry.position x 0 i t ∧
+                  (RadiiPolynomial.Examples.Marchal.PhysicalPath.physicalVelocities x ⟨0, ⋯⟩ i) ↑t =
+                    RadiiPolynomial.Examples.Marchal.Internal.Geometry.velocity x 0 i t) ∧
+              RadiiPolynomial.Examples.Marchal.PhysicalPath.height x ⟨1, ⋯⟩ = 0 ∧
+                (∀ (ω : ↑RadiiPolynomial.Examples.Marchal.PhysicalPath.Frequency),
+                    0 ≤ RadiiPolynomial.Examples.Marchal.PhysicalPath.height x ω ∧
+                      573 / 500 * (1 - ↑ω) ≤ RadiiPolynomial.Examples.Marchal.PhysicalPath.height x ω ^ 2 ∧
+                        RadiiPolynomial.Examples.Marchal.PhysicalPath.height x ω ^ 2 ≤
+                          2 *
+                              (3 / 500 +
+                                20 ^ 2 * ‖RadiiPolynomial.Examples.Marchal.Internal.Center.regeneratedCenter‖) *
+                            (1 - ↑ω)) ∧
+                  ∀ (ω : ↑RadiiPolynomial.Examples.Marchal.PhysicalPath.Frequency),
+                    RadiiPolynomial.Examples.Marchal.Internal.Validation.RotatingFibre (↑ω) 1
+                      (RadiiPolynomial.Examples.Marchal.Internal.Geometry.verticalScale x
+                        (RadiiPolynomial.Examples.Marchal.PhysicalPath.angleOf ω))
+                      (fun i t => (RadiiPolynomial.Examples.Marchal.PhysicalPath.physicalPositions x ω i) ↑t)
+                      (fun i t => (RadiiPolynomial.Examples.Marchal.PhysicalPath.physicalVelocities x ω i) ↑t)
+                      (RadiiPolynomial.Examples.Marchal.Internal.Validation.readReal x
+                        (RadiiPolynomial.Examples.Marchal.PhysicalPath.angleOf ω) 9)
+'RadiiPolynomial.Examples.Marchal.PhysicalPath.continuous_branch' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.Marchal.Internal.Center.actualCenterCost_le._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Center.cachedTailBudget_le._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Center.roundColumnUpper_le._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_column_caps._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_shape_budget._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.actual_shape_nodes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.center_zero_mode._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.center_zero_mode._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.crossing_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.signed_pair_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.signed_pair_check._native.native_decide.ax_1_2,
+ RadiiPolynomial.Examples.Marchal.Internal.Geometry.vertical_constant_dominates._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.PackedGamma.input_shape._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith1._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headArith8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck1._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headCheck8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.headSymmetryAt._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck1._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck2._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck3._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck4._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck5._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck6._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck7._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck8._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawCheck9._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.rawWitnessSizes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.raw_sizes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Residual.sourceHeadWeights._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitudeBernstein_distinct_nodes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.amplitudeBernstein_positive_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogueTimeBand._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_cover._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_unique._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.center_conjugate_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.coordinateCeiling_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.distance_nodes_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.distance_slope_sum_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointBox_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointRadiusHi_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.endpointRadiusLo_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.firstNear._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group0_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group0_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group10_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group10_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group11_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group11_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group12_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group12_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group13_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group13_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group14_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group14_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group15_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group15_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group16_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group16_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group17_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group17_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group18_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group18_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group19_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group19_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group1_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group1_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group20_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group20_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group21_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group21_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group22_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group22_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group23_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group23_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group24_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group24_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group25_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group25_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group26_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group26_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group27_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group27_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group28_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group28_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group29_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group29_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group2_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group2_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group30_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group30_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group31_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group31_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group32_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group32_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group33_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group33_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group34_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group34_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group35_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group35_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group3_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group3_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group4_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group4_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group5_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group5_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group6_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group6_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group7_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group7_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group8_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group8_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group9_geometry._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.group9_modes._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock128._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock160._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock192._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock224._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock256._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock288._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock32._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock320._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock352._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock384._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock416._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock432._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock448._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock464._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock480._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock496._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock512._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock528._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock544._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock560._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock64._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headBlock96._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput0Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput128Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput160Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput192Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput224Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput256Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput288Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput320Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput32Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput352Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput384Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput416Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput432Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput448Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput464Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput480Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput496Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput512Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput528Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput544Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput560Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput64Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headInput96Readback._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.headWeightGrid_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.layoutInHead._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.layout_sine_positive._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_active._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_atZero._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.metadata_average._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearEvolutionary._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearInHead._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearLayout_bound._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearShardCoverage._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.nearSinePositive._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.phaseRawError._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.planarCentre_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.principalTarget_iff._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock128._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock160._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock192._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock224._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock256._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock288._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock32._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock320._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock352._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock384._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock416._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock432._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock448._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock464._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock480._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock496._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock512._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock528._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock544._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock560._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock64._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.reflectionBlock96._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tail0Bound._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound142._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound284._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.tailBound426._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.totalPhase_small._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.totalSlope_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.totalVariation_check._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.Marchal.Internal.Validation.wholeFarTail._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Anchor.PackedGamma.0.RadiiPolynomial.Examples.Marchal.Internal.PackedGamma.gammaCheck._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.CenterState.0.RadiiPolynomial.Examples.Marchal.Internal.Center.insideCenterSymmetries._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.GammaObservation.0.RadiiPolynomial.Examples.Marchal.Internal.Center.gammaObservationGrid._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadAction.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headK_le._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadAction.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headSinePos._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.HeadCoordinates.0.RadiiPolynomial.Examples.Marchal.Internal.Center.headKey_injective._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Center.ReturnHeadSymmetry.0.RadiiPolynomial.Examples.Marchal.Internal.Center.layoutMarks._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.ColumnSums.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.catalogue_den._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.NearLayoutSound.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.nearLane_length._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.NearLayoutSound.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.near_coverage_grid._native.native_decide.ax_1_1,
+ _private.RadiiPolynomial.Examples.Marchal.Proof.Derivative.StepReadback.0.RadiiPolynomial.Examples.Marchal.Internal.Validation.layoutInHead._native.native_decide.ax_1_1]
+The physical-path proof uses the public Face theorem and exactly its axioms.

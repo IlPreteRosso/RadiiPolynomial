@@ -39,14 +39,10 @@ import RadiiPolynomial.Examples.Fourier.Exponential.Analytic
 import RadiiPolynomial.Examples.Fourier.GrayScott.Analytic
 import RadiiPolynomial.Examples.Fourier.FitzHughNagumo
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Classical
-import RadiiPolynomial.Examples.Fourier.ComplexHeat.Face
-import RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Face
-import RadiiPolynomial.Examples.Fourier.WhithamSolitary.Face
 import RadiiPolynomial.Examples.Characters.DiskAnnulus
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Examples.BBM.Dilation
 import RadiiPolynomial.Examples.Parameterization.HomologicalInverse
-import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Analytic
 
 
