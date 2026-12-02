@@ -16,6 +16,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Pairing
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Bootstrap
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev
+import RadiiPolynomial.Analysis.SequenceSpace.Legendre
 import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry
 import RadiiPolynomial.Analysis.Norm.FiniteSum
 import RadiiPolynomial.Analysis.Norm.Exponential

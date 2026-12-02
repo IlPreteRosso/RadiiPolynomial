@@ -18,6 +18,8 @@ open scoped BigOperators
 
 noncomputable section
 
+open RadiiPolynomial.Legendre (evalRecurrence)
+
 namespace ChaosSquareRoot.Analytic
 
 /-- Evaluation at `t ∈ [-1, 1]` as a rational algebra map on the even Laurent algebra. -/
@@ -121,7 +123,7 @@ private def monomialCoeffs : Fin 6 → ℝ :=
 /-- The center polynomial in the monomial basis. -/
 private theorem center_as_monomials (t : ℝ) :
     sourceCenter t = ∑ i : Fin 6, monomialCoeffs i * t ^ (i : ℕ) := by
-  norm_num [sourceCenter, legendre, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul,
+  norm_num [sourceCenter, evalRecurrence, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul,
     Fin.sum_univ_succ, monomialCoeffs]
   ring
 
@@ -144,7 +146,7 @@ private theorem continuous_center : Continuous (sourceCenter : ℝ → ℝ) := b
 /-- The input polynomial is continuous. -/
 private theorem continuous_input : Continuous (sourceInput : ℝ → ℝ) := by
   unfold sourceInput
-  simp only [legendre, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
+  simp only [evalRecurrence, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
   fun_prop
 
 /-- The radial error bounds the uniform mean's distance from the constant Legendre coefficient

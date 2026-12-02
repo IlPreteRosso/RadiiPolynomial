@@ -1,3 +1,4 @@
+import RadiiPolynomial.Algebra.Polynomial.Legendre.Basic
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Finite
 
 /-!
@@ -14,37 +15,31 @@ bound on the constant coefficient of the center.
 open MvPolyBridge
 open scoped BigOperators
 
-namespace ChaosSquareRoot
+open RadiiPolynomial.Legendre (evalRecurrence)
 
-/-- Legendre's recurrence, evaluated in a rational algebra. -/
-def legendre {A : Type*} [One A] [Mul A] [Sub A] [SMul ℚ A] (t : A) : ℕ → A
-  | 0 => 1
-  | 1 => t
-  | n + 2 =>
-    ((n + 2 : ℚ)⁻¹) • (((2 * (n + 1) + 1 : ℚ)) • (t * legendre t (n + 1)) -
-      (n + 1 : ℚ) • legendre t n)
+namespace ChaosSquareRoot
 
 /-- The center printed in Table 1, retaining the printed decimals exactly. -/
 def sourceCenter {A : Type*} [One A] [Mul A] [Sub A] [SMul ℚ A] (t : A) : A :=
-  (1.397466142483791 : ℚ) • legendre t 0 -
-  (0.361966926543100 : ℚ) • legendre t 1 -
-  (0.034437671606020 : ℚ) • legendre t 2 -
-  (0.010225992059514 : ℚ) • legendre t 3 -
-  (0.025424456095587 : ℚ) • legendre t 4 -
-  (0.184395889766637 : ℚ) • legendre t 5
+  (1.397466142483791 : ℚ) • evalRecurrence t 0 -
+  (0.361966926543100 : ℚ) • evalRecurrence t 1 -
+  (0.034437671606020 : ℚ) • evalRecurrence t 2 -
+  (0.010225992059514 : ℚ) • evalRecurrence t 3 -
+  (0.025424456095587 : ℚ) • evalRecurrence t 4 -
+  (0.184395889766637 : ℚ) • evalRecurrence t 5
 
 /-- The approximate inverse multiplier printed in Table 1. -/
 def sourceInverse {A : Type*} [One A] [Mul A] [Add A] [Sub A] [SMul ℚ A] (t : A) : A :=
-  (0.367312683971841 : ℚ) • legendre t 0 +
-  (0.100133468883877 : ℚ) • legendre t 1 +
-  (0.030295726801934 : ℚ) • legendre t 2 +
-  (0.014887942068709 : ℚ) • legendre t 3 +
-  (0.023944696446413 : ℚ) • legendre t 4 +
-  (0.055318422290860 : ℚ) • legendre t 5
+  (0.367312683971841 : ℚ) • evalRecurrence t 0 +
+  (0.100133468883877 : ℚ) • evalRecurrence t 1 +
+  (0.030295726801934 : ℚ) • evalRecurrence t 2 +
+  (0.014887942068709 : ℚ) • evalRecurrence t 3 +
+  (0.023944696446413 : ℚ) • evalRecurrence t 4 +
+  (0.055318422290860 : ℚ) • evalRecurrence t 5
 
 /-- The input `2 − P₁ − P₅ / 2` of the square root. -/
 def sourceInput {A : Type*} [One A] [OfNat A 2] [Mul A] [Sub A] [SMul ℚ A] (t : A) : A :=
-  2 - legendre t 1 - (1 / 2 : ℚ) • legendre t 5
+  2 - evalRecurrence t 1 - (1 / 2 : ℚ) • evalRecurrence t 5
 
 /-- The value `2` of the finite Laurent presentation: the constant `2` at the index `0`. -/
 scoped instance ofNatTwo : OfNat (FinCoeff ℤ ℚ) 2 := ⟨FinCoeff.const 2⟩

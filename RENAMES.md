@@ -6141,3 +6141,9 @@ In `RealityConvolution.lean`, `conjReflL_convCLM` now acts on the carrier at exp
 | `Fourier.SystemTransfer.summable_moment1` | `Fourier.SystemTransfer.summable_moments` | Use the all-first-order mask and zero second-order coefficient. |
 
 In 36 public Duffing declaration headers and three private ones, the only change to the statement is the forcing constant: `Fourier.cosineForcing c` replaces `Fourier.Duffing.forcing c`. Their equality is propositional at every positive weight. The two expressions have different definitional normal forms, so an `rfl` proof fails. To port a statement using a local copy `oldForcing` of the earlier definition, prove `oldForcing_eq : ∀ c, oldForcing c = Fourier.cosineForcing c` by equality of coefficients. For example, the previous coefficient conclusion follows by `simpa only [oldForcing_eq] using FourierDuffing.Certificate.duffing_l2_existsUnique`. Gray–Scott’s earlier two-atom constructor agrees by `rfl`.
+
+## Normalized Legendre recurrence
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| `ChaosSquareRoot.legendre` | `RadiiPolynomial.Legendre.evalRecurrence` | `Algebra/Polynomial/Legendre/Basic` | Both square-root presentations use the same executable Bonnet recurrence. |

@@ -16,6 +16,8 @@ open scoped BigOperators
 
 noncomputable section
 
+open RadiiPolynomial.Legendre (evalRecurrence)
+
 namespace ChaosSquareRoot
 
 /-- The ℓ¹ mass of a finitely supported Laurent polynomial. -/
@@ -91,11 +93,11 @@ private def includeEven : EvenLaurent →ₐ[ℚ] Laurent where
 /-- A rational algebra map commutes with the Legendre recurrence. -/
 private theorem map_legendre {A B : Type*} [Ring A] [Ring B]
     [Algebra ℚ A] [Algebra ℚ B] (f : A →ₐ[ℚ] B) (t : A) :
-    ∀ n, f (legendre t n) = legendre (f t) n
-  | 0 => by simp [legendre]
+    ∀ n, f (evalRecurrence t n) = evalRecurrence (f t) n
+  | 0 => by simp [evalRecurrence]
   | 1 => rfl
   | n + 2 => by
-    simp only [legendre, map_smul, map_sub, map_mul, map_legendre f t n,
+    simp only [evalRecurrence, map_smul, map_sub, map_mul, map_legendre f t n,
       map_legendre f t (n + 1)]
 
 /-- A rational algebra map commutes with the center of Table 1. -/
@@ -127,10 +129,10 @@ private theorem toAddMonoidAlgebra_two :
 
 /-- Decoding commutes with the Legendre recurrence. -/
 @[simp] private theorem decode_legendre (t : FinCoeff ℤ ℚ) :
-    ∀ n, FinCoeff.toAddMonoidAlgebra (legendre t n) = legendre t.toAddMonoidAlgebra n
-  | 0 => by simp [legendre]
+    ∀ n, FinCoeff.toAddMonoidAlgebra (evalRecurrence t n) = evalRecurrence t.toAddMonoidAlgebra n
+  | 0 => by simp [evalRecurrence]
   | 1 => rfl
-  | n + 2 => by simp only [legendre, FinCoeff.toAddMonoidAlgebra_smul,
+  | n + 2 => by simp only [evalRecurrence, FinCoeff.toAddMonoidAlgebra_smul,
       FinCoeff.toAddMonoidAlgebra_sub, FinCoeff.toAddMonoidAlgebra_mul,
       decode_legendre t n, decode_legendre t (n + 1)]
 

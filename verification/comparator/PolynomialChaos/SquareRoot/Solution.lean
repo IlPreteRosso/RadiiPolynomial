@@ -4,12 +4,12 @@ import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Analytic
 namespace BredenTable1
 
 private theorem input_eq (t : ℝ) : input t = ChaosSquareRoot.sourceInput t := by
-  norm_num [input, P₅, ChaosSquareRoot.sourceInput, ChaosSquareRoot.legendre,
+  norm_num [input, P₅, ChaosSquareRoot.sourceInput, RadiiPolynomial.Legendre.evalRecurrence,
     ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
   ring
 
 private theorem center_eq (t : ℝ) : center t = ChaosSquareRoot.sourceCenter t := by
-  norm_num [center, P₂, P₃, P₄, P₅, ChaosSquareRoot.sourceCenter, ChaosSquareRoot.legendre,
+  norm_num [center, P₂, P₃, P₄, P₅, ChaosSquareRoot.sourceCenter, RadiiPolynomial.Legendre.evalRecurrence,
     ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
   ring
 
