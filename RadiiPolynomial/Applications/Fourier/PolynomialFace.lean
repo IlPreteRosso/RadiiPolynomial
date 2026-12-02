@@ -60,9 +60,10 @@ raw convolution polynomial `P(a) = rawEval P (fun _ => coeff a)`, and the precon
 `G a = M_h (Λ_F a − P_F N(a) − g) + Q_F a − T_F N(a)`, `N(a) = (toRing h)⁻¹ (P (toRing h a))`
 (`G_apply`): the family map with `L₀ = M_h Λ_F + Q_F`, `Λ = −A_X`, `A_X = M_h P_F + T_F`, and the
 constant `M_h g`. Under `supp g ⊆ F` and `μₙ ≠ 0` off `F`, `coeff (G a) = M_h (J_F (F_raw a)) + d
-F_raw(a)` (`coeff_G`); with `P_F M_h = M_h` and the head defect `‖P_F − M_h K_F‖ < 1` (from
-`p(r₀) < 0`) the zeros of `G` are the raw zeros, so the unique zero transports to a unique raw zero
-in the physical ball (`existsUnique_rawF`). Its `Z₂` premise is the physical directional
+F_raw(a)` (`coeff_G`). The head defect `‖P_F − M_h K_F‖ < 1` from `p(r₀) < 0` gives
+zero detection by `P_F M_h` on the head range. The solver identity then identifies the
+zeros of `G` with the raw zeros (`WeightedLp.eq_zero_iff_of_coeff_eq_headBlock`), and the
+unique zero transports to a unique raw zero in the physical ball (`existsUnique_rawF`). Its `Z₂` premise is the physical directional
 recursion `lipschitzBoundK K m₀` of `P`. The transfer to the raw equation is stated for one
 unknown.
 -/
@@ -306,11 +307,11 @@ theorem coeff_G (P : CompPoly 1) {g : WeightedLp M E p} (hg : ∀ k ∉ F, coeff
 `K_F = Λ_F − P_F L P_F` of any operator `L`), whose `Z₂` premise is the physical directional
 recursion `lipschitzBoundK K m₀` of `P` at the physical radii `β`, `β + δ`, transferred to the raw
 equation: `p(r₀) < 0` gives
-`‖P_F − M_h K_F‖ < 1`, hence head injectivity of `M_h`, and the coefficient identity `coeff_G`
+`‖P_F − M_h K_F‖ < 1`, hence head injectivity of `P_F M_h`, and the coefficient identity `coeff_G`
 makes the zeros of `G` exactly the raw zeros. -/
 theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)] (P : CompPoly 1)
     {g : WeightedLp M E p} (Lc : WeightedLp M E p →L[𝕜] WeightedLp M E p)
-    (hPM : headProj (𝕜 := 𝕜) F ∘L Mh = Mh) (hg : ∀ k ∉ F, coeff g k = 0)
+    (hg : ∀ k ∉ F, coeff g k = 0)
     (hμ : ∀ k ∉ F, μ k ≠ 0) {xBar : WeightedLp M E p} {Y₀ Z₀ Z₁ Z₂ r₀ N β δ Λb : ℝ}
     (hr₀ : 0 < r₀) (hY₀ : ‖G h F μ hd Mh P g xBar‖ ≤ Y₀)
     (hZ₀ : ‖headProj (𝕜 := 𝕜) F - Mh ∘L headBlock F μ Lc‖ ≤ Z₀)
@@ -376,16 +377,9 @@ theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)] (P : CompPoly 1)
     have h1 := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
     simp only [Z_bound_general] at h1
     linarith [(mul_nonneg hΛb hN0).trans hZ₂]
-  have hinj := eq_zero_of_headProj_eq_of_norm_lt_one F
-    (by rw [← ContinuousLinearMap.comp_assoc, headProj_comp_headBlock]) hlt
   refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_) hG
-  exact (eq_zero_iff_of_coeff_eq_headSolve F Mh (tailSymbol (F : Set M) μ)
+  exact (eq_zero_iff_of_coeff_eq_headBlock F μ Mh Lc hμ hlt
     (J := fun f => ∑ k ∈ F, single k (f k)) (fun f k => coeff_sum_single F f k)
-    (by rw [← ContinuousLinearMap.comp_assoc, hPM]) hinj
-    (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk))
-    (fun k hk => by
-      rw [tailSymbol_of_notMem (fun h => hk (Finset.mem_coe.1 h))]
-      exact inv_ne_zero (hμ k hk))
     (fun a k => coeff_G h F μ hd Mh P hg hμ a k) a).symm
 
 end Raw

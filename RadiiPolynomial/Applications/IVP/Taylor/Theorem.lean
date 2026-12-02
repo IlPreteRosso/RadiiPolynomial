@@ -34,13 +34,10 @@ variable {ν : PosReal} {L N : ℕ} [NeZero L]
 /-! ## 1. Z₀ Bound -/
 
 /-- Z₀ bound: `‖I - composedApprox.toCLM‖ ≤ Z₀` from the finite block norm of the defect
-(the defect's tail bound is `0` by tail cancellation).
+(the constructed defect has tail bound `0` by definition).
 
-Design note. This lemma (`A†` a `BlockDiagOp` with unbounded tail) and
-`SystemBlockDiagData.Z₀_le_of_tailCancel` (both factors bounded) are faces of the carrier-generic
-`BlockDiagLift.composedApprox_Z₀`; on `XL1`,
-`(A.composedApprox B h).toCLM = BlockDiagLift.composedApproxCLM (defectOfBlockDiagOp A B)`
-(`SystemBlockDiagData.composedApprox_toCLM_eq_lift`). `A†` stays `BlockDiagOp` data: its tail
+The operator identity `SystemBlockDiagData.composedApprox_defect_eq` relates the
+operator difference to the finite-block defect data. `A†` stays `BlockDiagOp` data: its tail
 `Λ_n = n` is unbounded on `ℓ¹_ν`. Typing `A†` as a bounded map `ℓ¹_ν → ℓ¹_ω` would need block
 realizations over a general weight function: `ω_n = ν^(n+1)/(n+1)` is not geometric, and
 `l1Omega ν = lp (OmegaScaledReal ν) 1` (`Analysis/SequenceSpace/Geometric/Omega.lean`) is not an
@@ -53,8 +50,10 @@ lemma ivp_Z₀_le
     Z₀_norm (ContinuousLinearMap.id ℝ (XL1 ν L))
       ((A.composedApprox A_dag htail_cancel).toCLM (ν := ν)) ≤ Z₀ := by
   show ‖_ - _‖ ≤ _
-  rw [SystemBlockDiagData.composedApprox_toCLM_eq_lift]
-  exact BlockDiagLift.composedApprox_Z₀ (X := XL1 ν L) _ hZ₀
+  rw [ContinuousLinearMap.id_comp, A.composedApprox_defect_eq (ν := ν) A_dag htail_cancel]
+  refine ((defectOfBlockDiagOp A A_dag).norm_toCLM_le (ν := ν)).trans ?_
+  change finiteBlockMatrixNorm ν (defectOfBlockDiagOp A A_dag).finBlock + 0 ≤ Z₀
+  rwa [add_zero]
 
 /-! ## 2. Z₁ Finite-Mode Identity -/
 

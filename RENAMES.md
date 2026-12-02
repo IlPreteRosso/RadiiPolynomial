@@ -6147,3 +6147,18 @@ In 36 public Duffing declaration headers and three private ones, the only change
 | Old | New | File | Change |
 | --- | --- | --- | --- |
 | `ChaosSquareRoot.legendre` | `RadiiPolynomial.Legendre.evalRecurrence` | `Algebra/Polynomial/Legendre/Basic` | Both square-root presentations use the same executable Bonnet recurrence. |
+
+## Concrete block-diagonal defects and the bordered carrier
+
+| Previous declaration | Current declaration | Use |
+|---|---|---|
+| `RadiiPolynomial.BlockDiagLift`, `BlockDiagLift.{liftDefect, liftDefect_add, liftDefect_smul, liftDefect_norm_le, composedApproxCLM, composedApproxCLM_apply, composedApprox_Z₀}`, `RadiiPolynomial.instBlockDiagLiftXL1`, `ChebyshevIVP.instBlockDiagLiftXCheb` | Retired with `Operators.BlockDiagonal.Lift` | Taylor uses the concrete matrix identity `SystemBlockDiagData.composedApprox_defect_eq`; Chebyshev defines the identity minus the coefficient action directly with `LinearMap.mkContinuous` and proves `composedApproxCheb_Z₀` from `defectCheb_norm_le`. |
+| `SystemBlockDiagData.composedApprox_toCLM_eq_lift` | Retired | The Taylor Z₀ bound consumes `composedApprox_defect_eq` directly. |
+| `ChebyshevIVP.composedApproxCheb` | Same type, `abbrev` to `def` (reducible to default) | The application formula `composedApproxCheb_apply` remains `rfl`. |
+| `RadiiPolynomial.borderedWeight.instSubMulWeightBase` | Retired | The carrier keeps its positive weight and linear structure. This removes the automatically inferred ℕ-Cauchy ring and normed-algebra instances on `l1Bordered ν`. Its IVP callers use the linear restriction and coefficient maps. In `l1Chebyshev.OneSided.borderedToWeighted` and `l1Chebyshev.nonnegRestrictCLM` the inferred normed additive group now comes from `lpOneAlg.instNormedAddCommGroup` rather than the Cauchy ring. This supersedes the submultiplicativity statement in the U48 row for `RadiiPolynomial.borderedWeight.instSubMulWeight`. The two revised types are definitionally equal to their old forms when the former instance is supplied. |
+
+## Scalar Fourier raw-zero transfer
+
+For \(P\) the coordinate projection onto the head, `WeightedLp.eq_zero_of_headProj_eq_of_norm_lt_one` now detects \(PMx=0\) on that head. An existing proof of \(Mx=0\) gives the projected equality by applying \(P\). In `WeightedLp.eq_zero_iff_of_coeff_eq_headSolve`, supply this projected detector and the head and tail coefficient laws. The former head-preservation argument for \(M\) is gone. With the reference head block and inverse tail used by the Fourier examples, `WeightedLp.eq_zero_iff_of_coeff_eq_headBlock` obtains the detector from the strict defect bound.
+
+The calls to `Fourier.Quadratic.existsUnique_rawF`, `Fourier.Monomial.existsUnique_rawF` and `Fourier.PolynomialFace.existsUnique_rawF` drop that head-preservation argument. Individual estimates for a concrete example still use their own support hypotheses.

@@ -1,25 +1,15 @@
 import RadiiPolynomial.Applications.IVP.Chebyshev.Operator
-import RadiiPolynomial.Operators.BlockDiagonal.Lift
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.OneSided
 
 /-!
-# Block-Diagonal Defect Lift on XCheb (ℤ-Indexed Chebyshev Space)
+# Finite-block defects on the Chebyshev state
 
-Lifts the finite-block action `actionFinite` of a `SystemBlockDiagData` to a continuous
-linear map on `XCheb ν L` (ℤ-indexed Chebyshev space). The tail part of the data is not
-used; the intended input is a defect, whose tail model is `0`.
-
-The lift is the Taylor lift on `XL1 ν L` (`instBlockDiagLiftXL1`) transported along the bundled
-maps `l1Chebyshev.OneSided.restr : ℓ¹_ν(ℤ) →L ℓ¹_ν(ℕ)` (‖restr x‖ ≤ ‖x‖) and
-`l1Chebyshev.natEmbed : ℓ¹_ν(ℕ) →L ℓ¹_ν(ℤ)` (an isometry): restrict each component to its
-nonnegative modes, apply `D.actionFinite`, re-embed with zero negative modes.
-
-The composed approximate derivative `composedApproxCheb D` is the generic
-`BlockDiagLift.composedApproxCLM` at `instBlockDiagLiftXCheb`; it is `h ↦ h − defectCheb_apply D h`
-(`composedApproxCheb_apply`), with the `Z₀` bound `composedApproxCheb_Z₀`.
-Norm bound, pointwise form: `‖defectCheb_apply D h‖ ≤ finiteBlockMatrixNorm(D.finBlock) * ‖h‖`
-(`defectCheb_norm_le`), the norm field of the instance; the operator-norm form is not
-stated separately.
+For a stored matrix `D`, `defectCheb_apply D` restricts the components of
+`XCheb ν L` with `l1Chebyshev.OneSided.restr`, applies the finite block to
+their coefficients, and returns them with `l1Chebyshev.natEmbed`. Its entries
+at negative modes vanish. The bundled map `composedApproxCheb D` sends
+`h` to `h − defectCheb_apply D h`. The finite-block row bound yields
+`composedApproxCheb_Z₀`.
 -/
 
 open scoped BigOperators Topology NNReal ENNReal
@@ -39,10 +29,9 @@ def toCoeffCheb (h : XCheb ν L) : SystemCoeff L :=
 
 /-! ## Defect on XCheb -/
 
-/-- The defect applied to XCheb: the XL1 lift (`D.actionFinite` on `toCoeff`, rebuilt by `ofCoeff`)
+/-- The defect applied to XCheb: the finite block action (`D.actionFinite` on `toCoeff`, rebuilt by `ofCoeff`)
 of the restricted components `l1Chebyshev.OneSided.restr (h j)`, re-embedded by
-`l1Chebyshev.natEmbed`. Under `[NeZero L]` this is `BlockDiagLift.liftDefect` at
-`instBlockDiagLiftXL1`, transported (`instBlockDiagLiftXCheb`). -/
+`l1Chebyshev.natEmbed`. -/
 def defectCheb_apply (D : SystemBlockDiagData L N) (h : XCheb ν L) : XCheb ν L := fun l =>
   l1Chebyshev.natEmbed
     (ofCoeff (ν := ν) (D.actionFinite (toCoeff fun j => l1Chebyshev.OneSided.restr (h j)))
@@ -100,9 +89,9 @@ lemma defectCheb_apply_smul (D : SystemBlockDiagData L N) (r : ℝ) (h : XCheb �
 
 /-! ### Norm bound -/
 
-/-- Norm bound: `‖defectCheb(D, h)‖ ≤ finiteBlockMatrixNorm(D.finBlock) * ‖h‖`, inherited from
-the XL1 lift (`liftDefect_norm_le` at `instBlockDiagLiftXL1`) through `‖restr x‖ ≤ ‖x‖` and the
-isometry `natEmbed`. -/
+/-- Norm bound: `‖defectCheb(D, h)‖ ≤ finiteBlockMatrixNorm(D.finBlock) * ‖h‖`, from
+`SystemBlockDiagData.actionFinite_component_norm_le_row` through the contractive restriction and the isometric
+embedding. -/
 lemma defectCheb_norm_le (D : SystemBlockDiagData L N) (h : XCheb ν L) :
     ‖defectCheb_apply D h‖ ≤ finiteBlockMatrixNorm ν D.finBlock * ‖h‖ := by
   have hr : ‖(fun j => l1Chebyshev.OneSided.restr (h j) : XL1 ν L)‖ ≤ ‖h‖ :=
@@ -111,31 +100,22 @@ lemma defectCheb_norm_le (D : SystemBlockDiagData L N) (h : XCheb ν L) :
   refine (pi_norm_le_iff_of_nonneg (mul_nonneg (finiteBlockMatrixNorm_nonneg (ν := ν) _)
     (norm_nonneg _))).2 fun l => ?_
   rw [defectCheb_apply, l1Chebyshev.norm_natEmbed]
-  exact (norm_le_pi_norm _ l).trans ((@BlockDiagLift.liftDefect_norm_le (XL1 ν L) _ _ L _ ν
-    instBlockDiagLiftXL1 N D _).trans
-      (mul_le_mul_of_nonneg_left hr (finiteBlockMatrixNorm_nonneg (ν := ν) _)))
+  have hrow := D.actionFinite_component_norm_le_row (ν := ν)
+    (fun j => l1Chebyshev.OneSided.restr (h j)) l
+  refine hrow.trans ((mul_le_mul_of_nonneg_right
+    (Finset.le_sup' _ (Finset.mem_univ l)) (norm_nonneg _)).trans ?_)
+  exact mul_le_mul_of_nonneg_left hr (finiteBlockMatrixNorm_nonneg (ν := ν) _)
 
-/-! ## BlockDiagLift Instance for XCheb -/
-
-/-- The Chebyshev system space `XCheb ν L = (l1Chebyshev ν)^L` supports block-diagonal
-defect lifting: the XL1 lift `instBlockDiagLiftXL1` of the restricted components
-(`l1Chebyshev.OneSided.restr`), re-embedded by `l1Chebyshev.natEmbed` (= `defectCheb_apply`). -/
-instance instBlockDiagLiftXCheb : BlockDiagLift (XCheb ν L) L ν where
-  liftDefect D h := fun l => l1Chebyshev.natEmbed
-    (@BlockDiagLift.liftDefect (XL1 ν L) _ _ L _ ν instBlockDiagLiftXL1 _ D
-      (fun j => l1Chebyshev.OneSided.restr (h j)) l)
-  liftDefect_add D h₁ h₂ := defectCheb_apply_add D h₁ h₂
-  liftDefect_smul D r h := defectCheb_apply_smul D r h
-  liftDefect_norm_le D h := defectCheb_norm_le D h
-
-
-/-! ### CLM construction -/
-
-
-/-- The composed approximate derivative on XCheb, `h ↦ h - defect(h)`: the generic
-`BlockDiagLift.composedApproxCLM` at the XCheb instance. -/
-abbrev composedApproxCheb (D : SystemBlockDiagData L N) : XCheb ν L →L[ℝ] XCheb ν L :=
-  BlockDiagLift.composedApproxCLM (X := XCheb ν L) (ν := ν) D
+/-- The identity minus the specified finite-block defect on the Chebyshev carrier. -/
+def composedApproxCheb (D : SystemBlockDiagData L N) : XCheb ν L →L[ℝ] XCheb ν L :=
+  LinearMap.mkContinuous
+    { toFun h := h - defectCheb_apply D h
+      map_add' h₁ h₂ := by rw [defectCheb_apply_add]; abel
+      map_smul' r h := by rw [defectCheb_apply_smul]; simp [smul_sub] }
+    (1 + finiteBlockMatrixNorm ν D.finBlock) fun h => by
+      refine (norm_sub_le h _).trans ?_
+      rw [add_mul, one_mul]
+      exact add_le_add le_rfl (defectCheb_norm_le D h)
 
 @[simp] lemma composedApproxCheb_apply (D : SystemBlockDiagData L N) (h : XCheb ν L) :
     composedApproxCheb D h = h - defectCheb_apply D h := rfl
@@ -147,8 +127,12 @@ abbrev composedApproxCheb (D : SystemBlockDiagData L N) : XCheb ν L →L[ℝ] X
 lemma composedApproxCheb_Z₀ (D : SystemBlockDiagData L N) {Z₀ : ℝ}
     (hZ₀ : finiteBlockMatrixNorm ν D.finBlock ≤ Z₀) :
     ‖ContinuousLinearMap.id ℝ (XCheb ν L) - composedApproxCheb (ν := ν) D‖ ≤ Z₀ := by
-  rw [composedApproxCheb]
-  exact BlockDiagLift.composedApprox_Z₀ (X := XCheb ν L) D hZ₀
+  refine ContinuousLinearMap.opNorm_le_bound _
+    ((finiteBlockMatrixNorm_nonneg (ν := ν) _).trans hZ₀) fun x => ?_
+  rw [sub_apply, ContinuousLinearMap.id_apply, composedApproxCheb_apply,
+    sub_sub_cancel]
+  exact (defectCheb_norm_le D x).trans
+    (mul_le_mul_of_nonneg_right hZ₀ (norm_nonneg x))
 
 /-- The composed approximate derivative on the nonnegative modes. -/
 theorem composedApproxCheb_toSeq_natCast (D : SystemBlockDiagData L N) (h : XCheb ν L)

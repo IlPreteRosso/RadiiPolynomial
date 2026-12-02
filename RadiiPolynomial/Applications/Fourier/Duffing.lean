@@ -314,7 +314,7 @@ theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) 
   have hZ2' := (norm_quadComp_add_flip_le_of_bounds hm (headF N) (duffing c₁ c₂) hs cert.M
     cert.hPM cert.hU hT2).trans h2
   obtain ⟨a, ⟨ha, hFa⟩, hu⟩ := existsUnique_rawF hm (headF N) (duffing c₁ c₂) hs cert.M
-    (cosineForcing c₃) cert.abar_supp cert.hPM hg (duffing_ne_zero hN)
+    (cosineForcing c₃) cert.abar_supp hg (duffing_ne_zero hN)
     hr₀ hY₀ cert.hZ₀ hZ1' hZ2' hrad
   exact ⟨a, ⟨ha, fun n => congrFun hFa n⟩, fun z ⟨hz, hz0⟩ => hu z ⟨hz, funext hz0⟩⟩
 

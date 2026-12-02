@@ -79,9 +79,7 @@ private theorem norm_tsum_liftFun_le (v : M → F) {C : ℝ}
 `‖v m‖ ≤ C · ω_m`, induces the continuous linear map
 `h ↦ ∑' m, toRealSeq h m • v m` out of the weighted ℓ¹ space, of norm at
 most `C` (`norm_liftCLM_le`), sending each single to its column
-(`liftCLM_single`). This builds maps OUT of the sequence space from column
-data — not to be confused with `Operators/BlockDiagonal/Lift`, which lifts
-ℕ-indexed data INTO a system space. -/
+(`liftCLM_single`). -/
 def liftCLM (v : M → F) (C : ℝ)
     (hv : ∀ m, ‖v m‖ ≤ C * FiberTrivialization.weight (E := E) m) :
     lpOneAlg M E →L[𝕜] F :=

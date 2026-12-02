@@ -60,12 +60,12 @@ realization `H_F = headReal F` and the cross-exponent tail diagonal `T∞ = tail
   tail and radius hypotheses stay with the consuming theorem.
 * **Existence and transfer of zeros.** One application of `quadratic_radii_theorem_local`
   (`A = id`, `A† = B₀`) gives a unique zero of `G` in the ball (`existsUnique_G`). The radii
-  inequality gives `‖P − M K_H‖ < 1`, so `M` is injective on the finite-dimensional head range
-  (`WeightedLp.eq_zero_of_headProj_eq_of_norm_lt_one`, from `P K_H = K_H`): this is HEAD
-  injectivity, not injectivity of the nonlinear `rawF`. With `P M = M`, `supp g ⊆ F` and
-  `μₙ ≠ 0` off `F`, the coefficient identity `coeff_G` is a finite-head / diagonal-tail solver
+  inequality gives `‖P − M K_H‖ < 1`, so `P M` detects zero on the finite-dimensional head
+  range (`WeightedLp.eq_zero_of_headProj_eq_of_norm_lt_one`, using `P K_H = K_H`).
+  With `supp g ⊆ F` and `μₙ ≠ 0` off `F`, the coefficient identity `coeff_G`
+  is a finite-head / diagonal-tail solver
   identity with `d = tailSymbol ↑F μ`, so zeros of `G` are exactly the raw zeros
-  (`WeightedLp.eq_zero_iff_of_coeff_eq_headSolve`), and the unique zero of `G` transports to a
+  (`WeightedLp.eq_zero_iff_of_coeff_eq_headBlock`), and the unique zero of `G` transports to a
   unique raw zero in the ball (`existsUnique_rawF`, through `existsUnique_zero_transport` at the
   identity isometry).
 * **Conjugate reflection and reflection (geometric carrier).** On `X₂ ℂ ν`,
@@ -336,12 +336,11 @@ theorem existsUnique_G {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) {Y₀ Z�
   · rwa [ContinuousLinearMap.id_comp, ← DG_eq, norm_sub_rev]
 
 /-- **A unique raw zero of the Fourier map in the ball** (generic `F`, `μ`, `m`): the zero of `G`
-from `existsUnique_G`, transferred through `Z₀ < 1` (from `p(r₀) < 0`): head injectivity
-(`eq_zero_of_headProj_eq_of_norm_lt_one`), the raw-zero equivalence of the solver identity
-`coeff_G` (`eq_zero_iff_of_coeff_eq_headSolve`) and `existsUnique_zero_transport` at the identity
-isometry. -/
+from `existsUnique_G`, transferred using `Z₀ < 1` (from `p(r₀) < 0`), projected head
+detection (`eq_zero_of_headProj_eq_of_norm_lt_one`), the raw-zero equivalence from the solver
+identity `coeff_G` (`eq_zero_iff_of_coeff_eq_headBlock`), and `existsUnique_zero_transport`
+at the identity isometry. -/
 theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
-    (hPM : headProj (𝕜 := ℂ) (E := WeightedScalar ℂ m) (p := 2) F ∘L M = M)
     (hg : ∀ k ∉ F, coeff g k = 0)
     (hμ : ∀ k ∉ F, μ k ≠ 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} (hr₀ : 0 < r₀) (hY₀ : ‖G hm F μ hs M g ā‖ ≤ Y₀)
     (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
@@ -361,16 +360,11 @@ theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
     have h := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
     simp only [Z_bound_general] at h
     nlinarith [mul_nonneg hZ20 hr₀.le]
-  have hinj := eq_zero_of_headProj_eq_of_norm_lt_one F
-    (by rw [← ContinuousLinearMap.comp_assoc, headProj_comp_headBlock]) hlt
   refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_)
     (existsUnique_G hm F μ hs M g hā hr₀ hY₀ hZ₀ hZ₁ hZ₂ hrad)
-  exact (eq_zero_iff_of_coeff_eq_headSolve F M (tailSymbol (F : Set ℤ) μ) (coeff_headOfRaw F)
-    (by rw [← ContinuousLinearMap.comp_assoc, hPM]) hinj
-    (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk))
-    (fun k hk => by
-      rw [tailSymbol_of_notMem (fun h => hk (Finset.mem_coe.1 h))]
-      exact inv_ne_zero (hμ k hk))
+  exact (eq_zero_iff_of_coeff_eq_headBlock F μ M
+    (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) hμ hlt
+    (coeff_headOfRaw F)
     (fun a k => congrFun (coeff_G hm F μ hs M g hg hμ a) k) a).symm
 
 

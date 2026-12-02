@@ -1,7 +1,6 @@
 import RadiiPolynomial.Core.Bounds
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Basic
 import RadiiPolynomial.Operators.BlockDiagonal.Basic
-import RadiiPolynomial.Operators.BlockDiagonal.Lift
 
 /-!
 # Block-diagonal operators on (ℓ¹_ν)^L
@@ -585,15 +584,7 @@ lemma SystemBlockDiagData.id_sub_comp_eq_defect_toCLM [NeZero L]
 
 /-- Z₀ bound for tail-canceling pairs (general L):
 `‖I - A.toCLM ∘ B.toCLM‖ ≤ finiteBlockMatrixNorm(defect.finBlock)`.
-
-Design note. This lemma (both factors bounded) and `IVP.ivp_Z₀_le` (`A†` a `BlockDiagOp` with
-unbounded tail) are faces of the carrier-generic `BlockDiagLift.composedApprox_Z₀`; on `XL1`,
-`(A.composedApprox B h).toCLM = BlockDiagLift.composedApproxCLM (defectOfBlockDiagOp A B)`
-(`SystemBlockDiagData.composedApprox_toCLM_eq_lift`). `A†` stays `BlockDiagOp` data: its tail
-`Λ_n = n` is unbounded on `ℓ¹_ν`. Typing `A†` as a bounded map `ℓ¹_ν → ℓ¹_ω` would need block
-realizations over a general weight function: `ω_n = ν^(n+1)/(n+1)` is not geometric, and
-`l1Omega ν = lp (OmegaScaledReal ν) 1` (`Analysis/SequenceSpace/Geometric/Omega.lean`) is not an
-`XL1` at another `PosReal`. -/
+-/
 lemma SystemBlockDiagData.Z₀_le_of_tailCancel [NeZero L]
     (A B : SystemBlockDiagData L N)
     (htail : ∀ l, ∀ n, N < n → A.tailDiag l n * B.tailDiag l n = 1) :
@@ -692,33 +683,5 @@ lemma finite_block_injective_of_defect_norm_lt_one [NeZero L]
   exact congr_fun (h_A_inj (hv.trans (Matrix.mulVec_zero _).symm)) ⟨l, n⟩
 
 end SystemBlockDiagConcrete
-
-/-! ## 7. BlockDiagLift Instance for XL1 -/
-
-section BlockDiagLiftXL1
-
-variable {ν : PosReal} {L : ℕ} [NeZero L]
-
-/-- The Taylor system space `XL1 ν L = (ℓ¹_ν)^L` lifts a block defect by applying
-`D.actionFinite` to the coefficients `toCoeff x` and rebuilding with `ofCoeff`. -/
-instance instBlockDiagLiftXL1 : BlockDiagLift (XL1 ν L) L ν where
-  liftDefect D x :=
-    ofCoeff (D.actionFinite (toCoeff (ν := ν) x))
-      (fun l => D.actionFinite_mem (ν := ν) (toCoeff x) l)
-  liftDefect_add D x y := by
-    apply XL1.ext; intro l n
-    simp only [toCoeff_ofCoeff, toCoeff_add]
-    exact congr_fun (congr_fun (D.actionFinite_add (toCoeff x) (toCoeff y)) l) n
-  liftDefect_smul D r x := by
-    apply XL1.ext; intro l n
-    simp only [toCoeff_ofCoeff, toCoeff_smul]
-    exact congr_fun (congr_fun (D.actionFinite_smul r (toCoeff x)) l) n
-  liftDefect_norm_le D x := by
-    refine (pi_norm_le_iff_of_nonneg (mul_nonneg (finiteBlockMatrixNorm_nonneg (ν := ν) _)
-      (norm_nonneg _))).2 fun l => ?_
-    exact (D.actionFinite_component_norm_le_row x l).trans
-      (mul_le_mul_of_nonneg_right (Finset.le_sup' _ (Finset.mem_univ l)) (norm_nonneg x))
-
-end BlockDiagLiftXL1
 
 end RadiiPolynomial

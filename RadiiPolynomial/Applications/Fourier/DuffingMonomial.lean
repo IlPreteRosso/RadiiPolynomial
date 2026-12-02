@@ -94,7 +94,7 @@ theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) 
   have hK' := (norm_id_compContinuousMultilinearMap_le_of_bounds hS (headF N) (duffing c₁ c₂) hT
     cert.M cert.hPM cert.hU).trans ((Real.sqrt_le_sqrt hK).trans_eq (Real.sqrt_sq hK0))
   obtain ⟨a, ⟨ha, hFa⟩, hu⟩ := existsUnique_rawF hm hS (headF N) (duffing c₁ c₂) hT cert.M
-    (cosineForcing c₃) cert.abar_supp cert.hPM hg (duffing_ne_zero hN)
+    (cosineForcing c₃) cert.abar_supp hg (duffing_ne_zero hN)
     hr₀ hY₀ cert.hZ₀ hZ1' hK' hρ hrad
   exact ⟨a, ⟨ha, fun n => congrFun hFa n⟩, fun z ⟨hz, hz0⟩ => hu z ⟨hz, funext hz0⟩⟩
 

@@ -28,31 +28,17 @@ def parameterValue (θ : ℝ) : Parameters →L[ℂ] ℂ :=
 
 theorem partialEval_coefficient (θ : ℝ) (k : ℤ) (f : Family) :
     toRealSeq (partialEval θ f) k=parameterValue θ (selectTime k f) := by
-  let L := (coeffCLM k).comp (partialEval θ)
-  let R := (parameterValue θ).comp (selectTime k)
-  have hh : L=R := by
-    apply continuousLinearMap_ext
-    rintro ⟨l,n⟩
-    change toRealSeq (partialEval θ (single (l,n) 1)) k=
-      parameterValue θ (selectTime k (single (l,n) 1))
-    rw [partialEval_atom,toRealSeq_single,selectTime_single]
-    by_cases h : l=k
-    · subst l
-      simp [selectColumn,parameterValue,paramAtom]
-    · simp [selectColumn,h,Ne.symm h]
-  exact DFunLike.congr_fun hh f
+  rw [(hasSum_row_of_evalSnd_single (phase θ) (partialEval θ) (partialEval_atom θ) f k).tsum_eq.symm,
+    parameterValue, liftCLM_apply]
+  simp only [selectTime_coeff, smul_eq_mul]
 
 theorem partialEval_graphDerivative (θ : ℝ) (f d : Family)
     (hd : toRealSeq d=timeDeriv f) :
     toRealSeq (partialEval θ d) = derivCoeff (toRealSeq (partialEval θ f)) := by
   funext k
-  rw [partialEval_coefficient,derivCoeff,partialEval_coefficient]
-  have h : selectTime k d = (I*(k:ℂ)) • selectTime k f := by
-    apply ext_toRealSeq
-    funext n
-    rw [selectTime_coeff,toRealSeq_smul,Pi.smul_apply,selectTime_coeff,hd]
-    rfl
-  rw [h,map_smul,smul_eq_mul]
+  have row (x : Family) := hasSum_row_of_evalSnd_single (phase θ) (partialEval θ) (partialEval_atom θ) x k
+  exact (row d).unique <| ((row f).mul_left (I * (k : ℂ))).congr_fun fun n => by
+    rw [congrFun hd (k, n), timeDeriv, mul_assoc]
 
 theorem physical_derivative_of_raw_zero (x : RadiiPolynomial.Examples.Marchal.Internal.FamilyResidual.State)
     (hx : ∀ i p, rawResidual x i p=0) (i : Fin 10) (hi : 3 ≤ i.val) (θ t : ℝ) :

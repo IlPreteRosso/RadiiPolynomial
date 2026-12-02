@@ -73,33 +73,14 @@ lemma borderedWeight_le_two_mul (ν : PosReal) (n : ℕ) :
 instance borderedWeight.instPosWeight (ν : PosReal) : PosWeight (borderedWeight ν) where
   weight_pos n := borderedWeight_pos ν n
 
-/-- Submultiplicativity holds for every `ν > 0` (with slack `2 ≤ 4` in the interior). -/
-instance borderedWeight.instSubMulWeightBase (ν : PosReal) :
-    SubMulWeightBase (borderedWeight ν) where
-  weight_pos n := borderedWeight_pos ν n
-  submul m n := by
-    cases m with
-    | zero => rw [Nat.zero_add, borderedWeight_zero, one_mul]
-    | succ m =>
-      cases n with
-      | zero => rw [Nat.add_zero, borderedWeight_zero, mul_one]
-      | succ n =>
-        rw [show m + 1 + (n + 1) = (m + n + 1) + 1 from by omega, borderedWeight_succ,
-          borderedWeight_succ, borderedWeight_succ]
-        have h1 : (0 : ℝ) < (ν : ℝ) ^ (m + n + 1 + 1) := pow_pos ν.2 _
-        have h2 : (ν : ℝ) ^ (m + 1) * (ν : ℝ) ^ (n + 1) = (ν : ℝ) ^ (m + n + 1 + 1) := by
-          rw [← pow_add]; congr 1; omega
-        nlinarith [h1, h2]
-
-/-- `BorderedScaledReal ν n` is `ℝ` with norm `|x| · borderedWeight ν n`.
-
-WARNING: the automatic `Ring` on `lpOneAlg ℕ (BorderedScaledReal ν)` is the plain
-ℕ-Cauchy-product ring, NOT the physical Chebyshev product
-`T_m·T_n = (T_{m+n} + T_{|m-n|})/2` (a folded/hypergroup convolution outside the
-monoid-algebra frame). This carrier is used at the normed-space level only. -/
+/-- `BorderedScaledReal ν n` is `ℝ` with norm `|x| · borderedWeight ν n`. -/
 abbrev BorderedScaledReal (ν : PosReal) := WeightedScalar ℝ (borderedWeight ν)
 
-/-- Physical one-sided T-coefficient space: `‖a‖ = |a₀| + 2Σ_{n≥1}|a_n|ν^n`. -/
+/-- The one-sided space of stored T-coefficients, with
+`‖a‖ = |a₀| + 2Σ_{n≥1}|a_n|ν^n`. This carrier supplies the normed-space structure.
+Physical Chebyshev multiplication is realized on the symmetric bilateral algebra.
+The ℕ-Cauchy rule would use only the sum of two degrees, whereas T-multiplication
+also uses their absolute difference. -/
 abbrev l1Bordered (ν : PosReal) := lpOneAlg ℕ (BorderedScaledReal ν)
 
 @[simp] theorem BorderedScaledReal.norm_equiv_apply (ν : PosReal) (n : ℕ) (r : ℝ) :

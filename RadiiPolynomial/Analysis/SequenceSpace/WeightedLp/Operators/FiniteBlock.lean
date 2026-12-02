@@ -1,6 +1,6 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDefect
 
-/-! Physical finite matrices and composed head leakage. Matrix multiplication and boundary summation occur before entry modulus; block Schur faces give upper bounds. The finite-head solver service (§FiniteHead) proves head injectivity on the finite-dimensional head range from a defect bound `‖P − M K‖ < 1` and turns it into the raw-zero equivalence of a finite-head / diagonal-tail coefficient solver; it is head injectivity, not full-space injectivity from finite range. The head block (§HeadBlock) of a bounded interaction operator `L`, `K_F = Λ_F − P_F L P_F`, and the approximate derivative `B_F = A K_F + Q_F` with head operator `A` carry the projection laws and the block law consumed by `‖P − A K‖` certificates. -/
+/-! Physical finite matrices and composed head leakage. Matrix multiplication and boundary summation occur before entry modulus; block Schur faces give upper bounds. The finite-head solver service (§FiniteHead) uses the strict defect bound `‖P − M K‖ < 1` to detect zero after head projection on the finite-dimensional head. This gives the raw-zero equivalence for a finite-head / diagonal-tail coefficient solver. The head block (§HeadBlock) of a bounded interaction operator `L`, `K_F = Λ_F − P_F L P_F`, and the approximate derivative `B_F = A K_F + Q_F` with head operator `A` carry the projection laws and the block law consumed by `‖P − A K‖` certificates. -/
 
 open scoped ENNReal NNReal
 
@@ -365,10 +365,12 @@ A coefficient solver `x ↦ M x + d x` with a finite head `F`, a head operator `
 tail `d` is inverted in three steps. `eq_zero_of_mem_of_norm_sub_comp_lt_one` is the
 carrier-neutral head injectivity: on a finite-dimensional subspace `V` with `P|_V = id`,
 `K(V) ⊆ V` and `‖P − M K‖ < 1`, `M` is injective on `V`. `eq_zero_of_headProj_eq_of_norm_lt_one`
-is its instance at `V = range P_F` on any framed carrier and any `1 ≤ p ≤ ∞`.
+uses the projected operator `P_F M` on `V = range P_F` for every framed carrier and `1 ≤ p ≤ ∞`.
 `eq_zero_iff_of_coeff_eq_headSolve` turns head injectivity into the raw-zero equivalence
 `G u = 0 ↔ R u = 0` for a coefficient solver identity
-`coeff (G u) k = coeff (M (J (R u))) k + d k * R u k`. -/
+`coeff (G u) k = coeff (M (J (R u))) k + d k * R u k`.
+After `headBlock`, `eq_zero_iff_of_coeff_eq_headBlock` combines projected head detection
+with this equivalence for `K = headBlock F μ L` and `d = tailSymbol ↑F μ`. -/
 
 section HeadInjectivity
 
@@ -431,18 +433,29 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [DecidableEq
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)] [FiberTrivialization 𝕜 ι E]
   {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-/-- **Head injectivity on a framed carrier**: if `K` preserves the head range
-(`P_F K P_F = K P_F`) and `‖P_F − M ∘ K‖ < 1`, then `M` is injective on the head range, for every
-framed carrier and every `1 ≤ p ≤ ∞` (`eq_zero_of_mem_of_norm_sub_comp_lt_one` at
-`V = range P_F`, finite-dimensional by `finiteDimensional_range_headProj`). -/
+/-- **Projected head injectivity**: if `K` preserves the head and `‖P_F − M ∘ K‖ < 1`,
+then `P_F M` detects zero on the head. Contractivity of `P_F` transfers the defect bound to the
+projected return, allowing `M` to have off-head output. -/
 theorem eq_zero_of_headProj_eq_of_norm_lt_one (F : Finset ι)
     {M K : WeightedLp ι E p →L[𝕜] WeightedLp ι E p}
     (hK : headProj (𝕜 := 𝕜) F ∘L K ∘L headProj (𝕜 := 𝕜) F = K ∘L headProj (𝕜 := 𝕜) F)
     (h : ‖headProj (𝕜 := 𝕜) F - M ∘L K‖ < 1) :
-    ∀ x, headProj (𝕜 := 𝕜) F x = x → M x = 0 → x = 0 := by
+    ∀ x, headProj (𝕜 := 𝕜) F x = x → headProj (𝕜 := 𝕜) F (M x) = 0 → x = 0 := by
+  let P : WeightedLp ι E p →L[𝕜] WeightedLp ι E p := headProj F
+  have hP : ‖P‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
+    rw [one_mul]
+    exact norm_headProj_apply_le F x
+  have hproject : P - (P ∘L M) ∘L K = P ∘L (P - M ∘L K) := by
+    rw [ContinuousLinearMap.comp_sub, show P ∘L P = P from headProj_comp_headProj F,
+      ContinuousLinearMap.comp_assoc]
+  have hproject_lt : ‖P - (P ∘L M) ∘L K‖ < 1 := by
+    rw [hproject]
+    exact ((ContinuousLinearMap.opNorm_comp_le _ _).trans
+      (mul_le_of_le_one_left (norm_nonneg _) hP)).trans_lt h
   have := finiteDimensional_range_headProj (𝕜 := 𝕜) (E := E) (p := p) F
   intro x hx hMx
-  refine eq_zero_of_mem_of_norm_sub_comp_lt_one _ ?_ ?_ h (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
+  refine eq_zero_of_mem_of_norm_sub_comp_lt_one _ ?_ ?_ hproject_lt
+    (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
   · rintro _ ⟨w, rfl⟩
     exact DFunLike.congr_fun (headProj_comp_headProj (𝕜 := 𝕜) (E := E) (p := p) F) w
   · rintro _ ⟨w, rfl⟩
@@ -459,16 +472,14 @@ variable {𝕜 : Type*} [NormedField 𝕜] {ι : Type*} [DecidableEq ι] {E : ι
 /-- **Raw zeros through the finite-head / diagonal-tail solver**: let `G u` and the raw family
 `R u` be related by the coefficient solver identity
 `coeff (G u) k = coeff (M (J (R u))) k + d k * R u k`, where `J` realizes the head of a raw
-family (`coeff (J f) k = 1_{k ∈ F} f k`), `M` preserves the head range (`P_F M P_F = M P_F`)
-and is injective on it (`hinj`, supplied by `eq_zero_of_headProj_eq_of_norm_lt_one`), and
-`d = 0` on `F`, `d ≠ 0` off `F`. Then `G u = 0 ↔ R u = 0`. Off `F` the identity reads
-`d k * R u k = 0`; on `F` it reads `coeff (M (J (R u))) k = 0`, so `M (J (R u)) = 0` and head
-injectivity gives `J (R u) = 0`. No norm, linearity of `J` or product structure is used. -/
+family (`coeff (J f) k = 1_{k ∈ F} f k`), `P_F M` detects zero on the head, and
+`d = 0` on `F`, `d ≠ 0` off `F`. The head equations give `P_F (M (J (R u))) = 0`, hence
+`J (R u) = 0`. The remaining equations determine the raw tail. The return `M` may have
+off-head output. No norm bound, linearity of `J` or product structure is used. -/
 theorem eq_zero_iff_of_coeff_eq_headSolve (F : Finset ι)
     (M : WeightedLp ι E p →L[𝕜] WeightedLp ι E p) (d : ι → 𝕜)
     {J : (ι → 𝕜) → WeightedLp ι E p} (hJ : ∀ f k, coeff (J f) k = if k ∈ F then f k else 0)
-    (hM : headProj (𝕜 := 𝕜) F ∘L M ∘L headProj (𝕜 := 𝕜) F = M ∘L headProj (𝕜 := 𝕜) F)
-    (hinj : ∀ x, headProj (𝕜 := 𝕜) F x = x → M x = 0 → x = 0)
+    (hinj : ∀ x, headProj (𝕜 := 𝕜) F x = x → headProj (𝕜 := 𝕜) F (M x) = 0 → x = 0)
     (hd₀ : ∀ k ∈ F, d k = 0) (hd : ∀ k ∉ F, d k ≠ 0)
     {U : Type*} {G : U → WeightedLp ι E p} {R : U → ι → 𝕜}
     (hG : ∀ u k, coeff (G u) k = coeff (M (J (R u))) k + d k * R u k) (u : U) :
@@ -480,24 +491,20 @@ theorem eq_zero_iff_of_coeff_eq_headSolve (F : Finset ι)
     have hP : headProj (𝕜 := 𝕜) F (J (R u)) = J (R u) := ext_coeff <| funext fun k => by
       rw [coeff_headProj, hJ]
       split_ifs <;> rfl
-    have hoff : ∀ k ∉ F, coeff (M (J (R u))) k = 0 := fun k hk => by
-      have e := congrArg (fun z => coeff z k) (DFunLike.congr_fun hM (J (R u)))
-      simp only [ContinuousLinearMap.comp_apply, hP, coeff_headProj, ite_eq_right hk] at e
-      exact e.symm
-    have hMJ : M (J (R u)) = 0 := ext_coeff <| funext fun k => by
-      rw [coeff_zero, Pi.zero_apply]
+    have hPMJ : headProj (𝕜 := 𝕜) F (M (J (R u))) = 0 := ext_coeff <| funext fun k => by
+      rw [coeff_headProj, coeff_zero, Pi.zero_apply]
       by_cases hk : k ∈ F
-      · have e := hA k
-        rwa [hd₀ k hk, zero_mul, add_zero] at e
-      · exact hoff k hk
-    have hJ0 := hinj _ hP hMJ
+      · simpa only [ite_eq_left hk, hd₀ k hk, zero_mul, add_zero] using hA k
+      · exact ite_eq_right hk
+    have hJ0 := hinj _ hP hPMJ
+    have hMJ : M (J (R u)) = 0 := by rw [hJ0, map_zero]
     funext k
     by_cases hk : k ∈ F
     · have e := congrArg (fun z => coeff z k) hJ0
       simp only [hJ, ite_eq_left hk, coeff_zero, Pi.zero_apply] at e
       exact e
     · have e := hA k
-      rw [hoff k hk, zero_add] at e
+      rw [hMJ, coeff_zero, Pi.zero_apply, zero_add] at e
       exact (mul_eq_zero.1 e).resolve_left (hd k hk)
   · intro hu
     have hJ0 : J 0 = 0 := ext_coeff <| funext fun k => by
@@ -572,6 +579,33 @@ theorem headProj_comp_id_sub_blockMap_comp_headProj (hPA : headProj (𝕜 := �
     ← ContinuousLinearMap.comp_assoc, hPA]
 
 end HeadBlock
+
+section HeadBlockRawZero
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [DecidableEq ι] {E : ι → Type*}
+  [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)] [FiberTrivialization 𝕜 ι E]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- A strict head-block defect and the coefficient law identify the zeros of `G`
+with the zeros of the raw family `R`. The symbol `μ` is required to be nonzero
+only off the head. -/
+theorem eq_zero_iff_of_coeff_eq_headBlock (F : Finset ι) (μ : ι → 𝕜)
+    (M L : WeightedLp ι E p →L[𝕜] WeightedLp ι E p)
+    (hμ : ∀ k ∉ F, μ k ≠ 0)
+    (h : ‖headProj (𝕜 := 𝕜) F - M ∘L headBlock F μ L‖ < 1)
+    {J : (ι → 𝕜) → WeightedLp ι E p} (hJ : ∀ f k, coeff (J f) k = if k ∈ F then f k else 0)
+    {U : Type*} {G : U → WeightedLp ι E p} {R : U → ι → 𝕜}
+    (hG : ∀ u k, coeff (G u) k = coeff (M (J (R u))) k + tailSymbol (F : Set ι) μ k * R u k)
+    (u : U) : G u = 0 ↔ R u = 0 := by
+  refine eq_zero_iff_of_coeff_eq_headSolve F M (tailSymbol (F : Set ι) μ) hJ
+    (eq_zero_of_headProj_eq_of_norm_lt_one F
+      (by rw [← ContinuousLinearMap.comp_assoc, headProj_comp_headBlock]) h)
+    (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk)) ?_ hG u
+  intro k hk
+  rw [tailSymbol_of_notMem (fun hmem => hk (Finset.mem_coe.1 hmem))]
+  exact inv_ne_zero (hμ k hk)
+
+end HeadBlockRawZero
 
 end RadiiPolynomial.WeightedLp
 

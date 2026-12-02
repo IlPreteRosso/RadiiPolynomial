@@ -9,8 +9,9 @@ homomorphism sending `e_(m,n)` to `χ n • e_m`. The exact contraction conditio
 column bound `‖χ n‖ * u m ≤ w (m, n)`, with source weight `w` and retained weight `u`.
 For a product weight the underlying linear map is `evalSnd`.
 
-A retained-coordinate diagonal commutes with partial evaluation. The diagonal law needs
-only the linear map and its atom formula.
+The atom formula of a linear slice determines a convergent sum for each retained row.
+A retained-coordinate diagonal commutes with partial evaluation. Both results use only
+the linear map and its atom formula.
 -/
 
 noncomputable section
@@ -79,11 +80,34 @@ theorem evalSndAlg_toContinuousLinearMap (χ : N → 𝕜) (hχ₀ : χ 0 = 1)
 
 end ProductWeight
 
-section Diagonal
+section Linear
 
 variable {𝕜 : Type*} [NormedField 𝕜]
 variable {M N : Type*} [DecidableEq M] [DecidableEq N]
 variable {w : M × N → ℝ} {u : M → ℝ} [PosWeight w] [PosWeight u]
+
+/-- The atom formula of a bounded linear slice reads a retained coefficient as a
+convergent sum over the evaluated index, including when the source weight is joint. -/
+theorem hasSum_row_of_evalSnd_single (χ : N → 𝕜)
+    (L : lpOneAlg (M × N) (WeightedScalar 𝕜 w) →L[𝕜] lpOneAlg M (WeightedScalar 𝕜 u))
+    (hL : ∀ m n, L (single (m, n) 1) = single m (χ n))
+    (x : lpOneAlg (M × N) (WeightedScalar 𝕜 w)) (m : M) :
+    HasSum (fun n => toRealSeq x (m, n) * χ n) (toRealSeq (L x) m) := by
+  let row : N → M × N := fun n => (m, n)
+  have hinj : Function.Injective row := fun _ _ h => congrArg Prod.snd h
+  let read := (coeffCLM m).comp L
+  have hoff (p : M × N) (hp : p ∉ Set.range row) :
+      read (single p (toRealSeq x p)) = 0 := by
+    rcases p with ⟨k, n⟩
+    have hk : m ≠ k := fun e => hp ⟨n, Prod.ext e rfl⟩
+    change ((coeffCLM m).comp L) (single (k, n) (toRealSeq x (k, n))) = 0
+    rw [single_smul, map_smul, ContinuousLinearMap.comp_apply, hL,
+      coeffCLM_apply, toRealSeq_single, ite_eq_right hk, smul_zero]
+  refine ((hinj.hasSum_iff hoff).mpr (hasSum_single_mapCLM read x)).congr_fun ?_
+  intro n
+  change _ = ((coeffCLM m).comp L) (single (m, n) (toRealSeq x (m, n)))
+  rw [single_smul, map_smul, ContinuousLinearMap.comp_apply, hL,
+    coeffCLM_apply, toRealSeq_single, ite_eq_left rfl, smul_eq_mul]
 
 /-- A linear slice with the partial evaluation atom formula commutes with any bounded
 diagonal whose source symbol depends only on the retained index. -/
@@ -98,7 +122,7 @@ theorem comp_fstDiag_eq_of_evalSnd_single (χ : N → 𝕜)
   simp only [ContinuousLinearMap.comp_apply, diagCLM_single, mul_one, hL]
   rw [single_smul (m, n), map_smul, hL, single_smul m, smul_smul, ← single_smul]
 
-end Diagonal
+end Linear
 
 end RadiiPolynomial.lpOneAlg
 

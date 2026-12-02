@@ -413,12 +413,6 @@ end RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation
 
 namespace RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation
 
-private def flipX : Grid ≃ Grid where
-  toFun n := (-n.1,n.2)
-  invFun n := (-n.1,n.2)
-  left_inv n := by simp
-  right_inv n := by simp
-
 private def flipS₁ : Grid ≃ Grid where
   toFun n := (n.1,-n.2.1,n.2.2)
   invFun n := (n.1,-n.2.1,n.2.2)
@@ -538,14 +532,21 @@ private theorem slice_cheb_coeff {s : Point} (hs : s ∈ square)
   rw [map_smul, coeffCLM_apply, toRealSeq_single, smul_eq_mul]
   rfl
 
+/-- A phase slice preserves reflection in the spatial mode. -/
+private theorem slice_spatialEven (s : Point) (u : Family)
+    (h : ∀ n : Grid, toRealSeq u (-n.1, n.2) = toRealSeq u n)
+    (k : ℤ) : toRealSeq (slice s u) (-k) = toRealSeq (slice s u) k := by
+  have atom (m : ℤ) (n : ℤ × ℤ) :
+      (slice s).toContinuousLinearMap (single (m, n) 1) = single m (phase s (0, n)) := by
+    rw [ContinuousAlgHom.coe_toContinuousLinearMap, slice_atom, ← single_smul]
+    rfl
+  exact ((hasSum_row_of_evalSnd_single _ _ atom u k).unique <|
+    (hasSum_row_of_evalSnd_single _ _ atom u (-k)).congr_fun fun n => by rw [h (k, n)]).symm
+
 theorem cosine_slice {s : Point} (hs : s ∈ square) {u : Family} (hu : CosineFamily u) :
     CosineSpatial (slice s u) := by
   constructor
-  · intro k
-    rw [slice_cheb_coeff hs hu, slice_cheb_coeff hs hu, ← flipX.tsum_eq (kernelCoeff s u (-k))]
-    apply tsum_congr
-    intro n
-    simp only [kernelCoeff, flipX, Equiv.coe_fn_mk, hu.spatial, neg_inj]
+  · exact slice_spatialEven s u hu.spatial
   · intro k
     rw [slice_cheb_coeff hs hu]
     change Complex.imCLM (∑' n, kernelCoeff s u k n) = 0
@@ -671,6 +672,6 @@ theorem pinched_integrated_mass_coverage (u center : Family) {r : ℝ}
   obtain ⟨s, hs, he, hv, hx, _, herr⟩ :=
     pinched_mass_coverage u center hu ((chart_residual_iff u).mpr hz) hr p hp
   refine ⟨s, hs, he, hx, ?_⟩
-  rwa [mass_eq_integral _ hv.1, mass_eq_integral _ (cosine_slice hs ha).1]
+  rwa [mass_eq_integral _ hv.1, mass_eq_integral _ (slice_spatialEven s center ha.spatial)]
 
 end RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation

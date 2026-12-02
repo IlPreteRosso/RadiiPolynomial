@@ -173,7 +173,7 @@ theorem existsUnique_raw_polyFace :
     rw [G_eq]
     exact bounds.1
   have h := Fourier.PolynomialFace.existsUnique_rawF polyRowBound S μ tail_bdd cert.M sqPoly
-    centreAction cert.hPM hg (duffing_ne_zero control_hN) hr hY cert.hZ₀ Z1_family
+    centreAction hg (duffing_ne_zero control_hN) hr hY cert.hZ₀ Z1_family
     (le_of_eq (lipschitzBoundK_sq_sub _ ‖cert.abar‖ (Numbers.radiusQ : ℝ))) le_rfl le_rfl
     norm_AX_le (Z₂ := ((360 : ℚ) : ℝ)) (le_of_eq (by push_cast; ring)) radii_360
   rw [hc] at h

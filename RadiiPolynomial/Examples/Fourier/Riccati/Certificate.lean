@@ -235,13 +235,13 @@ theorem equation_semantics : (ν : ℝ) = 6 / 5 ∧
 
 /-- The generic Fourier face validates a raw coefficient zero near the candidate. -/
 theorem raw_existsUnique : ∃! x ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g x = 0 :=
-  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
+  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hg (fun n _ => μ_ne n)
     (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_ball
 
 /-- The same certificate at the existence radius `1/70000` that the computed defect allows. -/
 theorem raw_existsUnique_small :
     ∃! x ∈ Metric.closedBall abar (1 / 70000 : ℝ), rawF μ g x = 0 :=
-  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hPM hg (fun n _ => μ_ne n)
+  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hg (fun n _ => μ_ne n)
     (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_small
 
 /-- **Two radii, one zero**: a raw zero in the closed ball of radius `1/100` lies in the closed
