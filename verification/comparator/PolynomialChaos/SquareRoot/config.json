@@ -1,6 +1,14 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["BredenTable1.pointwise_enclosure", "BredenTable1.mean_enclosure"],
-  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+  "theorem_names": [
+    "BredenTable1.legendre_coefficient_enclosure",
+    "BredenTable1.pointwise_enclosure",
+    "BredenTable1.mean_enclosure"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
 }

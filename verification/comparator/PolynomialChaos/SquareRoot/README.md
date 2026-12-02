@@ -1,41 +1,50 @@
-# Breden’s Table 1 in Lean
+# Breden's Table 1 in Lean
 
-The paper uses six printed Legendre coefficients to approximate the positive square root of
-\(2-t-P_5(t)/2\) on \([-1,1]\). The two reader-facing claims are a uniform error at most
-\(0.074\) and a uniform mean within \(0.074\) of \(1.397466142483791\).
+Proposition 2.16 concerns the real Legendre series of the positive square root
+of $2-t-P_5(t)/2$ on $[-1,1]$. There is exactly one absolutely summable real
+sequence that gives these values and lies within $0.074$ of the six signed
+Table 1 coefficients in the sum of absolute coefficient errors.
 [Proposition 2.16, Table 1, and Remark 2.17](https://arxiv.org/pdf/2203.02404#page=9)
 
-1. [Paper.lean](Paper.lean) records the input, the six signed center coefficients as exact
-   decimals, and the uniform probability integral. It imports Mathlib.
-2. [Challenge.lean](Challenge.lean) states the two targets from those definitions and
-   leaves their proofs open. The two `sorry` placeholders mark the targets for Comparator.
-3. [Solution.lean](Solution.lean) proves both statements using the maintained Breden
-   declarations. It verifies the two polynomial identities between the independent paper
-   inputs and the library’s recurrence-based polynomials.
+[Paper.lean](Paper.lean) gives the exact decimals, uses zero coefficients beyond
+degree five in the center, and defines the normalized Legendre polynomials via
+Mathlib's shifted family. [Challenge.lean](Challenge.lean) states three targets.
+[Solution.lean](Solution.lean) proves them with the maintained example.
 
-The maintained proof checks the finite rational data in `Numbers.lean`, transports the bounds
-to the coefficient algebra in `Certificate.lean`, and proves a unique coefficient root in the
-closed even Laurent ball in `Face.lean`. `Analytic.lean` evaluates that root, selects the positive
-branch, and integrates the physical error. This wrapper covers the pointwise and mean results.
-Breden's coefficient claim uses the Legendre norm and is outside these targets.
-[Maintained example at 19792cf](../../../../RadiiPolynomial/Examples/PolynomialChaos/SquareRoot)
+| Target | Proof |
+|---|---|
+| `legendre_coefficient_enclosure` | The [Legendre certificate](../../../../RadiiPolynomial/Examples/PolynomialChaos/SquareRoot/Legendre) checks the finite signed Gaunt products in the unweighted Legendre norm. The shared radial theorem gives a square in the ball. Evaluation selects the positive branch, and orthogonality recovers every coefficient. The reader proof identifies the maintained series with the paper's raw real sequences in both directions. |
+| `pointwise_enclosure` | The [even Laurent certificate](../../../../RadiiPolynomial/Examples/PolynomialChaos/SquareRoot/Analytic.lean) gives error at most $0.074$ from the center polynomial over the entire interval. Its coefficient ball uses the even Laurent norm. |
+| `mean_enclosure` | The even Laurent proof also bounds the uniform mean within $0.074$ of $1.397466142483791$, as in Remark 2.17. |
 
 ## Verification and trust
 
-The Lean pin is `leanprover/lean4:v4.34.1` and the dev source pin is
-`19792cf310d758d1baef08be14b3d75ae952358f`. The two wrappers were compiled in separate Lean
-environments against its prebuilt objects. The printed target types agree, and both solution
-proofs depend on `propext`, `Classical.choice`, `Quot.sound`, and the single generated axiom
-`ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1_1`.
+The four reader modules compiled with Lean 4.34.1 against the built library.
+Separate imports of `Challenge`, `ChallengeNative`, and `Solution` gave identical
+stored types for all three targets. The pointwise and mean types also matched the
+prior challenge. Each solution uses `propext`, `Classical.choice`, and `Quot.sound`,
+plus one native arithmetic axiom. The Legendre target uses
+`ChaosSquareRoot.Legendre.numeric_caps._native.native_decide.ax_1_1`.
+The other two use `ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1_1`.
 [Lean types and axioms](solution-types-and-axioms.log)
 
-To check these files with the existing library build, run the following from the
-repository root. The first command prepares the example if it has not yet been built.
-Each subsequent Lean invocation uses the root package and writes the reader modules
-to a temporary directory.
+[config.json](config.json) permits only the three standard axioms, so it rejects
+each supplied proof on the axiom check. The
+[native opt-in config](config-v4.34.1-native-opt-in.json) also permits the two
+numerical axioms. [ChallengeNative.lean](ChallengeNative.lean) imports both
+arithmetic leaves. The Lean readback verified that the imported axiom
+declarations have the same types in the challenge and solution environments
+and that each proof uses its own leaf.
+
+The local Lean 4.34.1 Lake has no Comparator command. The standalone comparator,
+exporter and Linux sandbox were unavailable on this host. Verification here
+consists of Lean elaboration and the separate type and axiom readbacks.
+
+To compile the reader modules from the repository root, use the pinned build.
 
 ```sh
-lake build RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Analytic
+lake build RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Analytic \
+  RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Legendre.Analytic
 reader="$PWD/verification/comparator/PolynomialChaos/SquareRoot"
 objects=$(mktemp -d)
 (
@@ -47,20 +56,4 @@ done
 )
 ```
 
-The four placed modules were replayed this way against the prebuilt example.
-Separate imports of the challenge and solution reproduced the target types and
-the solution axiom report above.
-
-- [config.json](config.json) is the strict three-axiom policy. On the basis of the Lean audit,
-  this maintained proof requires an additional axiom and is ineligible under that policy.
-- [config-v4.34.1-native-opt-in.json](config-v4.34.1-native-opt-in.json) is an unrun alternative
-  for an explicit decision to trust the native arithmetic check. Legacy Comparator compares
-  allowed declarations across both environments, so [ChallengeNative.lean](ChallengeNative.lean)
-  imports the pinned Numbers module and its transitive dependencies. The two mathematical
-  statements still come from Challenge and Paper. The exact generated name is version-specific.
-  [Legacy Comparator source](https://github.com/leanprover/comparator/blob/master/Main.lean)
-
-Comparator was unavailable on the pinned local setup. The standalone legacy executable, compatible
-exporter and Linux sandbox were absent. The core `lake comparator` command starts with Lean 4.35.
-The evidence here is Lean elaboration, matching printed types, and a transitive axiom audit.
-[Comparator documentation](https://github.com/leanprover/comparator)
+The challenge's three proof placeholders emit warnings during this replay.

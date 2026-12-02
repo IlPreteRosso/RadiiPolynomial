@@ -1,12 +1,12 @@
-import RadiiPolynomial.Algebra.Polynomial.Legendre.Basic
+import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.PrintedData
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Finite
 
 /-!
 # Square root of a polynomial chaos input: exact data
 
-The data of Table 1 of Breden (arXiv:2203.02404, Proposition 2.16 and Remark 2.17): the printed
-Legendre coefficients of the center and of the approximate inverse, and the input
-`2 − P₁ − P₅ / 2`. Their polynomials are evaluated exactly at the finite Laurent generator
+The center, approximate inverse and input polynomial of Breden's Table 1 are shared in
+`PrintedData` (arXiv:2203.02404, Proposition 2.16 and Remark 2.17). This module evaluates
+them exactly at the finite Laurent generator
 `(z + z⁻¹) / 2`, presented as a `FinCoeff ℤ ℚ` atom list. One `native_decide` checks the support
 and the ℓ¹ mass of the residual, the defect, the inverse and the tail of the center, and a lower
 bound on the constant coefficient of the center.
@@ -15,31 +15,7 @@ bound on the constant coefficient of the center.
 open MvPolyBridge
 open scoped BigOperators
 
-open RadiiPolynomial.Legendre (evalRecurrence)
-
 namespace ChaosSquareRoot
-
-/-- The center printed in Table 1, retaining the printed decimals exactly. -/
-def sourceCenter {A : Type*} [One A] [Mul A] [Sub A] [SMul ℚ A] (t : A) : A :=
-  (1.397466142483791 : ℚ) • evalRecurrence t 0 -
-  (0.361966926543100 : ℚ) • evalRecurrence t 1 -
-  (0.034437671606020 : ℚ) • evalRecurrence t 2 -
-  (0.010225992059514 : ℚ) • evalRecurrence t 3 -
-  (0.025424456095587 : ℚ) • evalRecurrence t 4 -
-  (0.184395889766637 : ℚ) • evalRecurrence t 5
-
-/-- The approximate inverse multiplier printed in Table 1. -/
-def sourceInverse {A : Type*} [One A] [Mul A] [Add A] [Sub A] [SMul ℚ A] (t : A) : A :=
-  (0.367312683971841 : ℚ) • evalRecurrence t 0 +
-  (0.100133468883877 : ℚ) • evalRecurrence t 1 +
-  (0.030295726801934 : ℚ) • evalRecurrence t 2 +
-  (0.014887942068709 : ℚ) • evalRecurrence t 3 +
-  (0.023944696446413 : ℚ) • evalRecurrence t 4 +
-  (0.055318422290860 : ℚ) • evalRecurrence t 5
-
-/-- The input `2 − P₁ − P₅ / 2` of the square root. -/
-def sourceInput {A : Type*} [One A] [OfNat A 2] [Mul A] [Sub A] [SMul ℚ A] (t : A) : A :=
-  2 - evalRecurrence t 1 - (1 / 2 : ℚ) • evalRecurrence t 5
 
 /-- The value `2` of the finite Laurent presentation: the constant `2` at the index `0`. -/
 scoped instance ofNatTwo : OfNat (FinCoeff ℤ ℚ) 2 := ⟨FinCoeff.const 2⟩

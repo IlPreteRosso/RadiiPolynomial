@@ -1,10 +1,42 @@
+Lean 4.34.1. Three independent imports of Challenge, ChallengeNative, and Solution.
+Exact stored target types match in all three environments. The two old types
+also match the independent challenge at 236bbae. Both native axiom declarations
+have identical types in ChallengeNative and Solution. Each solution uses only
+its own numerical leaf. Strict policy rejects all three supplied proofs.
+This records Lean readback and transitive axiom checks. Comparator was unavailable.
+
+BredenTable1.legendre_coefficient_enclosure : ExistsUnique.{1} fun a =>
+  LE.le.{0} (∑' (n : ℕ), abs.{0} (HSub.hSub.{0, 0, 0} (↑a n) (BredenTable1.centerCoeff n))) 74e-3 ∧
+    ∀ (t : ℝ),
+      Membership.mem.{0, 0} (Set.Icc.{0} (-1) 1) t → Eq.{1} (BredenTable1.legendreSeries a t) √(BredenTable1.input t)
+'BredenTable1.legendre_coefficient_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ ChaosSquareRoot.Legendre.numeric_caps._native.native_decide.ax_1_1]
+BredenTable1.pointwise_enclosure : ∀ (t : ℝ),
+  Membership.mem.{0, 0} (Set.Icc.{0} (-1) 1) t →
+    LE.le.{0} (abs.{0} (HSub.hSub.{0, 0, 0} (√(BredenTable1.input t)) (BredenTable1.center t))) 74e-3
 'BredenTable1.pointwise_enclosure' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
  ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1_1]
+BredenTable1.mean_enclosure : LE.le.{0}
+  (abs.{0} (HSub.hSub.{0, 0, 0} (BredenTable1.uniformMean fun t => √(BredenTable1.input t)) 1.397466142483791)) 74e-3
 'BredenTable1.mean_enclosure' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
  ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1_1]
-BredenTable1.pointwise_enclosure : ∀ t ∈ Set.Icc (-1) 1, |√(BredenTable1.input t) - BredenTable1.center t| ≤ 74e-3
-BredenTable1.mean_enclosure : |(BredenTable1.uniformMean fun t => √(BredenTable1.input t)) - 1.397466142483791| ≤ 74e-3
+ChaosSquareRoot.Legendre.numeric_caps : LE.le.{0} ChaosSquareRoot.Legendre.residualData.mass 651e-4 ∧
+  LE.le.{0} ChaosSquareRoot.Legendre.defectData.mass 7545e-5 ∧
+    LE.le.{0} ChaosSquareRoot.Legendre.inverseData.mass 0.5919 ∧
+      LT.lt.{0} 74e-3
+        (HSub.hSub.{0, 0, 0} (ChaosSquareRoot.Legendre.centerData.coeff 0) ChaosSquareRoot.Legendre.centerTailData.mass)
+ChaosSquareRoot.Legendre.numeric_caps._native.native_decide.ax_1_1 : Eq.{1}
+  (Decidable.decide
+    (LE.le.{0} ChaosSquareRoot.Legendre.residualData.mass 651e-4 ∧
+      LE.le.{0} ChaosSquareRoot.Legendre.defectData.mass 7545e-5 ∧
+        LE.le.{0} ChaosSquareRoot.Legendre.inverseData.mass 0.5919 ∧
+          LT.lt.{0} 74e-3
+            (HSub.hSub.{0, 0, 0} (ChaosSquareRoot.Legendre.centerData.coeff 0)
+              ChaosSquareRoot.Legendre.centerTailData.mass)))
+  Bool.true

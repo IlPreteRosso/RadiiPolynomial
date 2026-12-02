@@ -123,8 +123,8 @@ private def monomialCoeffs : Fin 6 → ℝ :=
 /-- The center polynomial in the monomial basis. -/
 private theorem center_as_monomials (t : ℝ) :
     sourceCenter t = ∑ i : Fin 6, monomialCoeffs i * t ^ (i : ℕ) := by
-  norm_num [sourceCenter, evalRecurrence, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul,
-    Fin.sum_univ_succ, monomialCoeffs]
+  norm_num [sourceCenter, printedCenterCoeffs, evalRecurrence, ← Rat.cast_smul_eq_qsmul ℝ,
+    smul_eq_mul, Fin.sum_univ_succ, monomialCoeffs]
   ring
 
 /-- The uniform mean of the center of Table 1 is its constant Legendre coefficient. -/

@@ -88,6 +88,7 @@ Build the five data-backed literature examples on demand with `lake build RadiiP
 
 | Example (under [`RadiiPolynomial/Examples/`](RadiiPolynomial/Examples/)) | Final statement |
 |---|---|
+| [`PolynomialChaos/SquareRoot`](RadiiPolynomial/Examples/PolynomialChaos/SquareRoot) | Using Breden's printed center and approximate inverse, `ChaosSquareRoot.Legendre.proposition_2_16` certifies the positive square root with real Legendre coefficient error at most $0.074$. The even Laurent presentation gives physical pointwise and mean bounds. The [reader package](verification/comparator/PolynomialChaos/SquareRoot/README.md) identifies all three targets. |
 | [`FiniteDimensional/Example245`](RadiiPolynomial/Examples/FiniteDimensional/Example245) | `Example245.Cert.sqrt2`: exactly one $x$ with $x^2 = 2$ and $\lvert x - 13/10\rvert \le 3/20$ |
 | [`PowerSeries/Example77`](RadiiPolynomial/Examples/PowerSeries/Example77) | `Example77.Cert.x_analytic_sq_eq`: an analytic branch, $u(t)^2 = \lambda_0 + t$ for $\lvert t\rvert \le \nu$ |
 | [`Fourier/Duffing`](RadiiPolynomial/Examples/Fourier/Duffing) | `FourierDuffing.Certificate.duffing_analytic_solution`: a real-analytic $2\pi$-periodic solution of $u'' + u'/10 + 4u - u^2 = \cos t$, holomorphic on $\lvert\operatorname{Im} z\rvert < \log(6/5)$ |
