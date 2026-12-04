@@ -182,4 +182,26 @@ theorem unique_eq_xPoly (x : X) (hx : x ∈ Metric.closedBall abar (Numbers.radi
     (hF : rawF x = 0) : x = xPoly :=
   existsUnique_raw.unique ⟨hx, hF⟩ existsUnique_raw.exists.choose_spec
 
+/-- **Uniqueness in the larger ball**: every zero of the raw Fourier map in the closed ball of
+radius `uniquenessRadiusQ = 1/100` around `ā` is `xPoly`. The stored theorem
+`duffing_existsUnique` is applied at the second radius (`check_uniqueness_radii`); `xPoly` lies in
+the smaller ball of radius `radiusQ = 1/10000`. -/
+theorem unique_eq_xPoly_on_larger_ball (x : X)
+    (hx : x ∈ Metric.closedBall abar (Numbers.uniquenessRadiusQ : ℝ)) (hF : rawF x = 0) :
+    x = xPoly := by
+  have hu : ∃! x ∈ Metric.closedBall abar (Numbers.uniquenessRadiusQ : ℝ), rawF x = 0 := by
+    obtain ⟨a, ⟨ha, hFa⟩, hu⟩ := duffing_existsUnique polyModerate_raw control_hN cert
+      (forcing_supp (by norm_num)) bounds.1 Z1_ok bounds.2.2.2.1 T2_le bounds.2.2.1
+      bounds.2.2.2.2 (by norm_num [Numbers.uniquenessRadiusQ])
+      (generalRadiiPolynomial_neg_of_Q_const _ _ _ _ _ Numbers.check_uniqueness_radii)
+    have hc : cert.abar = abar := abar_eq.symm
+    have hr : ∀ x, rawF x = Fourier.Quadratic.rawF μ (cosineForcing 1) x := fun x => by
+      rw [← g_eq_forcing]; rfl
+    rw [hc] at ha hu
+    exact ⟨a, ⟨ha, by rw [hr]; exact funext hFa⟩, fun z ⟨hz, hz0⟩ =>
+      hu z ⟨hz, fun n => by rw [← hr, hz0]; rfl⟩⟩
+  exact hu.unique ⟨hx, hF⟩ ⟨Metric.closedBall_subset_closedBall
+    (show (Numbers.radiusQ : ℝ) ≤ (Numbers.uniquenessRadiusQ : ℝ) by
+      norm_num [Numbers.radiusQ, Numbers.uniquenessRadiusQ]) xPoly_ball, xPoly_zero⟩
+
 end FourierDuffing.Polynomial.Certificate

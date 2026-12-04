@@ -37,6 +37,9 @@ def Z1Q : ℚ := 9 / 100
 def Z2Q : ℚ := 36
 /-- The radius of the certified ball. -/
 def radiusQ : ℚ := 1 / 10000
+/-- A second radius at which the radii inequality holds (`check_uniqueness_radii`): the radius
+of the uniqueness ball. -/
+def uniquenessRadiusQ : ℚ := 1 / 100
 
 /-- The upper bound of the normalized `Z₀` row sums. -/
 def RzQ : ℚ := 1 / 2000
@@ -90,6 +93,11 @@ theorem check_beta : polyLeaf.betaQ ≤ betaQ := by decide +kernel
 
 /-- The radii inequality at `radiusQ`. -/
 theorem check_radii : Z2Q * radiusQ ^ 2 - (1 - Z0Q - Z1Q) * radiusQ + Y0Q < 0 := by
+  decide +kernel
+
+/-- The radii inequality at `uniquenessRadiusQ`. -/
+theorem check_uniqueness_radii :
+    Z2Q * uniquenessRadiusQ ^ 2 - (1 - Z0Q - Z1Q) * uniquenessRadiusQ + Y0Q < 0 := by
   decide +kernel
 
 end FourierDuffing.Polynomial.Numbers
