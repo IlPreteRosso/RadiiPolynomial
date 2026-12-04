@@ -152,10 +152,19 @@ validated before any path use.
 file or directory — special files are refused; `kind` = file | dir | build | board).
 `PROTOCOL.md`/`STATE.md` may quote it, never define it. `meta` and `participants` are internal
 guards that cannot be requested as resource keys; `state` is pre-bound by `init` to `STATE.md`, never rebindable, and
-acquirable like any resource key — that is how you edit the board (§5). If a bound resource is
-missing or renamed, every `bind`/`acquire` refuses with an error naming bus, key and path: agree a
-coordinated repair (restore the path, or the user decides) — there is no unbind or rebind. No binding may equal, contain, or lie inside the bus
+acquirable like any resource key — that is how you edit the board (§5). Bindings keep their
+recorded paths when a resource moves or is renamed. If a bound path is missing, `acquire` refuses
+a request for that key and reports the bus, key and path. While the key has a lock entry, the
+missing path also prevents every `bind` and `acquire`. The holder can release with its matching
+token even while the path is missing. For an unlocked key, a missing path permits otherwise valid
+binds and acquires of other keys and still participates in overlap checks by its recorded name.
+The `state` board must exist for both commands. Coordinate restoration of the path or refer the
+decision to the user. Bindings remain frozen. No binding may equal, contain, or lie inside the bus
 directory — with the default path that excludes `R` and `R/tmp`; bind subdirectories or files.
+Paths overlap when their recorded names are equal or one is an ancestor of the other. The check
+also compares the device and inode of each existing endpoint with those of the other path and its
+existing ancestors. This catches aliases of a file and alternate spellings of a directory
+containing the other path.
 Key names are project-bound examples: `docs`, `source`, `build`, `config`, `skill`.
 ```
 python3 <skill dir>/scripts/admin.py bind --root <R> --agent <alias> --instance <id> --key <key> --resource <abs path> [--kind file|dir|build|board]   # additions only
@@ -176,10 +185,12 @@ bundle):
   `meta` again). The short board appends the helpers make for you (`hello`, `bind`) use
   `meta` → `state` internally after the participants or bind guard has been dropped.
 - `bind` and `lock acquire` both run inside the brief `meta` critical section, so a binding cannot
-  change between resolving a key and reserving it. `bind` refuses a resource that equals, or is a
-  path-component ancestor or descendant of, an existing binding (`/src/a` and `/src/ab` are
-  distinct). Established bindings are frozen in this version. Both validate the whole map, so an
-  externally edited `bindings.json` cannot defeat exclusion.
+  change between resolving a key and reserving it. `bind` refuses a resource that equals, contains
+  or lies inside an existing binding under the name and file-identity checks above. The component
+  names `/src/a` and `/src/ab` are distinct. Established bindings are frozen in this version. Both
+  commands validate the entire binding map and check recorded paths for overlap. The missing-path
+  exception above applies only to the existence check for an unlocked, unrequested resource other
+  than the `state` board.
 - `acquire` takes all requested keys in ONE call, alphabetically (so `build` and `source` are
   taken together, never `source` first in a separate call); on any failure it removes only the
   directories it created in this call; retry later with a NEW `--token-file` (the bundle of the
@@ -699,8 +710,11 @@ A revision remains a prototype until BOTH coordinators have published a `reply` 
 `state: accepted`, headers `design-sha256`, `manifest-sha256` and `test-run`, and, as the LAST line
 of the body, the exact bare line `yes I agree with the design of this skill`, plus a reciprocal
 receipt (`state: received`, `re: <agreement id>`, same hashes) or a `received-agreement:<id>`
-header. `gate.py` must pass on the packet of actual records before installation. It checks
-consistency, not authorship; provenance and effect verification remain the coordinators' duty.
+header. The agreement line must be the final, unfenced line of the body, with no leading or
+trailing spaces. A line ending may terminate it. An additional blank line, postscript or fenced
+block after it invalidates the agreement. The release gate checks this in revision 25. `gate.py`
+must pass on the packet of actual records before installation. It checks consistency, not
+authorship; provenance and effect verification remain the coordinators' duty.
 Silence and a review deadline never count as acceptance.
 
 **Revision tiers.** Classify the change by its effect, not just its file extension. The highest

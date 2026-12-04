@@ -244,10 +244,24 @@ class LocksTest(unittest.TestCase):
     def test_missing_bound_resource_has_an_actionable_safe_refusal(self):
         (self.root / "a").rmdir()
         with self.assertRaisesRegex(BusError, "a -> .*restore its path"):
-            self.acquire(["b"])
+            self.acquire(["a"])
         self.assertEqual(locking.show(self.bus), [])
+        self.acquire(["b"])  # an unrelated missing path no longer blocks other keys
+        self.release(["b"])
         (self.root / "a").mkdir()
-        self.acquire(["b"])
+        self.acquire(["a"], name="token-a")
+
+    def test_missing_bound_resource_under_a_held_lock_refuses_every_bind_and_acquire(self):
+        self.acquire(["a"])
+        (self.root / "a").rmdir()
+        with self.assertRaisesRegex(BusError, "a -> .*restore its path"):
+            self.acquire(["b"], name="token-b")
+        resource = self.root / "new"; resource.mkdir()
+        with self.assertRaisesRegex(BusError, "a -> .*restore its path"):
+            locking.bind(self.bus, "one", "one-instance", "new", resource)
+        self.release(["a"])  # the holder's token releases although the path is missing
+        self.acquire(["b"], name="token-b")
+        self.release(["b"], name="token-b")
 
     def test_release_reports_mixed_held_and_not_held_keys(self):
         self.acquire(["a", "b"])
@@ -259,8 +273,8 @@ class LocksTest(unittest.TestCase):
     def test_binding_cannot_change_during_acquisition_reservation(self):
         reading = threading.Event(); proceed = threading.Event(); errors = []
         original = locking.validate_bindings
-        def validate(path):
-            result = original(path)
+        def validate(path, **options):
+            result = original(path, **options)
             reading.set()
             if not proceed.wait(3):
                 raise AssertionError("reservation test did not resume")

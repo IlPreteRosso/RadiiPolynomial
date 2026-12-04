@@ -20,8 +20,9 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
 def has_agreement(body: str) -> bool:
-    """Recognize an exact bare line, excluding blockquotes and fenced examples."""
+    """Recognize the exact bare LAST line, excluding blockquotes and fenced examples."""
     fence_character, fence_length = "", 0
+    last = False
     for line in body.splitlines():
         match = FENCE.match(line)
         if match:
@@ -30,10 +31,10 @@ def has_agreement(body: str) -> bool:
                 fence_character, fence_length = marker[0], len(marker)
             elif marker[0] == fence_character and len(marker) >= fence_length and not suffix.strip():
                 fence_character, fence_length = "", 0
+            last = False
             continue
-        if not fence_character and line == AGREEMENT:
-            return True
-    return False
+        last = not fence_character and line == AGREEMENT
+    return last
 
 
 def evaluate(packet: dict) -> dict:

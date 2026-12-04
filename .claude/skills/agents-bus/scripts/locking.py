@@ -21,8 +21,12 @@ def _keys(keys: list[str]) -> list[str]:
     return sorted(keys)
 
 
-def _bindings(bus: Path) -> dict:
-    return validate_bindings(bus)
+def _bindings(bus: Path, required: set[str]) -> dict:
+    # A key that is locked now stays required: a missing path under a held lock
+    # refuses every bind and acquire, as before revision 25.
+    locks = bus / "locks"
+    held = {entry.name for entry in locks.iterdir()} if locks.is_dir() else set()
+    return validate_bindings(bus, required=required | held)
 
 
 def _claims(bus: Path, resources: list[Path]) -> None:
@@ -89,7 +93,7 @@ def bind(bus: Path, agent: str, instance: str, key: str, resource: Path,
         raise BusError("Unsupported resource kind")
     entry = {"resource": str(resource), "kind": kind}
     with guard(bus, "meta", agent, instance):
-        bindings = _bindings(bus)
+        bindings = _bindings(bus, set())
         if key in bindings:
             if bindings[key] != entry:
                 raise BusError("Established bindings are frozen")
@@ -111,13 +115,13 @@ def acquire(bus: Path, agent: str, instance: str, keys: list[str], *,
     if not isinstance(purpose, str) or not purpose.strip():
         raise BusError("A lock purpose is required")
     token_file = token_file.resolve()
-    if bus == token_file or bus in token_file.parents:
+    if overlaps(bus, token_file):
         raise BusError("The new token bundle must live outside the bus")
     if token_file.exists():
         raise BusError("Token bundle already exists; use a new path, or release with that bundle")
     created: list[str] = []
     with guard(bus, "meta", agent, instance):
-        bindings = _bindings(bus)
+        bindings = _bindings(bus, set(keys))
         if any(key not in bindings for key in keys):
             raise BusError("Unbound key; use bind explicitly first")
         _claims(bus, [Path(bindings[key]["resource"]) for key in keys])
@@ -140,7 +144,7 @@ def acquire(bus: Path, agent: str, instance: str, keys: list[str], *,
                 created.append(key)
                 if not write_json(directory / "OWNER", owners[key]):
                     raise BusError(f"Unexpected existing OWNER: {key}")
-        except (OSError, ValueError):
+        except BaseException:  # KeyboardInterrupt too: roll back the locks created here
             for key in reversed(created):
                 directory = bus / "locks" / key
                 owner = directory / "OWNER"
@@ -160,7 +164,7 @@ def release(bus: Path, agent: str, instance: str, keys: list[str], *, token_file
         token_file = token_file.resolve(strict=True)
     except (OSError, RuntimeError) as error:
         raise BusError(f"Token bundle unavailable: {token_file}") from error
-    if bus == token_file or bus in token_file.parents:
+    if overlaps(bus, token_file):
         raise BusError("Token bundle must be caller-owned outside the bus")
     bundle = read_json(token_file)
     if (bundle.get("bus_id") != identity["bus_id"] or bundle.get("alias") != agent

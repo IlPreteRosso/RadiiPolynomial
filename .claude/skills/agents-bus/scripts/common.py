@@ -93,12 +93,31 @@ def load_bus(bus: Path) -> dict:
     return record
 
 
+def _identity(path: Path):
+    try:
+        status = os.stat(path)
+    except OSError:
+        return None
+    return status.st_dev, status.st_ino
+
+
 def overlaps(first: Path, second: Path) -> bool:
-    return first == second or first in second.parents or second in first.parents
+    if first == second or first in second.parents or second in first.parents:
+        return True
+    # A case-insensitive volume names one directory by several spellings, which
+    # Path equality and resolve() keep distinct: compare file identities too.
+    one, two = _identity(first), _identity(second)
+    return ((one is not None and any(_identity(path) == one for path in (second, *second.parents)))
+            or (two is not None and any(_identity(path) == two for path in (first, *first.parents))))
 
 
-def validate_bindings(bus: Path, *, allow_missing_state: bool = False) -> dict:
-    """Validate the whole exclusion map, including reused or edited metadata."""
+def validate_bindings(bus: Path, *, allow_missing_state: bool = False,
+                      required: set[str] | None = None) -> dict:
+    """Validate the whole exclusion map, including reused or edited metadata.
+
+    With ``required``, a bound path that no longer exists is tolerated unless its
+    key is required by the command at hand (the state board stays required).
+    """
     metadata = bus / "bindings.json"
     if metadata.is_symlink():
         raise BusError("Bindings must be a regular metadata file")
@@ -118,7 +137,10 @@ def validate_bindings(bus: Path, *, allow_missing_state: bool = False) -> dict:
                 or entry.get("kind") not in {"file", "dir", "build", "board"}):
             raise BusError(f"Invalid binding: {key}")
         path = Path(resource)
-        if not (allow_missing_state and key == "state" and not os.path.lexists(path)):
+        tolerated = not os.path.lexists(path) and (
+            (allow_missing_state and key == "state")
+            or (required is not None and key != "state" and key not in required))
+        if not tolerated:
             try:
                 canonical = path.resolve(strict=True)
             except (OSError, RuntimeError) as error:

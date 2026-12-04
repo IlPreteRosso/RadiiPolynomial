@@ -8,7 +8,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # siblings, also under python3 -I
 import bootstrap
 import locking
 import participants
