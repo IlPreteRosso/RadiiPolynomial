@@ -1,4 +1,6 @@
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Core
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.Interpretation
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.System
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Convolution
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Univariate
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Derivative

@@ -73,7 +73,39 @@ theorem norm_quadComp_add_flip_le (A : F →L[𝕜] E) (B : E →L[𝕜] E →L[
 section Radii
 
 variable [NormedAlgebra ℝ 𝕜] [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E]
-  [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F] [CompleteSpace E]
+
+/-- The signed step bound obtained from a centre linear approximation and the
+quadratic variation. The real restriction here is for the convex segment argument. -/
+theorem dist_quadStep_le
+    {c : F} {L : E →L[𝕜] F} {B : E →L[𝕜] E →L[𝕜] F}
+    {xBar x y : E} {A : F →L[𝕜] E} {A_dagger : E →L[𝕜] F}
+    {Z₀ Z₁ Z₂ r : ℝ}
+    (hZ₀ : ‖ContinuousLinearMap.id 𝕜 E - A.comp A_dagger‖ ≤ Z₀)
+    (hZ₁ : ‖A.comp (A_dagger - quadDeriv L B xBar)‖ ≤ Z₁)
+    (hZ₂ : ‖quadComp A B + (quadComp A B).flip‖ ≤ Z₂)
+    (hx : x ∈ closedBall xBar r) (hy : y ∈ closedBall xBar r) :
+    dist (x - A (quadMap c L B x)) (y - A (quadMap c L B y)) ≤
+      (Z₀ + Z₁ + Z₂ * r) * dist x y := by
+  let T (z : E) := z - A (quadMap c L B z)
+  let DT (z : E) := (ContinuousLinearMap.id 𝕜 E - A.comp (quadDeriv L B z)).restrictScalars ℝ
+  have hDT (z) (_ : z ∈ closedBall xBar r) :
+      HasFDerivWithinAt T (DT z) (closedBall xBar r) z :=
+    ((hasFDerivAt_id z).sub
+      ((A.hasFDerivAt.comp z (hasFDerivAt_quadMap c L B z)).restrictScalars ℝ)).hasFDerivWithinAt
+  have hbound (z) (hz : z ∈ closedBall xBar r) : ‖DT z‖ ≤ Z₀ + Z₁ + Z₂ * r := by
+    dsimp only [DT]
+    rw [ContinuousLinearMap.norm_restrictScalars]
+    apply norm_id_sub_comp_le_Z_bound hZ₀ hZ₁
+    exact (norm_comp_quadDeriv_sub_le A L B z xBar).trans
+      (mul_le_mul (show ‖quadComp A B + (quadComp A B).flip‖ ≤ Z₂ from hZ₂)
+        (by simpa only [mem_closedBall, dist_eq_norm] using hz) (norm_nonneg _)
+        ((norm_nonneg _).trans hZ₂))
+  simpa only [T, dist_eq_norm] using
+    Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hDT hbound (convex_closedBall xBar r) hy hx
+
+section RealCodomain
+
+variable [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F] [CompleteSpace E]
 
 /-- Quadratic radii theorem with an open-ball zero and invertible real derivative.
 The four bounds are stated over the original scalar field. -/
@@ -108,6 +140,10 @@ theorem quadratic_radii_theorem_nondegenerate_local
         (mul_le_mul_of_nonneg_left (by simpa only [Metric.mem_closedBall, dist_eq_norm] using hy)
           ((norm_nonneg _).trans hZ₂)))
 
+end RealCodomain
+
+variable [CompleteSpace E]
+
 /-- A unique closed-ball zero from the four quadratic radii bounds. -/
 theorem quadratic_radii_theorem_local
     {c : F} {L : E →L[𝕜] F} {B : E →L[𝕜] E →L[𝕜] F}
@@ -121,9 +157,23 @@ theorem quadratic_radii_theorem_local
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0)
     (hA : Function.Injective A) :
     ∃! xTilde ∈ closedBall xBar r₀, quadMap c L B xTilde = 0 := by
-  obtain ⟨x, hx, hfx, -, hu⟩ :=
-    quadratic_radii_theorem_nondegenerate_local hr₀ hY₀ hZ₀ hZ₁ hZ₂ hrad hA
-  exact ⟨x, ⟨ball_subset_closedBall hx, hfx⟩, fun z ⟨hz, hz0⟩ => hu z hz hz0⟩
+  let T (x : E) := x - A (quadMap c L B x)
+  let q := Z₀ + Z₁ + Z₂ * r₀
+  have hq₀ : 0 ≤ q := add_nonneg
+    (add_nonneg ((norm_nonneg _).trans hZ₀) ((norm_nonneg _).trans hZ₁))
+    (mul_nonneg ((norm_nonneg _).trans hZ₂) hr₀.le)
+  have hq : q < 1 := general_radii_poly_neg_implies_Z_lt_one ((norm_nonneg _).trans hY₀) hr₀ hrad
+  have hinv : Y₀ + q * r₀ ≤ r₀ := by
+    rw [generalRadiiPolynomial_alt_form] at hrad
+    change (q - 1) * r₀ + Y₀ < 0 at hrad
+    linarith
+  have hzero (x : E) : T x = x ↔ quadMap c L B x = 0 := by
+    simp only [T, sub_eq_self, map_eq_zero_iff A hA]
+  obtain ⟨x, hx, hfx, hu⟩ := exists_solution_of_ball_contraction hr₀.le hq₀
+    (by simpa only [T, dist_eq_norm, sub_sub_cancel_left, norm_neg] using hY₀) hinv
+    (fun _ hx _ hy => dist_quadStep_le hZ₀ hZ₁ hZ₂ hx hy) hq
+    (fun x _ => (hzero x).mp) (fun y _ => (hzero y).mpr)
+  exact ⟨x, ⟨closedBall_subset_closedBall hinv hx, hfx⟩, fun y ⟨hy, hy0⟩ => hu y hy hy0⟩
 
 end Radii
 

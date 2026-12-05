@@ -18,7 +18,7 @@ covered by antitonicity (`colSum_tailKernel_of_le`). The column principle on the
 (`opNorm_le_of_kernelLiftBound_one`, `Compatibility/WeightedL1Iso.lean`) then gives
 `‖T_b‖ ≤ C` for any `C` above the head columns `j ≤ N` (`norm_tailOp_le_of_colMass`), and its
 tail-sum form `tailTsum_shiftDivN_mul_le_of_colMass` is the hypothesis shape of the library face
-`StdIVPData.Z₁_le_exact_of_compPoly`.
+`TaylorData.Z₁_le_exact_of_compPoly`.
 
 The computable IVP certificate adapter is in `Certification/IVP/Taylor.lean`.
 This Analysis compatibility module imports only Analysis dependencies.
@@ -81,7 +81,7 @@ theorem norm_tailOp_le_of_colMass (b : l1Weighted ν)
   opNorm_le_of_kernelLiftBound_one (tailOp N b) (kernelLiftBound_tailKernel_one b hβ hC)
     (toRealSeq_tailOp_single N b)
 
-/-- The tail-sum form, the `hDtail` shape of `StdIVPData.Z₁_le_exact_of_compPoly`. -/
+/-- The tail-sum form, the `hDtail` shape of `TaylorData.Z₁_le_exact_of_compPoly`. -/
 theorem tailTsum_shiftDivN_mul_le_of_colMass (b : l1Weighted ν)
     (hβ : ∀ k, d < k → l1Weighted.toSeq b k = 0) {C : ℝ}
     (hC : ∀ j ≤ N, colMass (symbolMass (ν : ℝ) (l1Weighted.toSeq b)) N d j ≤ C)

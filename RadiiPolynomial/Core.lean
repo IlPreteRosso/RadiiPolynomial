@@ -1,5 +1,6 @@
 import RadiiPolynomial.Core.Theorem
 import RadiiPolynomial.Core.Quadratic
+import RadiiPolynomial.Core.FiniteSecant
 import RadiiPolynomial.Core.Monomial
 import RadiiPolynomial.Core.Box
 import RadiiPolynomial.Core.BlockPolynomial

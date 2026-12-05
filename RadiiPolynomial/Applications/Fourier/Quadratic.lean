@@ -2,7 +2,6 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Quadratic
 import RadiiPolynomial.Applications.Fourier.Head
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.RealityConvolution
 import RadiiPolynomial.Core.Quadratic
-import RadiiPolynomial.Core.Transport
 
 /-!
 # The quadratic Fourier family on `ℓ²`
@@ -58,16 +57,12 @@ realization `H_F = headReal F` and the cross-exponent tail diagonal `T∞ = tail
 * **The head certificate.** `Cert F μ hm` packages a candidate supported in `F`, a head matrix
   with `P M = M` and the three head numbers `Z₀`, `H`, `U` with their operator bounds; the forcing,
   tail and radius hypotheses stay with the consuming theorem.
-* **Existence and transfer of zeros.** One application of `quadratic_radii_theorem_local`
-  (`A = id`, `A† = B₀`) gives a unique zero of `G` in the ball (`existsUnique_G`). The radii
-  inequality gives `‖P − M K_H‖ < 1`, so `P M` detects zero on the finite-dimensional head
-  range (`WeightedLp.eq_zero_of_headProj_eq_of_norm_lt_one`, using `P K_H = K_H`).
-  With `supp g ⊆ F` and `μₙ ≠ 0` off `F`, the coefficient identity `coeff_G`
-  is a finite-head / diagonal-tail solver
-  identity with `d = tailSymbol ↑F μ`, so zeros of `G` are exactly the raw zeros
-  (`WeightedLp.eq_zero_iff_of_coeff_eq_headBlock`), and the unique zero of `G` transports to a
-  unique raw zero in the ball (`existsUnique_rawF`, through `existsUnique_zero_transport` at the
-  identity isometry).
+* **Raw zero and error.** The signed quadratic step and its centre value supply
+  the displacement and secants used by `exists_solution_of_closedBall`.
+  The strict head defect, the forcing's support and the nonzero tail symbol
+  justify `G_eq_zero_iff_rawF_eq_zero`. The same secants give the a posteriori
+  bound for the selected raw zero and every raw zero in its comparison ball
+  (`exists_rawF_enclosure`).
 * **Conjugate reflection and reflection (geometric carrier).** On `X₂ ℂ ν`,
   `(R a)ₙ = conj (a₋ₙ)` (`conjRefl`, any positive `ν`; the geometric specialization of
   `WeightedLp.conjReflL`) is an additive isometry (`isometry_conjRefl`; a real structure, not a
@@ -158,6 +153,15 @@ theorem coeff_G (hg : ∀ k ∉ F, coeff g k = 0) (hμ : ∀ k ∉ F, μ k ≠ 0
       sub_zero]
   · rw [ite_eq_right hn, tailSymbol_of_notMem (fun h => hn (Finset.mem_coe.1 h)), rawF, hg n hn,
       sub_zero, mul_sub, ← mul_assoc, inv_mul_cancel₀ (hμ n hn), one_mul, add_sub_assoc]
+
+/-- A strict projected head defect and nonsingular tail detect raw zeros of the returned
+equation. The reference head block may be chosen independently of the radius test. -/
+theorem G_eq_zero_iff_rawF_eq_zero (hg : ∀ k ∉ F, coeff g k = 0)
+    (hμ : ∀ k ∉ F, μ k ≠ 0) {L : X[m] →L[ℂ] X[m]}
+    (hhead : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ L‖ < 1) (a : X[m]) :
+    G hm F μ hs M g a = 0 ↔ rawF μ g a = 0 :=
+  eq_zero_iff_of_coeff_eq_headBlock F μ M L hμ hhead (coeff_headOfRaw F)
+    (fun a k => congrFun (coeff_G hm F μ hs M g hg hμ a) k) a
 
 end Maps
 
@@ -314,33 +318,10 @@ section Existence
 variable (F : Finset ℤ) (μ : ℤ → ℂ)
   (hs : Summable fun k => ‖tailSymbol (F : Set ℤ) μ k‖ ^ 2) (M : X[m] →L[ℂ] X[m]) (g : X[m])
 
-/-- A unique zero of `G` from the canonical quadratic radii theorem. -/
-theorem existsUnique_G {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ}
-    (hr₀ : 0 < r₀) (hY₀ : ‖G hm F μ hs M g ā‖ ≤ Y₀)
-    (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
-      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ ≤ Z₀)
-    (hZ₁ : ‖DG hm F μ hs M ā - blockMap F μ
-      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M‖ ≤ Z₁)
-    (hZ₂ : ‖quadComp (ContinuousLinearMap.id ℂ X[m]) (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) +
-      (quadComp (ContinuousLinearMap.id ℂ X[m])
-        (-quadCLM hm (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ Z₂)
-    (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
-    ∃! a ∈ Metric.closedBall ā r₀, G hm F μ hs M g a = 0 := by
-  simp_rw [G_eq hm F μ hs M g] at hY₀ ⊢
-  refine quadratic_radii_theorem_local
-    (A := ContinuousLinearMap.id ℂ X[m])
-    (A_dagger :=
-      blockMap F μ (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M)
-    hr₀ hY₀ ?_ ?_ hZ₂ hrad fun _ _ h => h
-  · rwa [ContinuousLinearMap.id_comp, id_sub_blockMap]
-  · rwa [ContinuousLinearMap.id_comp, ← DG_eq, norm_sub_rev]
-
-/-- **A unique raw zero of the Fourier map in the ball** (generic `F`, `μ`, `m`): the zero of `G`
-from `existsUnique_G`, transferred using `Z₀ < 1` (from `p(r₀) < 0`), projected head
-detection (`eq_zero_of_headProj_eq_of_norm_lt_one`), the raw-zero equivalence from the solver
-identity `coeff_G` (`eq_zero_iff_of_coeff_eq_headBlock`), and `existsUnique_zero_transport`
-at the identity isometry. -/
-theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
+/-- A raw Fourier zero and a posteriori error from one signed step bound.
+The exact head/tail readback is used only to detect the selected zero and
+to admit raw competitors. -/
+theorem exists_rawF_enclosure {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
     (hg : ∀ k ∉ F, coeff g k = 0)
     (hμ : ∀ k ∉ F, μ k ≠ 0) {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} (hr₀ : 0 < r₀) (hY₀ : ‖G hm F μ hs M g ā‖ ≤ Y₀)
     (hZ₀ : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
@@ -351,22 +332,44 @@ theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
       (quadComp (ContinuousLinearMap.id ℂ X[m])
         (-quadCLM hm (AY F M (F : Set ℤ) μ hs))).flip‖ ≤ Z₂)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
-    ∃! a ∈ Metric.closedBall ā r₀, rawF μ g a = 0 := by
+    ∃ a ∈ Metric.closedBall ā r₀, rawF μ g a = 0 ∧
+      ∀ z ∈ Metric.closedBall ā r₀, rawF μ g z = 0 →
+        z = a ∧ ‖z - ā‖ ≤ Y₀ / (1 - (Z₀ + Z₁ + Z₂ * r₀)) := by
+  let T (z : X[m]) := z - G hm F μ hs M g z
+  let q := Z₀ + Z₁ + Z₂ * r₀
+  have hY0 : 0 ≤ Y₀ := (norm_nonneg _).trans hY₀
+  have hZ10 : 0 ≤ Z₁ := (norm_nonneg _).trans hZ₁
+  have hZ20 : 0 ≤ Z₂ := (ContinuousLinearMap.opNorm_nonneg _).trans hZ₂
+  have hq0 : 0 ≤ q := add_nonneg (add_nonneg ((norm_nonneg _).trans hZ₀) hZ10)
+    (mul_nonneg hZ20 hr₀.le)
+  have hq : q < 1 := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
   have hlt : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
-      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ < 1 := by
-    have hY0 : 0 ≤ Y₀ := (norm_nonneg _).trans hY₀
-    have hZ10 : 0 ≤ Z₁ := (norm_nonneg _).trans hZ₁
-    have hZ20 : 0 ≤ Z₂ := (ContinuousLinearMap.opNorm_nonneg _).trans hZ₂
-    have h := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
-    simp only [Z_bound_general] at h
-    nlinarith [mul_nonneg hZ20 hr₀.le]
-  refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_)
-    (existsUnique_G hm F μ hs M g hā hr₀ hY₀ hZ₀ hZ₁ hZ₂ hrad)
-  exact (eq_zero_iff_of_coeff_eq_headBlock F μ M
-    (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) hμ hlt
-    (coeff_headOfRaw F)
-    (fun a k => congrFun (coeff_G hm F μ hs M g hg hμ a) k) a).symm
-
+      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ < 1 :=
+    hZ₀.trans_lt ((show Z₀ ≤ q by dsimp only [q]; linarith [mul_nonneg hZ20 hr₀.le]).trans_lt hq)
+  have hraw (z : X[m]) : T z = z ↔ rawF μ g z = 0 :=
+    (sub_eq_self : z - G hm F μ hs M g z = z ↔ G hm F μ hs M g z = 0).trans
+      (G_eq_zero_iff_rawF_eq_zero hm F μ hs M g hg hμ hlt z)
+  have hLip : ∀ x ∈ Metric.closedBall ā r₀, ∀ y ∈ Metric.closedBall ā r₀,
+      dist (T x) (T y) ≤ q * dist x y := by
+    intro x hx y hy
+    simp only [T, q, G_eq hm F μ hs M g]
+    apply dist_quadStep_le (A := ContinuousLinearMap.id ℂ X[m])
+      (A_dagger :=
+        blockMap F μ (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M)
+        ?_ ?_ hZ₂ hx hy
+    · rwa [ContinuousLinearMap.id_comp, id_sub_blockMap]
+    · rwa [ContinuousLinearMap.id_comp, ← DG_eq, norm_sub_rev]
+  have hc : ā ∈ Metric.closedBall ā r₀ := Metric.mem_closedBall_self hr₀.le
+  have hY : dist (T ā) ā ≤ Y₀ := by simpa only [T, dist_eq_norm, sub_sub_cancel_left, norm_neg] using hY₀
+  have hinv : Y₀ + q * r₀ ≤ r₀ := by
+    rw [generalRadiiPolynomial_alt_form] at hrad
+    change (q - 1) * r₀ + Y₀ < 0 at hrad
+    linarith
+  obtain ⟨a, ha, ha0, hu⟩ := exists_solution_of_ball_contraction hr₀.le hq0 hY hinv hLip hq
+    (fun x _ => (hraw x).mp) (fun y _ => (hraw y).mpr)
+  refine ⟨a, Metric.closedBall_subset_closedBall hinv ha, ha0, fun z hz hz0 => ⟨hu z hz hz0, ?_⟩⟩
+  simpa only [dist_eq_norm] using
+    dist_center_le_of_fixedPoint ((hraw z).mpr hz0) hY (hLip z hz ā hc) hq
 
 end Existence
 

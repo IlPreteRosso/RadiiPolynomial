@@ -3,9 +3,9 @@ import RadiiPolynomial.Applications.IVP.Taylor.Standard
 import RadiiPolynomial.Applications.IVP.Taylor.Polynomial
 
 /-!
-# Taylor solution faces: from a `StdIVPData` certificate to the analytic solution
+# Taylor solution faces: from a `TaylorData` certificate to the analytic solution
 
-Combines `StdIVPData.ivpCoeffs_zero_of_G_zero` (sequence-space F-zero bridge)
+Combines `TaylorData.ivpCoeffs_zero_of_G_zero` (sequence-space F-zero bridge)
 with `analytic_solution_unique` (function-space uniqueness via Picard-Lindelöf)
 to give the full existence + uniqueness statement on `(-ν, ν)`.
 
@@ -17,24 +17,19 @@ to give the full existence + uniqueness statement on `(-ν, ν)`.
   to be analytic (the analytic object is `x_analytic`).
 - `IVP.x_analytic xTilde`: canonical analytic solution
   `t ↦ (eval(xTilde l, t))_l`.
-- `StdIVPData.x_analytic_isBallSolution`: existence half — `x_analytic`
+- `TaylorData.x_analytic_isBallSolution`: existence half — `x_analytic`
   satisfies `IsBallSolution`.
-- `StdIVPData.analytic_eq_canonical`: pinning — any ball solution equals
+- `TaylorData.analytic_eq_canonical`: pinning — any ball solution equals
   `x_analytic` on the interval.
-- `StdIVPData.analytic_existsUnique`: existence + uniqueness packaged
+- `TaylorData.analytic_existsUnique`: existence + uniqueness packaged
   ("∃ unique modulo `Set.EqOn (Ioo)`" — strict `∃!` over `ℝ → Fin L → ℝ`
   doesn't hold because candidates can differ outside the interval).
 
-Three tiers of faces. The three theorems above take an arbitrary coefficient
-nonlinearity `φ` with a bridge to `banachField φ_cpoly` and the contraction
-`Z₀ < 1`. The `_of_compPoly` faces fix `φ := banachField φ_cpoly`. The
-`_of_compPoly_of_radii` faces additionally take the four certified bounds and the
-radii-polynomial inequality in place of `Z₀ < 1`, deriving it by
-`defect_finBlockNorm_lt_one_of_radii`, and choose the zero themselves where no
-named zero is wanted. A per-example `Analytic.lean` therefore states nothing
-structural: it names its zero (`main_theorem.exists.choose`) when it wants the
-canonical solution `x_analytic` as an object, and passes the same five facts its
-`main_theorem` already consumed.
+Use `x_analytic_isBallSolution_of_rows` when the certificate already exposes
+the raw equations. The returned-zero faces use a strict finite defect to
+obtain those rows; the versions for a polynomial system supply its
+coefficient interpretation. These theorems consume the selected root and
+leave selection to its certificate.
 -/
 
 open Set Metric RadiiPolynomial MvPolyBridge
@@ -68,11 +63,40 @@ space zero `xTilde`. -/
 def x_analytic (xTilde : XL1 ν L) : ℝ → Fin L → ℝ :=
   fun t l => l1Weighted.eval (xTilde l) t
 
+/-- The derivative and initial rows of a Taylor polynomial IVP determine the
+physical solution in the original open interval. The radius bound is supplied
+on its coefficient witness. -/
+theorem x_analytic_isBallSolution_of_rows
+    (φ : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
+    {a : XL1 ν L} {R : ℝ} (ha : ‖a‖ ≤ R)
+    (hrows : ∀ l n, ivpCoeffs (banachField φ) x₀ a l n = 0) :
+    IsBallSolution (ν := ν) φ x₀ R (x_analytic a) := by
+  have hzero : |(0 : ℝ)| < (ν : ℝ) := by rw [abs_zero]; exact ν.2
+  refine ⟨funext (solves_ODE_of_F_zero φ x₀ a hrows hzero).2, ?_, ?_⟩
+  · intro t ht
+    exact closedBall_subset_closedBall ha (eval_traj_in_closedBall a (abs_le.mpr ⟨ht.1.le, ht.2.le⟩))
+  · intro t ht
+    exact hasDerivAt_pi.mpr (solves_ODE_of_F_zero φ x₀ a hrows (abs_lt.mpr ht)).1
+
+/-- Two trajectories in the same ball agree on the open Taylor interval.
+Both trajectories may be given directly as physical solutions. -/
+theorem IsBallSolution.eqOn {φ : Fin L → CompPoly L} {x₀ : Fin L → ℝ} {R : ℝ}
+    {g u : ℝ → Fin L → ℝ} (hg : IsBallSolution (ν := ν) φ x₀ R g)
+    (hu : IsBallSolution (ν := ν) φ x₀ R u) :
+    EqOn g u (Ioo (-(ν : ℝ)) ν) := by
+  have hzero : (0 : ℝ) ∈ Ioo (-(ν : ℝ)) ν := ⟨neg_neg_of_pos ν.2, ν.2⟩
+  obtain ⟨K, hLip⟩ := exists_lipschitz_vectorField_closedBall φ R
+  exact ODE_solution_unique_of_mem_Ioo
+    (v := fun _ => vectorField φ) (s := fun _ => closedBall (0 : Fin L → ℝ) R)
+    (K := K) (fun _ _ => hLip) hzero
+    (fun t ht => ⟨hg.solves t ht, hg.in_R t ht⟩)
+    (fun t ht => ⟨hu.solves t ht, hu.in_R t ht⟩) (hg.init.trans hu.init.symm)
+
 end IVP
 
-namespace IVP.StdIVPData
+namespace IVP.TaylorData
 
-variable {ν : PosReal} {L N : ℕ} [NeZero L] (d : StdIVPData ν L N)
+variable {ν : PosReal} {L N : ℕ} [NeZero L] (d : TaylorData ν L N)
 
 /-! ## Lower-level wrapper (takes the `IsBallSolution` fields separately) -/
 
@@ -120,15 +144,10 @@ theorem x_analytic_isBallSolution
     IVP.IsBallSolution (ν := ν) φ_cpoly x₀
       (‖(d.abar : XL1 ν L)‖ + r₀) (IVP.x_analytic xTilde) := by
   obtain rfl : banachField φ_cpoly = φ := funext fun a => funext (h_phi_eq a)
-  have hF := d.ivpCoeffs_zero_of_G_zero _ x₀ h_defect_lt_one hG
-  refine ⟨funext fun l => ?_, fun t ht => ?_, fun t ht => ?_⟩
-  · show l1Weighted.eval (xTilde l) 0 = x₀ l
-    have h0 := hF l 0
-    unfold ivpCoeffs at h0
-    rw [l1Weighted.eval_at_zero]; linarith
-  · exact closedBall_subset_closedBall (norm_le_of_mem_closedBall hxTilde_ball)
-      (IVP.eval_traj_in_closedBall xTilde (abs_le.mpr ⟨ht.1.le, ht.2.le⟩))
-  · exact hasDerivAt_pi.mpr (IVP.solves_ODE_of_F_zero φ_cpoly x₀ xTilde hF (abs_lt.mpr ht)).1
+  exact IVP.x_analytic_isBallSolution_of_rows φ_cpoly x₀
+    (norm_le_of_mem_closedBall hxTilde_ball)
+    (d.ivpCoeffs_zero_of_G_zero _ x₀ h_defect_lt_one hG)
+
 
 /-- **Pinning**: any ball solution (`IsBallSolution`) agrees with `x_analytic xTilde` on
 `(-ν, ν)`. -/
@@ -145,8 +164,8 @@ theorem analytic_eq_canonical
     (hg : IVP.IsBallSolution (ν := ν) φ_cpoly x₀
       (‖(d.abar : XL1 ν L)‖ + r₀) g) :
     Set.EqOn g (IVP.x_analytic xTilde) (Set.Ioo (-(ν : ℝ)) ν) :=
-  d.analytic_uniqueness_wrapper φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
-    xTilde hxTilde_ball hG g hg.init hg.in_R hg.solves
+  hg.eqOn (d.x_analytic_isBallSolution φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
+    xTilde hxTilde_ball hG)
 
 
 /-- **Existence + uniqueness on `(-ν, ν)`**. The `∃` paired with the
@@ -168,12 +187,10 @@ theorem analytic_existsUnique
       ∀ v : ℝ → Fin L → ℝ,
         IVP.IsBallSolution (ν := ν) φ_cpoly x₀
           (‖(d.abar : XL1 ν L)‖ + r₀) v →
-        Set.EqOn v u (Set.Ioo (-(ν : ℝ)) ν) :=
-  ⟨IVP.x_analytic xTilde,
-    d.x_analytic_isBallSolution φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
-      xTilde hxTilde_ball hG,
-    fun v hv => d.analytic_eq_canonical φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
-      xTilde hxTilde_ball hG v hv⟩
+        Set.EqOn v u (Set.Ioo (-(ν : ℝ)) ν) := by
+  have hu := d.x_analytic_isBallSolution φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
+    xTilde hxTilde_ball hG
+  exact ⟨IVP.x_analytic xTilde, hu, fun _ hv => hv.eqOn hu⟩
 
 /-! ## Certificate faces
 
@@ -233,96 +250,4 @@ theorem analytic_existsUnique_of_compPoly
   d.analytic_existsUnique (banachField φ_cpoly) x₀ φ_cpoly (fun _ _ => rfl)
     h_defect_lt_one xTilde hxTilde_ball hG
 
-/-! ### From the four bounds
-
-Same hypothesis list as `StdIVPData.existsUnique_of_compPoly`; the contraction `Z₀ < 1`
-is `defect_finBlockNorm_lt_one_of_radii`. The first two faces keep a named zero (a
-certificate that exhibits `x_analytic` as an object needs one); the last one chooses it. -/
-
-/-- `x_analytic_isBallSolution_of_compPoly` with `Z₀ < 1` read off the bounds. -/
-theorem x_analytic_isBallSolution_of_compPoly_of_radii
-    (φ_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
-    {Y₀ Z₀ Z₁ : ℝ} {Z₂ : ℝ → ℝ} {r₀ : ℝ}
-    (hr₀ : 0 < r₀)
-    (hY₀ : Y₀_norm (d.G (banachField φ_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L)) ≤ Y₀)
-    (hZ₀fin : finiteBlockMatrixNorm ν d.defect.finBlock ≤ Z₀)
-    (hZ₁ : Z₁_norm (d.G (banachField φ_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((StdIVPData.composedApprox d).toCLM (ν := ν)) ≤ Z₁)
-    (hZ₂ : ∀ c ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      Z₂_norm (d.G (banachField φ_cpoly) x₀) d.abar
-        (ContinuousLinearMap.id ℝ (XL1 ν L)) c ≤ Z₂ r₀ * r₀)
-    (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ Z₂ r₀ < 0)
-    (xTilde : XL1 ν L)
-    (hxTilde_ball : xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀)
-    (hG : d.G (banachField φ_cpoly) x₀ xTilde = 0) :
-    IVP.IsBallSolution (ν := ν) φ_cpoly x₀
-      (‖(d.abar : XL1 ν L)‖ + r₀) (IVP.x_analytic xTilde) :=
-  d.x_analytic_isBallSolution_of_compPoly φ_cpoly x₀
-    (d.defect_finBlockNorm_lt_one_of_radii (banachField φ_cpoly) x₀
-      hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii)
-    xTilde hxTilde_ball hG
-
-/-- `analytic_eq_canonical_of_compPoly` with `Z₀ < 1` read off the bounds. -/
-theorem analytic_eq_canonical_of_compPoly_of_radii
-    (φ_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
-    {Y₀ Z₀ Z₁ : ℝ} {Z₂ : ℝ → ℝ} {r₀ : ℝ}
-    (hr₀ : 0 < r₀)
-    (hY₀ : Y₀_norm (d.G (banachField φ_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L)) ≤ Y₀)
-    (hZ₀fin : finiteBlockMatrixNorm ν d.defect.finBlock ≤ Z₀)
-    (hZ₁ : Z₁_norm (d.G (banachField φ_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((StdIVPData.composedApprox d).toCLM (ν := ν)) ≤ Z₁)
-    (hZ₂ : ∀ c ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      Z₂_norm (d.G (banachField φ_cpoly) x₀) d.abar
-        (ContinuousLinearMap.id ℝ (XL1 ν L)) c ≤ Z₂ r₀ * r₀)
-    (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ Z₂ r₀ < 0)
-    (xTilde : XL1 ν L)
-    (hxTilde_ball : xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀)
-    (hG : d.G (banachField φ_cpoly) x₀ xTilde = 0)
-    (g : ℝ → Fin L → ℝ)
-    (hg : IVP.IsBallSolution (ν := ν) φ_cpoly x₀
-      (‖(d.abar : XL1 ν L)‖ + r₀) g) :
-    Set.EqOn g (IVP.x_analytic xTilde) (Set.Ioo (-(ν : ℝ)) ν) :=
-  d.analytic_eq_canonical_of_compPoly φ_cpoly x₀
-    (d.defect_finBlockNorm_lt_one_of_radii (banachField φ_cpoly) x₀
-      hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii)
-    xTilde hxTilde_ball hG g hg
-
-
-/-- **The Taylor function-space endpoint from the bounds alone**: existence and
-uniqueness on `(-ν, ν)` of the analytic solution with trajectory in
-`closedBall 0 (‖ā‖ + r₀)`, from one polynomial system, the initial condition, the four
-certified bounds and the radii-polynomial inequality. Taylor mirror of
-`ChebyshevIVP.StdChebIVPData.solution_existsUnique_of_compPoly`. -/
-theorem analytic_existsUnique_of_compPoly_of_radii
-    (φ_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
-    {Y₀ Z₀ Z₁ : ℝ} {Z₂ : ℝ → ℝ} {r₀ : ℝ}
-    (hr₀ : 0 < r₀)
-    (hY₀ : Y₀_norm (d.G (banachField φ_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L)) ≤ Y₀)
-    (hZ₀fin : finiteBlockMatrixNorm ν d.defect.finBlock ≤ Z₀)
-    (hZ₁ : Z₁_norm (d.G (banachField φ_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((StdIVPData.composedApprox d).toCLM (ν := ν)) ≤ Z₁)
-    (hZ₂ : ∀ c ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      Z₂_norm (d.G (banachField φ_cpoly) x₀) d.abar
-        (ContinuousLinearMap.id ℝ (XL1 ν L)) c ≤ Z₂ r₀ * r₀)
-    (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ Z₂ r₀ < 0) :
-    ∃ u : ℝ → Fin L → ℝ,
-      IVP.IsBallSolution (ν := ν) φ_cpoly x₀
-        (‖(d.abar : XL1 ν L)‖ + r₀) u ∧
-      ∀ v : ℝ → Fin L → ℝ,
-        IVP.IsBallSolution (ν := ν) φ_cpoly x₀
-          (‖(d.abar : XL1 ν L)‖ + r₀) v →
-        Set.EqOn v u (Set.Ioo (-(ν : ℝ)) ν) := by
-  obtain ⟨xTilde, hball, hG⟩ :=
-    (d.existsUnique_of_compPoly φ_cpoly x₀ hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii).exists
-  exact d.analytic_existsUnique_of_compPoly φ_cpoly x₀
-    (d.defect_finBlockNorm_lt_one_of_radii (banachField φ_cpoly) x₀
-      hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii)
-    xTilde hball hG
-
-end IVP.StdIVPData
+end IVP.TaylorData

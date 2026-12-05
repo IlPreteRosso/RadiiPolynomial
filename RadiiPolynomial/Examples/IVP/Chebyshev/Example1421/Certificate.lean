@@ -1,12 +1,12 @@
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Algebra
-import RadiiPolynomial.Certification
 import RadiiPolynomial.Certification.IVP.Chebyshev
+import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.EvaluationBounds
 
 /-!
 # Example 14.2.1 — Certificate (complete)
 
 Full machine-checked verification of the Chebyshev logistic twin at ν = 2,
-N = 40 (`main_theorem`), through the family face `StdChebIVPData.certified_of_checksK` of
+N = 40 (`main_theorem`), through the family face `ChebyshevData.certifyK` of
 the Chebyshev certification adapter (`Certification/IVP/Chebyshev/Kernel/Face.lean`, through
 the facade `Certification/IVP/Chebyshev.lean`). Every
 obligation is an exact-ℚ conjunct of `ChebCertQ.ChecksK`, closed by its own
@@ -16,16 +16,15 @@ certificate uses no compiled-code evaluation. The four bounds:
 - `Y₀_le` — ‖G(ā)‖ ≤ 10⁻²¹ from the exact ℚ value of the residual after the stored
   preconditioner (`Y₀_le_of_Q`);
 - `Z₀_finBlockNorm_le` — the 41×41 block defect ‖I − A·DF‖ ≤ 10⁻¹⁶ from the grid clause
-  of `DefectBy` at denominator `10 ^ 60` (`StdChebIVPData.Z₀_sound`); the function-space
+  of `DefectBy` at denominator `10 ^ 60` (`ChebyshevData.Z₀_sound`); the function-space
   endpoints consume this finite-block bound. `main_theorem` supplies the same grid
-  check through `StdChebIVPData.certified_of_checksK`;
+  check through `ChebyshevData.certifyK`;
 - `Z₁_le` — ε + ν/(N+1)·K ≤ 0.2533 via `chebyshev_Z₁_le_relaxed` (`Z₁_le_of_checksK`):
   negatives pass through, the tail is −shiftDiv(Dφ h), and the ε-leakage (7/2000) is
   certified column by column in exact ℚ — columns ≤ N cancel exactly against the stored
   Jacobian, the leaked Dφ couplings N < m ≤ 2N+2 peak at ≈ 0.0034, and beyond 2N+2 only
   row 0's alternating functional survives; K = 5.12 is the syntactic derivative constant
-  at the certified radius `‖S(ā)‖ ≤ 39/50` (the kernel checks `k_R`, `k_K`; the same radius
-  is the public `Sabar_norm_le`);
+  at the certified radius `‖S(ā)‖ ≤ 39/50` (the kernel checks `k_R` and `k_K`);
 - `Z₂_le` — 14·r₀ through `Z₂_le_of_Q`: the derivative's Lipschitz constant
   `8 = 2·derivativeLipschitzBound (X² − X)` read off the syntax, and the sharp full-column
   bound ‖TC‖ ≤ 7/4 (closed-form `TC` rows, tail ν/(N+1) = 2/41);
@@ -53,11 +52,6 @@ section Kernel
 
 open RadiiPolynomial.Certification.Rational
 
-/-- The rational boundary value. -/
-private def p_q : Fin L → ℚ := fun _ => 1 / 2
-
-private theorem hp : ∀ l, p₀ l = (p_q l : ℝ) := fun l => by norm_num [p₀, p_q]
-
 /-- The certificate numbers. -/
 private def cert : ChebCertQ L where
   Y₀ := Y₀_bound
@@ -75,9 +69,9 @@ private def cert : ChebCertQ L where
 private def E : Fin L → Fin L → ℚ := fun _ _ => eps_bound
 
 /-- The stored candidate as a component family (`data.abar_Q` by `rfl`). -/
-private abbrev abarQ : Fin L → Array ℚ := fun _ => abar_0
+private abbrev abarQ := numerics.abar_Q
 
-private theorem k_Z₀ : DefectBy L N A_col DF_col ν_q .grid (10 ^ 60) cert.Z₀ := by
+private theorem k_Z₀ : numerics.ChecksZ₀By .grid (10 ^ 60) cert.Z₀ := by
   decide +kernel
 
 private theorem k_Y₀ : ∀ l, Y₀Q N A_col abarQ ν_q f_cpoly p_q l ≤ cert.Y₀ := by
@@ -128,44 +122,47 @@ private theorem k_rad : cert.Z₂ * cert.r₀ ^ 2 - (1 - cert.Z₀ - cert.Z₁) 
   decide +kernel
 
 /-- The kernel-scale obligations, assembled from the per-conjunct lemmas (stored data). -/
-private theorem checksK : cert.ChecksK .grid (10 ^ 60) E N A_col DF_col abarQ ν_q f_cpoly p_q :=
+private theorem checksK : cert.ChecksK .grid (10 ^ 60) E numerics f_cpoly p_q :=
   ⟨k_Z₀, k_Y₀, k_R, k_K,
     fun l j mn hmn => by
       have hmn' : mn < 41 + 42 := k_Mfar ▸ hmn
       exact (lt_or_ge mn 41).elim (k_eps_lo l j mn) fun hm => by
+        change colNormS N A_col DF_col abarQ ν_q f_cpoly l j mn ≤ E l j * ν_q ^ mn
         simpa [Nat.add_sub_of_le hm] using k_eps_hi l j (mn - 41) (by omega),
     k_far, k_E, k_Z₁, k_TC, k_B, k_Z₂, k_r₀, k_rad⟩
 
-/-- The same obligations on the bundle's fields (definitional). -/
-private theorem checksK_data :
-    cert.ChecksK .grid (10 ^ 60) E N data.A_col data.DF_col data.abar_Q data.ν_q f_cpoly p_q :=
-  checksK
-
 end Kernel
 
-local notation "ābar" => ChebyshevIVP.StdChebIVPData.abar data
+local notation "ābar" => ChebyshevIVP.ChebyshevData.abar data
 
 /-! ## The four bounds -/
 
 /-- Y₀ obligation: `‖G(ā)‖ ≤ 10⁻²¹`, from the exact ℚ value of the preconditioned residual. -/
 lemma Y₀_le :
-    ‖data.G (banachField f_cpoly) p₀ (ChebyshevIVP.StdChebIVPData.abar data)‖ ≤ (Y₀_bound : ℝ) :=
-  data.Y₀_le_of_Q f_cpoly p₀ p_q hp k_Y₀
+    ‖data.G (banachField f_cpoly) p₀ (ChebyshevIVP.ChebyshevData.abar data)‖ ≤ (Y₀_bound : ℝ) :=
+  data.Y₀_le_of_Q f_cpoly p₀ p_q (fun _ => rfl) k_Y₀
 
 /-- Z₀ obligation in finite-block form, from the grid clause. -/
 lemma Z₀_finBlockNorm_le :
     finiteBlockMatrixNorm ν_val data.defect.finBlock ≤ (Z₀_bound : ℝ) :=
-  data.Z₀_sound .grid (10 ^ 60) k_Z₀
+  numerics.defectBy_sound ν_val_eq_q (ChebyshevIVP.tail N) .grid (10 ^ 60) k_Z₀
 
-/-- The certified radius of the symmetrized candidate: `‖S(ā)‖ ≤ 39/50`. -/
-lemma Sabar_norm_le (l : Fin L) : ‖l1Chebyshev.symmetrize_CLM (ābar l)‖ ≤ ((39/50 : ℚ) : ℝ) := by
-  rw [l1Chebyshev.symmetrize_CLM_apply, data.norm_symmetrize_abar_eq l]
-  exact Rat.cast_le.mpr (k_R l)
+/-- The checked component caps bound the stored centre. -/
+lemma abar_norm_le : ‖ābar‖ ≤ ((39/50 : ℚ) : ℝ) :=
+  (data.norm_abar_le_of_checksCentre cert checksK.centre).trans
+    (Rat.cast_le.mpr (by decide +kernel))
+
+/-- The same caps enclose the physical value of any state in the certified ball. -/
+theorem abs_eval_le_of_mem_ball {a : XCheb ν_val L} {t : ℝ}
+    (ha : a ∈ Metric.closedBall ābar (r_minus : ℝ)) (ht : |t| ≤ 1) (i : Fin L) :
+    |l1Chebyshev.eval (a i) t| ≤ ((39/50 : ℚ) : ℝ) + (r_minus : ℝ) := by
+  simpa [cert] using data.abs_eval_le_of_checksCentre cert checksK.centre ht
+    (RadiiPolynomial.l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht) ha i
 
 /-- **Z₁ obligation**: `‖composedApprox − DG(ā)‖ ≤ Z₁ = ε + ν/(N+1)·K`. -/
 lemma Z₁_le :
     ‖data.composedApproxCLM - fderiv ℝ (data.G (banachField f_cpoly) p₀) ābar‖ ≤ ((Z₁_bound : ℚ) : ℝ) :=
-  data.Z₁_le_of_checksK f_cpoly p₀ p_q cert E .grid (10 ^ 60) checksK_data
+  data.Z₁_le_of_checksK f_cpoly p₀ p_q cert E .grid (10 ^ 60) checksK
 
 
 /-- **Z₂ obligation**: the Lipschitz bound on DG over the certificate ball, from
@@ -186,13 +183,19 @@ lemma radii_neg :
 
 /-! ## The main theorem -/
 
-/-- **Example 14.2.1**: the composed Chebyshev map for `u̇ = u(u−1)`, `u(−1) = ½`
-has a unique zero within `10⁻⁶` of the numerical Chebyshev candidate, at
-`ν = 2`, `N = 40`. The book's own twin of Example 8.1, machine-checked. -/
+/-- The checked map and its detector use the same finite data and margin. -/
+private theorem validated :
+    (∃! a ∈ Metric.closedBall data.abar (r_minus : ℝ), data.G (banachField f_cpoly) p₀ a = 0) ∧
+      finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 :=
+  data.certifyK f_cpoly p_q cert E .grid (10 ^ 60) checksK
+
+/-- Unique zero of the returned map on the prescribed coefficient ball. -/
 theorem main_theorem :
-    ∃! xTilde ∈ Metric.closedBall (ChebyshevIVP.StdChebIVPData.abar data)
-        ((r_minus : ℚ) : ℝ),
-      data.G (banachField f_cpoly) p₀ xTilde = 0 :=
-  data.certified_of_checksK f_cpoly p₀ p_q hp cert E .grid (10 ^ 60) checksK_data
+    ∃! a ∈ Metric.closedBall data.abar (r_minus : ℝ), data.G (banachField f_cpoly) p₀ a = 0 :=
+  validated.1
+
+/-- The same checks certify the detector for the raw recurrence. -/
+theorem finite_defect_lt_one : finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 :=
+  validated.2
 
 end Example1421.Cert

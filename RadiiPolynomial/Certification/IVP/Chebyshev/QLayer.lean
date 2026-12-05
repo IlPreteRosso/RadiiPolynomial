@@ -18,9 +18,9 @@ namespace ChebyshevIVP
 /-! ### ℚ layer (ν-free; the definitions of this section are computable)
 
 The formulas take arbitrary rational data. The readings of `Y₀Q` and `SnormQ` as exact norms
-hold at the stored data of a bundle `d : StdChebIVPData ν L N` (`ν_q = d.ν_q`, `p` the cast of
-`p_q`): for `Y₀Q` inside the proof of `StdChebIVPData.Y₀_le_of_Q`, for `SnormQ` as
-`StdChebIVPData.norm_symmetrize_abar_eq`. `Y₀Q` uses the shared `blockActionQ` with tail
+hold at the stored data of a bundle `d : ChebyshevData ν L N` (`ν_q = d.ν_q`, `p` the cast of
+`p_q`): for `Y₀Q` inside the proof of `ChebyshevData.Y₀_le_of_Q`, for `SnormQ` as
+`ChebyshevData.norm_symmetrize_abar_eq`. `Y₀Q` uses the shared `blockActionQ` with tail
 multiplier `(2n)⁻¹`; its soundness proof invokes `SystemBlockDiagData.action_eq_blockActionQ`
 directly. The family residual, support window and weighted norm sum are defined here. -/
 

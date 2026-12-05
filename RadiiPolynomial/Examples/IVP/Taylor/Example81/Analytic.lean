@@ -9,12 +9,9 @@ sequence-space zero `xTilde` becomes the unique analytic solution of
 `ẋ = x(x-1), x(0) = 1/2` on `(-ν, ν)` with trajectory in
 `closedBall 0 R_traj`.
 
-Nothing structural is stated here: the `IVP.StdIVPData.analytic_*_of_compPoly_of_radii`
-faces in `Applications/IVP/Taylor/Analytic.lean` read the coefficient nonlinearity off
-`f_cpoly` and the contraction `Z₀ < 1` off the same five facts `main_theorem` consumed
-(`Y₀_le`, `Z₀_finBlockNorm_le`, `Z₁_le_exact`, `Z₂_le_cert`, `radii_neg_exact`). The zero is
-named (`xTilde := main_theorem.exists.choose`) because the canonical solution
-`x_analytic` is exhibited as an object and consumed by `Analyticity.lean`.
+The selected zero is `main_theorem.exists.choose`. Its coefficient rows are read
+once; the same trajectory supplies the existence and uniqueness faces and is
+consumed by `Analyticity.lean`.
 -/
 
 open Set Metric RadiiPolynomial MvPolyBridge IVP
@@ -40,24 +37,25 @@ lemma xTilde_ball : xTilde ∈ Metric.closedBall (data.abar : XL1 ν_val L) (r_m
 
 lemma xTilde_G_zero : data.G f x₀ xTilde = 0 := xTilde_spec.2
 
+/-- The derivative and initial rows of the canonical coefficient witness. -/
+theorem xTilde_rows : ∀ l n, ivpCoeffs f x₀ xTilde l n = 0 :=
+  (returned_zero_iff_rows xTilde).mp xTilde_G_zero
+
 /-- Canonical analytic solution `t ↦ (eval(xTilde l, t))_l`. -/
 def x_analytic : ℝ → Fin L → ℝ := IVP.x_analytic xTilde
 
 /-- **Existence**: `x_analytic` is a ball solution (`IsBallSolution`). -/
 theorem x_analytic_isBallSolution :
     IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj x_analytic :=
-  data.x_analytic_isBallSolution_of_compPoly_of_radii f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_exact Z₂_le_cert radii_neg_exact
-    xTilde xTilde_ball xTilde_G_zero
+  IVP.x_analytic_isBallSolution_of_rows f_cpoly x₀
+    (norm_le_of_mem_closedBall xTilde_ball) xTilde_rows
 
 /-- **Pinning**: any ball solution equals `x_analytic` on `(-ν, ν)`. -/
 theorem analytic_eq_canonical
     (g : ℝ → Fin L → ℝ)
     (hg : IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj g) :
     Set.EqOn g x_analytic (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
-  data.analytic_eq_canonical_of_compPoly_of_radii f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_exact Z₂_le_cert radii_neg_exact
-    xTilde xTilde_ball xTilde_G_zero g hg
+  hg.eqOn x_analytic_isBallSolution
 
 
 /-- **Existence + uniqueness for Example 8.1** on `(-ν, ν)`. -/
@@ -67,7 +65,6 @@ theorem analytic_existsUnique :
       ∀ v : ℝ → Fin L → ℝ,
         IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj v →
         Set.EqOn v u (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
-  data.analytic_existsUnique_of_compPoly_of_radii f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_exact Z₂_le_cert radii_neg_exact
+  ⟨x_analytic, x_analytic_isBallSolution, analytic_eq_canonical⟩
 
 end Example81.Cert

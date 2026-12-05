@@ -1,6 +1,7 @@
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Numbers
 import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry.Joukowski
-import Mathlib.Algebra.MonoidAlgebra.Basic
+import RadiiPolynomial.Analysis.NormedAlgebra.FinCoeff
+import RadiiPolynomial.Certification.Algebra.SquareRootData
 
 /-!
 # Square root of a polynomial chaos input: the three solver bounds
@@ -20,25 +21,6 @@ open RadiiPolynomial.Legendre (evalRecurrence)
 
 namespace ChaosSquareRoot
 
-/-- The ℓ¹ mass of a finitely supported Laurent polynomial. -/
-private def qNorm (a : AddMonoidAlgebra ℚ ℤ) : ℚ := a.coeff.sum fun _ q => |q|
-
-/-- For data with indices in `[-N, N]`, the ℓ¹ mass equals `normOn N`. -/
-private theorem qNorm_eq {a : FinCoeff ℤ ℚ} {N : ℕ} (ha : bounded N a) :
-    qNorm a.toAddMonoidAlgebra = normOn N a := by
-  have hs : a.toAddMonoidAlgebra.coeff.support ⊆ Finset.Icc (-(N : ℤ)) N := by
-    intro k hk
-    rw [Finset.mem_Icc]
-    by_contra! hout
-    exact (Finsupp.mem_support_iff.mp hk) (by
-      rw [FinCoeff.coeff_toAddMonoidAlgebra, coeff_zero_of_outside a ha (by omega)])
-  have hsize : ((N : ℤ) + 1 - -(N : ℤ)).toNat = 2 * N + 1 := by omega
-  rw [qNorm, Finsupp.sum_of_support_subset _ hs _ (by simp), Int.Icc_eq_finset_map,
-    hsize, Finset.sum_map, normOn,
-    Fin.sum_univ_eq_sum_range (fun i : ℕ => |a.coeff ((i : ℤ) - N)|)]
-  simp only [Function.Embedding.trans_apply, Nat.castEmbedding_apply, addLeftEmbedding_apply,
-    FinCoeff.coeff_toAddMonoidAlgebra, sub_eq_add_neg, add_comm]
-
 /-- The radius one satisfies `1 ≤ ν`. -/
 scoped instance factOneLeOne : Fact (1 ≤ ((1 : PosReal) : ℝ)) := ⟨le_rfl⟩
 
@@ -54,9 +36,6 @@ scoped instance algebraRatLaurent : Algebra ℚ Laurent :=
 scoped instance algebraRatEvenLaurent : Algebra ℚ EvenLaurent :=
   Algebra.compHom EvenLaurent (algebraMap ℚ ℝ)
 
-/-- Rational scalars act through their real values. -/
-private theorem scalar_eq (q : ℚ) (x : Laurent) : q • x = (q : ℝ) • x := rfl
-
 /-- The index `k` goes to the unit atom at `k`. -/
 private def atomHom : Multiplicative ℤ →* Laurent where
   toFun k := l1Chebyshev.single k.toAdd 1
@@ -65,25 +44,22 @@ private def atomHom : Multiplicative ℤ →* Laurent where
     change l1Chebyshev.single (m.toAdd + n.toAdd) 1 = _
     rw [lpOneAlg.single_mul_single, mul_one]
 
-/-- Finite Laurent evaluator into the installed Banach convolution algebra. -/
-private def complete : AddMonoidAlgebra ℚ ℤ →ₐ[ℚ] Laurent :=
-  AddMonoidAlgebra.lift ℚ Laurent ℤ atomHom
+private abbrev decode (a : FinCoeff ℤ ℚ) : Laurent := FinCoeff.decode atomHom a
 
-/-- The completion of a single atom is the corresponding atom of `l1Chebyshev 1`. -/
-private theorem complete_single (n : ℤ) (q : ℚ) :
-    complete (AddMonoidAlgebra.single n q) = l1Chebyshev.single n (q : ℝ) := by
-  rw [complete, AddMonoidAlgebra.lift_single, scalar_eq]
-  change (q : ℝ) • l1Chebyshev.single n 1 = _
-  rw [← lpOneAlg.single_smul]
+private theorem sound : CompPoly.ExactDecoder FinCoeff.ops decode :=
+  FinCoeff.exactDecoder atomHom
 
-/-- The completion has norm at most the ℓ¹ mass. -/
-private theorem complete_norm_le (p : AddMonoidAlgebra ℚ ℤ) :
-    ‖complete p‖ ≤ (qNorm p : ℝ) := by
-  rw [AddMonoidAlgebra.lift_unique complete]
-  simp only [qNorm, Finsupp.sum, Rat.cast_sum]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-  rw [complete_single, scalar_eq, norm_smul, lpOneAlg.norm_single, geomFiberZ_weight]
-  norm_num [show ((1 : PosReal) : ℝ) = 1 from rfl, ← Rat.norm_cast_real, Real.norm_eq_abs]
+private theorem decode_add (a b : FinCoeff ℤ ℚ) : decode (a + b) = decode a + decode b :=
+  sound.add a b
+private theorem decode_sub (a b : FinCoeff ℤ ℚ) : decode (a - b) = decode a - decode b :=
+  sound.sub a b
+private theorem decode_mul (a b : FinCoeff ℤ ℚ) : decode (a * b) = decode a * decode b :=
+  sound.mul a b
+private theorem decode_scale (q : ℚ) (a : FinCoeff ℤ ℚ) :
+    decode (q • a) = (q : ℝ) • decode a := sound.scale q a
+private theorem decode_const (q : ℚ) :
+    decode (FinCoeff.const q) = algebraMap ℝ Laurent (q : ℝ) :=
+  sound.constant q
 
 /-- The inclusion of the even subalgebra as a rational algebra map. -/
 private def includeEven : EvenLaurent →ₐ[ℚ] Laurent where
@@ -121,31 +97,26 @@ theorem map_sourceInput {A B : Type*} [Ring A] [Ring B]
 /-- The even Laurent generator `(z + z⁻¹) / 2`. -/
 abbrev evenGenerator : EvenLaurent := CrossGeometry.joukowskiGenSymm 1
 
-/-- The finite value `2` decodes to `2`. -/
-private theorem toAddMonoidAlgebra_two :
-    FinCoeff.toAddMonoidAlgebra (2 : FinCoeff ℤ ℚ) = 2 := by
-  rw [show (2 : FinCoeff ℤ ℚ) = FinCoeff.const 2 from rfl, FinCoeff.toAddMonoidAlgebra_const]
-  exact map_ofNat (AddMonoidAlgebra.singleZeroRingHom (R := ℚ) (M := ℤ)) 2
-
-/-- Decoding commutes with the Legendre recurrence. -/
-@[simp] private theorem decode_legendre (t : FinCoeff ℤ ℚ) :
-    ∀ n, FinCoeff.toAddMonoidAlgebra (evalRecurrence t n) = evalRecurrence t.toAddMonoidAlgebra n
-  | 0 => by simp [evalRecurrence]
+/-- Decoding commutes with the Legendre recurrence at the finite generator. -/
+private theorem decode_legendre (a : FinCoeff ℤ ℚ) :
+    ∀ n, decode (evalRecurrence a n) = evalRecurrence (decode a) n
+  | 0 => by
+    change decode (FinCoeff.const 1) = 1
+    rw [decode_const, Rat.cast_one, map_one]
   | 1 => rfl
-  | n + 2 => by simp only [evalRecurrence, FinCoeff.toAddMonoidAlgebra_smul,
-      FinCoeff.toAddMonoidAlgebra_sub, FinCoeff.toAddMonoidAlgebra_mul,
-      decode_legendre t n, decode_legendre t (n + 1)]
+  | n + 2 => by
+    simp only [evalRecurrence, decode_scale, decode_sub, decode_mul, decode_legendre a n,
+      decode_legendre a (n + 1)]
+    rfl
 
-/-- The finite generator completes to the even Laurent generator. -/
-private theorem complete_generator :
-    complete qGenerator.toAddMonoidAlgebra = includeEven evenGenerator := by
-  have hq : qGenerator.toAddMonoidAlgebra = AddMonoidAlgebra.single 1 (1/2) +
-      AddMonoidAlgebra.single (-1) (1/2) := by
-    rw [qGenerator, FinCoeff.toAddMonoidAlgebra_cons, FinCoeff.toAddMonoidAlgebra_cons,
-      FinCoeff.toAddMonoidAlgebra_mk, List.map_nil, List.sum_nil, add_zero]
-  rw [hq, map_add, complete_single, complete_single]
-  change _ = (2 : ℝ)⁻¹ • (l1Chebyshev.single (ν := (1 : PosReal)) 1 1 + l1Chebyshev.single (-1) 1)
-  rw [smul_add, ← lpOneAlg.single_smul, ← lpOneAlg.single_smul]
+/-- The finite generator decodes to the even Laurent generator. -/
+private theorem decode_generator : decode qGenerator = includeEven evenGenerator := by
+  unfold decode qGenerator
+  rw [FinCoeff.decode_cons, FinCoeff.decode_cons, FinCoeff.decode_nil, add_zero]
+  change ((1 / 2 : ℚ) : ℝ) • l1Chebyshev.single (ν := (1 : PosReal)) 1 1 +
+    ((1 / 2 : ℚ) : ℝ) • l1Chebyshev.single (-1) 1 =
+    (2 : ℝ)⁻¹ • (l1Chebyshev.single (ν := (1 : PosReal)) 1 1 + l1Chebyshev.single (-1) 1)
+  rw [smul_add]
   norm_num
 
 /-- The center of Table 1 at the even Laurent generator. -/
@@ -155,73 +126,62 @@ def inverse : EvenLaurent := sourceInverse evenGenerator
 /-- The input `2 − P₁ − P₅ / 2` at the even Laurent generator. -/
 def input : EvenLaurent := sourceInput evenGenerator
 
-/-- The center is the completion of its finite data. -/
-private theorem center_eq : includeEven center = complete qCenter.toAddMonoidAlgebra := by
-  rw [center, qCenter, map_sourceCenter, ← complete_generator]
-  have hd : FinCoeff.toAddMonoidAlgebra (sourceCenter qGenerator) =
-      sourceCenter qGenerator.toAddMonoidAlgebra := by
-    simp only [sourceCenter, FinCoeff.toAddMonoidAlgebra_sub, FinCoeff.toAddMonoidAlgebra_smul,
-      decode_legendre]
-  rw [hd, map_sourceCenter]
+/-- The center is the decoding of its finite Laurent data. -/
+private theorem center_eq : includeEven center = decode qCenter := by
+  rw [center, qCenter, map_sourceCenter, ← decode_generator]
+  simp only [sourceCenter, decode_sub, decode_scale, decode_legendre]
+  rfl
 
-/-- The approximate inverse is the completion of its finite data. -/
-private theorem inverse_eq : includeEven inverse = complete qInverse.toAddMonoidAlgebra := by
-  rw [inverse, qInverse, map_sourceInverse, ← complete_generator]
-  have hd : FinCoeff.toAddMonoidAlgebra (sourceInverse qGenerator) =
-      sourceInverse qGenerator.toAddMonoidAlgebra := by
-    simp only [sourceInverse, FinCoeff.toAddMonoidAlgebra_add, FinCoeff.toAddMonoidAlgebra_smul,
-      decode_legendre]
-  rw [hd, map_sourceInverse]
+/-- The approximate inverse is the decoding of its finite Laurent data. -/
+private theorem inverse_eq : includeEven inverse = decode qInverse := by
+  rw [inverse, qInverse, map_sourceInverse, ← decode_generator]
+  simp only [sourceInverse, decode_add, decode_scale, decode_legendre]
+  rfl
 
-/-- The input is the completion of its finite data. -/
-private theorem input_eq : includeEven input = complete qInput.toAddMonoidAlgebra := by
-  rw [input, qInput, map_sourceInput, ← complete_generator]
-  have hd : FinCoeff.toAddMonoidAlgebra (sourceInput qGenerator) =
-      sourceInput qGenerator.toAddMonoidAlgebra := by
-    simp only [sourceInput, FinCoeff.toAddMonoidAlgebra_sub, toAddMonoidAlgebra_two,
-      FinCoeff.toAddMonoidAlgebra_smul, decode_legendre]
-  rw [hd, map_sourceInput]
+/-- The input is the decoding of its finite Laurent data. -/
+private theorem input_eq : includeEven input = decode qInput := by
+  rw [input, qInput, map_sourceInput, ← decode_generator]
+  simp only [sourceInput, decode_sub, decode_scale, decode_legendre]
+  rw [show (2 : FinCoeff ℤ ℚ) = FinCoeff.const 2 from rfl, decode_const, Rat.cast_ofNat, map_ofNat]
+  rfl
 
-/-- For data with indices in `[-N, N]`, the completion has norm at most `normOn N`. -/
-private theorem complete_norm_le_of_bounded {p : FinCoeff ℤ ℚ} {N : ℕ} (h : bounded N p) :
-    ‖complete p.toAddMonoidAlgebra‖ ≤ (normOn N p : ℝ) := by
-  rw [← qNorm_eq h]
-  exact complete_norm_le _
-
-/-- The residual bound `‖a (c c − input)‖ ≤ 0.0651`. -/
-private theorem yBound : ‖inverse * (center * center - input)‖ ≤ 0.0651 := by
-  change ‖includeEven (inverse * (center * center - input))‖ ≤ _
-  rw [map_mul, map_sub, map_mul, center_eq, inverse_eq, input_eq, ← map_mul, ← map_sub,
-    ← map_mul]
-  have h := complete_norm_le_of_bounded exact_table_checks.1
-  have hq : ((normOn 15 residualQ : ℚ) : ℝ) ≤ 0.0651 := by
-    simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.1.le
-  simpa only [residualQ, FinCoeff.toAddMonoidAlgebra_mul, FinCoeff.toAddMonoidAlgebra_sub]
-    using h.trans hq
-
-/-- The defect bound `‖1 − 2 a c‖ ≤ 0.07545`. -/
-private theorem defectBound : ‖1 - 2 * inverse * center‖ ≤ 0.07545 := by
-  change ‖includeEven (1 - 2 * inverse * center)‖ ≤ _
-  rw [map_sub, map_mul, map_mul, map_one, map_ofNat, center_eq, inverse_eq]
-  have h := complete_norm_le_of_bounded exact_table_checks.2.2.1
-  have hq : ((normOn 10 defectQ : ℚ) : ℝ) ≤ 0.07545 := by
-    simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.2.2.1.le
-  simpa only [defectQ, FinCoeff.toAddMonoidAlgebra_sub, FinCoeff.toAddMonoidAlgebra_mul,
-    FinCoeff.toAddMonoidAlgebra_one, toAddMonoidAlgebra_two, map_sub, map_mul,
-    map_one, map_ofNat] using h.trans hq
-
-/-- The inverse bound `‖a‖ ≤ 0.5919`. -/
-private theorem inverseBound : ‖inverse‖ ≤ 0.5919 := by
-  change ‖includeEven inverse‖ ≤ _
-  rw [inverse_eq]
-  exact (complete_norm_le_of_bounded exact_table_checks.2.2.2.2.1).trans
-    (by simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.2.2.2.2.1.le)
+/-- On the checked support, the executable interval mass bounds the norm. -/
+private theorem norm_decode_le {p : FinCoeff ℤ ℚ} {N : ℕ} (h : bounded N p) :
+    ‖decode p‖ ≤ (normOn N p : ℝ) := by
+  have hlen : ((N : ℤ) + 1 - -(N : ℤ)).toNat = 2 * N + 1 := by omega
+  have hmass : FiniteSynthesis.mass (Finset.Icc (-(N : ℤ)) N) (fun _ => 1) p.coeff =
+      normOn N p := by
+    rw [FiniteSynthesis.mass, Int.Icc_eq_finset_map, hlen, Finset.sum_map, normOn,
+      Fin.sum_univ_eq_sum_range (fun i : ℕ => |p.coeff ((i : ℤ) - N)|)]
+    simp only [mul_one, Function.Embedding.trans_apply, Nat.castEmbedding_apply,
+      addLeftEmbedding_apply, sub_eq_add_neg, add_comm]
+  have hout (k : ℤ) (hk : k ∉ Finset.Icc (-(N : ℤ)) N) : p.coeff k = 0 := by
+    rw [Finset.mem_Icc] at hk
+    exact coeff_zero_of_outside p h (by omega)
+  rw [← hmass, decode, FinCoeff.decode_eq_eval atomHom p _ hout]
+  apply FiniteSynthesis.norm_eval_le
+  intro i _
+  change ‖l1Chebyshev.single (ν := (1 : PosReal)) i 1‖ ≤ ((1 : ℚ) : ℝ)
+  rw [lpOneAlg.norm_single, geomFiberZ_weight]
+  norm_num [show ((1 : PosReal) : ℝ) = 1 from rfl]
 
 /-- The residual, defect and inverse bounds of the Table 1 data in the even Laurent norm. -/
 theorem table1_solver_data :
     ‖inverse * (center * center - input)‖ ≤ 0.0651 ∧
-    ‖1 - 2 * inverse * center‖ ≤ 0.07545 ∧ ‖inverse‖ ≤ 0.5919 :=
-  ⟨yBound, defectBound, inverseBound⟩
+    ‖1 - 2 * inverse * center‖ ≤ 0.07545 ∧ ‖inverse‖ ≤ 0.5919 := by
+  change ‖includeEven (inverse * (center * center - input))‖ ≤ _ ∧
+    ‖includeEven (1 - 2 * inverse * center)‖ ≤ _ ∧ ‖includeEven inverse‖ ≤ _
+  simp only [map_mul, map_sub, map_one, map_ofNat, inverse_eq, center_eq, input_eq]
+  refine SquareRoot.bounds_of_exactDecoder sound qInverse qCenter qInput
+    (Y := 0.0651) (Z := 0.07545) (C := 0.5919) ?_ ?_ ?_
+  · rw [← residualQ]
+    exact (norm_decode_le exact_table_checks.1).trans
+      (by simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.1.le)
+  · rw [← defectQ]
+    exact (norm_decode_le exact_table_checks.2.2.1).trans
+      (by simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.2.2.1.le)
+  · exact (norm_decode_le exact_table_checks.2.2.2.2.1).trans
+      (by simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.2.2.2.2.1.le)
 
 /-- A lower bound on the constant coefficient of the center. -/
 theorem const_bound : (1.3852 : ℝ) ≤ (centerConstant : ℝ) := by
@@ -233,19 +193,13 @@ def centerConstantEven : EvenLaurent := algebraMap ℚ _ centerConstant
 
 /-- The center differs from its constant coefficient by at most `0.6043`. -/
 theorem tailBound : ‖center - centerConstantEven‖ ≤ 0.6043 := by
-  have hc : complete (AddMonoidAlgebra.single 0 centerConstant) =
-      includeEven centerConstantEven := by
-    rw [complete_single, centerConstantEven, AlgHom.commutes]
-    change _ = (centerConstant : ℝ) • (1 : Laurent)
-    rw [lpOneAlg.one_eq_single_zero, ← lpOneAlg.single_smul]
-  have hd : FinCoeff.toAddMonoidAlgebra (FinCoeff.const centerConstant : FinCoeff ℤ ℚ) =
-      AddMonoidAlgebra.single 0 centerConstant :=
-    FinCoeff.toAddMonoidAlgebra_const _
+  have hc : decode (FinCoeff.const centerConstant) = includeEven centerConstantEven := by
+    rw [decode_const, centerConstantEven, AlgHom.commutes]
+    rfl
   change ‖includeEven (center - centerConstantEven)‖ ≤ _
-  rw [map_sub, center_eq, ← hc, ← hd, ← map_sub, ← FinCoeff.toAddMonoidAlgebra_sub]
-  exact (complete_norm_le_of_bounded exact_table_checks.2.2.2.2.2.2.1).trans
-    (by simpa only [Rat.cast_ofScientific] using
-      Rat.cast_le.mpr exact_table_checks.2.2.2.2.2.2.2.1.le)
+  rw [map_sub, center_eq, ← hc, ← decode_sub]
+  exact (norm_decode_le exact_table_checks.2.2.2.2.2.2.1).trans
+    (by simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.2.2.2.2.2.2.1.le)
 
 /-- The even subalgebra is complete: it is the closed fixed set of the symmetrization. -/
 scoped instance completeSpaceEvenLaurent : CompleteSpace EvenLaurent := by

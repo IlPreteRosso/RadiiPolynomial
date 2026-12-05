@@ -1,9 +1,12 @@
 name = "RadiiPolynomial"
 version = "0.1.0"
-defaultTargets = ["RadiiPolynomial"]
+defaultTargets = ["RadiiPolynomial", "RadiiPolynomialExamples"]
 
 [[lean_lib]]
 name = "RadiiPolynomial"
+
+[[lean_lib]]
+name = "RadiiPolynomialExamples"
 
 [[require]]
 name = "checkdecls"

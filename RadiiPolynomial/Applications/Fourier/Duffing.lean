@@ -38,7 +38,7 @@ the candidate (`duffing_existsUnique`); on the geometric carrier `X₂ ℂ ν` (
 
 ## The existence theorems
 
-`duffing_existsUnique` is the family's `existsUnique_rawF` at the Duffing data, for a weight `m`
+`duffing_existsUnique` is the family's `exists_rawF_enclosure` at the Duffing data, for a weight `m`
 with `hm : Moderate m m 1` and a certificate `Cert (headF N) (duffing c₁ c₂) hm`. On the geometric
 carrier (`hm = geomSubmul ν`), `duffing_enclosure` compares two radii and conjugate symmetry is
 `duffing_existsUnique_real` (book Prop 10.1.2 route: raw uniqueness, the isometry `conjRefl` and
@@ -313,10 +313,10 @@ theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) 
     linarith
   have hZ2' := (norm_quadComp_add_flip_le_of_bounds hm (headF N) (duffing c₁ c₂) hs cert.M
     cert.hPM cert.hU hT2).trans h2
-  obtain ⟨a, ⟨ha, hFa⟩, hu⟩ := existsUnique_rawF hm (headF N) (duffing c₁ c₂) hs cert.M
+  obtain ⟨a, ha, hFa, hu⟩ := exists_rawF_enclosure hm (headF N) (duffing c₁ c₂) hs cert.M
     (cosineForcing c₃) cert.abar_supp hg (duffing_ne_zero hN)
     hr₀ hY₀ cert.hZ₀ hZ1' hZ2' hrad
-  exact ⟨a, ⟨ha, fun n => congrFun hFa n⟩, fun z ⟨hz, hz0⟩ => hu z ⟨hz, funext hz0⟩⟩
+  exact ⟨a, ⟨ha, fun n => congrFun hFa n⟩, fun z ⟨hz, hz0⟩ => (hu z hz (funext hz0)).1⟩
 
 end Existence
 

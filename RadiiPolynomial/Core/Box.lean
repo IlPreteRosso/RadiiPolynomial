@@ -159,24 +159,19 @@ theorem mapsTo_box_of_sum_le [Fintype ι] {T : (∀ i, X i) → ∀ i, X i}
           ((norm_nonneg _).trans (hK xBar hc i j)))) (hy i))).trans ?_
   linarith [hinv i]
 
-/-- **Box fixed-point theorem, weighted form.** Let `T` have the derivative `DT x` within the
-box `box xBar r` at every point of it, with `‖blk (DT x) i j‖ ≤ K i j` on the box, and let `T`
-map the box into itself. If `∑ j, K i j η j < η i` for every `i`, for a weight `η` with
-`0 < η i`, then `T` has exactly one fixed point in the box: `T` is a contraction of the box in
-the metric `max_i ‖x i - x' i‖ / η i`. -/
-theorem box_fixedPoint_of_mapsTo [Fintype ι] [∀ i, CompleteSpace (X i)]
-    {T : (∀ i, X i) → ∀ i, X i} {DT : (∀ i, X i) → (∀ i, X i) →L[ℝ] ∀ i, X i}
-    {xBar : ∀ i, X i} {r η : ι → ℝ} {K : ι → ι → ℝ} (hr : ∀ i, 0 ≤ r i)
-    (hT : ∀ x ∈ box xBar r, HasFDerivWithinAt T (DT x) (box xBar r) x)
-    (hK : ∀ x ∈ box xBar r, ∀ i j, ‖blk (DT x) i j‖ ≤ K i j)
+omit [DecidableEq ι] in
+/-- The pairwise block estimate `‖T x i - T x' i‖ ≤ ∑ j, K i j ‖x j - x' j‖`
+makes a self-map of the box contractive if `K η < η` for a positive weight `η`.
+The estimate may come from derivatives or directly from differences of the step. -/
+theorem box_fixedPoint_of_secants [Fintype ι] [∀ i, CompleteSpace (X i)]
+    {T : (∀ i, X i) → ∀ i, X i} {xBar : ∀ i, X i} {r η : ι → ℝ}
+    {K : ι → ι → ℝ} (hr : ∀ i, 0 ≤ r i) (hK0 : ∀ i j, 0 ≤ K i j)
+    (hdisp : ∀ x ∈ box xBar r, ∀ x' ∈ box xBar r, ∀ i,
+      ‖T x i - T x' i‖ ≤ ∑ j, K i j * ‖x j - x' j‖)
     (hmaps : MapsTo T (box xBar r) (box xBar r)) (hη : ∀ i, 0 < η i)
     (hcon : ∀ i, ∑ j, K i j * η j < η i) :
     ∃! x, x ∈ box xBar r ∧ T x = x := by
   have hc : xBar ∈ box xBar r := center_mem_box hr
-  have hK0 : ∀ i j, 0 ≤ K i j := fun i j => (norm_nonneg _).trans (hK xBar hc i j)
-  have hdisp : ∀ x ∈ box xBar r, ∀ x' ∈ box xBar r, ∀ i,
-      ‖T x i - T x' i‖ ≤ ∑ j, K i j * ‖x j - x' j‖ := fun x hx x' hx' i =>
-    norm_sub_apply_le_sum_blk (convex_box xBar r) hT (fun z hz => hK z hz i) hx hx'
   -- a contraction constant `q < 1` with `(K η) i ≤ q η i`; over an empty `ι` it is `0`
   obtain ⟨q, hq1, hq⟩ : ∃ q : ℝ≥0, q < 1 ∧ ∀ i, ∑ j, K i j * η j ≤ q * η i := by
     refine ⟨Finset.univ.sup fun i => Real.toNNReal ((∑ j, K i j * η j) / η i),
@@ -216,17 +211,30 @@ theorem box_fixedPoint_of_mapsTo [Fintype ι] [∀ i, CompleteSpace (X i)]
       inv_mul_le_iff₀ (hη i)]
     exact (hdisp _ hu _ hu' i).trans (hsum.trans
       ((mul_le_mul_of_nonneg_right (hq i) (norm_nonneg _)).trans_eq (by ring)))
-  have hcontr : ContractingWith q (hSmaps.restrict S _ _) :=
-    ⟨hq1, LipschitzWith.of_dist_le_mul fun u u' => hlip u u.2 u' u'.2⟩
-  obtain ⟨u, hu, hfix, -⟩ := hcontr.exists_fixedPoint' hsc hSmaps (hφs xBar hc)
-    (edist_ne_top _ _)
-  refine ⟨ψ u, ⟨hu, (hψφ _).symm.trans (congrArg ψ hfix.eq)⟩, ?_⟩
+  obtain ⟨u, hu, hfix, huniq⟩ :=
+    exists_fixedPoint_of_mapsTo (subset_refl _) hsc ⟨φ xBar, hφs xBar hc⟩ hSmaps hlip
+      (by exact_mod_cast hq1)
+  refine ⟨ψ u, ⟨hu, (hψφ _).symm.trans (congrArg ψ hfix)⟩, ?_⟩
   rintro z ⟨hz, hTz⟩
-  have hz' : Function.IsFixedPt (hSmaps.restrict S _ _) ⟨φ z, hφs z hz⟩ :=
-    Subtype.ext (show φ (T (ψ (φ z))) = φ z by rw [hψφ, hTz])
-  have hu' : Function.IsFixedPt (hSmaps.restrict S _ _) ⟨u, hu⟩ := Subtype.ext hfix.eq
-  rw [← hψφ z]
-  exact congrArg (ψ ∘ Subtype.val) (hcontr.fixedPoint_unique' hz' hu')
+  have hz' : S (φ z) = φ z := by
+    change φ (T (ψ (φ z))) = φ z
+    rw [hψφ, hTz]
+  rw [← hψφ z, huniq _ (hφs z hz) hz']
+
+/-- A within-derivative block bound provides the pairwise estimate for a box self-map. -/
+theorem box_fixedPoint_of_mapsTo [Fintype ι] [∀ i, CompleteSpace (X i)]
+    {T : (∀ i, X i) → ∀ i, X i} {DT : (∀ i, X i) → (∀ i, X i) →L[ℝ] ∀ i, X i}
+    {xBar : ∀ i, X i} {r η : ι → ℝ} {K : ι → ι → ℝ} (hr : ∀ i, 0 ≤ r i)
+    (hT : ∀ x ∈ box xBar r, HasFDerivWithinAt T (DT x) (box xBar r) x)
+    (hK : ∀ x ∈ box xBar r, ∀ i j, ‖blk (DT x) i j‖ ≤ K i j)
+    (hmaps : MapsTo T (box xBar r) (box xBar r)) (hη : ∀ i, 0 < η i)
+    (hcon : ∀ i, ∑ j, K i j * η j < η i) :
+    ∃! x, x ∈ box xBar r ∧ T x = x :=
+  box_fixedPoint_of_secants hr
+    (fun i j => (norm_nonneg _).trans (hK xBar (center_mem_box hr) i j))
+    (fun _ hx _ hx' i => norm_sub_apply_le_sum_blk (convex_box xBar r) hT
+      (fun z hz => hK z hz i) hx hx')
+    hmaps hη hcon
 
 /-- **Box fixed-point theorem.** Let `T` have the derivative `DT x` within the box `box xBar r`
 at every point of it, with `‖T xBar i - xBar i‖ ≤ y i` and `‖blk (DT x) i j‖ ≤ K i j` on the box.

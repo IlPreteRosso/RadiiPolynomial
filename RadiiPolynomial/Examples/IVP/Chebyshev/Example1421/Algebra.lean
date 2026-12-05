@@ -1,4 +1,4 @@
-import RadiiPolynomial.Applications.IVP.Chebyshev
+import RadiiPolynomial.Applications.IVP.Chebyshev.Polynomial
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Numbers
 
 /-!
@@ -29,7 +29,6 @@ the direction `h` is `2·S(aₗ)·S(hₗ) − S(hₗ)`, a closed form not stated
 open scoped BigOperators Topology NNReal ENNReal
 open Metric Set Filter RadiiPolynomial ChebyshevIVP MvPolyBridge
 
-noncomputable section
 
 namespace Example1421
 
@@ -41,7 +40,7 @@ abbrev L : ℕ := 1
 serve every `NeZero 1` query outside this example. -/
 scoped instance : NeZero L := ⟨by decide⟩
 abbrev ν_q : ℚ := 2
-def ν_val : PosReal := ⟨2, by norm_num⟩
+noncomputable def ν_val : PosReal := ⟨2, by norm_num⟩
 
 instance : Fact ((1 : ℝ) ≤ (ν_val : ℝ)) := ⟨by rw [show ((ν_val : ℝ)) = 2 from rfl]; norm_num⟩
 
@@ -54,7 +53,9 @@ lemma two_le_ν_val : (2 : ℝ) ≤ (ν_val : ℝ) := by
   rw [show ((ν_val : ℝ)) = 2 from rfl]
 
 /-- Initial value u(-1) = 1/2. -/
-def p₀ : Fin L → ℝ := fun _ => 1/2
+def p_q : Fin L → ℚ := fun _ => 1 / 2
+
+noncomputable def p₀ (l : Fin L) : ℝ := (p_q l : ℝ)
 
 /-! ## 2. The polynomial system and its explicit derivative -/
 
@@ -68,13 +69,15 @@ def f_cpoly (l : Fin L) : CompPoly L := .X l * .X l - .X l
 /-! ## 3. Data bundle -/
 
 /-- The bundled numerical data for the standard Chebyshev IVP pipeline. -/
-def data : ChebyshevIVP.StdChebIVPData ν_val L N where
+def numerics : IVP.HeadData L N where
   A_col := A_col
   DF_col := DF_col
   abar_Q := fun _ => abar_0
   ν_q := ν_q
-  hν := ν_val_eq_q
   habar_size := fun _ => by decide +kernel
+
+noncomputable def data : ChebyshevIVP.ChebyshevData ν_val L N :=
+  ChebyshevIVP.ofHeadData numerics ν_val ν_val_eq_q
 
 
 

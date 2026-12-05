@@ -1,6 +1,5 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.ProductHead
 import RadiiPolynomial.Core.Theorem
-import RadiiPolynomial.Core.Transport
 
 /-!
 # Linear head/tail operators and transport of raw zeros
@@ -152,12 +151,12 @@ theorem existsUnique_raw_of_existsUnique_G (F : Finset M)
         exact LinearMap.mem_range.2 ⟨Pi.headBlock F μ Lc (P w),
           DFunLike.congr_fun (Pi.headProj_comp_headBlock F μ Lc) _⟩)
       hlt' (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
-  refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_) hG
+  refine (existsUnique_congr fun a => and_congr_right fun _ => ?_).mp hG
   exact (Pi.eq_zero_iff_of_coeff_eq_headSolve F Mh (Pi.tailSymbol (F : Set M) μ)
     (J := fun f i => ∑ k ∈ F, single k (f i k)) (fun f i k => coeff_sum_single F (f i) k)
     hinj (fun k hk => Pi.tailSymbol_of_mem (Finset.mem_coe.2 hk))
     (fun k hk => Pi.isUnit_tailSymbol_of_notMem (fun h' => hk (Finset.mem_coe.1 h')) (hμ k hk))
-    hcoeff a).symm
+    hcoeff a)
 
 end NormTransport
 

@@ -80,22 +80,23 @@ theorem TCnormGen_nonneg [NeZero L] (N : ℕ) (A_col : Fin L → Fin L → ℕ �
 
 end QLayerTC
 
-namespace StdChebIVPData
+namespace ChebyshevData
 
 section BridgesTC
 
 variable {ν : PosReal} {L N : ℕ} [NeZero L] [Fact (1 ≤ (ν : ℝ))]
 
 /-- Block `(l, j)` of `TC`, as an operator on one component. -/
-noncomputable def TClj (d : StdChebIVPData ν L N) (l j : Fin L) :
+noncomputable def TClj (d : ChebyshevData ν L N) (l j : Fin L) :
     l1Chebyshev ν →L[ℝ] l1Chebyshev ν :=
   (ContinuousLinearMap.proj l).comp
     (d.TC.comp (ContinuousLinearMap.single ℝ (fun _ : Fin L => l1Chebyshev ν) j))
 
-theorem TClj_apply (d : StdChebIVPData ν L N) (l j : Fin L) (v : l1Chebyshev ν) :
+theorem TClj_apply (d : ChebyshevData ν L N) (l j : Fin L) (v : l1Chebyshev ν) :
     TClj d l j v = d.TC (Pi.single j v) l := rfl
 
-theorem TCblock_single_toSeq (d : StdChebIVPData ν L N) (l j : Fin L) (mn : ℕ) (n : ℕ)
+omit [NeZero L] in
+theorem TCblock_single_toSeq (d : ChebyshevData ν L N) (l j : Fin L) (mn : ℕ) (n : ℕ)
     (hn : n ≤ N) :
     l1Chebyshev.toSeq (d.TCblockFun (Pi.single j (l1Chebyshev.single ((mn : ℕ) : ℤ) 1)) l)
       (↑n : ℤ) = (TCcolQ N d.A_col l j mn ⟨n, Nat.lt_succ_of_le hn⟩ : ℝ) := by
@@ -113,7 +114,8 @@ theorem TCblock_single_toSeq (d : StdChebIVPData ν L N) (l j : Fin L) (mn : ℕ
   rw [FCseq_single_nat]
   rfl
 
-theorem TCblock_single_negSucc_toSeq (d : StdChebIVPData ν L N) (l j : Fin L) (m' : ℕ)
+omit [NeZero L] in
+theorem TCblock_single_negSucc_toSeq (d : ChebyshevData ν L N) (l j : Fin L) (m' : ℕ)
     (n : ℕ) (hn : n ≤ N) :
     l1Chebyshev.toSeq (d.TCblockFun (Pi.single j (l1Chebyshev.single (Int.negSucc m') 1)) l)
       (↑n : ℤ) = 0 := by
@@ -124,10 +126,11 @@ theorem TCblock_single_negSucc_toSeq (d : StdChebIVPData ν L N) (l j : Fin L) (
   refine Finset.sum_eq_zero fun j' _ => Finset.sum_eq_zero fun k _ => ?_
   rw [FCseq_eq_zero_of_nat _ (fun n => toSeq_pi_single_negSucc_nat j j' m' n), mul_zero]
 
-theorem TCblock_single_norm_le (d : StdChebIVPData ν L N) (l j : Fin L) (m : ℤ) :
+omit [NeZero L] in
+theorem TCblock_single_norm_le (d : ChebyshevData ν L N) (l j : Fin L) (m : ℤ) :
     ‖d.TCblockFun (Pi.single j (l1Chebyshev.single m 1)) l‖ ≤
       (TCblockGen N d.A_col d.ν_q l j : ℝ) * (ν : ℝ) ^ m.natAbs := by
-  have hνq := ν_q_pos d
+  have hνq := d.toAtWeight.ν_q_pos
   rw [lpOneAlg.norm_eq_natFinSum_of_finSupp
     (d.TCblockFun (Pi.single j (l1Chebyshev.single m 1)) l) N
     (fun m => rfl)
@@ -165,7 +168,7 @@ theorem TCblock_single_norm_le (d : StdChebIVPData ν L N) (l j : Fin L) (m : �
     exact mul_nonneg (by exact_mod_cast TCblockGen_nonneg N d.A_col hνq l j)
       (pow_nonneg ν.2.le _)
 
-theorem TClj_col_le (d : StdChebIVPData ν L N) (l j : Fin L) (m : ℤ) :
+theorem TClj_col_le (d : ChebyshevData ν L N) (l j : Fin L) (m : ℤ) :
     ‖TClj d l j (l1Chebyshev.single m 1)‖ ≤
       ((TCblockGen N d.A_col d.ν_q l j + if l = j then d.ν_q / ((N : ℚ) + 1) else 0 : ℚ) : ℝ)
         * (ν : ℝ) ^ m.natAbs := by
@@ -189,9 +192,9 @@ theorem TClj_col_le (d : StdChebIVPData ν L N) (l j : Fin L) (m : ℤ) :
     linarith
 
 /-- Generic `TC` operator bound from the generated block constants. -/
-theorem TC_norm_le_gen (d : StdChebIVPData ν L N) (w : XCheb ν L) :
+theorem TC_norm_le_gen (d : ChebyshevData ν L N) (w : XCheb ν L) :
     ‖d.TC w‖ ≤ (TCnormGen N d.A_col d.ν_q : ℝ) * ‖w‖ := by
-  have hνq := ν_q_pos d
+  have hνq := d.toAtWeight.ν_q_pos
   refine (pi_norm_le_iff_of_nonneg (mul_nonneg (by exact_mod_cast TCnormGen_nonneg N d.A_col hνq)
     (norm_nonneg w))).mpr fun l => ?_
   have hsplit : d.TC w l = ∑ j, d.TC (Pi.single j (w j)) l := by
@@ -226,7 +229,7 @@ theorem TC_norm_le_gen (d : StdChebIVPData ν L N) (w : XCheb ν L) :
 /-- `Z₂` from ℚ checks with two override slots: `C` (≥ the generated `TC` constant) and `B`
 (≥ twice the syntactic derivative-Lipschitz constant at the radii `R + 2 r₀`, where `R`
 overrides the exact `‖S(ā)‖`). -/
-theorem Z₂_le_of_Q (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Z₂_le_of_Q (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     {R : Fin L → ℚ} (hR : ∀ i, SnormQ N d.abar_Q d.ν_q i ≤ R i)
     {r₀ C B Z₂ : ℚ} (hr₀ : 0 ≤ r₀)
     (hC : TCnormGen N d.A_col d.ν_q ≤ C)
@@ -236,11 +239,10 @@ theorem Z₂_le_of_Q (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p :
       ‖fderiv ℝ (d.G (banachField f) p) c - fderiv ℝ (d.G (banachField f) p) d.abar‖
         ≤ (Z₂ : ℝ) * (r₀ : ℝ) := by
   intro c hc
-  have hνq := ν_q_pos d
+  have hνq := d.toAtWeight.ν_q_pos
   have hC0 : (0 : ℝ) ≤ (C : ℝ) := by exact_mod_cast (TCnormGen_nonneg N d.A_col hνq).trans hC
   have hr : (0 : ℝ) ≤ (r₀ : ℝ) := by exact_mod_cast hr₀
-  have hRi : ∀ i, ‖l1Chebyshev.symmetrize (d.abar i)‖ ≤ (R i : ℝ) := fun i => by
-    rw [norm_symmetrize_abar_eq]; exact_mod_cast hR i
+  have hRi (i : Fin L) := d.norm_symmetrize_abar_le_of_Q i (hR i)
   have hball : ∀ c ∈ Metric.closedBall d.abar (r₀ : ℝ), ∀ i,
       max ‖l1Chebyshev.symmetrize (c i)‖ ‖l1Chebyshev.symmetrize (d.abar i)‖ ≤
         (R i : ℝ) + 2 * (r₀ : ℝ) := fun c hc i => by
@@ -273,6 +275,6 @@ theorem Z₂_le_of_Q (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p :
 
 end BridgesTC
 
-end StdChebIVPData
+end ChebyshevData
 
 end ChebyshevIVP

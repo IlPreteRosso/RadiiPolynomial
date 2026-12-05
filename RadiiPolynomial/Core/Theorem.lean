@@ -309,12 +309,15 @@ variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Derivative-free three-term split:
 `I - A Q = (I - A A†) + A (A† - P) - A (Q - P)`, whence `‖I - A Q‖ ≤ Z₀ + Z₁ + W`. -/
 theorem norm_id_sub_comp_le_Z_bound
-    {A : F →L[ℝ] E} {A_dagger P Q : E →L[ℝ] F} {Z₀ Z₁ W : ℝ}
-    (h_Z₀ : ‖ContinuousLinearMap.id ℝ E - A.comp A_dagger‖ ≤ Z₀)
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {V V' : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    [NormedAddCommGroup V'] [NormedSpace 𝕜 V']
+    {A : V' →L[𝕜] V} {A_dagger P Q : V →L[𝕜] V'} {Z₀ Z₁ W : ℝ}
+    (h_Z₀ : ‖ContinuousLinearMap.id 𝕜 V - A.comp A_dagger‖ ≤ Z₀)
     (h_Z₁ : ‖A.comp (A_dagger - P)‖ ≤ Z₁) (h_W : ‖A.comp (Q - P)‖ ≤ W) :
-    ‖ContinuousLinearMap.id ℝ E - A.comp Q‖ ≤ Z₀ + Z₁ + W := by
-  have hsplit : ContinuousLinearMap.id ℝ E - A.comp Q =
-      (ContinuousLinearMap.id ℝ E - A.comp A_dagger) + A.comp (A_dagger - P) - A.comp (Q - P) := by
+    ‖ContinuousLinearMap.id 𝕜 V - A.comp Q‖ ≤ Z₀ + Z₁ + W := by
+  have hsplit : ContinuousLinearMap.id 𝕜 V - A.comp Q =
+      (ContinuousLinearMap.id 𝕜 V - A.comp A_dagger) + A.comp (A_dagger - P) - A.comp (Q - P) := by
     simp only [ContinuousLinearMap.comp_sub]; abel
   rw [hsplit]
   exact (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add h_Z₀ h_Z₁)) h_W)
@@ -363,19 +366,14 @@ private theorem fixedPoint_of_invariant {X : Type*} [MetricSpace X]
     (hq : q < 1) :
     ∃ x ∈ B, T x = x ∧
       ∀ z ∈ closure s, ContinuousWithinAt T s z → T z = z → z = x := by
-  obtain ⟨x, hx, hfix⟩ := exists_fixedPoint_of_mapsTo hB hB₀ hmap
-    (fun x hx y hy => hLip x (hBs hx) y (hBs hy)) hq
-  refine ⟨x, hx, hfix.eq, fun z hz hcont hzf => ?_⟩
+  obtain ⟨x, hx, hfix, _⟩ := exists_fixedPoint_of_mapsTo hBs hB hB₀ hmap hLip hq
+  refine ⟨x, hx, hfix, fun z hz hcont hzf => ?_⟩
   have hleft : ContinuousWithinAt (fun y => dist (T y) (T x)) s z :=
     hcont.dist continuousWithinAt_const
   have hright : ContinuousWithinAt (fun y => q * dist y x) s z :=
     (continuous_const.mul (continuous_id.dist continuous_const)).continuousWithinAt
-  have hd := ContinuousWithinAt.closure_le hz hleft hright (fun y hy => hLip y hy x (hBs hx))
-  rw [hzf, hfix.eq] at hd
-  apply dist_eq_zero.mp
-  by_contra hn
-  exact (not_le_of_gt (mul_lt_of_lt_one_left
-    (lt_of_le_of_ne dist_nonneg (Ne.symm hn)) hq)) hd
+  exact eq_of_fixedPoints_of_dist_le hzf hfix
+    (ContinuousWithinAt.closure_le hz hleft hright (fun y hy => hLip y hy x (hBs hx))) hq
 
 /-- **Local fixed-point theorem** (local form of Theorem 7.6.1). Let `T : E → E` have derivative
 `DT x` within the closed ball `B̄_{r₀}(x̄)` at every point of it, with `‖T x̄ - x̄‖ ≤ Y₀`,
@@ -401,19 +399,11 @@ theorem general_fixed_point_theorem_local
     rw [dist_eq_norm, dist_eq_norm]
     exact Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hT h_bound_Z
       (convex_closedBall xBar r₀) hy hx
-  -- T maps the closed ball into the open ball
-  have hball : ∀ x ∈ closedBall xBar r₀, T x ∈ ball xBar r₀ := fun x hx => by
-    rw [mem_ball, dist_eq_norm]
-    have h1 := hlip x hx xBar hxBar
-    rw [dist_eq_norm, dist_eq_norm] at h1
-    have h2 : ‖x - xBar‖ ≤ r₀ := by rw [← dist_eq_norm]; exact hx
-    exact ((norm_sub_le_norm_sub_add_norm_sub _ (T xBar) _).trans
-      (add_le_add (h1.trans (mul_le_mul_of_nonneg_left h2 hZ0)) h_bound_Y)).trans_lt hlt
-  obtain ⟨x, hx, hfix, hu⟩ := fixedPoint_of_invariant (subset_refl _)
-    isClosed_closedBall.isComplete ⟨xBar, hxBar⟩
-    (fun x hx => ball_subset_closedBall (hball x hx)) hlip hZ1
-  exact ⟨x, hfix ▸ hball x hx, hfix,
-    fun z hz hzf => hu z (subset_closure hz) (hT z hz).continuousWithinAt hzf⟩
+  obtain ⟨x, hx, hfix, hu⟩ := exists_solution_of_ball_contraction
+    (P := fun x => T x = x) hr₀.le hZ0
+    (by simpa only [dist_eq_norm] using h_bound_Y)
+    (by linarith) hlip hZ1 (fun _ _ h => h) (fun _ _ h => h)
+  exact ⟨x, mem_ball.mpr ((mem_closedBall.mp hx).trans_lt (by linarith)), hfix, hu⟩
 
 /-- **Local radii polynomial theorem, single-`Z` form.** With derivative data `Df` of
 `f : E → F` within the closed ball `B̄_{r₀}(x̄)`, an injective `A : F →L[ℝ] E`,

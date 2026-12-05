@@ -1,7 +1,6 @@
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Monomial
 import RadiiPolynomial.Applications.Fourier.Head
 import RadiiPolynomial.Core.Monomial
-import RadiiPolynomial.Core.Transport
 
 /-!
 # The Fourier family of degree `d` on `ℓ²`
@@ -355,7 +354,7 @@ theorem existsUnique_G {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) {Y₀ Z�
 the zero of `G` from `existsUnique_G`, transferred using `Z₀ < 1` (from `p(r₀) < 0`),
 projected head detection (`eq_zero_of_headProj_eq_of_norm_lt_one`), the raw-zero equivalence
 from the solver identity `coeff_G` (`eq_zero_iff_of_coeff_eq_headBlock`), and
-`existsUnique_zero_transport` at the identity isometry. -/
+the exact equivalence of the returned and raw zero predicates. -/
 theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
     (hg : ∀ k ∉ F, coeff g k = 0) (hμ : ∀ k ∉ F, μ k ≠ 0) {Y₀ Z₀ Z₁ K ρ r₀ : ℝ}
     (hr₀ : 0 < r₀) (hY₀ : ‖G hS F μ hT M g ā‖ ≤ Y₀)
@@ -381,12 +380,12 @@ theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
     have h := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
     simp only [Z_bound_general] at h
     nlinarith [mul_nonneg hZ20 hr₀.le]
-  refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_)
+  refine (existsUnique_congr fun a => and_congr_right fun _ => ?_).mp
     (existsUnique_G hm hS F μ hT M g hā hr₀ hY₀ hZ₀ hZ₁ hK hρ hrad)
   exact (eq_zero_iff_of_coeff_eq_headBlock F μ M
     (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (centreSymbol F ā hā e)) hμ hlt
     (coeff_headOfRaw F)
-    (fun a k => congrFun (coeff_G hS F μ hT M g hg hμ a) k) a).symm
+    (fun a k => congrFun (coeff_G hS F μ hT M g hg hμ a) k) a)
 
 end Existence
 

@@ -2,9 +2,9 @@ import RadiiPolynomial.Applications.IVP.Chebyshev.Trajectory
 import RadiiPolynomial.Applications.IVP.Chebyshev.Standard
 
 /-!
-# Generic glue: from a `StdChebIVPData` certificate to a certified solution on `[-1, 1]`
+# Generic glue: from a `ChebyshevData` certificate to a certified solution on `[-1, 1]`
 
-Combines the sequence-space existence/uniqueness theorem `StdChebIVPData.existsUnique`
+Combines the sequence-space existence/uniqueness theorem `ChebyshevData.existsUnique`
 (a zero of the preconditioned map `G` inside a ball around the numerical candidate) with
 the f-F bridge of `Chebyshev/Trajectory.lean` (`solves_ODE_of_F_zero`, `solution_unique`)
 into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solution on
@@ -12,18 +12,21 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
 
 ## Surface
 
-- `ChebyshevIVP.StdChebIVPData.chebyshevIvpCoeffs_zero_of_G_zero` — the F-zero bridge:
+- `ChebyshevIVP.ChebyshevData.chebyshevIvpCoeffs_zero_of_G_zero` — the F-zero bridge:
   `G(a) = 0` forces every coefficient equation `F(a)_{l,k}` to vanish, given that the
   finite defect block has norm `< 1` (which the radii polynomial supplies when `Z₀` bounds
-  the finite block: `StdChebIVPData.defect_finBlockNorm_lt_one_of_radii`).
-  Mirrors `IVP.StdIVPData.ivpCoeffs_zero_of_G_zero`.
+  the finite block: `ChebyshevData.defect_finBlockNorm_lt_one_of_radii`).
+  Mirrors `IVP.TaylorData.ivpCoeffs_zero_of_G_zero`.
+- `ChebyshevData.oneSidedRootEquiv` — the raw recurrence on zero-extended
+  one-sided inputs describes the same roots as the stored returned map. The
+  original centre and radius transport since zero extension is isometric.
 - `ChebyshevIVP.IsSolution f p R g` (`structure`) — "`g` solves `u̇ = f(u)`, `u(-1) = p`
   on `[-1, 1]` with trajectory in `closedBall 0 R`". Four fields: `init`, `cont`, `in_R`,
   `solves` (the last is the one-sided `HasDerivWithinAt … (Ici t)` form on `[-1, 1)`, which
   is what Mathlib's endpoint uniqueness theorem consumes).
 - `ChebyshevIVP.x_sol xTilde` — the canonical solution `t ↦ (u_{xTilde l}(t))_l` read off a
   sequence-space zero through `l1Chebyshev.eval` (book (14.9)).
-- `StdChebIVPData.x_sol_isSolution_of_evalBound` / `solution_eq_canonical_of_evalBound` /
+- `ChebyshevData.x_sol_isSolution_of_evalBound` / `solution_eq_canonical_of_evalBound` /
   `solution_existsUnique_of_evalBound`.
 - The declarations ending in `_of_evalBound` consume a proved uniform bound `C` on the
   existing evaluator. Their radius condition is `C(‖ā‖ + r₀) ≤ R`. In
@@ -70,13 +73,69 @@ each component read as the T-series of book (14.9) (`l1Chebyshev.eval`). -/
 def x_sol [Fact (1 ≤ (ν : ℝ))] (xTilde : XCheb ν L) : ℝ → Fin L → ℝ :=
   fun t l => l1Chebyshev.eval (xTilde l) t
 
-namespace StdChebIVPData
+/-- Physical uniqueness on the original closed interval, given two solutions
+in the same Lipschitz region. -/
+theorem IsSolution.eqOn {f : (Fin L → ℝ) → Fin L → ℝ} {p : Fin L → ℝ} {R : ℝ}
+    {g u : ℝ → Fin L → ℝ} (hg : IsSolution f p R g) (hu : IsSolution f p R u)
+    {K : NNReal} (hf : LipschitzOnWith K f (closedBall (0 : Fin L → ℝ) R)) :
+    EqOn g u (Icc (-1 : ℝ) 1) :=
+  ODE_solution_unique_of_mem_Icc_right (v := fun _ => f)
+    (s := fun _ => closedBall (0 : Fin L → ℝ) R) (K := K)
+    (fun _ _ => hf) hg.cont hg.solves (fun t ht => hg.in_R t (Ico_subset_Icc_self ht))
+    hu.cont hu.solves (fun t ht => hu.in_R t (Ico_subset_Icc_self ht)) (hg.init.trans hu.init.symm)
 
-variable [NeZero L] [Fact (1 ≤ (ν : ℝ))] (d : StdChebIVPData ν L N)
+/-- Widen the trajectory bound of an already solved IVP. -/
+theorem IsSolution.mono_radius {f : (Fin L → ℝ) → Fin L → ℝ} {p : Fin L → ℝ}
+    {R S : ℝ} {u : ℝ → Fin L → ℝ} (hu : IsSolution f p R u) (hRS : R ≤ S) :
+    IsSolution f p S u :=
+  ⟨hu.init, hu.cont, fun t ht => closedBall_subset_closedBall hRS (hu.in_R t ht), hu.solves⟩
+
+/-- One-sided Chebyshev storage in the bilateral carrier, by zero extension.
+The positive-mode normalization used by `x_sol` is left to the evaluator. -/
+def oneSidedEmbed (a : Fin L → l1Weighted ν) : Fin L → l1Chebyshev ν :=
+  fun l => l1Chebyshev.natEmbed (a l)
+
+/-- Restrict the storage of each component to its nonnegative modes. -/
+def oneSidedRestrict (a : Fin L → l1Chebyshev ν) : Fin L → l1Weighted ν :=
+  fun l => l1Chebyshev.OneSided.restr (a l)
+
+@[simp]
+theorem oneSidedRestrict_embed (a : Fin L → l1Weighted ν) :
+    oneSidedRestrict (oneSidedEmbed a) = a := by
+  funext l
+  apply lpOneAlg.ext_toRealSeq
+  funext n
+  exact (l1Chebyshev.OneSided.restr_toSeq _ n).trans (l1Chebyshev.natEmbed_toSeq_natCast _ n)
+
+/-- Zero extension preserves the original maximum over component norms. -/
+theorem isometry_oneSidedEmbed : Isometry (oneSidedEmbed (ν := ν) (L := L)) :=
+  Isometry.piMap (fun _ => l1Chebyshev.natEmbed) fun _ =>
+    (AddMonoidHomClass.isometry_iff_norm l1Chebyshev.natEmbed).mpr l1Chebyshev.norm_natEmbed
+
+/-- The exact storage criterion for recovery after restriction and extension. -/
+theorem oneSidedEmbed_restrict_iff (a : Fin L → l1Chebyshev ν) :
+    oneSidedEmbed (oneSidedRestrict a) = a ↔
+      ∀ l n, l1Chebyshev.toSeq (a l) (Int.negSucc n) = 0 := by
+  constructor
+  · intro h l n
+    rw [← h]
+    exact l1Chebyshev.natEmbed_toSeq_negSucc _ _
+  · intro h
+    funext l
+    apply l1Chebyshev.ext_natCast_negSucc
+    · intro n
+      exact (l1Chebyshev.natEmbed_toSeq_natCast _ n).trans (l1Chebyshev.OneSided.restr_toSeq _ n)
+    · intro n
+      exact (l1Chebyshev.natEmbed_toSeq_negSucc _ n).trans (h l n).symm
+
+namespace ChebyshevData
+
+variable [NeZero L] [Fact (1 ≤ (ν : ℝ))] (d : ChebyshevData ν L N)
   (φ : XCheb ν L → Fin L → l1Chebyshev ν) (p : Fin L → ℝ)
 
 /-! ### The F-zero bridge -/
 
+omit [NeZero L] in
 /-- Non-negative modes of `G(a)` are the preconditioned coefficient equations. -/
 lemma G_toSeq_natCast (a : XCheb ν L) (l : Fin L) (n : ℕ) :
     l1Chebyshev.toSeq (d.G φ p a l) (↑n : ℤ)
@@ -85,32 +144,86 @@ lemma G_toSeq_natCast (a : XCheb ν L) (l : Fin L) (n : ℕ) :
   exact FiberTrivialization.equiv_symm_apply_equiv (E := ScaledRealZ ν) _ _
 
 
-/-- **F-zero bridge** (Chebyshev mirror of `IVP.StdIVPData.ivpCoeffs_zero_of_G_zero`).
-`d.G φ p a = 0` forces the raw coefficient equations `chebyshevIvpCoeffs φ p a` to vanish,
-provided the finite defect block has operator norm `< 1` — which the radii polynomial
-gives when `Z₀` bounds the finite block (`defect_finBlockNorm_lt_one_of_radii`).
+omit [NeZero L] in
+/-- Negative stored modes pass through the returned map. -/
+theorem G_toSeq_negSucc (a : XCheb ν L) (l : Fin L) (n : ℕ) :
+    l1Chebyshev.toSeq (d.G φ p a l) (Int.negSucc n) =
+      l1Chebyshev.toSeq (a l) (Int.negSucc n) := rfl
 
-`G = approxInverse.action ∘ chebyshevIvpCoeffs` on the non-negative modes, so `G a = 0`
-gives action-zero; `finite_block_injective_of_defect_norm_lt_one` inverts the finite block
-and `seq_zero_of_action_zero` inverts the `1/(2k)` tail. -/
+/-- The certified finite defect and exact tail inverse detect the nonnegative
+raw Chebyshev recurrence. The negative storage is treated separately. -/
 lemma chebyshevIvpCoeffs_zero_of_G_zero
     (hZ₀_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
     {a : XCheb ν L} (hG : d.G φ p a = 0) :
     ∀ l k, chebyshevIvpCoeffs φ p a l k = 0 := by
-  have h_action : ∀ l n, d.approxInverse.action (chebyshevIvpCoeffs φ p a) l n = 0 :=
-    fun l n => by rw [← d.G_toSeq_natCast φ p a l n, congrFun hG l]; simp
-  refine SystemBlockDiagData.seq_zero_of_action_zero d.approxInverse
-    (finite_block_injective_of_defect_norm_lt_one d.approxInverse d.approxDeriv hZ₀_lt_one)
-    (fun l n hn => ?_) h_action
-  rw [d.htail_diag_inv l n hn]
-  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  exact one_div_ne_zero (by simpa using hn0)
+  refine d.approxInverse.seq_zero_of_defect_lt_one d.approxDeriv hZ₀_lt_one
+    (d.toHeadData.tailCancel (tail N)) ?_
+  intro l n
+  rw [← d.G_toSeq_natCast φ p a l n, congrFun hG l]
+  simp
 
+omit [NeZero L] in
+/-- Vanishing raw rows give a returned zero on storage with no negative modes. -/
+theorem G_zero_of_chebyshevIvpCoeffs_zero {a : XCheb ν L}
+    (hrows : ∀ l k, chebyshevIvpCoeffs φ p a l k = 0)
+    (hneg : ∀ l n, l1Chebyshev.toSeq (a l) (Int.negSucc n) = 0) :
+    d.G φ p a = 0 := by
+  funext l
+  apply l1Chebyshev.ext_natCast_negSucc
+  · intro n
+    rw [d.G_toSeq_natCast]
+    simpa using d.approxInverse.action_zero hrows l n
+  · intro n
+    simpa [d.G_toSeq_negSucc φ p] using hneg l n
+
+/-- Full returned zero requires both the recurrence and the inactive storage equations. -/
+theorem G_eq_zero_iff_chebyshevIvpCoeffs_eq_zero
+    (hhead : finiteBlockMatrixNorm ν d.defect.finBlock < 1) (a : XCheb ν L) :
+    d.G φ p a = 0 ↔
+      (∀ l k, chebyshevIvpCoeffs φ p a l k = 0) ∧
+        ∀ l n, l1Chebyshev.toSeq (a l) (Int.negSucc n) = 0 := by
+  constructor
+  · intro hz
+    refine ⟨d.chebyshevIvpCoeffs_zero_of_G_zero φ p hhead hz, ?_⟩
+    intro l n
+    rw [← d.G_toSeq_negSucc φ p, hz]
+    simp
+  · rintro ⟨hr, hn⟩
+    exact d.G_zero_of_chebyshevIvpCoeffs_zero φ p hr hn
+
+/-- Returned roots in a region correspond to roots of the raw recurrence in
+one-sided storage. The recurrence is evaluated on the zero extension; no
+condition on how the vector field reads arbitrary bilateral input is needed. -/
+def oneSidedRootEquiv (hhead : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
+    (U : Set (XCheb ν L)) :
+    {a // a ∈ U ∧ d.G φ p a = 0} ≃
+      {b : Fin L → l1Weighted ν // oneSidedEmbed b ∈ U ∧
+        ∀ l k, chebyshevIvpCoeffs φ p (oneSidedEmbed b) l k = 0} where
+  toFun a := by
+    have h := (d.G_eq_zero_iff_chebyshevIvpCoeffs_eq_zero φ p hhead a.val).1 a.property.2
+    exact ⟨oneSidedRestrict a.val,
+      by simpa only [(oneSidedEmbed_restrict_iff a.val).2 h.2] using And.intro a.property.1 h.1⟩
+  invFun b := ⟨oneSidedEmbed b.val, b.property.1,
+    d.G_zero_of_chebyshevIvpCoeffs_zero φ p b.property.2
+      (fun l n => l1Chebyshev.natEmbed_toSeq_negSucc _ _)⟩
+  left_inv a := Subtype.ext ((oneSidedEmbed_restrict_iff _).2
+    ((d.G_eq_zero_iff_chebyshevIvpCoeffs_eq_zero φ p hhead _).1 a.property.2).2)
+  right_inv b := Subtype.ext (oneSidedRestrict_embed b.val)
+
+omit [NeZero L] in
+/-- The Chebyshev certificate's centre uses only nonnegative stored modes.
+The pullback of its ball is therefore a ball in the one-sided norm with the
+same radius. -/
+theorem oneSidedEmbed_mem_abar_ball_iff (a : Fin L → l1Weighted ν) {r : ℝ} :
+    oneSidedEmbed a ∈ closedBall d.abar r ↔ a ∈ closedBall (oneSidedRestrict d.abar) r := by
+  have hc := (oneSidedEmbed_restrict_iff d.abar).2 d.abar_toSeq_negSucc
+  simp only [mem_closedBall, ← isometry_oneSidedEmbed.dist_eq a (oneSidedRestrict d.abar), hc]
 
 /-! ### From a certified zero to a certified solution -/
 
 variable (f : (Fin L → ℝ) → Fin L → ℝ) (xTilde : XCheb ν L)
 
+omit [NeZero L] in
 /-- The trajectory of a point of the certificate ball stays in `closedBall 0 R` as soon as
 `R` dominates `C(‖ā‖ + r₀)`, for a proved uniform evaluator bound `C`. -/
 lemma x_sol_mem_closedBall_of_evalBound (C : NNReal)
@@ -123,6 +236,21 @@ lemma x_sol_mem_closedBall_of_evalBound (C : NNReal)
     ((mul_le_mul_of_nonneg_left (norm_le_of_mem_closedBall hball) C.coe_nonneg).trans hR)
     (eval_traj_in_closedBall_of_evalBound C h_eval xTilde ht)
 
+omit [NeZero L] in
+/-- Realize a specified witness from its raw rows and enclosure. -/
+theorem x_sol_isSolution_of_rows_of_evalBound (C : NNReal)
+    (h_eval : ∀ (t : ℝ) (ht : |t| ≤ 1),
+      ‖(l1Chebyshev.evalAtCLM t ht : l1Chebyshev ν →L[ℝ] ℝ)‖ ≤ (C : ℝ))
+    (hφ : ∀ (l : Fin L) (t : ℝ), t ∈ Icc (-1 : ℝ) 1 →
+      l1Chebyshev.eval (φ xTilde l) t = f (fun i => l1Chebyshev.eval (xTilde i) t) l)
+    {r₀ R : ℝ} (hball : xTilde ∈ closedBall (abar d) r₀)
+    (hrows : ∀ l k, chebyshevIvpCoeffs φ p xTilde l k = 0)
+    (hR : (C : ℝ) * (‖abar d‖ + r₀) ≤ R) :
+    IsSolution f p R (x_sol xTilde) := by
+  obtain ⟨hinit, hcont, hderiv, -⟩ := solves_ODE_of_F_zero φ p xTilde f hφ hrows
+  exact ⟨funext hinit, hcont,
+    fun t ht => d.x_sol_mem_closedBall_of_evalBound xTilde C h_eval hball hR ht, hderiv⟩
+
 /-- **Existence**: the T-series of a certified zero solves the IVP on `[-1, 1]`. -/
 theorem x_sol_isSolution_of_evalBound (C : NNReal)
     (h_eval : ∀ (t : ℝ) (ht : |t| ≤ 1),
@@ -132,12 +260,9 @@ theorem x_sol_isSolution_of_evalBound (C : NNReal)
     (hZ₀_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1) {r₀ R : ℝ}
     (hball : xTilde ∈ closedBall (abar d) r₀) (hG : d.G φ p xTilde = 0)
     (hR : (C : ℝ) * (‖abar d‖ + r₀) ≤ R) :
-    IsSolution f p R (x_sol xTilde) := by
-  obtain ⟨hinit, hcont, hderiv, -⟩ :=
-    solves_ODE_of_F_zero φ p xTilde f (fun l t ht => hφ xTilde l t ht)
-      (d.chebyshevIvpCoeffs_zero_of_G_zero φ p hZ₀_lt_one hG)
-  exact ⟨funext hinit, hcont,
-    fun t ht => d.x_sol_mem_closedBall_of_evalBound xTilde C h_eval hball hR ht, hderiv⟩
+    IsSolution f p R (x_sol xTilde) :=
+  d.x_sol_isSolution_of_rows_of_evalBound φ p f xTilde C h_eval (hφ xTilde) hball
+    (d.chebyshevIvpCoeffs_zero_of_G_zero φ p hZ₀_lt_one hG) hR
 
 /-- **Pinning**: any solution staying in the trajectory ball agrees with the canonical one
 on `[-1, 1]` (Picard–Lindelöf from the endpoint `t = -1`). -/
@@ -152,16 +277,14 @@ theorem solution_eq_canonical_of_evalBound (C : NNReal)
     (hR : (C : ℝ) * (‖abar d‖ + r₀) ≤ R)
     (g : ℝ → Fin L → ℝ) (hg : IsSolution f p R g) :
     EqOn g (x_sol xTilde) (Icc (-1 : ℝ) 1) :=
-  solution_unique φ p xTilde f (fun l t ht => hφ xTilde l t ht)
-    (d.chebyshevIvpCoeffs_zero_of_G_zero φ p hZ₀_lt_one hG) hf_lip
-    (fun _ ht => d.x_sol_mem_closedBall_of_evalBound xTilde C h_eval hball hR ht)
-    g hg.cont (fun t ht => hg.in_R t (Ico_subset_Icc_self ht)) hg.solves hg.init
+  hg.eqOn
+    (d.x_sol_isSolution_of_evalBound φ p f xTilde C h_eval hφ hZ₀_lt_one hball hG hR) hf_lip
 
-end StdChebIVPData
+end ChebyshevData
 
-namespace StdChebIVPData
+namespace ChebyshevData
 
-variable [NeZero L] [Fact (1 ≤ (ν : ℝ))] (d : StdChebIVPData ν L N)
+variable [NeZero L] [Fact (1 ≤ (ν : ℝ))] (d : ChebyshevData ν L N)
   (φ : XCheb ν L → Fin L → l1Chebyshev ν) (p : Fin L → ℝ)
   (f : (Fin L → ℝ) → Fin L → ℝ)
 
@@ -200,12 +323,10 @@ theorem solution_existsUnique_of_evalBound (C : NNReal)
         EqOn g' (x_sol xTilde) (Icc (-1 : ℝ) 1) := by
   obtain ⟨xTilde, hball, hG⟩ :=
     (d.existsUnique φ p hG_diff hr₀ hY₀ hZ₀ hZ₁ hZ₂ h_radii).exists
-  exact ⟨xTilde,
-    d.x_sol_isSolution_of_evalBound φ p f xTilde C h_eval hφ hZ₀_lt_one hball hG hR,
-    fun g' hg' => d.solution_eq_canonical_of_evalBound φ p f xTilde C h_eval hφ
-      hZ₀_lt_one hf_lip hball hG hR g' hg'⟩
+  have hsol := d.x_sol_isSolution_of_evalBound φ p f xTilde C h_eval hφ hZ₀_lt_one hball hG hR
+  exact ⟨xTilde, hsol, fun _ hg' => hg'.eqOn hsol hf_lip⟩
 
-end StdChebIVPData
+end ChebyshevData
 
 end ChebyshevIVP
 

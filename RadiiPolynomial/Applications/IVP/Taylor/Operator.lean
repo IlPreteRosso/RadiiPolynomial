@@ -245,7 +245,7 @@ per-component finite-sum bounds. -/
 /-- **Generic Y₀ bound**: `‖ivpMap A φ x₀ hmem ā‖ ≤ C`.
 
 Reduces to per-component finite sums of `|A.action(ivpCoeffs ā) l n| * ν^n`,
-which the caller closes by a finite rational check, e.g. `IVP.StdIVPDataQ.Y₀_sound`.
+which the caller closes by a finite rational check, e.g. `IVP.HeadData.Y₀_sound`.
 
 Takes:
 - `S` with `hSN : N ≤ S`: support bound for `ivpCoeffs φ x₀ ā` (typically `2*N+1` for
@@ -253,7 +253,7 @@ Takes:
 - `hsupport`: `ivpCoeffs` vanishes beyond S
 - `hC`: `0 ≤ C`
 - `hcomp`: per-component bound (closed by a finite rational check, e.g.
-  `IVP.StdIVPDataQ.Y₀_sound`) -/
+  `IVP.HeadData.Y₀_sound`) -/
 lemma ivp_Y₀_le
     (A : SystemBlockDiagData L N) (φ : XL1 ν L → Fin L → l1Weighted ν)
     (x₀ : Fin L → ℝ)
@@ -263,7 +263,7 @@ lemma ivp_Y₀_le
     -- Support bound: ivpCoeffs vanishes beyond S
     (hsupport : ∀ l : Fin L, ∀ n, S < n → ivpCoeffs φ x₀ ā l n = 0)
     {C : ℝ} (hC : 0 ≤ C)
-    -- Per-component bound (closed by a finite rational check, e.g. `IVP.StdIVPDataQ.Y₀_sound`)
+    -- Per-component bound (closed by a finite rational check, e.g. `IVP.HeadData.Y₀_sound`)
     (hcomp : ∀ l : Fin L,
       ∑ n ∈ Finset.Icc 0 S,
         |A.action (ivpCoeffs φ x₀ ā) l n| * (ν : ℝ) ^ n ≤ C) :

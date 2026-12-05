@@ -1,71 +1,28 @@
 # RadiiPolynomial library guide
 
-The [README](../README.md) works through Example 8.1. This guide traces its proof to the source and compares the coefficient spaces, family theorems and numerical checks used by the other examples.
+The [README](../README.md) states the Example 8.1 problem and result. The [new-problem guide](new-problem.md) gives the exact public imports and the data and checks for each route. This guide explains how the model, numerical descriptions and physical conclusions fit together.
 
-## A. The proof path of Example 8.1
+## From a finite description to a physical conclusion
 
-Each arrow of the flowchart in the [README](../README.md) is a theorem on the proof path of `Example81.Cert.analytic_existsUnique`. The example calls some of them; the others run inside the family theorem it calls.
+The finite input is evidence about an exact map, not the exact map itself. A validator interprets the selected centre, return and bounds in the state norm, including a proved tail. A fixed-point theorem gives a returned zero in an invariant set. A detector proves the raw equation; a realization maps that witness to the physical problem. Each step has its own hypothesis and source. A finite-dimensional projected equation is not automatically the full infinite equation.
 
-| Arrow | Theorem |
-|---|---|
-| 1 | `IVP.StdIVPDataQ.Y₀_sound`, `IVP.StdIVPDataQ.defectZBy_sound`, `IVP.StdIVPDataQ.Z₁ker_sound`, `IVP.StdIVPDataQ.Z₂_sound` |
-| 2 | `IVP.StdIVPData.existsUnique`, which calls `general_radii_polynomial_theorem` |
-| 3 | `IVP.StdIVPData.ivpCoeffs_zero_of_G_zero` |
-| 4 | `IVP.solves_ODE_of_F_zero` |
-| 5 | `IVP.analytic_solution_unique` |
+For Example 8.1, `IVP.HeadData.forTaylor` constructs the finite comparison from the polynomial and centre, and `IVP.HeadData.taylorInverseColumns` constructs a return candidate. `IVP.TaylorCertQ.Checks` still checks the actual residual, finite defect, kernel-column and derivative caps, positive radius and strict margin. `IVP.TaylorCertQ.certify` supplies a unique returned zero and the raw-row equivalence. `Example81.Cert.xTilde_rows` uses this for the selected `xTilde`; `IVP.x_analytic_isBallSolution_of_rows` and `IVP.IsBallSolution.eqOn` provide the solution and its stated competitor uniqueness. The two examples are connected by these declarations, not by assuming that a numerical array is a proof.
 
-Arrow 1. The four soundness theorems turn rational clauses into the real bounds: `IVP.StdIVPDataQ.ChecksY₀`, `IVP.StdIVPDataQ.ChecksZ₀By`, `IVP.StdIVPDataQ.ChecksDF` together with `IVP.StdIVPDataQ.ChecksZ₁ker`, and `IVP.StdIVPDataQ.ChecksZ₂`. The $Y_0$ clause is closed by `native_decide` and the others by `decide +kernel`; the radii inequality is closed by `norm_num`.
+The generic local radii-polynomial theorem remains `RadiiPolynomial.general_radii_polynomial_theorem`. For a step with a complete nonempty invariant set and a separate comparison region, `RadiiPolynomial.exists_solution_of_mapsTo` consumes directional raw detection; `exists_solution_of_closedBall` and `exists_solution_of_ball_contraction` are ball constructors. A target solution is unique only with target competitor coverage, an inverse transport, or a separate physical uniqueness proof. See [validation and transport](new-problem.md#validation-and-physical-transport).
 
-Arrow 2. `IVP.StdIVPData.existsUnique_of_compPoly` calls `IVP.StdIVPData.existsUnique`. That theorem calls `general_radii_polynomial_theorem` on $G$, with the identity as the theorem's operator; the injectivity it needs is that of the identity.
+## Families and numerical routes
 
-Arrow 3. `IVP.StdIVPData.defect_finBlockNorm_lt_one_of_radii` derives from $p(r_0) < 0$ that the finite block of the defect has norm below $1$. The finite block of the example's approximate inverse $A$ is then injective, and its tail diagonal $1/n$ is nonzero. With these, `IVP.StdIVPData.ivpCoeffs_zero_of_G_zero` recovers the raw coefficient equations $F(\tilde x) = 0$ from $G(\tilde x) = 0$; no bounded inverse is constructed. The example states the outcome of arrows 2 and 3 together as `Example81.Cert.ivp_main_theorem`: exactly one $\tilde x$ in the ball satisfies $F(\tilde x) = 0$.
-
-Arrow 4. `IVP.solves_ODE_of_F_zero` differentiates $t \mapsto \sum_n \tilde x_n t^n$ termwise on $|t| < \nu$. It uses `MvPolyBridge.eval_evalBanach`: evaluation commutes with the polynomial.
-
-Arrow 5. `IVP.analytic_solution_unique` reads a Lipschitz constant of the field on the trajectory ball off the polynomial syntax. It then calls Mathlib's `ODE_solution_unique_of_mem_Ioo`.
-
-## B. The radii-polynomial theorem in full, its variants, and which family calls which
-
-Let $E$ be a real Banach space, $V$ a real normed space, $f : E \to V$ differentiable, $\bar x \in E$ and $r_0 > 0$. Let $A : V \to E$ be bounded, linear and injective, and $A^\dagger : E \to V$ bounded and linear. If
-
-$$
-\text{(Y)}\ \|A f(\bar x)\| \le Y_0,\qquad \text{(Z0)}\ \|I - AA^\dagger\| \le Z_0,\qquad \text{(Z1)}\ \|A(A^\dagger - Df(\bar x))\| \le Z_1,
-$$
-
-$$
-\text{(Z2)}\ \|A(Df(c) - Df(\bar x))\| \le Z_2(r_0)\,r_0 \text{ for every } c \in \bar B_{r_0}(\bar x),\qquad \text{(P)}\ p(r_0) = Z_2(r_0)\,r_0^2 - (1 - Z_0 - Z_1)\,r_0 + Y_0 < 0,
-$$
-
-then exactly one $\tilde x \in \bar B_{r_0}(\bar x)$ satisfies $f(\tilde x) = 0$ (`RadiiPolynomial.general_radii_polynomial_theorem`). $Z_2$ may depend on $r_0$; in Example 8.1 it is a constant.
-
-[`RadiiPolynomial/Core/Theorem.lean`](../RadiiPolynomial/Core/Theorem.lean) also holds the local forms, which need derivative data on the ball only. `general_radii_polynomial_theorem_local` is one, and the global theorem is its corollary. `general_radii_polynomial_theorem_nondegenerate_local` also places the zero in the open ball and makes $Df(\tilde x)$ invertible. The file also holds the finite-dimensional form `enclosure_of_radii`, which has no injectivity hypothesis. [`RadiiPolynomial/Core/Quadratic.lean`](../RadiiPolynomial/Core/Quadratic.lean) has `quadratic_radii_theorem_local` and `quadratic_radii_theorem_nondegenerate_local` for $f(x) = c + Lx + B(x, x)$. The first is a corollary of the second, which applies `general_radii_polynomial_theorem_nondegenerate_local`. [`RadiiPolynomial/Core/Monomial.lean`](../RadiiPolynomial/Core/Monomial.lean) has `monomial_radii_theorem_local` and `monomial_radii_theorem_nondegenerate_local` for $f(x) = c + Lx + B(x, \dots, x)$ with $B$ continuous and $d$-linear, not assumed symmetric, and the curvature $Z_2(r) = d\,K\,H_{d-1}(\rho + r, \rho)$, where $\lVert A B\rVert \le K$, $\lVert\bar x\rVert \le \rho$, $H_0 = 0$ and $H_{j+1}(a, b) = a^j + b\,H_j(a, b)$ (`powDivDiff`). Again the first is a corollary of the second, which applies `general_radii_polynomial_theorem_nondegenerate_local`.
-
-For several unknowns, [`RadiiPolynomial/Core/Box.lean`](../RadiiPolynomial/Core/Box.lean) holds the box theorem on a finite product $\prod_i X_i$ of real Banach spaces with a vector of radii $r$. If $T$ has a derivative within the box $\{x : \lVert x_i - \bar x_i\rVert \le r_i\}$, the blocks of the derivative are bounded on the box by a matrix $K$, $T$ maps the box into itself and $K\eta < \eta$ componentwise for a weight $\eta > 0$, then $T$ has exactly one fixed point in the box (`box_fixedPoint_of_mapsTo`); nothing ties $\eta$ to $r$. With $\eta = r$ and the invariance from $y + Kr \le r$, where $y_i \ge \lVert (T\bar x - \bar x)_i\rVert$, this is `box_fixedPoint`, and for $T x = x - A f(x)$ with $A$ injective `box_zero`. [`RadiiPolynomial/Core/BlockPolynomial.lean`](../RadiiPolynomial/Core/BlockPolynomial.lean) applies it to a polynomial map $c + Lx + \sum_k t_k(x)$ whose terms $t_k$ are continuous multilinear maps with one slot per argument, each slot in a component: the matrix $K$ comes from the majorant $\partial_j \prod_s \rho_{\mathrm{slot}(s)}$ of each term (`box_zero_of_blockPoly`) or from a direct bound of the variation (`box_zero_of_blockPoly_variation`), and in `box_zero_of_blockPoly_remainder` the invariance comes from the value of the terms at the increments, which halves the second-order part of the rows for a bilinear term. The two-space forms `box_zero_of_prodPoly` and `box_zero_of_prodPoly_remainder` are these theorems on $E_1 \times E_2$.
-
-For the IVPs the zero theorem uses the identity as its operator on the preconditioned map $G$. A separate injectivity argument recovers the original coefficient equations from $G(\tilde x) = 0$ (arrow 3). The power-series zeros call the global theorem on the map $x \mapsto P(x) - b$ itself, with the real approximate inverse as operator and its injectivity proved from the $Z_0$ check (`PolyZeroData.existsUnique`). The quadratic Fourier families on weighted $\ell^2$ call `quadratic_radii_theorem_local`, and the Fourier family of degree $d$ calls `monomial_radii_theorem_local`; the eigenpair calls `quadratic_radii_theorem_nondegenerate_local`, and the eigenpair in a box with two radii calls `box_zero_of_prodPoly` (`Fourier.Eigenpair.existsUnique_eigenMap_eq_zero_box`) and `box_zero_of_prodPoly_remainder` (`Fourier.Eigenpair.existsUnique_eigenMap_eq_zero_box_remainder`). The polynomial face on a row-bounded weighted $\ell^p$ space calls `general_radii_polynomial_theorem_local` once (`Fourier.PolynomialFace.existsUnique_polyMap`). The BBM family calls `quadratic_radii_theorem_local` through `BBM.existsUnique_zero_residual`, and its example uses the identity as approximate inverse (`BBM.existsUnique_zero_residual_id`). The exponential Fourier example calls `general_radii_polynomial_theorem_nondegenerate_local` directly. The scalar example goes through `enclosure_of_radii`. The Galerkin example [`Galerkin/Diblock`](../RadiiPolynomial/Examples/Galerkin/Diblock.lean) goes through `rp_transport_local` in [`RadiiPolynomial/Core/Transport.lean`](../RadiiPolynomial/Core/Transport.lean). Some examples end in a bound rather than a zero, such as the $Z_2$ bound `ExampleFisher.norm_A_fderiv_fisherGalerkin_sub_le`.
-
-## C. The two numerical records of the Taylor family
-
-`IVP.StdIVPData` holds the rational columns of the finite blocks of the approximate inverse $A$ and approximate derivative $A^\dagger$, and the coefficients of $\bar a$. It also holds the weight as a rational, with a proof that its cast equals the real $\nu$. From these the library builds $A$ (tail $1/n$), the approximate derivative $A^\dagger$ (tail $n$), the defect $I - AA^\dagger$, $B = AA^\dagger$, $\bar a$ and $G$. `IVP.StdIVPDataQ` holds the same rational fields without the real weight, and each of its check clauses is a decidable proposition about it.
-
-## D. Family theorems of each expansion
-
-| Family | Function-level statement | Coefficient zero only |
+| Family | Exact mathematical data and caller obligations | Public route |
 |---|---|---|
-| Taylor initial value problem | `IVP.StdIVPData.analytic_existsUnique_of_compPoly_of_radii` | `IVP.StdIVPData.existsUnique_of_compPoly` |
-| Chebyshev initial value problem | `ChebyshevIVP.StdChebIVPData.solution_existsUnique_of_compPoly` | `ChebyshevIVP.StdChebIVPData.existsUnique_of_compPoly` |
-| Quadratic Fourier family | no single statement: for $\nu > 1$, `Fourier.realRealization_secondOrder` realizes a conjugate-symmetric coefficient solution for a second-order quadratic symbol | `Fourier.Quadratic.existsUnique_rawF`; for Duffing, the conjugate-symmetric zero in one statement, `Fourier.Duffing.duffing_existsUnique_real` |
-| Fourier family of degree $d$ | none | `Fourier.Monomial.existsUnique_rawF`; for the Duffing equation of degree $d$, `Fourier.DuffingMonomial.duffing_existsUnique` |
-| Polynomial face on a row-bounded weighted $\ell^p$ space | none | `Fourier.PolynomialFace.existsUnique_polyMap` for any number of unknowns; for one unknown, any `CompPoly` nonlinearity, a finite head and a diagonal tail, the raw zero `Fourier.PolynomialFace.existsUnique_rawF` |
-| BBM family | none | `BBM.existsUnique_zero_residual`, and with the identity as approximate inverse `BBM.existsUnique_zero_residual_id`; `BBM.map_mem_closedBall_residual_eq_zero` carries a zero along a contractive ring homomorphism that intertwines the operators |
+| Finite real/complex polynomial | Polynomial, `FiniteNewton` centre and return, radius, signed finite checks | `Certification.FinitePolynomial.Exact`; `FinitePolynomialTest.enclosure` or `.existsUnique` |
+| Real polynomial with interval right-hand side | Polynomial, rational endpoint box, actual `Contains` input, proposal/radius and successful interval check | `Certification.FinitePolynomial.Validate`; optional `DyadicBox` |
+| Natural-index power series | Polynomial/forcing and `SeriesNewton`, weight, head support, nonzero tail symbol and computed bound | `Certification.PowerSeries.PolynomialZero`; `SeriesPolynomialTest.existsUnique`, `.root_spec`, `.observe` |
+| Taylor IVP | Polynomial vector field, anchor, weight, finite return/comparison and checks; raw rows and physical trajectory class | `Certification.IVP.Taylor`; `IVP.TaylorCertQ.certify` and Taylor analytic module |
+| Chebyshev IVP | The same finite data format but Chebyshev rows, boundary at −1, comparison/leakage and evaluation bounds | `Certification.IVP.Chebyshev`; `data.certifyK`, `data.oneSidedRootEquiv` and Chebyshev analytic module |
+| Quadratic Fourier Hilbert state | Symbol and forcing, head operator, tail, signed residual/derivative and curvature bounds; detection and realization | `Applications.Fourier.Quadratic`; `Fourier.Quadratic.exists_rawF_enclosure` |
+| Finite marked tables | Unit and atom-product columns, interpretation, norm and actual numerical bounds | `Analysis.NormedAlgebra.FiniteTable`; `RadiiPolynomial.FiniteTable.exactDecoder` |
 
-| | Taylor | Chebyshev | Fourier (Duffing) | Scalar (Example 2.4.5) | BBM (Taylor time) |
-|---|---|---|---|---|---|
-| The zero lives in | `XL1 ν L`, $L$ copies of `l1Weighted ν` $=$ `lpOneAlg ℕ (ScaledReal ν)` | `XCheb ν L`, $L$ copies of `l1Chebyshev ν` $=$ `lpOneAlg ℤ (ScaledRealZ ν)` | `WeightedLp ℤ (WeightedScalar ℂ m) 2`, weighted $\ell^2$ for a positive weight $m$ with $m(j+l) \le m(j)\,m(l)$; at $m_n = \nu^{\lvert n\rvert}$ it is `X₂ ℂ ν` $=$ `WeightedLp ℤ (geomFiberZ ℂ ν) 2` | $\mathbb R$ | `l1Product ℂ u v`, weighted $\ell^1$ on $\mathbb Z \times \mathbb N$ with weight $u_k\,\rho^n$ |
-| Function of the coefficients | $\sum_n a_n t^n$ (`l1Weighted.eval`) | $a_0 + 2\sum_{k \ge 1} a_k T_k(t)$ (`l1Chebyshev.eval`) | $\sum_n a_n e^{int}$ (`Fourier.realization`) | none | none; the time slice `lpOneAlg.geomSlice` at $t$ is a Fourier sequence |
-| Family theorem | `IVP.StdIVPData.analytic_existsUnique_of_compPoly_of_radii` | `ChebyshevIVP.StdChebIVPData.solution_existsUnique_of_compPoly` | `Fourier.Duffing.duffing_existsUnique`, through `Fourier.Quadratic.existsUnique_rawF`; for the cubic equation `Fourier.DuffingMonomial.duffing_existsUnique`, through `Fourier.Monomial.existsUnique_rawF` | `StdFinDimData.existsUniqueC` | `BBM.existsUnique_zero_residual_id` |
-| Rational checker | `IVP.StdIVPDataQ` | `ChebyshevIVP.ChebCertQ` with `ChebyshevIVP.StdChebIVPData.certified_of_checksK` | `QuadFourierLeafQ`, whose rational weight `wQ` is a function of the index, with `QuadFourierLeafQ.cert_spec`; for the cubic equation `MonoFourierLeafQ` with `MonoFourierLeafQ.cert_spec`; both extend the head record `HeadFourierLeafQ` | `StdFinDimData.ChecksC` | none: the example computes the norm of the residual at the center, `BBMDilation.norm_residual_bT` |
-| Uniqueness holds among | functions on $(-\nu, \nu)$ with trajectory in the ball, derivative at every point (`IVP.IsBallSolution`) | functions continuous on $[-1, 1]$, right derivative on $[-1, 1)$, trajectory in the ball (`ChebyshevIVP.IsSolution`; uniqueness by `ChebyshevIVP.solution_unique`) | coefficient zeros in the $\ell^2$ ball | reals in the interval | coefficient zeros in the ball |
+Exact `CompPoly.ExactDecoder` and relational `CompPoly.Ops.Relates` derive expression-level laws from primitive operations. Neither an exact decoder nor an interval enclosure automatically provides a norm bound, a root or a physical uniqueness statement. The interval route has successful exact-endpoint and eight-bit examples and a rejected two-bit coarse check; the failure is for those computed bounds, not a proof of nonexistence.
 
 ## E. The coefficient spaces in more detail
 
@@ -92,35 +49,12 @@ The library proves $\dot u = u^2 - u$ with value $\tfrac12$ twice. These are dif
 | Space, $\nu$, $N$, $r_0$ | $\ell^1_{\nu^n}(\mathbb N)$, $1$, $10$, $1/10$ | $\ell^1_{\nu^{\lvert k\rvert}}(\mathbb Z)$, $2$, $40$, $10^{-6}$ |
 | Interval and solution class | open $(-1, 1) = (-\nu, \nu)$; `IVP.IsBallSolution` | closed $[-1, 1]$, whatever $\nu$; `ChebyshevIVP.IsSolution` |
 | Trajectory radius | $\lVert\bar a\rVert + r_0$ | $1$ |
-| Coefficient call | `existsUnique_of_compPoly`, given the real bounds | `certified_of_checksK`, given one conjunction of kernel checks |
-| Function call | `analytic_existsUnique_of_compPoly_of_radii` | `analytic_solution_existsUnique_of_two_le_of_compPoly`, which uses $\nu \ge 2$ |
+| Coefficient call | `IVP.TaylorCertQ.certify`, given checked data | `data.certifyK`, given its kernel-scale checks |
+| Function call | `IVP.x_analytic_isBallSolution_of_rows` plus `IVP.IsBallSolution.eqOn` | `data.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` plus `ChebyshevIVP.IsSolution.eqOn_of_compPoly` |
 | Final theorem | `Example81.Cert.analytic_existsUnique` | `Example1421.Cert.analytic_solution_existsUnique_radius_one` |
 
-## G. An inventory of the source
+## Verification and navigation
 
-These are counts of source files and of source occurrences, not an account of trust.
+`decide +kernel` checks a finite proposition in the kernel. `native_decide` uses compiled evaluation and contributes a named axiom; inspect a final declaration with `#print axioms` to see its dependencies. Rebuilding a wrapper is not the same as executing a comparator challenge or recomputing all numerical leaves.
 
-| Directory (tracked files) | What lives there |
-|---|---|
-| [`RadiiPolynomial/Algebra/`](../RadiiPolynomial/Algebra/) (21) | convolution; the polynomial syntax `CompPoly`, its meaning and its exact evaluation on finitely supported data |
-| [`RadiiPolynomial/Analysis/`](../RadiiPolynomial/Analysis/) (90) | `lpOneAlg`, `WeightedLp`, the evaluations, multiplication operators, the $d$-fold convolution on weighted $\ell^p$, the convolution algebra of a row bound, operators on weighted $\ell^p$, the product carrier, the affine substitution |
-| [`RadiiPolynomial/Core/`](../RadiiPolynomial/Core/) (8, and the facade [`RadiiPolynomial/Core.lean`](../RadiiPolynomial/Core.lean)) | the radii-polynomial theorem and its local, finite-dimensional, quadratic and monomial forms; the box theorem on a product with a vector of radii and polynomial maps given by terms |
-| [`RadiiPolynomial/Operators/`](../RadiiPolynomial/Operators/) (12) | finite weighted matrices; finite-plus-tail block-diagonal operators on $(\ell^1_\nu)^L$ |
-| [`RadiiPolynomial/Applications/`](../RadiiPolynomial/Applications/) (39) | equation families: initial value problems, power-series zeros, finite-dimensional, Galerkin, Fourier, BBM |
-| [`RadiiPolynomial/Certification/`](../RadiiPolynomial/Certification/) (20, and the facade [`RadiiPolynomial/Certification.lean`](../RadiiPolynomial/Certification.lean)) | rational versions of the bounds and their soundness; the LeanCert adapter |
-| [`RadiiPolynomial/Examples/`](../RadiiPolynomial/Examples/) (56, and 11 tests, and the facade [`RadiiPolynomial/Examples.lean`](../RadiiPolynomial/Examples.lean)) | end consumers |
-
-Each directory imports only directories above it in the table, except that Algebra and Analysis import each other. Counting occurrences in Lean files under `RadiiPolynomial/` with comments and string literals excluded gives 61 of `decide +kernel`, 55 of `native_decide` and 3 of `finsum_bound` under [`RadiiPolynomial/Examples/`](../RadiiPolynomial/Examples/) outside `Examples/tests/`, 7 of `decide +kernel` in `Examples/tests/`, and none elsewhere. LeanCert, the package that provides `finsum_bound`, is imported only by [`RadiiPolynomial/Certification/LeanCertAdapter.lean`](../RadiiPolynomial/Certification/LeanCertAdapter.lean).
-
-## H. The checks in detail
-
-With `decide +kernel` the Lean kernel itself evaluates the check. With `native_decide` the check runs as compiled code, and each call adds one auxiliary axiom to the example's own module, asserting that this particular check evaluated to true. A final theorem's axiom set is that of its whole proof. Example 8.1 checks $Y_0$ by `native_decide`, $Z_0$, $Z_1$ and $Z_2$ by `decide +kernel`, and the radii inequality by `norm_num`. LeanCert's `finsum_bound` is called by Example 8.3 only. The Duffing numbers module assembles seventeen native chunk checks into the clause `QuadFourierLeafQ.ChunkChecks` of its rational record `leaf`. The polynomial and combined carriers are leaves of the same record, `FourierDuffing.Polynomial.Numbers.polyLeaf` and `FourierDuffing.Combined.Numbers.combLeaf` (the leaf `leaf` with the weight, the constants and the chunk bounds replaced), and each decides its `QuadFourierLeafQ.ChunkChecks` by one `native_decide`. The cubic Duffing numbers module decides the clause `MonoFourierLeafQ.ChunkChecks` of its leaf by one `native_decide`, and its leaf obligations and its radii inequality by one `decide +kernel` each. The leaf computes the powers $\bar a^{\star j}$ of its candidate and the symbol $3\,\bar a \star \bar a$ exactly, by `MvPolyBridge.CompPoly.evalFin` of the syntax $X_0^j$ and $3X_0^2$ over the Gaussian rationals (`MonoFourierLeafQ.powFin`, `MonoFourierLeafQ.symFin`), and the correctness theorem `MvPolyBridge.CompPoly.toAddMonoidAlgebra_evalFin` with `WeightedLp.Bilateral.multiConvCoeff_eq_coeff_prod` identifies them with the raw convolution powers. The eigenpair in a box checks its two pairs of row inequalities and the two failing controls by one `decide +kernel` each (`FourierDuffing.Polynomial.Eigenpair.checks_box`, `checks_box_remainder`, `checks_one_radius`, `checks_row_one_fails`), and the polynomial face its radii inequality at $Z_2 = 360$ by one (`FourierDuffing.Polynomial.Face.radii_360`). The Duffing eigenpair checks the constants of its sharper $Y_0$ bound, the rows and columns of its Schur bound included, in one further `decide +kernel` call, `FourierDuffing.Polynomial.Eigenpair.checks_Y0_sharp`. BBM computes $\|R(\bar a)\|=671/5000$ (`BBMDilation.norm_residual_bT`). Riccati computes $\|G(\bar a)\|^2$ exactly (`FourierRiccati.norm_sq_defect`) and uses the rational bound $Y_0=11/10^6$. The resulting location theorems are `BBMDilation.xT_mem_one_fifth`, `FourierRiccati.coefficient_ball_small` and, for the normalized Duffing eigenpair, `FourierDuffing.Polynomial.Eigenpair.duffing_eigenpair_mem_small`.
-
-## I. Where to go next
-
-1. [`RadiiPolynomial/Core/Theorem.lean`](../RadiiPolynomial/Core/Theorem.lean): the radii-polynomial theorem and its variants.
-2. [`RadiiPolynomial/Examples/IVP/Taylor/Example81/Certificate.lean`](../RadiiPolynomial/Examples/IVP/Taylor/Example81/Certificate.lean): the worked example's checks and coefficient zero; [`Analytic.lean`](../RadiiPolynomial/Examples/IVP/Taylor/Example81/Analytic.lean) beside it has the solution.
-3. [`RadiiPolynomial/Applications/IVP/Taylor/Analytic.lean`](../RadiiPolynomial/Applications/IVP/Taylor/Analytic.lean): the Taylor family theorems and the solution class.
-4. [`RadiiPolynomial/Analysis/SequenceSpace/WeightedL1/UniversalProperty.lean`](../RadiiPolynomial/Analysis/SequenceSpace/WeightedL1/UniversalProperty.lean): the universal properties of the coefficient algebra.
-5. [`RadiiPolynomial/Examples/Fourier/Duffing/Analytic.lean`](../RadiiPolynomial/Examples/Fourier/Duffing/Analytic.lean): the Fourier result.
-6. [`ARCHITECTURE.md`](../ARCHITECTURE.md): the maintainer's reference, with the import rules.
+From the package root, `lake build` checks the library and essential examples through `RadiiPolynomialExamples`. Plain `import RadiiPolynomial` contains the public library; import `RadiiPolynomial.Examples` for the essential examples. The five data-backed literature examples are opt-in: `lake build RadiiPolynomial.Examples.Literature`. Follow the [architecture](../ARCHITECTURE.md) for dependency rules, and the [new-problem guide](new-problem.md) for the current API rather than historical rename records.

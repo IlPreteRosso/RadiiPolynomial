@@ -26,29 +26,20 @@ with $*$ the Cauchy product and $A$ the example's approximate inverse. Exactly o
 
 ```mermaid
 flowchart TD
-  C["finite inequalities between rationals<br/>(4 by decide +kernel, 1 by native_decide)"]
+  C["finite inequalities between rationals<br/>(5 by decide +kernel, 1 by native_decide)"]
   B["the four bounds Y₀, Z₀, Z₁, Z₂ on G"]
   Z["coefficient zero: one x̃ with G(x̃) = 0 in the ball"]
   F["F(x̃) = 0"]
   S["u(t) = Σ x̃ₙ tⁿ solves the problem on (−1, 1)"]
   U["every ball solution equals u on (−1, 1)"]
   C -->|"1. soundness: a rational check implies the real bound"| B
-  B -->|"2. radii-polynomial theorem of §2, with p(1/10) < 0 (by norm_num)"| Z
+  B -->|"2. radii-polynomial theorem of §2, with the checked rational radius inequality"| Z
   Z -->|"3. finite-block injectivity and nonzero tail diagonals recover the raw equations"| F
   F -->|"4. termwise differentiation and polynomial evaluation give the IVP"| S
   S -->|"5. the field is Lipschitz on the trajectory ball: ODE uniqueness"| U
 ```
 
-**The statement to call next.** For a new polynomial initial value problem with a Taylor expansion, call the family theorem `IVP.StdIVPData.analytic_existsUnique_of_compPoly_of_radii` in [`RadiiPolynomial/Applications/IVP/Taylor/Analytic.lean`](RadiiPolynomial/Applications/IVP/Taylor/Analytic.lean). It runs arrows 2 to 5 and gives the function-level statement. You supply a bundle `d : IVP.StdIVPData ν L N` of rational data, a system of type `Fin L → CompPoly L`, $x_0$, $r_0 > 0$, and four bounds together with $p(r_0)<0$:
-
-$$
-\begin{aligned}
-\|G(\bar a)\| &\le Y_0, &\qquad \|(I-AA^\dagger)_N\| &\le Z_0,\\
-\|B-DG(\bar a)\| &\le Z_1, & \|DG(c)-DG(\bar a)\| &\le Z_2(r_0)\,r_0 .
-\end{aligned}
-$$
-
-The last bound holds for every $c$ in the coefficient ball. Here $A^\dagger$ is the example's approximate derivative and $B = AA^\dagger$. With $f = G$, the identity as operator and $B$ in place of the theorem's $A^\dagger$, the first, third and fourth bounds give (Y), (Z1) and (Z2) of §2. The second bounds the finite block of the defect, from which (Z0), $\|I - B\| \le Z_0$, follows (`IVP.StdIVPData.Z₀_le`). `IVP.StdIVPData.existsUnique_of_compPoly` takes the same inputs and gives **only the coefficient zero**. The [library guide](docs/library-guide.md) lists the counterparts for Chebyshev and Fourier.
+**Start another problem.** The [new-problem guide](docs/new-problem.md) separates the equation, finite description, validation and physical return. For Taylor IVPs, `IVP.HeadData` supplies the common finite input and `IVP.TaylorCertQ` checks the selected return; the witness's raw rows feed the physical theorem. The analogous Chebyshev route has a different tail and physical interpretation. The [library guide](docs/library-guide.md) explains the evidence required at each step.
 
 Taylor and Chebyshev have function-level uniqueness theorems. The quadratic Duffing and the Riccati examples realize periodic solutions and prove uniqueness in coefficient balls; the cubic Duffing example proves uniqueness of a coefficient zero. The [guide](docs/library-guide.md) gives the precise solution classes.
 
@@ -56,7 +47,7 @@ Taylor and Chebyshev have function-level uniqueness theorems. The quadratic Duff
 
 `RadiiPolynomial.general_radii_polynomial_theorem` in [`RadiiPolynomial/Core/Theorem.lean`](RadiiPolynomial/Core/Theorem.lean), a module that imports Mathlib only, is a corollary of a local form in the same file. Let $E$ be a real Banach space, $V$ a real normed space, $f : E \to V$ differentiable, $\bar x \in E$ and $r_0 > 0$. Let $A : V \to E$ be bounded, linear and injective, and $A^\dagger : E \to V$ bounded and linear. Assume (Y) $\|Af(\bar x)\| \le Y_0$, (Z0) $\|I - AA^\dagger\| \le Z_0$, (Z1) $\|A(A^\dagger - Df(\bar x))\| \le Z_1$, (Z2) $\|A(Df(c) - Df(\bar x))\| \le Z_2(r_0)\,r_0$ for every $c \in \bar B_{r_0}(\bar x)$, and (P) $p(r_0) = Z_2(r_0)\,r_0^2 - (1 - Z_0 - Z_1)\,r_0 + Y_0 < 0$. Then exactly one $\tilde x \in \bar B_{r_0}(\bar x)$ satisfies $f(\tilde x) = 0$.
 
-For the IVPs the zero theorem uses the identity as its operator on the preconditioned map $G$. A separate injectivity argument recovers the original coefficient equations from $G(\tilde x) = 0$. The power-series family applies the theorem to its own map $x \mapsto P(x) - b$, with its real approximate inverse as operator, whose injectivity it proves from the $Z_0$ check (`PolyZeroData.existsUnique`). The quadratic Fourier families on weighted $\ell^2$ and the BBM family (`BBM.existsUnique_zero_residual`) use the quadratic local forms in [`RadiiPolynomial/Core/Quadratic.lean`](RadiiPolynomial/Core/Quadratic.lean). The Fourier family whose nonlinearity is one monomial $a^{\star d}$ of positive degree $d$ uses the monomial local form `monomial_radii_theorem_local` in [`RadiiPolynomial/Core/Monomial.lean`](RadiiPolynomial/Core/Monomial.lean).
+For the IVPs the zero theorem uses the identity as its operator on the preconditioned map $G$. A separate injectivity argument recovers the original coefficient equations from $G(\tilde x) = 0$. The power-series family applies the theorem to its own map $x \mapsto P(x) - b$, with its real approximate inverse as operator, whose raw-zero detector is established by its checked finite head and nonzero tail symbol (`SeriesPolynomialTest.existsUnique`). The quadratic Fourier families on weighted $\ell^2$ and the BBM family (`BBM.existsUnique_zero_residual`) use the quadratic local forms in [`RadiiPolynomial/Core/Quadratic.lean`](RadiiPolynomial/Core/Quadratic.lean). The Fourier family whose nonlinearity is one monomial $a^{\star d}$ of positive degree $d$ uses the monomial local form `monomial_radii_theorem_local` in [`RadiiPolynomial/Core/Monomial.lean`](RadiiPolynomial/Core/Monomial.lean).
 
 For several unknowns of different kinds the library also has a box theorem: on a finite product of Banach spaces with one radius per component, `RadiiPolynomial.box_fixedPoint_of_mapsTo` in [`RadiiPolynomial/Core/Box.lean`](RadiiPolynomial/Core/Box.lean) gives exactly one fixed point in the box from its invariance and a matrix of bounds $K$ of the derivative blocks with $K\eta < \eta$ for a positive weight $\eta$. [`RadiiPolynomial/Core/BlockPolynomial.lean`](RadiiPolynomial/Core/BlockPolynomial.lean) reads $K$ and the invariance off a polynomial map written as a sum of multilinear terms with one slot per argument (`box_zero_of_blockPoly`, `box_zero_of_blockPoly_remainder`); the terms need no algebra structure and no symmetry.
 
@@ -74,7 +65,7 @@ For several unknowns of different kinds the library also has a box theorem: on a
 
 **Operator estimates.** Finite-plus-tail block-diagonal operators on $(\ell^1_\nu)^L$ live in [`RadiiPolynomial/Operators/`](RadiiPolynomial/Operators/) (`SystemBlockDiagData.norm_toCLM_le`: operator norm at most finite block norm plus tail bound). Operators on weighted $\ell^p$ live in [`RadiiPolynomial/Analysis/SequenceSpace/WeightedLp/Operators/`](RadiiPolynomial/Analysis/SequenceSpace/WeightedLp/Operators/) (`WeightedLp.blockMap`, `WeightedLp.norm_diagCLM_le`). Multiplication operators are `lpOneAlg.mulLeftCLM` and `WeightedLp.convCLM`. The weighted $\ell^p$ space itself carries no ring structure; a copy of it with the norm $K\lVert\cdot\rVert$, `WeightedLp.ConvolutionAlgebra`, is a normed ring for $p \ne \infty$ whose unit has norm $K m_0$, in general different from $1$.
 
-**Rational-to-real soundness.** [`RadiiPolynomial/Certification/`](RadiiPolynomial/Certification/) proves that rational checks imply the real bounds, for example `IVP.StdIVPDataQ.Y₀_sound`.
+**Rational-to-real soundness.** [`RadiiPolynomial/Certification/`](RadiiPolynomial/Certification/) proves that rational checks imply the real bounds, for example the checked `IVP.TaylorCertQ` plan or `FinitePolynomial.Validation` for interval inputs.
 
 Taylor and Chebyshev share the coefficient algebra, polynomial syntax and finite-plus-tail block estimates. The [guide](docs/library-guide.md) identifies the family theorems and the operators each expansion uses.
 
@@ -82,7 +73,7 @@ Taylor and Chebyshev share the coefficient algebra, polynomial syntax and finite
 
 The examples verify finite numerical conditions, and soundness theorems convert them into analytic bounds. `decide +kernel` evaluates a decision in the kernel. `native_decide` uses compiled evaluation; `#print axioms` shows which native checks a particular theorem depends on. Each such check enters the proof as its own axiom, so accepting it means trusting the compiler for that check. Example 8.1 checks $Y_0$ by `native_decide`; Example 14.2.1 uses kernel evaluation for its finite certificate checks.
 
-Build the five data-backed literature examples on demand with `lake build RadiiPolynomial.Examples.Literature`. Each [reader package](verification/comparator/) identifies the mathematical claim, its numerical inputs, and the Lean proof.
+From the package root, `lake build` builds the public library and the essential examples through the default `RadiiPolynomialExamples` target. `import RadiiPolynomial` imports the public library only; `import RadiiPolynomial.Examples` adds the essential examples. Build the five data-backed literature examples separately with `lake build RadiiPolynomial.Examples.Literature`. Each [reader package](verification/comparator/) identifies the mathematical claim, its numerical inputs, and the Lean proof.
 
 ## 5. Examples with a different kind of output
 
@@ -90,7 +81,7 @@ Build the five data-backed literature examples on demand with `lake build RadiiP
 |---|---|
 | [`PolynomialChaos/SquareRoot`](RadiiPolynomial/Examples/PolynomialChaos/SquareRoot) | Using Breden's printed center and approximate inverse, `ChaosSquareRoot.Legendre.proposition_2_16` certifies the positive square root with real Legendre coefficient error at most $0.074$. The even Laurent presentation gives physical pointwise and mean bounds. The [reader package](verification/comparator/PolynomialChaos/SquareRoot/README.md) identifies all three targets. |
 | [`FiniteDimensional/Example245`](RadiiPolynomial/Examples/FiniteDimensional/Example245) | `Example245.Cert.sqrt2`: exactly one $x$ with $x^2 = 2$ and $\lvert x - 13/10\rvert \le 3/20$ |
-| [`PowerSeries/Example77`](RadiiPolynomial/Examples/PowerSeries/Example77) | `Example77.Cert.x_analytic_sq_eq`: an analytic branch, $u(t)^2 = \lambda_0 + t$ for $\lvert t\rvert \le \nu$ |
+| [`PowerSeries/Example77`](RadiiPolynomial/Examples/PowerSeries/Example77) | Positive square-root branch (`Example77.Cert.x_analytic_sqrt`), with interior analyticity (`analyticOnNhd_x_analytic`) and $u(t)^2 = \lambda_0 + t$ for $\lvert t\rvert \le \nu$ |
 | [`Fourier/Duffing`](RadiiPolynomial/Examples/Fourier/Duffing) | `FourierDuffing.Certificate.duffing_analytic_solution`: a real-analytic $2\pi$-periodic solution of $u'' + u'/10 + 4u - u^2 = \cos t$, holomorphic on $\lvert\operatorname{Im} z\rvert < \log(6/5)$ |
 | [`Fourier/Duffing/Cubic`](RadiiPolynomial/Examples/Fourier/Duffing/Cubic) | `FourierDuffing.Cubic.Certificate.duffing_cubic_l2_existsUnique`: exactly one zero of the Fourier coefficient map of $u'' + u'/10 + 4u - u^3 = \cos t$ in the closed ball of radius $1/250000$ about the center in $\ell^2$ with weight $(6/5)^{\lvert n\rvert}$ |
 | [`Fourier/Duffing/Combined`](RadiiPolynomial/Examples/Fourier/Duffing/Combined) | `FourierDuffing.Combined.Enclosure.certified_closed_strip_error`: the combined-weight Duffing estimate bounds the reconstruction error on a whole closed complex strip |

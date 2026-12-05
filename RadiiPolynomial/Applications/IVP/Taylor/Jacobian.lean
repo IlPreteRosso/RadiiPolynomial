@@ -22,7 +22,7 @@ Toeplitz row action into `ivp_hDF_block` and its array form `ivp_hDF_block_nat`.
 
 ## Live consumer
 
-The StdIVPData wrapper `IVP.StdIVPData.composedApprox_eq_fderiv_G_fin`
+The TaylorData wrapper `IVP.TaylorData.composedApprox_eq_fderiv_G_fin`
 (`Applications/IVP/Taylor/Standard.lean`) calls `ivp_hDF_block_nat` and delivers the
 toCoeff/G-side framing that the per-example Z₁ bound consumes (see
 `composedApprox_eq_fderiv_G_fin` in each Taylor IVP example's `Algebra.lean`).

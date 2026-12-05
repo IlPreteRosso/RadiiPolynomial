@@ -1,5 +1,6 @@
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.PrintedData
-import RadiiPolynomial.Algebra.Polynomial.CompPoly.Finite
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.FiniteOps
+import RadiiPolynomial.Applications.Algebra.SquareRootExpressions
 
 /-!
 # Square root of a polynomial chaos input: exact data
@@ -56,9 +57,11 @@ def qInput : FinCoeff ℤ ℚ := sourceInput qGenerator
 def centerConstant : ℚ := 88658010268406021 / 64000000000000000
 
 /-- The preconditioned residual `a (c c − input)`. -/
-def residualQ : FinCoeff ℤ ℚ := qInverse * (qCenter * qCenter - qInput)
+def residualQ : FinCoeff ℤ ℚ :=
+  RadiiPolynomial.SquareRoot.residual.evalWith FinCoeff.ops ![qInverse, qCenter, qInput]
 /-- The signed defect `1 − 2 a c`. -/
-def defectQ : FinCoeff ℤ ℚ := 1 - 2 * qInverse * qCenter
+def defectQ : FinCoeff ℤ ℚ :=
+  RadiiPolynomial.SquareRoot.defect.evalWith FinCoeff.ops ![qInverse, qCenter]
 /-- The center minus its constant coefficient. -/
 def tailQ : FinCoeff ℤ ℚ := qCenter - FinCoeff.const centerConstant
 

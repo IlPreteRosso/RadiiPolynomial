@@ -60,9 +60,10 @@ noncomputable def banachField (f : Fin L → CompPoly L) (a : XCheb ν L) (l : F
   CompPoly.Chebyshev.eval (f l) a
 
 
+omit [NeZero L] in
 /-- The infinite boundary row reduces to the finite rational array calculation. -/
-lemma StdChebIVPData.boundary_abar_eq_cast
-    (d : StdChebIVPData ν L N) (p : Fin L → ℚ) (l : Fin L) :
+lemma ChebyshevData.boundary_abar_eq_cast
+    (d : ChebyshevData ν L N) (p : Fin L → ℚ) (l : Fin L) :
     (p l : ℝ) - l1Chebyshev.toSeq (d.abar l) 0 -
       2 * ∑' n : ℕ, (-1 : ℝ) ^ (n + 1) *
         l1Chebyshev.toSeq (d.abar l) (↑(n + 1) : ℤ) =
@@ -78,11 +79,11 @@ lemma StdChebIVPData.boundary_abar_eq_cast
   simp only [chebBoundaryQ, Rat.cast_sub, Rat.cast_mul, Rat.cast_sum,
     Rat.cast_ofNat, Rat.cast_pow, Rat.cast_neg, Rat.cast_one]
   congr 2
-  exact Finset.sum_congr rfl fun n _ => by rw [d.abar_toSeq_eq]
 
+omit [NeZero L] in
 /-- The raw residual at the numerical candidate is exactly the rational computation. -/
-lemma StdChebIVPData.ivpCoeffs_abar_eq_cast_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L)
+lemma ChebyshevData.ivpCoeffs_abar_eq_cast_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L)
     (p : Fin L → ℚ) (l : Fin L) (n : ℕ) :
     chebyshevIvpCoeffs (banachField f) (fun j => (p j : ℝ)) d.abar l n =
       (compPolyIvpCoeffsQ f d.abar_Q p l n : ℝ) := by
@@ -116,20 +117,20 @@ lemma hasFDerivAt_compPoly (f : Fin L → CompPoly L) (a : XCheb ν L) :
   exact CompPoly.Chebyshev.hasFDerivAt_eval (f l) a
 
 /-- The existing affine decomposition supplies the full preconditioned derivative. -/
-lemma StdChebIVPData.hasFDerivAt_G_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+lemma ChebyshevData.hasFDerivAt_G_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (a : XCheb ν L) :
     HasFDerivAt (d.G (banachField f) p)
       (d.TA + d.TC.comp (compPolyDerivative f a)) a :=
   d.hasFDerivAt_G _ p a _ (hasFDerivAt_compPoly f a)
 
-lemma StdChebIVPData.differentiable_G_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ) :
+lemma ChebyshevData.differentiable_G_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ) :
     Differentiable ℝ (d.G (banachField f) p) :=
   fun a => (d.hasFDerivAt_G_of_compPoly f p a).differentiableAt
 
-lemma StdChebIVPData.fderiv_G_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+lemma ChebyshevData.fderiv_G_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (a : XCheb ν L) :
     fderiv ℝ (d.G (banachField f) p) a =
       d.TA + d.TC.comp (compPolyDerivative f a) :=
@@ -181,9 +182,10 @@ lemma compPoly_derivative_single_toSeq_eq_cast (p : CompPoly L)
   · rw [(p.pderiv m).toSeq_evalBanach_eq_evalChebCoeff a arrs ha,
       (p.pderiv m).toSeq_evalBanach_eq_evalChebCoeff a arrs ha, Rat.cast_add]
 
+omit [NeZero L] in
 /-- The two linear row contributions agree with the computable raw Jacobian. -/
-lemma StdChebIVPData.rawDerivative_single_eq_cast_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L)
+lemma ChebyshevData.rawDerivative_single_eq_cast_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L)
     (l m : Fin L) (row col : ℕ) :
     FAseq ((Pi.single m (l1Chebyshev.single (ν := ν) (col : ℤ) 1) : XCheb ν L) l) row +
       FCseq (compPolyDerivative f d.abar
@@ -209,8 +211,8 @@ lemma StdChebIVPData.rawDerivative_single_eq_cast_of_compPoly
           l1Chebyshev.toSeq_zero, Rat.cast_sub]
 
 /-- Finite output rows still read the full input direction through the nonlinear rows. -/
-lemma StdChebIVPData.fderiv_G_fin_toSeq_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+lemma ChebyshevData.fderiv_G_fin_toSeq_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (a h : XCheb ν L) (l : Fin L) (n : ℕ) (hn : n ≤ N) :
     l1Chebyshev.toSeq (fderiv ℝ (d.G (banachField f) p) a h l) (n : ℤ) =
       ∑ j : Fin L, ∑ k : Fin (N + 1), d.approxInverse.finBlock l j ⟨n, by omega⟩ k *
@@ -228,8 +230,8 @@ lemma StdChebIVPData.fderiv_G_fin_toSeq_of_compPoly
 
 /-- Every nonnegative input column has an exact rational finite-output formula,
 including the columns beyond the stored finite block. -/
-lemma StdChebIVPData.fderiv_G_single_fin_eq_cast_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+lemma ChebyshevData.fderiv_G_single_fin_eq_cast_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (l m : Fin L) (n : Fin (N + 1)) (col : ℕ) :
     l1Chebyshev.toSeq
       (fderiv ℝ (d.G (banachField f) p) d.abar
@@ -290,11 +292,10 @@ system `f` in place of the coefficient nonlinearity and derive its differentiabi
 witness from the syntax: `Z₂_le_of_compPoly_max` absorbs the plumbing between the
 syntactic Lipschitz constant of the derivative and the ball statement the radii polynomial
 expects; `existsUnique_of_compPoly` takes the four bounds (`Z₀` in the finite-block form
-the certificate proves) and the radii-polynomial inequality. The function-level faces
-(`solution_existsUnique_of_compPoly`, `solution_existsUnique_of_two_le_of_compPoly`,
-`analytic_solution_existsUnique_of_two_le_of_compPoly`) live in
-`Chebyshev/AnalyticPolynomial.lean`. The `Z₁` face lives in the certification layer:
-`StdChebIVPData.Z₁_le_of_Q` in `Certification/IVP/Chebyshev/Z1.lean` (and its kernel-scale
+the certificate proves) and the radii-polynomial inequality. To realize its
+selected raw rows as a trajectory, use `Chebyshev/AnalyticPolynomial.lean`.
+The `Z₁` face lives in the certification layer:
+`ChebyshevData.Z₁_le_of_Q` in `Certification/IVP/Chebyshev/Z1.lean` (and its kernel-scale
 form `Z₁_le_of_checksK` in `Certification/IVP/Chebyshev/Kernel/Face.lean`) applies
 `chebyshev_Z₁_le_relaxed` with the componentwise derivative bound
 `CompPoly.Chebyshev.norm_derivative_apply_le`. -/
@@ -312,8 +313,8 @@ Lipschitz bounds: the certificate discharges `hB` by `simp; norm_num` without bo
 ensure this, since the bound reads the unreduced AST. When the syntactic constant depends
 on the radii, bound them through `‖S(cᵢ)‖ ≤ 2 (‖āᵢ‖ + r₀)` first (an estimate this file
 does not state). -/
-theorem StdChebIVPData.Z₂_le_of_compPoly_max
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem ChebyshevData.Z₂_le_of_compPoly_max
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     {C B r₀ : ℝ} (hC : 0 ≤ C) (hr₀ : 0 ≤ r₀)
     (hTC : ∀ w : XCheb ν L, ‖d.TC w‖ ≤ C * ‖w‖)
     (hB : ∀ c ∈ Metric.closedBall d.abar r₀, ∀ l,
@@ -338,12 +339,12 @@ theorem StdChebIVPData.Z₂_le_of_compPoly_max
     (mul_le_mul_of_nonneg_left (by rw [← dist_eq_norm]; exact Metric.mem_closedBall.mp hc) hB0)
 
 /-- Existence and uniqueness of the coefficient zero for a polynomial system. The
-Chebyshev counterpart of `IVP.StdIVPData.existsUnique_of_compPoly`: differentiability of
+Chebyshev counterpart of `IVP.TaylorData.existsUnique_of_compPoly`: differentiability of
 the preconditioned map is derived from the syntax, and `Z₀` is taken in the finite-block
 form the certificate proves, so that `defect_finBlockNorm_lt_one_of_radii` consumes the
 very same hypothesis. -/
-theorem StdChebIVPData.existsUnique_of_compPoly
-    (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem ChebyshevData.existsUnique_of_compPoly
+    (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     {Y₀ Z₀ Z₁ Z₂_val r₀ : ℝ}
     (hr₀ : 0 < r₀)
     (hY₀ : ‖d.G (banachField f) p d.abar‖ ≤ Y₀)

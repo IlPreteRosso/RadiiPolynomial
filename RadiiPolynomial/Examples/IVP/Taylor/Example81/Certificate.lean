@@ -1,168 +1,79 @@
 import RadiiPolynomial.Examples.IVP.Taylor.Example81.Algebra
-import RadiiPolynomial.Certification
 import RadiiPolynomial.Certification.IVP.Taylor
 
-/-!
-# Example 8.1 — Certificate
-
-Computer-assisted proof for the scalar IVP:
-  x' = x(x-1), x(0) = 1/2, N=10, ν=1
-
-Uses `data : StdIVPData` from Algebra.lean for all standard constructions.
-
-## Key simplification
-
-The approximate inverse is the **exact** inverse of DF^(N)(ā) in ℚ, so the defect is
-identically zero and Z₀ = 0.
-
-## Routes through the Taylor certification adapter
-
-`Z₀`, the exact column `Z₁` and `Z₂` are read off the ν-free record `dataQ` of `data`
-(`Certification/IVP/Taylor.lean`), each by one `decide +kernel`: `Z₀ = 0` through the
-exact-columns slot at grid denominator `10⁶⁰`; the kernel-column `Z₁` with the Jacobian
-clause; `Z₂` through the active-block evaluator at the computed scale `ν_q · DLipBoundQ`.
-The field `x² − x` is syntactically quadratic: its partial `2x − 1` is syntactically affine, so
-the syntactic derivative-Lipschitz constant is `2` at every radius, and the single component is
-active.
--/
+/-! The exact rational checks validate the Taylor root and its raw rows. -/
 
 open scoped BigOperators Topology
-open Metric Set Filter ContinuousLinearMap RadiiPolynomial Example81
+open RadiiPolynomial IVP RadiiPolynomial.Certification.Rational
 
 namespace Example81.Cert
 
-/-- The ν-free stored rational fields of `data`, assembled field by field like Example 8.3 (where
-`IVP.StdIVPDataQ.ofStd data` does not compile, because its weight is a noncomputable real);
-`dataQ = IVP.StdIVPDataQ.ofStd data` holds by `rfl`. `IVP.StdIVPDataQ.toStdIVPData` realizes
-them at a specified weight. -/
-private def dataQ : IVP.StdIVPDataQ L N where
-  A_col := A_col
-  DF_col := DF_col
-  abar_Q := (fun _ => abar_0)
-  ν_q := ν_q
-  habar_size := fun _ => by simp [abar_0]
-
-/-- The `Y₀` clause `dataQ.ChecksY₀ f_cpoly x₀_q Y₀_bound`, stated on the raw rational mass and
-closed by `native_decide`. -/
-private theorem y0_check :
-    ∀ l, (∑ n ∈ Finset.Icc 0 (IVP.supportM f_cpoly N),
-      |RadiiPolynomial.blockActionQ (N := N) (fun l j k => dataQ.A_col l j k.val)
-        (fun _ n => 1 / (n : ℚ))
-        (IVP.ivpCoeffsQ f_cpoly dataQ.abar_Q x₀_q) l n| * dataQ.ν_q ^ n) ≤ Y₀_bound := by
-  native_decide
-
-end Example81.Cert
-
-noncomputable section
-
-namespace Example81.Cert
-
-/-! ## Z₀ — Defect bound (exact inverse → zero defect) -/
-
-/-- The `Z₀` clause at the exact-columns slot, grid denominator `10⁶⁰`. -/
-private theorem z0_slot10 : dataQ.ChecksZ₀By .exactCols (10 ^ 60) Z₀_bound := by decide +kernel
-
-lemma Z₀_finBlockNorm_le :
-    finiteBlockMatrixNorm ν_val data.defect.finBlock ≤ (Z₀_bound : ℝ) :=
-  dataQ.defectZBy_sound ν_val_eq_q .exactCols (10 ^ 60) z0_slot10
-
-/-! ## Y₀ bound: ‖G(ābar)‖ ≤ Y₀_bound -/
-
-lemma Y₀_le :
-    Y₀_norm (data.G f x₀) data.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν_val L)) ≤ (Y₀_bound : ℝ) := by
-  have hx₀ : ∀ l, x₀ l = (x₀_q l : ℝ) := by
-    intro l
-    fin_cases l; norm_num [x₀, x₀_q]
-  exact dataQ.Y₀_sound ν_val_eq_q f_cpoly x₀ x₀_q hx₀ y0_check
-
-/-! ## Z₁ bound -/
-
-
-
-/-! ## Z₁ through the finite kernel column test (production certificate)
-
-The comparison lemma `Z₁_le_cert` above certifies the recipe value
-`Z₁_bound = ν/(N+1) · ‖2ā₀ − 1‖ = 396482/7983360 ≈ 0.0496636`. The exact
-weighted column-sup of the Z₁ tail operator is strictly smaller; the lemma
-below certifies the same rational bound through `IVP.StdIVPDataQ.Z₁ker_sound`: the
-finite kernel column criterion transported to the production ℓ¹ carrier. The final validation and analytic corollaries
-use this sharper bound; `Z₁_le_cert` and `Z₁_bound` remain available for comparison. -/
-
-/-- Exact column-sup value of the Z₁ tail operator: the maximum
-over `M ∈ [0..N]` of the exact ℚ column tail masses
-`colTailQ two_abar_sub_one_Q ν_q N M 10`, attained at `M = 9`:
-`1/22 + 1/312 + 1/3600 + 1/40320 + 31/13789440 = 482763031/9859449600
-≈ 0.0489645` (exact ℚ computation; the kernel producer covers columns above `N`
-by antitonicity of the finite column masses). Strictly below the recipe
-`Z₁_bound = 396482/7983360 ≈ 0.0496636` (ratio ≈ 0.986). -/
+/-- Exact weighted column-sup value, attained at column 9. -/
 def Z₁_exact_bound : ℚ := 482763031 / 9859449600
 
-/-- The Jacobian clause and the kernel-column `Z₁` clause at `Z₁_exact_bound`. -/
-private theorem z1_checks :
-    dataQ.ChecksDF f_cpoly ∧ dataQ.ChecksZ₁ker f_cpoly Z₁_exact_bound := by
+private def budget : TaylorCertQ := ⟨Y₀_bound, Z₀_bound, Z₁_exact_bound, Z₂_bound, r_minus⟩
+
+private theorem y0_check : numerics.ChecksY₀ f_cpoly x₀_q budget.Y₀ := by native_decide
+
+private theorem z0_check : numerics.ChecksZ₀ExactCols (10 ^ 60) budget.Z₀ := by decide +kernel
+
+private theorem z1_check : numerics.ChecksZ₁ker f_cpoly budget.Z₁ := by decide +kernel
+
+private theorem z2_check : numerics.ChecksZ₂ f_cpoly budget.r₀ budget.Z₂ := by decide +kernel
+
+private theorem r_pos : (0 : ℚ) < budget.r₀ := by decide +kernel
+
+private theorem radius_check :
+    budget.Z₂ * budget.r₀ ^ 2 - (1 - budget.Z₀ - budget.Z₁) * budget.r₀ + budget.Y₀ < 0 := by
   decide +kernel
 
-/-- **Exact Z₁ bound**: same LHS as `Z₁_le_cert`, with the
-recipe `ν/(N+1) · ‖2ā₀ − 1‖` replaced by the exact weighted column-sup,
-certified through the kernel-column `Z₁` clause (`IVP.StdIVPDataQ.Z₁ker_sound`) by one
-`decide +kernel` (`z1_checks`) over the finite column range `M ≤ N`. -/
+private theorem head_agrees : numerics.TaylorJacobianAgrees f_cpoly :=
+  HeadData.forTaylor_agrees _ _ _ _ _ _
+
+/-- The computed residual estimate on the chosen state and centre. -/
+theorem Y₀_le :
+    Y₀_norm (data.G f x₀) data.abar
+      (ContinuousLinearMap.id ℝ (XL1 ν_val L)) ≤ (Y₀_bound : ℝ) :=
+  numerics.Y₀_sound ν_val_eq_q f_cpoly x₀ x₀_q (fun _ => rfl) y0_check
+
+theorem Z₀_finBlockNorm_le :
+    finiteBlockMatrixNorm ν_val data.defect.finBlock ≤ (Z₀_bound : ℝ) :=
+  numerics.defectBy_sound ν_val_eq_q (taylorTail N) .exactCols (10 ^ 60) z0_check
+
 theorem Z₁_le_exact :
     Z₁_norm (data.G f x₀) data.abar (ContinuousLinearMap.id ℝ (XL1 ν_val L))
-      (data.composedApprox.toCLM (ν := ν_val)) ≤ ((Z₁_exact_bound : ℚ) : ℝ) :=
-  dataQ.Z₁ker_sound ν_val_eq_q f_cpoly x₀ z1_checks.1 z1_checks.2
+      (data.composedApprox.toCLM (ν := ν_val)) ≤ (Z₁_exact_bound : ℝ) :=
+  numerics.Z₁ker_sound ν_val_eq_q f_cpoly x₀ head_agrees z1_check
 
-/-! ## Z₂ bound -/
-
-/-- The certificate radius is nonnegative. -/
-private theorem hr₀ : (0 : ℚ) ≤ r_minus := by decide +kernel
-
-/-- The `Z₂` clause at the certificate radius. -/
-private theorem z2 : dataQ.ChecksZ₂ f_cpoly r_minus Z₂_bound := by decide +kernel
-
-/-- **Z₂ obligation** through the `Z₂` clause of the Taylor adapter: the active-block evaluator
-at the computed scale `ν_q · DLipBoundQ` (the syntactic derivative-Lipschitz constant of
-`X² − X` at the radii `‖ā‖ + r₀`, which is `2`) and the computed active set, one
-`decide +kernel` (`z2`). -/
-lemma Z₂_le_cert (c : XL1 ν_val L)
-    (hc : c ∈ Metric.closedBall (data.abar : XL1 ν_val L) (r_minus : ℝ)) :
-    Z₂_norm (data.G f x₀) data.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν_val L)) c ≤
+theorem Z₂_le_cert (c : XL1 ν_val L) (hc : c ∈ Metric.closedBall data.abar (r_minus : ℝ)) :
+    Z₂_norm (data.G f x₀) data.abar (ContinuousLinearMap.id ℝ (XL1 ν_val L)) c ≤
       (Z₂_bound : ℝ) * (r_minus : ℝ) :=
-  dataQ.Z₂_sound ν_val_eq_q f_cpoly x₀ hr₀ z2 c hc
+  numerics.Z₂_sound ν_val_eq_q f_cpoly x₀ r_pos.le z2_check c hc
 
-/-! ## Radii polynomial -/
-
-
-
-/-- Radii negativity at the production column bound, checked by exact rational arithmetic. -/
-lemma radii_neg_exact :
+theorem radii_neg_exact :
     generalRadiiPolynomial (Y₀_bound : ℝ) (Z₀_bound : ℝ) (Z₁_exact_bound : ℝ)
-      (fun _ => (Z₂_bound : ℝ)) (r_minus : ℝ) < 0 := by
-  norm_num [generalRadiiPolynomial, Y₀_bound, Z₀_bound, Z₁_exact_bound, Z₂_bound, r_minus]
+      (fun _ => (Z₂_bound : ℝ)) (r_minus : ℝ) < 0 :=
+  generalRadiiPolynomial_neg_of_Q_const _ _ _ _ _ radius_check
 
-/-! ## Main theorem -/
+private theorem validated :
+    (∃! a ∈ Metric.closedBall data.abar (r_minus : ℝ), data.G f x₀ a = 0) ∧
+    ∀ a, data.G f x₀ a = 0 ↔ ∀ l n, ivpCoeffs f x₀ a l n = 0 :=
+  budget.certify numerics ν_val_eq_q f_cpoly x₀_q .exactCols (10 ^ 60) head_agrees
+    ⟨y0_check, z0_check, z1_check, z2_check, r_pos, radius_check⟩
 
-/-- **Theorem 8.1.7** (Scalar IVP): There exists a unique zero of the composed IVP map
-G = A ∘ F near the approximate solution ābar, proving existence and uniqueness
-of the ODE solution x(t) = Σ aₙtⁿ as a Taylor series on |t| < 1.
-
-The coefficient nonlinearity and its differentiability witness are read off the
-polynomial system `f_cpoly` by `IVP.StdIVPData.existsUnique_of_compPoly`; the example
-supplies the initial condition, the radius and the four bounds. -/
+/-- The validated returned map has a unique zero in the coefficient ball. -/
 theorem main_theorem :
-    ∃! xTilde ∈ Metric.closedBall (data.abar : XL1 ν_val L) (r_minus : ℝ),
-      data.G f x₀ xTilde = 0 :=
-  data.existsUnique_of_compPoly f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_exact Z₂_le_cert radii_neg_exact
+    ∃! a ∈ Metric.closedBall data.abar (r_minus : ℝ), data.G f x₀ a = 0 :=
+  validated.1
 
-/-- Source-residual form of `main_theorem`: the unique validated point solves the
-unpreconditioned IVP Taylor coefficient equations. `Z₀` enters in the finite-block
-form the certificate proves. -/
+/-- The finite defect and reciprocal tail detect the original raw equation. -/
+theorem returned_zero_iff_rows (a : XL1 ν_val L) :
+    data.G f x₀ a = 0 ↔ ∀ l n, ivpCoeffs f x₀ a l n = 0 :=
+  validated.2 a
+
+/-- The same ball contains exactly one raw zero. -/
 theorem ivp_main_theorem :
-    ∃! xTilde ∈ Metric.closedBall (data.abar : XL1 ν_val L) (r_minus : ℝ),
-      ∀ l n, IVP.ivpCoeffs f x₀ xTilde l n = 0 :=
-  data.existsUnique_ivpCoeffs_of_compPoly f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_exact Z₂_le_cert radii_neg_exact
+    ∃! a ∈ Metric.closedBall data.abar (r_minus : ℝ), ∀ l n, ivpCoeffs f x₀ a l n = 0 :=
+  (existsUnique_congr fun a => and_congr_right fun _ => returned_zero_iff_rows a).mp main_theorem
 
 end Example81.Cert

@@ -11,8 +11,8 @@ inverse `M = diag (1_F μ⁻¹)` with centre `ā = M g`, on `X₂ ℂ ν`, `ν =
 compared with the first-order symbol data `ik` of `Applications/Fourier/IkData.lean`. The
 defect is computed: `ā` sits on the modes `±2`, `G(ā)` on the modes `0, ±4`, and
 `‖G(ā)‖² = 7480433 / 66406250000000000` (`norm_sq_defect`), so `Y₀ = 11/10⁶`. With
-`Z₀ = 1/20`, `Z₁ = 1/10`, `Z₂ = 8` the radii inequality holds at `r₀ = 1/100` and at
-`r₀ = 1/70000`, so the raw Fourier map `rawF μ g a = (1 + i n) aₙ − (a ⋆ a)ₙ − gₙ` has a unique
+`Z₀ = 1/20`, `Z₁ = 1/10`, `Z₂ = 8` the radii inequality holds at the larger radius, and the contraction cap on
+the larger ball gives the smaller enclosure a posteriori. Thus the raw Fourier map `rawF μ g a = (1 + i n) aₙ − (a ⋆ a)ₙ − gₙ` has a unique
 zero in the closed ball of radius `1/100` (`raw_existsUnique`), which is conjugate-symmetric
 (`raw_existsUnique_real`) and lies in the closed ball of radius `1/70000`
 (`zero_mem_small_ball`, `coefficient_ball_small`). Only the generic family is used: no Duffing
@@ -224,35 +224,40 @@ lemma Y0_le_defect : ‖G (geomSubmul ν) F μ hs M g abar‖ ≤ (11 / 1000000 
 
 lemma radii_neg_ball : generalRadiiPolynomial (11 / 1000000 : ℝ) (1 / 20) (1 / 10)
     (fun _ => 8) (1 / 100) < 0 := by norm_num [generalRadiiPolynomial]
-lemma radii_neg_small : generalRadiiPolynomial (11 / 1000000 : ℝ) (1 / 20) (1 / 10)
-    (fun _ => 8) (1 / 70000) < 0 := by norm_num [generalRadiiPolynomial]
-
 /-- Explicit coefficient meaning of the first-order equation and forcing. -/
 theorem equation_semantics : (ν : ℝ) = 6 / 5 ∧
     (∀ n : ℤ, μ n = 1 + Complex.I * n) ∧
     (∀ n : ℤ, coeff g n = if n = 2 ∨ n = -2 then (1 / 200 : ℂ) else 0) :=
   ⟨coe_ν, fun _ => rfl, coeff_g⟩
 
-/-- The generic Fourier face validates a raw coefficient zero near the candidate. -/
-theorem raw_existsUnique : ∃! x ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g x = 0 :=
-  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hg (fun n _ => μ_ne n)
+private theorem raw_enclosure :
+    ∃ x ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g x = 0 ∧
+      ∀ z ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g z = 0 →
+        z = x ∧ ‖z - abar‖ ≤ (1 / 70000 : ℝ) := by
+  simpa only [show (11 / 1000000 : ℝ) / (1 - (1/20 + 1/10 + 8 * (1/100))) = 1/70000 by norm_num] using
+    exists_rawF_enclosure (geomSubmul ν) F μ hs M g abar_supp hg (fun n _ => μ_ne n)
     (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_ball
 
-/-- The same certificate at the existence radius `1/70000` that the computed defect allows. -/
-theorem raw_existsUnique_small :
-    ∃! x ∈ Metric.closedBall abar (1 / 70000 : ℝ), rawF μ g x = 0 :=
-  existsUnique_rawF (geomSubmul ν) F μ hs M g abar_supp hg (fun n _ => μ_ne n)
-    (by norm_num) Y0_le_defect Z0_le Z1_le Z2_le radii_neg_small
+/-- The generic Fourier face validates a raw coefficient zero near the candidate. -/
+theorem raw_existsUnique : ∃! x ∈ Metric.closedBall abar (1 / 100 : ℝ), rawF μ g x = 0 := by
+  obtain ⟨x, hx, hx0, hu⟩ := raw_enclosure
+  exact ⟨x, ⟨hx, hx0⟩, fun y ⟨hy, hy0⟩ => (hu y hy hy0).1⟩
 
-/-- **Two radii, one zero**: a raw zero in the closed ball of radius `1/100` lies in the closed
-ball of radius `1/70000` (uniqueness in the larger ball identifies it with the zero of
-`raw_existsUnique_small`). -/
+/-- The residual and the signed secants on the larger ball enclose
+each of its zeros within `1/70000` of the centre. -/
 theorem zero_mem_small_ball {x : X₂ ℂ ν} (hx : x ∈ Metric.closedBall abar (1 / 100 : ℝ))
     (hz : rawF μ g x = 0) : x ∈ Metric.closedBall abar (1 / 70000 : ℝ) := by
-  obtain ⟨y, ⟨hy, hy0⟩, -⟩ := raw_existsUnique_small
-  rw [raw_existsUnique.unique ⟨hx, hz⟩
-    ⟨Metric.closedBall_subset_closedBall (by norm_num) hy, hy0⟩]
-  exact hy
+  obtain ⟨_, _, _, hu⟩ := raw_enclosure
+  exact mem_closedBall_iff_norm.mpr (hu x hx hz).2
+
+/-- The same zero is unique in the smaller enclosure. -/
+theorem raw_existsUnique_small :
+    ∃! x ∈ Metric.closedBall abar (1 / 70000 : ℝ), rawF μ g x = 0 := by
+  have hsubset := Metric.closedBall_subset_closedBall (x := abar)
+    (show (1 / 70000 : ℝ) ≤ 1 / 100 by norm_num)
+  obtain ⟨x, ⟨hx, hzero⟩, huniq⟩ := raw_existsUnique
+  exact ⟨x, ⟨zero_mem_small_ball hx hzero, hzero⟩,
+    fun y ⟨hy, hy0⟩ => huniq y ⟨hsubset hy, hy0⟩⟩
 
 lemma μ_sym (n : ℤ) : μ (-n) = (starRingEnd ℂ) (μ n) := by
   apply Complex.ext <;> simp [μ]

@@ -21,10 +21,10 @@ componentwise bound is `TCtailElem_norm_le_tail`, with constant `ν/(N+1)`.
 
 The equation-generic rows (`FAseq`, `FCseq`, `constFseq`) and the tail
 operator `TCtail` live at the `ChebyshevIVP` level; everything that needs the
-numerical data lives in the `StdChebIVPData` namespace, parameterized by
-`d : StdChebIVPData ν L N`.
+numerical data lives in the `ChebyshevData` namespace, parameterized by
+`d : ChebyshevData ν L N`.
 
-The derivative witness is `StdChebIVPData.hasFDerivAt_G`, together with the pointwise
+The derivative witness is `ChebyshevData.hasFDerivAt_G`, together with the pointwise
 `toSeq` bridges used by `Certification/IVP/Chebyshev/{TC,Z1}.lean`. Consumers obtain
 differentiability or the derivative value from this witness through Mathlib's
 `HasFDerivAt.differentiableAt` and `HasFDerivAt.fderiv` interfaces.
@@ -249,12 +249,13 @@ end TCtailCLM
 
 variable {ν : PosReal} {L N : ℕ} [NeZero L] [Fact (1 ≤ (ν : ℝ))]
 
-namespace StdChebIVPData
+namespace ChebyshevData
 
-variable (d : StdChebIVPData ν L N)
+variable (d : ChebyshevData ν L N)
 
 /-! ### Norm-assembly helpers -/
 
+omit [NeZero L] [Fact (1 ≤ (ν : ℝ))] in
 /-- Crude weighted row bound for the preconditioned finite block. -/
 private lemma blockRow_abs_le (coeffs : SystemCoeff L) {C : ℝ}
     (hcoeffs : ∀ j : Fin L, ∀ k : ℕ, k ≤ N → |coeffs j k| ≤ C)
@@ -277,6 +278,7 @@ def MAl (l : Fin L) : ℝ :=
     (∑ j : Fin L, ∑ k : Fin (N + 1), |d.approxInverse.finBlock l j n k|)
       * (ν : ℝ) ^ (n : ℕ)
 
+omit [NeZero L] [Fact (1 ≤ (ν : ℝ))] in
 lemma MAl_nonneg (l : Fin L) : 0 ≤ d.MAl l :=
   Finset.sum_nonneg fun _ _ => mul_nonneg (Finset.sum_nonneg fun _ _ =>
     Finset.sum_nonneg fun _ _ => abs_nonneg _) (pow_nonneg ν.2.le _)
@@ -285,12 +287,15 @@ lemma MAl_nonneg (l : Fin L) : 0 ≤ d.MAl l :=
 components. -/
 def MA : ℝ := Finset.univ.sup' ⟨0, Finset.mem_univ 0⟩ d.MAl
 
+omit [Fact (1 ≤ (ν : ℝ))] in
 lemma MAl_le_MA (l : Fin L) : d.MAl l ≤ d.MA :=
   Finset.le_sup' d.MAl (Finset.mem_univ l)
 
+omit [Fact (1 ≤ (ν : ℝ))] in
 lemma MA_nonneg : 0 ≤ d.MA :=
   le_trans (d.MAl_nonneg 0) (d.MAl_le_MA 0)
 
+omit [Fact (1 ≤ (ν : ℝ))] in
 /-- Weighted finite-row sums of the preconditioned block, crude bound. -/
 private lemma finRows_weighted_le (coeffs : SystemCoeff L) {C : ℝ} (hC : 0 ≤ C)
     (hcoeffs : ∀ j : Fin L, ∀ k : ℕ, k ≤ N → |coeffs j k| ≤ C) (l : Fin L) :
@@ -315,12 +320,14 @@ private lemma finRows_weighted_le (coeffs : SystemCoeff L) {C : ℝ} (hC : 0 ≤
 def constGseq (p : Fin L → ℝ) : Fin L → ℕ → ℝ :=
   d.approxInverse.action (constFseq p)
 
+omit [NeZero L] [Fact (1 ≤ (ν : ℝ))] in
 lemma constGseq_tail (p : Fin L → ℝ) (l : Fin L) (n : ℕ) (hn : N < n) :
     d.constGseq p l n = 0 := by
   show d.approxInverse.action (constFseq p) l n = 0
   rw [SystemBlockDiagData.action_tail _ _ _ _ hn]
   simp [constFseq, show n ≠ 0 from by omega]
 
+omit [NeZero L] [Fact (1 ≤ (ν : ℝ))] in
 private lemma constG_memℓp (p : Fin L → ℝ) (l : Fin L) :
     Memℓp (embedNatToInt (ν := ν) (d.constGseq p l) : ∀ k : ℤ, ScaledRealZ ν k) 1 :=
   embedNatToInt_memℓp_of_finSupp _ N fun n hn => d.constGseq_tail p l n hn
@@ -329,12 +336,14 @@ private lemma constG_memℓp (p : Fin L → ℝ) (l : Fin L) :
 def constG (p : Fin L → ℝ) : XCheb ν L := fun l =>
   ⟨⟨embedNatToInt (d.constGseq p l), d.constG_memℓp p l⟩⟩
 
+omit [NeZero L] in
 lemma constG_toSeq_nat (p : Fin L → ℝ) (l : Fin L) (n : ℕ) :
     l1Chebyshev.toSeq (d.constG p l) (↑n : ℤ) = d.constGseq p l n := by
   show (FiberTrivialization.equiv (E := ScaledRealZ ν) (↑n : ℤ)).symm
     (embedNatToInt (d.constGseq p l) (↑n : ℤ)) = _
   rw [embedNatToInt_natCast, FiberTrivialization.equiv_symm_apply_equiv]
 
+omit [NeZero L] in
 lemma constG_toSeq_neg (p : Fin L → ℝ) (l : Fin L) (m : ℕ) :
     l1Chebyshev.toSeq (d.constG p l) (Int.negSucc m) = 0 := by
   show (FiberTrivialization.equiv (E := ScaledRealZ ν) _).symm
@@ -349,6 +358,7 @@ identity tail (after `1/(2n) · 2n` cancellation). -/
 def TAseq (a : XCheb ν L) (l : Fin L) : ∀ k : ℤ, ScaledRealZ ν k :=
   embedWithPassThrough (d.approxInverse.action (fun j => FAseq (a j)) l) (a l)
 
+omit [NeZero L] in
 /-- On tail modes the preconditioned FA row is the identity. -/
 lemma TA_action_tail_eq (a : XCheb ν L) (l : Fin L) (n : ℕ) (hn : N < n) :
     d.approxInverse.action (fun j => FAseq (a j)) l n
@@ -361,6 +371,7 @@ lemma TA_action_tail_eq (a : XCheb ν L) (l : Fin L) (n : ℕ) (hn : N < n) :
   push_cast
   field_simp
 
+omit [NeZero L] in
 lemma TAseq_tail_eq (a : XCheb ν L) (l : Fin L) (n : ℕ) (hn : N < n) :
     d.TAseq a l (↑n : ℤ) = (a l) (↑n : ℤ) := by
   show FiberTrivialization.equiv (E := ScaledRealZ ν) (↑n)
@@ -368,9 +379,11 @@ lemma TAseq_tail_eq (a : XCheb ν L) (l : Fin L) (n : ℕ) (hn : N < n) :
   rw [d.TA_action_tail_eq a l n hn]
   exact FiberTrivialization.equiv_apply_equiv_symm _ _
 
+omit [NeZero L] in
 lemma TAseq_neg (a : XCheb ν L) (l : Fin L) (m : ℕ) :
     d.TAseq a l (Int.negSucc m) = (a l) (Int.negSucc m) := rfl
 
+omit [NeZero L] in
 private lemma TAseq_memℓp (a : XCheb ν L) (l : Fin L) : Memℓp (d.TAseq a l) 1 := by
   rw [memℓp_gen_iff (by norm_num : 0 < (1 : ℝ≥0∞).toReal)]
   simp only [ENNReal.toReal_one, Real.rpow_one]
@@ -390,6 +403,7 @@ private lemma TAseq_memℓp (a : XCheb ν L) (l : Fin L) : Memℓp (d.TAseq a l)
 /-- The linear-in-`a` part of G, as a raw map. -/
 def TAfun (a : XCheb ν L) : XCheb ν L := fun l => ⟨⟨d.TAseq a l, d.TAseq_memℓp a l⟩⟩
 
+omit [NeZero L] in
 lemma TAfun_toSeq_nat (a : XCheb ν L) (l : Fin L) (n : ℕ) :
     l1Chebyshev.toSeq (d.TAfun a l) (↑n : ℤ)
       = d.approxInverse.action (fun j => FAseq (a j)) l n := by
@@ -399,10 +413,12 @@ lemma TAfun_toSeq_nat (a : XCheb ν L) (l : Fin L) (n : ℕ) :
     (d.approxInverse.action (fun j => FAseq (a j)) l n)) = _
   rw [FiberTrivialization.equiv_symm_apply_equiv]
 
+omit [NeZero L] in
 lemma TAfun_toSeq_neg (a : XCheb ν L) (l : Fin L) (m : ℕ) :
     l1Chebyshev.toSeq (d.TAfun a l) (Int.negSucc m)
       = l1Chebyshev.toSeq (a l) (Int.negSucc m) := rfl
 
+omit [NeZero L] in
 private lemma TAfun_add (a b : XCheb ν L) :
     d.TAfun (a + b) = d.TAfun a + d.TAfun b :=
   funext fun l => l1Chebyshev.ext_natCast_negSucc
@@ -416,6 +432,7 @@ private lemma TAfun_add (a b : XCheb ν L) :
       rw [Pi.add_apply, l1Chebyshev.toSeq_add, d.TAfun_toSeq_neg, d.TAfun_toSeq_neg,
         d.TAfun_toSeq_neg, Pi.add_apply, l1Chebyshev.toSeq_add])
 
+omit [NeZero L] in
 private lemma TAfun_smul (r : ℝ) (a : XCheb ν L) :
     d.TAfun (r • a) = r • d.TAfun a :=
   funext fun l => l1Chebyshev.ext_natCast_negSucc
@@ -467,10 +484,12 @@ def TA : XCheb ν L →L[ℝ] XCheb ν L :=
 def TCblockSeq (c : XCheb ν L) (l : Fin L) : ℕ → ℝ :=
   d.approxInverse.actionFinite (fun j => FCseq (c j)) l
 
+omit [NeZero L] in
 lemma TCblockSeq_tail (c : XCheb ν L) (l : Fin L) (n : ℕ) (hn : N < n) :
     d.TCblockSeq c l n = 0 :=
   SystemBlockDiagData.actionFinite_tail _ _ _ _ hn
 
+omit [NeZero L] in
 private lemma TCblock_memℓp (c : XCheb ν L) (l : Fin L) :
     Memℓp (embedNatToInt (ν := ν) (d.TCblockSeq c l) : ∀ k : ℤ, ScaledRealZ ν k) 1 :=
   embedNatToInt_memℓp_of_finSupp _ N fun n hn => d.TCblockSeq_tail c l n hn
@@ -479,12 +498,14 @@ private lemma TCblock_memℓp (c : XCheb ν L) (l : Fin L) :
 def TCblockFun (c : XCheb ν L) : XCheb ν L := fun l =>
   ⟨⟨embedNatToInt (d.TCblockSeq c l), d.TCblock_memℓp c l⟩⟩
 
+omit [NeZero L] in
 lemma TCblockFun_toSeq_nat (c : XCheb ν L) (l : Fin L) (n : ℕ) :
     l1Chebyshev.toSeq (d.TCblockFun c l) (↑n : ℤ) = d.TCblockSeq c l n := by
   show (FiberTrivialization.equiv (E := ScaledRealZ ν) (↑n : ℤ)).symm
     (embedNatToInt (d.TCblockSeq c l) (↑n : ℤ)) = _
   rw [embedNatToInt_natCast, FiberTrivialization.equiv_symm_apply_equiv]
 
+omit [NeZero L] in
 lemma TCblockFun_toSeq_neg (c : XCheb ν L) (l : Fin L) (m : ℕ) :
     l1Chebyshev.toSeq (d.TCblockFun c l) (Int.negSucc m) = 0 := by
   show (FiberTrivialization.equiv (E := ScaledRealZ ν) _).symm
@@ -492,6 +513,7 @@ lemma TCblockFun_toSeq_neg (c : XCheb ν L) (l : Fin L) (m : ℕ) :
   rw [embedNatToInt_negSucc]
   exact FiberTrivialization.equiv_symm_zero _
 
+omit [NeZero L] in
 private lemma TCblockFun_add (a b : XCheb ν L) :
     d.TCblockFun (a + b) = d.TCblockFun a + d.TCblockFun b :=
   funext fun l => l1Chebyshev.ext_natCast_negSucc
@@ -507,6 +529,7 @@ private lemma TCblockFun_add (a b : XCheb ν L) :
       rw [Pi.add_apply, l1Chebyshev.toSeq_add, d.TCblockFun_toSeq_neg, d.TCblockFun_toSeq_neg,
         d.TCblockFun_toSeq_neg, add_zero])
 
+omit [NeZero L] in
 private lemma TCblockFun_smul (r : ℝ) (c : XCheb ν L) :
     d.TCblockFun (r • c) = r • d.TCblockFun c :=
   funext fun l => l1Chebyshev.ext_natCast_negSucc
@@ -658,7 +681,7 @@ lemma hasFDerivAt_G (φ : XCheb ν L → Fin L → l1Chebyshev ν) (p : Fin L �
 
 
 
-end StdChebIVPData
+end ChebyshevData
 
 end ChebyshevIVP
 

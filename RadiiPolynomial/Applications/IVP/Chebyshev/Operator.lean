@@ -317,7 +317,7 @@ omit [NeZero L] in
 /-- Membership proof: `embedWithPassThrough(A.action(F(a)), a l)` is in ℓ¹
 when `A.tailDiag = 1/(2k)`. On tail modes, the ℕ-part equals
 `a_k + chebyshevShiftDiv(φ(a))_k`, both in ℓ¹. Negative modes come from `a l`
-which is already in ℓ¹. Used to auto-derive `hmem` in `StdChebIVPData`. -/
+which is already in ℓ¹. Used to auto-derive `hmem` in `ChebyshevData`. -/
 lemma chebyshevIvpMap_mem_of_tailDiag_half {N : ℕ}
     (A : SystemBlockDiagData L N)
     (φ : XCheb ν L → Fin L → l1Chebyshev ν)

@@ -1,5 +1,5 @@
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Certificate
-import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Radial
+import RadiiPolynomial.Applications.Algebra.SquareRoot
 
 /-!
 # Square root of a polynomial chaos input: the unique coefficient root
@@ -26,7 +26,7 @@ theorem table1_positive_square_root_series_with_error :
       ∀ z ∈ closedBall center 0.074, z * z = input → z = x := by
   obtain ⟨hY, hZ, hC⟩ := table1_solver_data
   obtain ⟨x, hx, hFx, herror, hu⟩ :=
-    squareRoot_radial_closed (by norm_num : 0 < (0.074 : ℝ)) hY hZ hC
+    SquareRoot.exists_radial_closed (by norm_num : 0 < (0.074 : ℝ)) hY hZ hC
       (by norm_num) (by norm_num)
   exact ⟨x, hx, hFx, herror.trans (by norm_num), hu⟩
 

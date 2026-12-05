@@ -18,7 +18,7 @@ The shared block-diagonal composition and defect identities live in
 - `composedApprox_eq_fderiv_fin` — `composedApprox = fderiv(ivpMap)` on the modes `≤ N`, from
   the Jacobian hypothesis `hDF_block`.
 
-The existence/uniqueness theorem for standard IVP data is `IVP.StdIVPData.existsUnique`
+The existence/uniqueness theorem for standard IVP data is `IVP.TaylorData.existsUnique`
 (`Applications/IVP/Taylor/Standard.lean`).
 -/
 

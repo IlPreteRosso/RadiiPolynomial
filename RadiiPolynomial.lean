@@ -1,4 +1,4 @@
--- Root import: the library facades, the endpoint modules imported separately, then the production examples.
+-- Public library entry. The separate default target RadiiPolynomialExamples checks the examples.
 
 
 
@@ -41,12 +41,7 @@ import RadiiPolynomial.Applications.IVP.Chebyshev
 import RadiiPolynomial.Certification.IVP.Chebyshev
 import RadiiPolynomial.Applications.Galerkin.Face
 import RadiiPolynomial.Applications.FiniteDimensional.Face
-import RadiiPolynomial.Applications.FiniteDimensional.Polynomial
-import RadiiPolynomial.Applications.FiniteDimensional.Scalar
-import RadiiPolynomial.Core.Theorem
-import RadiiPolynomial.Core.Monomial
-import RadiiPolynomial.Core.Box
-import RadiiPolynomial.Core.BlockPolynomial
+import RadiiPolynomial.Certification.FinitePolynomial.Exact
 import RadiiPolynomial.Applications.PowerSeries.AffineZ2
 import RadiiPolynomial.Applications.PowerSeries.PolynomialZero
 import RadiiPolynomial.Certification.PowerSeries.PolynomialZero
@@ -72,7 +67,6 @@ import RadiiPolynomial.Certification.Fourier.Head
 import RadiiPolynomial.Certification.Fourier.Monomial
 import RadiiPolynomial.Certification.Arithmetic.PackedPolynomial
 import RadiiPolynomial.Certification.Arithmetic.Rectangular
-import RadiiPolynomial.Examples
 
 
 
@@ -95,3 +89,9 @@ import RadiiPolynomial.Examples
 
 
 
+import RadiiPolynomial.Certification.FinitePolynomial.Validate
+import RadiiPolynomial.Certification.FinitePolynomial.DyadicBox
+import RadiiPolynomial.Applications.Algebra.SquareRoot
+import RadiiPolynomial.Analysis.NormedAlgebra.FiniteTable
+import RadiiPolynomial.Analysis.NormedAlgebra.FiniteDegreeRow
+import RadiiPolynomial.Analysis.NormedAlgebra.FinCoeff

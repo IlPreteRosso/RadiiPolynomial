@@ -43,8 +43,8 @@ def colNormAux (N : ℕ) (A_col DF_col : Fin L → Fin L → ℕ → Array ℚ) 
   ∑ n : Fin (N + 1), |DcolAux N A_col DF_col l j mn jc n| * ν_q ^ (n : ℕ)
 
 /-- Exact ℚ weighted finite-row norm of column `mn` of block `(l, j)` of the `Z₁` operator, at
-the stored data of a bundle (rows: `StdChebIVPData.Tlj_single_toSeq`; used in
-`StdChebIVPData.Tlj_col_le`). -/
+the stored data of a bundle (rows: `ChebyshevData.Tlj_single_toSeq`; used in
+`ChebyshevData.Tlj_col_le`). -/
 def chebColNormQ (N : ℕ) (A_col DF_col : Fin L → Fin L → ℕ → Array ℚ) (abar_Q : Fin L → Array ℚ)
     (ν_q : ℚ) (f : Fin L → CompPoly L) (l j : Fin L) (mn : ℕ) : ℚ :=
   colNormAux N A_col DF_col ν_q l j mn (jacColQ N f abar_Q j mn)
@@ -166,25 +166,25 @@ theorem chebColNormQ_le_eps (N : ℕ) (A_col DF_col : Fin L → Fin L → ℕ �
 
 end QLayerZ1
 
-namespace StdChebIVPData
+namespace ChebyshevData
 
 section BridgesZ1
 
 variable {ν : PosReal} {L N : ℕ} [NeZero L] [Fact (1 ≤ (ν : ℝ))]
 
-theorem composed_toSeq_nat (d : StdChebIVPData ν L N) (h : XCheb ν L) (l : Fin L) (n : ℕ) :
+theorem composed_toSeq_nat (d : ChebyshevData ν L N) (h : XCheb ν L) (l : Fin L) (n : ℕ) :
     l1Chebyshev.toSeq (d.composedApproxCLM h l) (↑n : ℤ)
       = l1Chebyshev.toSeq (h l) (↑n : ℤ)
         - (defectOfBlockDiagOp d.approxInverse d.approxDeriv).actionFinite
             (toCoeffCheb h) l n :=
   composedApproxCheb_toSeq_natCast _ h l n
 
-theorem composed_toSeq_neg (d : StdChebIVPData ν L N) (h : XCheb ν L) (l : Fin L) (m : ℕ) :
+theorem composed_toSeq_neg (d : ChebyshevData ν L N) (h : XCheb ν L) (l : Fin L) (m : ℕ) :
     l1Chebyshev.toSeq (d.composedApproxCLM h l) (Int.negSucc m)
       = l1Chebyshev.toSeq (h l) (Int.negSucc m) :=
   composedApproxCheb_toSeq_negSucc _ h l m
 
-theorem fderiv_toSeq (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem fderiv_toSeq (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (h : XCheb ν L) (l : Fin L) (k : ℤ) :
     l1Chebyshev.toSeq ((fderiv ℝ (d.G (banachField f) p) d.abar h) l) k
       = l1Chebyshev.toSeq (d.TAfun h l) k
@@ -197,7 +197,7 @@ theorem fderiv_toSeq (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p :
   rw [l1Chebyshev.toSeq_add, l1Chebyshev.toSeq_add]
 
 /-- `hneg`: negative modes pass through on both sides. -/
-theorem Z₁_hneg (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Z₁_hneg (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (h : XCheb ν L) (l : Fin L) (m : ℕ) :
     (((d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar) h) l) (Int.negSucc m)
       = 0 := by
@@ -213,7 +213,7 @@ theorem Z₁_hneg (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fi
   ring
 
 /-- `htail`: beyond mode `N` the difference is `−shiftDiv(Dφ h)`. -/
-theorem Z₁_htail (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Z₁_htail (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (h : XCheb ν L) (l : Fin L) (m : ℕ) (hm : N < m) :
     ‖(((d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar) h) l) (↑m : ℤ)‖
       = ‖(chebyshevShiftDiv (compPolyDerivative f d.abar h l)) (↑m : ℤ)‖ := by
@@ -233,27 +233,28 @@ theorem Z₁_htail (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : F
     ring
   rw [l1Chebyshev.norm_fiber, l1Chebyshev.norm_fiber, hval, abs_neg]
 
+omit [NeZero L] in
 /-- `hDφ`: the derivative bound at the override radii `R ≥ ‖S(ā)‖`. -/
-theorem Z₁_hDφ (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L)
+theorem Z₁_hDφ (d : ChebyshevData ν L N) (f : Fin L → CompPoly L)
     {R : Fin L → ℚ} (hR : ∀ i, SnormQ N d.abar_Q d.ν_q i ≤ R i) {K : ℚ}
     (hK : ∀ l, CompPoly.Chebyshev.derivativeBound (f l) R ≤ K)
     (h : XCheb ν L) (l : Fin L) :
     ‖compPolyDerivative f d.abar h l‖ ≤ (K : ℝ) * ‖h‖ := by
-  have hRi : ∀ i, ‖l1Chebyshev.symmetrize (d.abar i)‖ ≤ (R i : ℝ) := fun i => by
-    rw [norm_symmetrize_abar_eq]; exact_mod_cast hR i
+  have hRi (i : Fin L) := d.norm_symmetrize_abar_le_of_Q i (hR i)
   refine (CompPoly.Chebyshev.norm_derivative_apply_le (f l) d.abar (fun i => (R i : ℝ))
     hRi h).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg h))
   rw [← CompPoly.Chebyshev.derivativeBound_ratCast]
   exact_mod_cast hK l
 
 /-- Block `(l, j)` of the `Z₁` operator on one component. -/
-noncomputable def Tlj (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+noncomputable def Tlj (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (l j : Fin L) : l1Chebyshev ν →L[ℝ] l1Chebyshev ν :=
   (ContinuousLinearMap.proj l).comp
     ((d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar).comp
       (ContinuousLinearMap.single ℝ (fun _ : Fin L => l1Chebyshev ν) j))
 
-theorem defect_actionFinite_single (d : StdChebIVPData ν L N) (l j : Fin L) (mn n : ℕ)
+omit [NeZero L] in
+theorem defect_actionFinite_single (d : ChebyshevData ν L N) (l j : Fin L) (mn n : ℕ)
     (hn : n ≤ N) :
     (defectOfBlockDiagOp d.approxInverse d.approxDeriv).actionFinite
         (toCoeffCheb (Pi.single j (l1Chebyshev.single (ν := ν) ((mn : ℕ) : ℤ) 1))) l n
@@ -278,7 +279,7 @@ theorem defect_actionFinite_single (d : StdChebIVPData ν L N) (l j : Fin L) (mn
       (fun k _ hk => by rw [ite_eq_right (fun h => hk (Fin.ext h)), mul_zero])
       (fun h => absurd (Finset.mem_univ _) h), ite_eq_left rfl, mul_one]
     have := blockDefectMatQ_correct
-      (fun l m => d.A_finBlock l m) (fun m j => d.DF_finBlock m j)
+      (fun l m => d.approxInverse.finBlock l m) (fun m j => d.approxDeriv.finBlock m j)
       (fun l m (k : Fin (N + 1)) => d.A_col l m (k : ℕ))
       (fun m j (k : Fin (N + 1)) => d.DF_col m j (k : ℕ))
       (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl) l j ⟨n, Nat.lt_succ_of_le hn⟩
@@ -287,7 +288,7 @@ theorem defect_actionFinite_single (d : StdChebIVPData ν L N) (l j : Fin L) (mn
   · exact Finset.sum_eq_zero fun k _ => by
       rw [ite_eq_right (by have := k.isLt; omega), mul_zero]
 
-theorem Tlj_single_toSeq (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Tlj_single_toSeq (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (l j : Fin L) (mn n : ℕ) (hn : n ≤ N) :
     l1Chebyshev.toSeq (Tlj d f p l j (l1Chebyshev.single ((mn : ℕ) : ℤ) 1)) (↑n : ℤ)
       = (DcolAux N d.A_col d.DF_col l j mn (jacColQ N f d.abar_Q j mn)
@@ -303,7 +304,7 @@ theorem Tlj_single_toSeq (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) 
   congr 2
   simp only [Nat.cast_inj, apply_ite (fun q : ℚ => (q : ℝ)), Rat.cast_one, Rat.cast_zero]
 
-theorem Tlj_single_negSucc_toSeq (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L)
+theorem Tlj_single_negSucc_toSeq (d : ChebyshevData ν L N) (f : Fin L → CompPoly L)
     (p : Fin L → ℝ) (l j : Fin L) (m' n : ℕ) (hn : n ≤ N) :
     l1Chebyshev.toSeq (Tlj d f p l j (l1Chebyshev.single (Int.negSucc m') 1)) (↑n : ℤ) = 0 := by
   set h : XCheb ν L := Pi.single j (l1Chebyshev.single (Int.negSucc m') 1) with hh
@@ -321,11 +322,11 @@ theorem Tlj_single_negSucc_toSeq (d : StdChebIVPData ν L N) (f : Fin L → Comp
       (fun n => l1Chebyshev.toSeq_zero _), mul_zero, add_zero, Finset.sum_const_zero,
     sub_zero]
 
-theorem Tlj_col_le (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Tlj_col_le (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     (l j : Fin L) (m : ℤ) :
     ∑ n : Fin (N + 1), ‖(Tlj d f p l j (l1Chebyshev.single m 1)) ((n : ℕ) : ℤ)‖ ≤
       (epsBlockGen N d.A_col d.DF_col d.abar_Q d.ν_q f l j : ℝ) * (ν : ℝ) ^ m.natAbs := by
-  have hνq := ν_q_pos d
+  have hνq := d.toAtWeight.ν_q_pos
   cases m with
   | ofNat mn =>
     have hterm : ∀ n : Fin (N + 1),
@@ -359,13 +360,13 @@ theorem Tlj_col_le (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : F
       (pow_nonneg ν.2.le _)
 
 /-- `hfin_le`: the ε-leakage, generic in `L`. -/
-theorem Z₁_hfin (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Z₁_hfin (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     {ε : ℚ} (hε : epsGen N d.A_col d.DF_col d.abar_Q d.ν_q f ≤ ε)
     (h : XCheb ν L) (l : Fin L) :
     ∑ k : Fin (N + 1),
         ‖(((d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar) h) l)
           (↑(k : ℕ) : ℤ)‖ ≤ (ε : ℝ) * ‖h‖ := by
-  have hνq := ν_q_pos d
+  have hνq := d.toAtWeight.ν_q_pos
   have hsplit : ((d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar) h) l =
       ∑ j, (d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar)
         (Pi.single j (h j)) l := by
@@ -396,13 +397,13 @@ theorem Z₁_hfin (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fi
   exact h2
 
 /-- `Z₁` from ℚ checks with override slots `R` (≥ ‖S(ā)‖), `K`, `ε`. -/
-theorem Z₁_le_of_Q (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
+theorem Z₁_le_of_Q (d : ChebyshevData ν L N) (f : Fin L → CompPoly L) (p : Fin L → ℝ)
     {R : Fin L → ℚ} (hR : ∀ i, SnormQ N d.abar_Q d.ν_q i ≤ R i) {K ε Z₁ : ℚ}
     (hK : ∀ l, CompPoly.Chebyshev.derivativeBound (f l) R ≤ K)
     (hε : epsGen N d.A_col d.DF_col d.abar_Q d.ν_q f ≤ ε)
     (hZ₁ : ε + d.ν_q / ((N : ℚ) + 1) * K ≤ Z₁) :
     ‖d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar‖ ≤ (Z₁ : ℝ) := by
-  have hνq := ν_q_pos d
+  have hνq := d.toAtWeight.ν_q_pos
   have hR0 : ∀ i, 0 ≤ R i := fun i => (show 0 ≤ SnormQ N d.abar_Q d.ν_q i from
     add_nonneg (Finset.sum_nonneg fun n _ => mul_nonneg (abs_nonneg _) (pow_nonneg hνq.le _))
       (Finset.sum_nonneg fun n _ => mul_nonneg (abs_nonneg _) (pow_nonneg hνq.le _))).trans (hR i)
@@ -423,6 +424,6 @@ theorem Z₁_le_of_Q (d : StdChebIVPData ν L N) (f : Fin L → CompPoly L) (p :
 
 end BridgesZ1
 
-end StdChebIVPData
+end ChebyshevData
 
 end ChebyshevIVP

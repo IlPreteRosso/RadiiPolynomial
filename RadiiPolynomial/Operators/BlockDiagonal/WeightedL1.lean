@@ -684,4 +684,26 @@ lemma finite_block_injective_of_defect_norm_lt_one [NeZero L]
 
 end SystemBlockDiagConcrete
 
+
+/-- A coefficient-level block action sends vanishing rows to zero, with no
+injectivity or summability requirement. -/
+theorem SystemBlockDiagData.action_zero (A : SystemBlockDiagData L N)
+    {c : SystemCoeff L} (h : ∀ l n, c l n = 0) :
+    ∀ l n, A.action c l n = 0 := by
+  intro l n
+  by_cases hn : n ≤ N
+  · simp [A.action_finite c l n hn, h]
+  · simp [A.action_tail c l n (Nat.lt_of_not_ge hn), h]
+
+/-- Zero detection for a finite inverse checked by its defect, with exact inverse
+symbols off the head. The raw rows need not represent a summable sequence. -/
+theorem SystemBlockDiagData.seq_zero_of_defect_lt_one [NeZero L]
+    {ν : PosReal} (A : SystemBlockDiagData L N) (B : BlockDiagOp L N)
+    (hhead : finiteBlockMatrixNorm ν (defectOfBlockDiagOp A B).finBlock < 1)
+    (htail : ∀ l n, N < n → A.tailDiag l n * B.tailDiag l n = 1)
+    {c : SystemCoeff L} (h : ∀ l n, A.action c l n = 0) :
+    ∀ l n, c l n = 0 :=
+  A.seq_zero_of_action_zero (finite_block_injective_of_defect_norm_lt_one A B hhead)
+    (fun l n hn hz => by simpa [hz] using htail l n hn) h
+
 end RadiiPolynomial

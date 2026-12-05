@@ -3,7 +3,6 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDiagonal
 import RadiiPolynomial.Applications.Galerkin.Face
 import RadiiPolynomial.Core.Theorem
-import RadiiPolynomial.Core.Transport
 
 /-!
 # Semilinear polynomial problems on a row-bounded weighted ℓᵖ space
@@ -377,10 +376,10 @@ theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)] (P : CompPoly 1)
     have h1 := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
     simp only [Z_bound_general] at h1
     linarith [(mul_nonneg hΛb hN0).trans hZ₂]
-  refine existsUnique_zero_transport (IsometryEquiv.refl _) (fun a => ?_) hG
+  refine (existsUnique_congr fun a => and_congr_right fun _ => ?_).mp hG
   exact (eq_zero_iff_of_coeff_eq_headBlock F μ Mh Lc hμ hlt
     (J := fun f => ∑ k ∈ F, single k (f k)) (fun f k => coeff_sum_single F f k)
-    (fun a k => coeff_G h F μ hd Mh P hg hμ a k) a).symm
+    (fun a k => coeff_G h F μ hd Mh P hg hμ a k) a)
 
 end Raw
 

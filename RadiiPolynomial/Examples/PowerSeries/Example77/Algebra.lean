@@ -1,11 +1,13 @@
+import RadiiPolynomial.Examples.PowerSeries.Example77.Problem
 import RadiiPolynomial.Operators.BlockDiagonal.Scalar
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import RadiiPolynomial.Applications.PowerSeries.AffineZ2
+import RadiiPolynomial.Analysis.SequenceSpace.Geometric.FiniteArray
 
 /-!
 # Example 7.7 — Algebraic Infrastructure
 
-Problem-specific algebra for the parameterized equilibrium `x² - λ = 0`.
+Optional direct, hand-derived estimates for the parameterized equilibrium `x² - λ = 0`.
 Uses the `Operators/BlockDiagonal/Scalar` API (`ScalarBlockDiagData`).
 
 ## Contents
@@ -41,14 +43,12 @@ namespace Example77
 
 /-! ### Squaring map and F = sq - c -/
 
-def sq (a : l1Weighted ν) : l1Weighted ν := a * a
 
 lemma sq_eq_pow (a : l1Weighted ν) : sq a = a ^ 2 := by
   simp [sq, _root_.sq]
 
 lemma sq_eq_fun : (sq : l1Weighted ν → l1Weighted ν) = fun x => x ^ 2 := funext sq_eq_pow
 
-def F_sub_const (c : l1Weighted ν) (a : l1Weighted ν) : l1Weighted ν := sq a - c
 
 /-! ### Fréchet derivative via Mathlib's power rule
 
@@ -93,10 +93,8 @@ lemma paramSeq_mem (lam0 : ℝ) : l1Weighted.Mem ν (paramSeq lam0) := by
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
   simp [paramSeq, hn.1, hn.2]
 
-def c (lam0 : ℝ) : l1Weighted ν := l1Weighted.mk (paramSeq lam0) (paramSeq_mem lam0)
 
 /-- The zero-finding map F(a) = a*a - c(lam0). -/
-def F (lam0 : ℝ) (a : l1Weighted ν) : l1Weighted ν := F_sub_const (c lam0) a
 
 
 theorem differentiable_F (lam0 : ℝ) : Differentiable ℝ (F lam0 : l1Weighted ν → l1Weighted ν) :=

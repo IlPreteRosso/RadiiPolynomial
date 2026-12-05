@@ -5,10 +5,8 @@ import RadiiPolynomial.Applications.IVP.Taylor.Analytic
 # Example 8.3 — Analytic uniqueness corollary (function-space side)
 
 Function-space lift of `Certificate.lean`'s `main_theorem` for the Lorenz IVP.
-Mirrors `Example81/Analytic.lean`: nothing structural is stated. The
-`IVP.StdIVPData.analytic_*_of_compPoly_of_radii` faces read the coefficient
-nonlinearity off `f_cpoly` and the contraction `Z₀ < 1` off the same five facts
-`main_theorem` consumed. The zero is named (`xTilde := main_theorem.exists.choose`)
+The returned-zero detector supplies the raw rows used by the real and complex
+trajectories. The zero is named (`xTilde := main_theorem.exists.choose`)
 because `Analyticity.lean` and `ComplexTime.lean` consume the canonical solution
 `x_analytic` and the zero itself.
 -/
@@ -36,24 +34,24 @@ lemma xTilde_ball : xTilde ∈ Metric.closedBall (data.abar : XL1 ν_val L) (r_m
 
 lemma xTilde_G_zero : data.G f x₀ xTilde = 0 := xTilde_spec.2
 
+theorem xTilde_rows : ∀ l n, ivpCoeffs f x₀ xTilde l n = 0 :=
+  (returned_zero_iff_rows xTilde).mp xTilde_G_zero
+
 /-- Canonical analytic solution `t ↦ (eval(xTilde l, t))_l`. -/
 def x_analytic : ℝ → Fin L → ℝ := IVP.x_analytic xTilde
 
 /-- **Existence**: `x_analytic` is a ball solution (`IsBallSolution`). -/
 theorem x_analytic_isBallSolution :
     IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj x_analytic :=
-  data.x_analytic_isBallSolution_of_compPoly_of_radii f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_cert Z₂_le_cert radii_neg
-    xTilde xTilde_ball xTilde_G_zero
+  IVP.x_analytic_isBallSolution_of_rows f_cpoly x₀
+    (norm_le_of_mem_closedBall xTilde_ball) xTilde_rows
 
 /-- **Pinning**: any ball solution equals `x_analytic` on `(-ν, ν)`. -/
 theorem analytic_eq_canonical
     (g : ℝ → Fin L → ℝ)
     (hg : IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj g) :
     Set.EqOn g x_analytic (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
-  data.analytic_eq_canonical_of_compPoly_of_radii f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_cert Z₂_le_cert radii_neg
-    xTilde xTilde_ball xTilde_G_zero g hg
+  hg.eqOn x_analytic_isBallSolution
 
 
 /-- **Existence + uniqueness for the Lorenz IVP** on `(-ν, ν)`. -/
@@ -63,8 +61,7 @@ theorem analytic_existsUnique :
       ∀ v : ℝ → Fin L → ℝ,
         IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj v →
         Set.EqOn v u (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
-  data.analytic_existsUnique_of_compPoly_of_radii f_cpoly x₀ (by unfold r_minus; positivity)
-    Y₀_le Z₀_finBlockNorm_le Z₁_le_cert Z₂_le_cert radii_neg
+  ⟨x_analytic, x_analytic_isBallSolution, analytic_eq_canonical⟩
 
 /-! ## Per-component enclosure
 

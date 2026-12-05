@@ -65,7 +65,6 @@ fun u T =>
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Y._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.physical_windows_checked._native.native_decide.ax_1_1,
  _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.LocalFlow.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.tubeGate._native.native_decide.ax_1_1,
- _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_inverse_gate._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_cover._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_trace_budgets._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_cover._native.native_decide.ax_1_1,
@@ -203,7 +202,6 @@ fun u T =>
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Y._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.physical_windows_checked._native.native_decide.ax_1_1,
  _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.LocalFlow.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.tubeGate._native.native_decide.ax_1_1,
- _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_inverse_gate._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_cover._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_trace_budgets._native.native_decide.ax_1_1,
  RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_cover._native.native_decide.ax_1_1,
@@ -341,7 +339,6 @@ CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Sh
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_weighted_Y._native.native_decide.ax_1_1
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.physical_windows_checked._native.native_decide.ax_1_1
 CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.LocalFlow.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.tubeGate._native.native_decide.ax_1_1
-CHECKED-AXIOM _private.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData.0.RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.finite_inverse_gate._native.native_decide.ax_1_1
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_cover._native.native_decide.ax_1_1
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AAB_trace_budgets._native.native_decide.ax_1_1
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.AB_cover._native.native_decide.ax_1_1
@@ -469,8 +466,8 @@ CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Da
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_2
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_3
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_4
-QUALIFIED-SOURCE 2014 431
-CANDIDATE-MODULES 31 [RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Scalar,
+QUALIFIED-SOURCE 2004 424
+CANDIDATE-MODULES 33 [RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Scalar,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.FiberTrivialization,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Carrier,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ScalarInstances,
@@ -490,21 +487,23 @@ CANDIDATE-MODULES 31 [RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Scalar,
  RadiiPolynomial.Analysis.Norm.Exponential,
  RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization,
  RadiiPolynomial.Operators.Matrix.SupNorm,
+ RadiiPolynomial.Core.FixedPoint,
  RadiiPolynomial.Core.Theorem,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier,
+ RadiiPolynomial.Core.FiniteSecant,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal,
- RadiiPolynomial.Examples.Parameterization.HomologicalInverse,
+ RadiiPolynomial.Applications.Parameterization.HomologicalInverse,
  RadiiPolynomial.Core.Quadratic,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.Schur,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDiagonal,
  RadiiPolynomial.Analysis.Norm.FiniteSum,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.HeadProj,
  RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDefect,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock]
-
-All 135 named native axioms resolve in ChallengeNative.
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock,
+ RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier]
 
 Neutral specification axioms: [propext, Classical.choice, Quot.sound]
 RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.PeriodicSolution : (ℝ →
     RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting.Spatial) →
   ℝ → Prop
+
+All 134 named native axioms resolve in ChallengeNative.

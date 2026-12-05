@@ -111,7 +111,21 @@ theorem rp_transport_local {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ
 
 end FinDimTransport
 
-section IsometricTransport
+section SolutionTransport
+
+/-- Transport a selected source solution along its realization map. The target
+uniqueness assertion requires coverage of the actual target competitor class by
+source competitors. Coverage only concerns solutions, and requires no inverse on
+nonsolutions. -/
+theorem existsUnique_solution_image {X Y : Type*} {s : Set X} {V : Set Y}
+    {P : X → Prop} {Q : Y → Prop} (realize : X → Y) {x : X}
+    (unique : ∀ z ∈ s, P z → z = x)
+    (himage : realize x ∈ V) (hsound : Q (realize x))
+    (cover : ∀ y ∈ V, Q y → ∃ z ∈ s, P z ∧ realize z = y) :
+    ∃! y ∈ V, Q y := by
+  refine ⟨realize x, ⟨himage, hsound⟩, fun y ⟨hy, hQy⟩ => ?_⟩
+  obtain ⟨z, hz, hPz, rfl⟩ := cover y hy hQy
+  rw [unique z hz hPz]
 
 /-- A unique zero in a closed ball transports along any isometric equivalence. -/
 theorem existsUnique_zero_transport {X Y M N : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
@@ -119,13 +133,12 @@ theorem existsUnique_zero_transport {X Y M N : Type*} [PseudoMetricSpace X] [Pse
     (hFg : ∀ x, g (e x) = 0 ↔ F x = 0) {c : X} {r : ℝ}
     (h : ∃! x ∈ closedBall c r, F x = 0) : ∃! y ∈ closedBall (e c) r, g y = 0 := by
   obtain ⟨x, ⟨hx, hFx⟩, hu⟩ := h
-  refine ⟨e x, ⟨?_, (hFg x).2 hFx⟩, fun y ⟨hy, hgy⟩ => ?_⟩
-  · rwa [mem_closedBall, e.dist_eq]
-  · have hy' : e.symm y ∈ closedBall c r := by
-      rwa [mem_closedBall, ← e.dist_eq, e.apply_symm_apply]
-    have := hu (e.symm y) ⟨hy', (hFg _).1 (by rwa [e.apply_symm_apply])⟩
-    rw [← this, e.apply_symm_apply]
+  refine existsUnique_solution_image e (fun z hz hz0 => hu z ⟨hz, hz0⟩)
+    (by rwa [mem_closedBall, e.dist_eq]) ((hFg x).2 hFx) ?_
+  intro y hy hgy
+  refine ⟨e.symm y, ?_, (hFg (e.symm y)).1 (by rwa [e.apply_symm_apply]), e.apply_symm_apply y⟩
+  rwa [mem_closedBall, ← e.dist_eq, e.apply_symm_apply]
 
-end IsometricTransport
+end SolutionTransport
 
 end RadiiPolynomial

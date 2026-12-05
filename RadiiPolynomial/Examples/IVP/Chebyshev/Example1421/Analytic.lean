@@ -13,21 +13,12 @@ on `[−1, 1]` whose trajectory stays in the certified ball. The vector field is
 `IVP.vectorField f_cpoly`, the real right-hand side of the same polynomial syntax the
 certificate interprets on coefficients.
 
-Every structural obligation — the evaluation identity between the coefficient
-nonlinearity and the vector field, differentiability of the preconditioned map, `Z₀ < 1`,
-the Lipschitz constant of the vector field — is derived by the library faces
-`StdChebIVPData.solution_existsUnique_of_compPoly` and
-`solution_existsUnique_of_two_le_of_compPoly` from `f_cpoly` and the four certified bounds;
-the faces also choose the Lipschitz constant of the vector field (the syntactic
-`lipschitzBound` of `X² − X` at the trajectory radius). The example supplies only the
-trajectory radius.
-
-Three radii are recorded: `R_traj = 2(‖ā‖ + r₀)` (the non-contractive route),
-`R_traj_contractive = ‖ā‖ + r₀` (evaluation is contractive at `ν = 2`), and the round
-radius `R = 1`, which uses `abar_norm_le : ‖ā‖ ≤ 39/50` — the certificate's
-`Sabar_norm_le` transported to the stored element.
-
-No analyticity is claimed here — see `Analyticity.lean`.
+The finite defect and inverse tail detect the raw rows, and the negative
+storage passes through. Restriction therefore gives a one-sided coefficient
+root on the same ball, with zero extension recovering the original witness.
+The contractive evaluator at `ν = 2` returns its trajectory once. The other two
+radii widen this trajectory enclosure and compare competitors on their own ball.
+Analyticity of the same trajectory is proved in `Analyticity.lean`.
 -/
 
 open scoped BigOperators
@@ -37,7 +28,7 @@ noncomputable section
 
 namespace Example1421.Cert
 
-local notation "ābar" => ChebyshevIVP.StdChebIVPData.abar data
+local notation "ābar" => ChebyshevIVP.ChebyshevData.abar data
 
 /-! ## 1. Trajectory radii -/
 
@@ -48,21 +39,66 @@ abbrev R_traj : ℝ := 2 * (‖ābar‖ + ((r_minus : ℚ) : ℝ))
 evaluation is contractive despite the doubled positive-mode storage convention. -/
 abbrev R_traj_contractive : ℝ := ‖ābar‖ + ((r_minus : ℚ) : ℝ)
 
+private def rootEquiv :=
+  data.oneSidedRootEquiv (banachField f_cpoly) p₀ finite_defect_lt_one
+    (closedBall ābar ((r_minus : ℚ) : ℝ))
+
+private def storedRoot :
+    {a : XCheb ν_val L //
+      a ∈ closedBall ābar ((r_minus : ℚ) : ℝ) ∧ data.G (banachField f_cpoly) p₀ a = 0} :=
+  ⟨main_theorem.exists.choose, main_theorem.exists.choose_spec⟩
+
+/-- The selected root in one-sided coefficient storage. Its zero extension
+satisfies the original ball bound and all the raw Chebyshev rows. -/
+def oneSidedRoot := rootEquiv storedRoot
+
+/-- Zero extension recovers the exact coefficient witness chosen by the original certificate. -/
+theorem oneSidedRoot_embed_eq :
+    oneSidedEmbed oneSidedRoot.val = main_theorem.exists.choose :=
+  congrArg Subtype.val (rootEquiv.left_inv storedRoot)
+
+/-- The original certificate in the one-sided norm, with the same radius and
+with raw rows rather than returned rows. -/
+theorem oneSided_main_theorem :
+    ∃! a : Fin L → l1Weighted ν_val,
+      a ∈ closedBall (oneSidedRestrict ābar) ((r_minus : ℚ) : ℝ) ∧
+        ∀ l n, chebyshevIvpCoeffs (banachField f_cpoly) p₀ (oneSidedEmbed a) l n = 0 :=
+  (existsUnique_congr fun a => and_congr (data.oneSidedEmbed_mem_abar_ball_iff a) Iff.rfl).mp
+    (rootEquiv.existsUnique_subtype_congr.mp main_theorem)
+
+/-- The T-series of the selected raw root, with the original evaluation normalization. -/
+def canonicalTrajectory : ℝ → Fin L → ℝ := x_sol (oneSidedEmbed oneSidedRoot.val)
+
+private theorem canonicalTrajectory_contractive :
+    IsSolution (IVP.vectorField f_cpoly) p₀ R_traj_contractive canonicalTrajectory :=
+  data.x_sol_isSolution_of_compPoly_of_rows_of_evalBound f_cpoly p₀ 1
+    (fun t ht => l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht)
+    oneSidedRoot.property.1 oneSidedRoot.property.2 (by simp [R_traj_contractive])
+
+/-- Reuse the same trajectory at a larger radius. The comparison uses the
+Lipschitz bound for the requested ball, so it covers its full competitor class. -/
+theorem canonical_solution {R : ℝ} (hR : R_traj_contractive ≤ R) :
+    IsSolution (IVP.vectorField f_cpoly) p₀ R canonicalTrajectory ∧
+      ∀ g : ℝ → Fin L → ℝ, IsSolution (IVP.vectorField f_cpoly) p₀ R g →
+        Set.EqOn g canonicalTrajectory (Icc (-1 : ℝ) 1) := by
+  have hsol := canonicalTrajectory_contractive.mono_radius hR
+  exact ⟨hsol, fun _ hg => hg.eqOn_of_compPoly hsol⟩
+
 /-! ## 2. The main theorems -/
 
 /-- **Example 14.2.1, at the level of functions.** The IVP `u̇ = u² − u`, `u(−1) = 1/2` has
 a solution on `[−1, 1]` with trajectory in `closedBall 0 R_traj`, and every solution with
 that trajectory bound agrees with it on `[−1, 1]`.
 
-Every numerical input is the one `main_theorem` already certified (`Y₀_le`,
-`Z₀_finBlockNorm_le`, `Z₁_le`, `Z₂_le`, `radii_neg`); nothing is added. Its axiom set is
-exactly that of `main_theorem`. -/
+The coefficient witness is the zero extension of `oneSidedRoot`. -/
 theorem main_solution_existsUnique :
     ∃ g : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj g ∧
       ∀ g' : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj g' →
         Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
-  data.solution_existsUnique_of_compPoly f_cpoly p₀ (by norm_num [r_minus])
-    Y₀_le Z₀_finBlockNorm_le Z₁_le Z₂_le radii_neg le_rfl
+  ⟨canonicalTrajectory, canonical_solution (by
+    have h₀ : 0 ≤ R_traj_contractive := add_nonneg (norm_nonneg _) (by norm_num [r_minus])
+    change R_traj_contractive ≤ 2 * R_traj_contractive
+    linarith)⟩
 
 /-- **Contractive function-space radius.** At `ν = 2`, the same certified zero
 produces a solution in the smaller trajectory ball of radius `‖ā‖ + r₀`. -/
@@ -72,28 +108,18 @@ theorem main_solution_existsUnique_contractive :
       ∀ g' : ℝ → Fin L → ℝ,
         ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj_contractive g' →
           Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
-  data.solution_existsUnique_of_two_le_of_compPoly f_cpoly p₀
-    two_le_ν_val (by norm_num [r_minus])
-    Y₀_le Z₀_finBlockNorm_le Z₁_le Z₂_le radii_neg le_rfl
+  ⟨canonicalTrajectory, canonical_solution le_rfl⟩
 
-/-! ## 3. Round trajectory radius
+/-! ## 3. Physical enclosure and round trajectory radius -/
 
-`‖ā‖ ≤ ‖S(ā)‖ ≤ 39/50`: the second inequality is the certificate's own exact-ℚ bound
-`Sabar_norm_le`, the first is the bundle's `StdChebIVPData.norm_abar_le_norm_symmetrize`
-(`ā` is stored on the indices `0..N` only). Hence `R_traj_contractive = ‖ā‖ + 10⁻⁶ ≤ 1`.
-All statements have the same axioms as `main_theorem`. -/
+/-- A numerical enclosure of the same selected trajectory. -/
+theorem canonicalTrajectory_abs_le {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) (i : Fin L) :
+    |canonicalTrajectory t i| ≤ ((39/50 : ℚ) : ℝ) + (r_minus : ℝ) :=
+  abs_eval_le_of_mem_ball oneSidedRoot.property.1 (abs_le.mpr ht) i
 
-/-- `39/50` is a certified rational upper bound for the stored candidate's norm. -/
-lemma abar_norm_le : ‖ābar‖ ≤ ((39/50 : ℚ) : ℝ) :=
-  (pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun l =>
-    (data.norm_abar_le_norm_symmetrize l).trans (Sabar_norm_le l)
-
-lemma R_traj_contractive_le_one : R_traj_contractive ≤ 1 := by
-  have h := abar_norm_le
-  rw [show ((39/50 : ℚ) : ℝ) = 39/50 from by norm_num] at h
-  have hr : ((r_minus : ℚ) : ℝ) = 1/1000000 := by norm_num [r_minus]
-  simp only [R_traj_contractive, hr]
-  linarith
+lemma R_traj_contractive_le_one : R_traj_contractive ≤ 1 :=
+  (add_le_add abar_norm_le (le_rfl : (r_minus : ℝ) ≤ (r_minus : ℝ))).trans
+    (by norm_num [r_minus])
 
 /-- **Example 14.2.1 at radius `1`.** The contractive evaluation bound at `ν = 2`
 gives the round trajectory radius `1` (`R_traj_contractive_le_one`). -/
@@ -101,8 +127,6 @@ theorem main_solution_existsUnique_radius_one :
     ∃ g : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ 1 g ∧
       ∀ g' : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ 1 g' →
         Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
-  data.solution_existsUnique_of_two_le_of_compPoly f_cpoly p₀
-    two_le_ν_val (by norm_num [r_minus])
-    Y₀_le Z₀_finBlockNorm_le Z₁_le Z₂_le radii_neg R_traj_contractive_le_one
+  ⟨canonicalTrajectory, canonical_solution R_traj_contractive_le_one⟩
 
 end Example1421.Cert

@@ -6,7 +6,7 @@ import RadiiPolynomial.Core.Quadratic
 noncomputable section
 open ContinuousLinearMap Metric
 open RadiiPolynomial
-namespace ChaosSquareRoot
+namespace RadiiPolynomial.SquareRoot
 
 /-- A zero of the quadratic map `b + L x + B x x` from the radial ball theorem, with the radial
 constant `K` bounding the symmetrized curvature of `A B` and an injective preconditioner `A`:
@@ -73,7 +73,7 @@ private theorem injective_mul_of_squareRoot_defect {a c : X} {Z : ℝ}
 
 /-- A Banach-algebra square root from three bounds on the actual multiplier.
 The half compensates for the two derivative contributions of the quadratic term. -/
-theorem squareRoot_radial_closed [CompleteSpace X] {a c input : X} {Y Z C r : ℝ}
+theorem exists_radial_closed [CompleteSpace X] {a c input : X} {Y Z C r : ℝ}
     (hr : 0 < r)
     (hY : ‖a * (c * c - input)‖ ≤ Y)
     (hZ : ‖1 - 2 * a * c‖ ≤ Z)
@@ -110,4 +110,4 @@ theorem squareRoot_radial_closed [CompleteSpace X] {a c input : X} {Y Z C r : �
 
 end SquareRoot
 
-end ChaosSquareRoot
+end RadiiPolynomial.SquareRoot

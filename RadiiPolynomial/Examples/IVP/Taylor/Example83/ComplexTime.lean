@@ -1,5 +1,6 @@
 import RadiiPolynomial.Examples.IVP.Taylor.Example83.Analyticity
 import RadiiPolynomial.Applications.IVP.Taylor.ComplexTime
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Example 8.3 — the complex-time Lorenz solution
@@ -21,17 +22,11 @@ namespace Example83.Cert
 open Example83
 
 /-- The certified sequence-space zero annihilates the whole Taylor coefficient
-recurrence. Reusable: every complex-time statement about Lorenz needs it. The
-contraction `Z₀ < 1` it rests on is derived by the library face from the same five
-facts `main_theorem` consumed. -/
+recurrence. The real and complex realizations use the same certified rows. -/
 theorem lorenz_coefficients_zero :
     ∀ l n, ivpCoeffs (banachField Example83.f_cpoly) Example83.x₀
       Example83.Cert.xTilde l n = 0 :=
-  Example83.data.ivpCoeffs_zero_of_compPoly_of_radii Example83.f_cpoly Example83.x₀
-    (by unfold r_minus; positivity)
-    Example83.Cert.Y₀_le Example83.Cert.Z₀_finBlockNorm_le Example83.Cert.Z₁_le_cert
-    Example83.Cert.Z₂_le_cert Example83.Cert.radii_neg
-    Example83.Cert.xTilde Example83.Cert.xTilde_G_zero
+  Example83.Cert.xTilde_rows
 
 /-- The existing Lorenz coefficient certificate also supplies a holomorphic
 solution of the complexified Lorenz equation throughout `|z| < 3/20`. -/

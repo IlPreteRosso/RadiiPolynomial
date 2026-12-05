@@ -4,8 +4,8 @@ import RadiiPolynomial.Certification.IVP.Chebyshev
 # Chebyshev certification adapter — an `L = 2` end-to-end test
 
 A second, materially different data set run through the family faces of
-`Certification/IVP/Chebyshev/` (`certified_of_checks` in `Face.lean` and the kernel-scale
-`certified_of_checksK` in `Kernel/Face.lean`):
+`Certification/IVP/Chebyshev/` (`certify` in `Face.lean` and the kernel-scale
+`certifyK` in `Kernel/Face.lean`):
 
 | | Example 14.2.1 | this set |
 |---|---|---|
@@ -23,7 +23,7 @@ re-checked by `decide +kernel`. The module is imported by nothing.
 open scoped BigOperators Topology
 
 namespace Tests.CH
-open RadiiPolynomial ChebyshevIVP ChebyshevIVP.StdChebIVPData MvPolyBridge
+open RadiiPolynomial ChebyshevIVP ChebyshevIVP.ChebyshevData MvPolyBridge
 open RadiiPolynomial.Certification.Rational
 
 /-! ### Parameters and the polynomial system -/
@@ -44,13 +44,11 @@ def f2 : Fin 2 → CompPoly 2 := fun l =>
   else .add (.C (-1 / 10)) (.mul (.X 0) (.X 0))
 
 /-- Boundary values `u(−1) = (1/10, 1/20)` (real). -/
-noncomputable def p₀ : Fin 2 → ℝ := ![1 / 10, 1 / 20]
-
-/-- Their rational mirror. -/
 def p_q : Fin 2 → ℚ := ![1 / 10, 1 / 20]
 
-theorem hp : ∀ l, p₀ l = (p_q l : ℝ) := fun l => by
-  fin_cases l <;> norm_num [p₀, p_q]
+noncomputable def p₀ (l : Fin 2) : ℝ := (p_q l : ℝ)
+
+theorem hp : ∀ l, p₀ l = (p_q l : ℝ) := fun _ => rfl
 
 /-! ### Stored numerical data (generated offline; checked, not trusted) -/
 
@@ -123,14 +121,15 @@ def AFlat : Array (Array (Array ℚ)) :=
 
 /-! ### The bundle -/
 
-/-- The genuine `StdChebIVPData` bundle (`habar_size`, `hν`, `Fact (1 ≤ ν)` all discharged). -/
-def d2 : ChebyshevIVP.StdChebIVPData ν2 2 N2 where
+/-- The genuine `ChebyshevData` bundle (`habar_size`, `hν`, `Fact (1 ≤ ν)` all discharged). -/
+def numerics2 : IVP.HeadData 2 N2 where
   A_col l j k := (AFlat.getD (2 * (l : ℕ) + (j : ℕ)) #[]).getD k #[]
   DF_col l j k := (DFFlat.getD (2 * (l : ℕ) + (j : ℕ)) #[]).getD k #[]
   abar_Q l := abarArr.getD (l : ℕ) #[]
   ν_q := 3 / 2
-  hν := ν2_eq_q
   habar_size := fun l => by fin_cases l <;> rfl
+
+noncomputable def d2 := ChebyshevIVP.ofHeadData numerics2 ν2 ν2_eq_q
 
 /-! ### Certificate numbers (every slot an override `≥` its generated majorant) -/
 
@@ -149,7 +148,7 @@ def cert2 : ChebCertQ 2 where
   B := 8
 
 /-- The ONE ℚ-decidable obligation, closed by the kernel (no `native_decide`). -/
-theorem checks2 : cert2.Checks N2 d2.A_col d2.DF_col d2.abar_Q d2.ν_q f2 p_q := by
+theorem checks2 : cert2.Checks numerics2 f2 p_q := by
   decide +kernel
 
 /-- Per-block leakage certificate data for the kernel-scale checker (each entry `≥` the
@@ -159,18 +158,18 @@ def E2 : Fin 2 → Fin 2 → ℚ := ![![27 / 200, 57 / 1000], ![117 / 1000, 137 
 /-- The same bundle through the kernel-scale obligations (one `decide +kernel`). `Z₀ = 0` (exact
 inverse): the exact-columns slot keeps exact zeros, so it certifies `Z₀ = 0`; the grid slot carries
 `L (N + 1)` grid units of slack per entry. -/
-theorem checksK2 : cert2.ChecksK .exactCols (10 ^ 60) E2 N2 d2.A_col d2.DF_col d2.abar_Q d2.ν_q f2 p_q := by
+theorem checksK2 : cert2.ChecksK .exactCols (10 ^ 60) E2 numerics2 f2 p_q := by
   decide +kernel
 
 /-- `L = 2` through the kernel-scale face. -/
 theorem l2_main_kernel :
     ∃! x ∈ Metric.closedBall d2.abar ((cert2.r₀ : ℚ) : ℝ), d2.G (banachField f2) p₀ x = 0 :=
-  certified_of_checksK d2 f2 p₀ p_q hp cert2 E2 .exactCols (10 ^ 60) checksK2
+  (d2.certifyK f2 p_q cert2 E2 .exactCols (10 ^ 60) checksK2).1
 
 /-- End-to-end `L = 2` certificate through the family face. -/
 theorem l2_main :
     ∃! x ∈ Metric.closedBall d2.abar ((cert2.r₀ : ℚ) : ℝ), d2.G (banachField f2) p₀ x = 0 :=
-  certified_of_checks d2 f2 p₀ p_q hp cert2 checks2
+  (d2.certify f2 p_q cert2 checks2).1
 
 /-! ### The semantic bridges fire at `L = 2` (explicit instantiations at `d2`) -/
 
@@ -193,8 +192,8 @@ theorem l2_TC (w : XCheb ν2 2) :
     ‖d2.TC w‖ ≤ (TCnormGen N2 d2.A_col d2.ν_q : ℝ) * ‖w‖ :=
   TC_norm_le_gen d2 w
 
-/-- The same `certified_of_checks` conclusion with every bridge spelled out in the term
-(grep-visible: `Y₀_le_of_Q` and `defect_finBlockNorm_le_of_Q` via `certified_of_Y₀Z₀`,
+/-- The same `certify` conclusion with every bridge spelled out in the term
+(`Y₀_le_of_Q` and `IVP.HeadData.Z₀_sound` via `certified_of_Y₀Z₀`,
 `Z₁_le_of_Q`, `Z₂_le_of_Q`). -/
 theorem l2_main_explicit :
     ∃! x ∈ Metric.closedBall d2.abar ((cert2.r₀ : ℚ) : ℝ), d2.G (banachField f2) p₀ x = 0 :=

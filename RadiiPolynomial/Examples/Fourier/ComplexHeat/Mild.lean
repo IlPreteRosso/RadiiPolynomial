@@ -166,22 +166,14 @@ theorem exists_mildStep
       ‖u‖ = ‖u - p + p‖ := by rw [sub_add_cancel]
       _ ≤ ‖u - p‖ + ‖p‖ := norm_add_le _ _
       _ ≤ P + r := by linarith
-  have hmaps : MapsTo T Q Q := by
+  have hdisp : ∀ u ∈ Q, dist (T u) (T p) ≤ κ * (2 * P + r) * r := by
     intro u hu
-    have hnorm : ‖u - p‖ ≤ r := by simpa [Q, dist_eq_norm] using hu
+    have hnorm : ‖u - p‖ ≤ r := by simpa only [Q, mem_closedBall, dist_eq_norm] using hu
     have hP0 := (norm_nonneg _).trans hP
-    have hdiff := norm_mildMap_sub_le S hS hcontract B a hκ hκ0 u p
-    change dist (T u) p ≤ r
     rw [dist_eq_norm]
-    calc
-      _ = ‖T u - T p + (T p - p)‖ := by congr 1; abel
-      _ ≤ ‖T u - T p‖ + ‖T p - p‖ := norm_add_le _ _
-      _ ≤ κ * (2 * P + r) * r + δ := by
-        apply add_le_add _ hδ
-        refine hdiff.trans ?_
-        exact mul_le_mul (mul_le_mul_of_nonneg_left (by linarith [hQ u hu]) hκ0)
-          hnorm (norm_nonneg _) (by positivity)
-      _ ≤ r := by linarith
+    refine (norm_mildMap_sub_le S hS hcontract B a hκ hκ0 u p).trans ?_
+    exact mul_le_mul (mul_le_mul_of_nonneg_left (by linarith [hQ u hu]) hκ0)
+      hnorm (norm_nonneg _) (by positivity)
   have hLip : ∀ u ∈ Q, ∀ v ∈ Q, dist (T u) (T v) ≤
       (κ * (2 * (P + r))) * dist u v := by
     intro u hu v hv
@@ -189,11 +181,13 @@ theorem exists_mildStep
     refine (norm_mildMap_sub_le S hS hcontract B a hκ hκ0 u v).trans ?_
     gcongr
     linarith [hQ u hu, hQ v hv]
-  obtain ⟨u, hu, hfix⟩ := exists_fixedPoint_of_mapsTo
-    isClosed_closedBall.isComplete ⟨p, mem_closedBall_self hr⟩ hmaps hLip hcon
-  refine ⟨u, by simpa [Q, dist_eq_norm] using hu, hfix.eq, ?_⟩
-  rw [← hfix.eq]
-  simp [T, mildMap_at_start, hs0]
+  obtain ⟨u, hu, ⟨hfix, hstart⟩, _⟩ := exists_solution_of_closedBall
+    (P := fun u => T u = u ∧ u 0 = a) hr
+    (by simpa only [T, dist_eq_norm] using hδ) hdisp hself hLip hcon
+    (fun u _ hfix => ⟨hfix, by rw [← hfix]; simp [T, mildMap_at_start, hs0]⟩)
+    (fun _ _ h => h.1)
+  exact ⟨u, by simpa only [mem_closedBall, dist_eq_norm] using
+    closedBall_subset_closedBall hself hu, hfix, hstart⟩
 
 end Quadratic
 

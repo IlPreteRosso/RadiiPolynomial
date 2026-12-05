@@ -1,4 +1,4 @@
-import RadiiPolynomial.Core.FixedPoint
+import RadiiPolynomial.Core.FiniteSecant
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.ShootingNumbers
 
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Shooting.MatchingData
@@ -34,15 +34,6 @@ private theorem rowNormalization_apply (u : Coordinates) (i : Index) :
 private def normalizedPreconditioner : Coordinates →L[ℝ] Coordinates :=
   rowNormalization.comp archivedPreconditioner
 
-private theorem normalizedPreconditioner_injective :
-    Function.Injective normalizedPreconditioner := by
-  intro u v huv
-  apply archivedPreconditioner_injective
-  funext i
-  have hi := congrFun huv i
-  simpa only [normalizedPreconditioner, ContinuousLinearMap.comp_apply, rowNormalization_apply,
-    div_left_inj' (rowWeight_pos i).ne'] using hi
-
 private theorem returnResidual_eq_preconditioner (F : Coordinates → Coordinates) (u : Coordinates) :
     returnResidual F u = normalizedPreconditioner (F u) := by
   funext i
@@ -56,15 +47,6 @@ theorem step_apply (F : Coordinates → Coordinates) (u : Coordinates) :
     step F u = u - returnResidual F u := by
   rw [step, RadiiPolynomial.NewtonLikeMap, returnResidual_eq_preconditioner]
 
-private theorem step_eq_self_iff (F : Coordinates → Coordinates) (u : Coordinates) :
-    step F u = u ↔ F u = 0 :=
-  RadiiPolynomial.fixedPoint_injective_iff_zero normalizedPreconditioner_injective u
-
-private theorem displacement (F : Coordinates → Coordinates) :
-    ‖step F normalCenter-normalCenter‖ = ‖returnResidual F normalCenter‖ := by
-  rw [step_apply,show normalCenter-returnResidual F normalCenter-normalCenter =
-    -(returnResidual F normalCenter) by abel,norm_neg]
-
 /-- The fixed-point theorem in the actual normalized shooting coordinates.
 The signed secant estimates can be supplied directly, without a
 differentiability premise for the local flow with respect to initial data. -/
@@ -74,27 +56,13 @@ theorem root_of_return_bounds (F : Coordinates → Coordinates)
       ∀ y ∈ closedBall normalCenter shootingRadius,
       ‖step F x-step F y‖ ≤ (1/5:ℝ)*‖x-y‖) :
     ∃ u ∈ ball normalCenter shootingRadius, F u=0 := by
-  let C := closedBall normalCenter shootingRadius
-  have hc : normalCenter ∈ C := mem_closedBall_self (by norm_num [shootingRadius])
-  have hstep (x : Coordinates) (hx : x ∈ C) :
-      ‖step F x-normalCenter‖ < shootingRadius := by
-    have hr : ‖x-normalCenter‖ ≤ shootingRadius := by
-      simpa [C,mem_closedBall,dist_eq_norm] using hx
-    calc
-      _ ≤ ‖step F x-step F normalCenter‖ + ‖step F normalCenter-normalCenter‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ (1/5:ℝ)*shootingRadius+3/500000 := add_le_add
-        ((hQ x hx normalCenter hc).trans (mul_le_mul_of_nonneg_left hr (by norm_num)))
-        ((displacement F).trans_le hY)
-      _ < _ := by norm_num [shootingRadius]
-  have hmaps : MapsTo (step F) C C := by
-    intro x hx
-    exact mem_closedBall.mpr (by simpa only [dist_eq_norm] using (hstep x hx).le)
-  obtain ⟨u, hu, hfix⟩ := exists_fixedPoint_of_mapsTo
-    isClosed_closedBall.isComplete ⟨normalCenter, hc⟩ hmaps
-    (fun x hx y hy => by simpa only [dist_eq_norm] using hQ x hx y hy)
-    (by norm_num : (1 / 5 : ℝ) < 1)
-  refine ⟨u, mem_ball.mpr ?_, (step_eq_self_iff F u).mp hfix.eq⟩
-  have hb := hstep u hu
-  rwa [hfix.eq] at hb
+  have hmargin :
+      ‖normalizedPreconditioner (F normalCenter)‖ + (1/5 : ℝ) * shootingRadius < shootingRadius := by
+    rw [← returnResidual_eq_preconditioner]
+    linarith [show (1/5 : ℝ) * shootingRadius + 3/500000 < shootingRadius by norm_num [shootingRadius]]
+  obtain ⟨u, hu, hz, _⟩ := RadiiPolynomial.exists_zero_of_return_secants
+    normalizedPreconditioner.toLinearMap F (q := 1/5) (by norm_num)
+    (by simpa using hmargin) (by simpa only [step, NewtonLikeMap, ContinuousLinearMap.coe_coe, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using hQ)
+  exact ⟨u, hu, hz⟩
 
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting

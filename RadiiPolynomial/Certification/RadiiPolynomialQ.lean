@@ -1,4 +1,4 @@
-import RadiiPolynomial.Core.Theorem
+import RadiiPolynomial.Certification.Rational.NewtonBounds
 import RadiiPolynomial.Core.Monomial
 
 /-!
@@ -30,6 +30,16 @@ theorem generalRadiiPolynomial_neg_of_Q_const (Y₀ Z₀ Z₁ Z₂ q : ℚ)
     generalRadiiPolynomial (Y₀ : ℝ) (Z₀ : ℝ) (Z₁ : ℝ) (fun _ => (Z₂ : ℝ)) (q : ℝ) < 0 := by
   rw [generalRadiiPolynomial_ratCast]
   exact_mod_cast hQ
+
+
+namespace NewtonBoundsQ
+
+theorem negative_real {b : NewtonBoundsQ} {r : ℚ} (h : b.Accepts r) :
+    generalRadiiPolynomial (b.Y₀ : ℝ) (b.Z₀ : ℝ) (b.Z₁ : ℝ)
+      (fun _ => (b.Z₂ : ℝ)) (r : ℝ) < 0 :=
+  generalRadiiPolynomial_neg_of_Q_const _ _ _ _ _ h.2
+
+end NewtonBoundsQ
 
 /-- **The radii check of degree `e + 1`**: at rational data, negativity of the general radii
 polynomial with the curvature `Z₂(r) = (e + 1) K H_e(ρ + r, ρ)` is the rational inequality
