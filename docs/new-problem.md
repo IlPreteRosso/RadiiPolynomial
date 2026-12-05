@@ -56,9 +56,8 @@ Import `RadiiPolynomial.Certification.IVP.Taylor` for the numerical path and
    The `.grid` slot can require a positive cap even for an exact finite inverse.
 4. `C.certify q hν f p slot gridDen hDF h` produces the unique returned zero
    in the closed coefficient ball and the equivalence of returned zero with
-   the entire raw recurrence. Instantiate the real state with
-   `q.taylor ν hν`. Take a witness of the first result and apply the second
-   to that witness. `IVP.x_analytic_isBallSolution_of_rows` consumes the raw
+   the entire raw recurrence. Set `data := q.taylor ν hν`. Take a witness of the first result and apply the second
+   to that witness. `data.existsUnique_rows_of_returned` transfers uniqueness through both row implications, and `IVP.ivpCoeffs_zero_iff` reads those rows as the anchor and the successor recurrence. `IVP.x_analytic_isBallSolution_of_rows` consumes the raw
    rows and `norm_le_of_mem_closedBall` gives its trajectory bound.
    Compare physical competitors with `IVP.IsBallSolution.eqOn` on the
    original open interval. Separate analytic results consume the same
@@ -71,61 +70,77 @@ to coupled polynomial systems as well as scalar ones. It justifies the
 forward candidate generator and explains the reciprocal-degree tail. A
 chosen approximate inverse can still fail the finite defect check.
 
-## Chebyshev
+## Chebyshev IVPs on a closed interval
 
-Import `RadiiPolynomial.Certification.IVP.Chebyshev` for the numerical path
-and `RadiiPolynomial.Applications.IVP.Chebyshev.AnalyticPolynomial` for the
-physical return.
+Use `RadiiPolynomial.Certification.IVP.Chebyshev` for numerical proposals and validation. Its public imports include `RadiiPolynomial.Certification.IVP.Chebyshev.Proposal`. Import `RadiiPolynomial.Applications.IVP.Chebyshev.AnalyticPolynomial` for the physical solution. The family declarations below are in `ChebyshevIVP`. The common finite record is `IVP.HeadData`.
 
-1. Supply `f : Fin L → MvPolyBridge.CompPoly L` and the same executable
-   finite format with the intended Chebyshev
-   storage coefficients, finite return and comparison columns.
-   `ChebyshevIVP.ofHeadData q ν hν` interprets the centre in the nonnegative
-   slots of bilateral storage. The use of the weighted Chebyshev algebra
-   requires `Fact (1 ≤ (ν : ℝ))`. The boundary value is a rational vector
-   prescribed at `−1`.
-2. Choose a `ChebyshevIVP.ChebCertQ L`. Check `C.Checks q f p` directly or
-   `C.ChecksK slot gridDen E q f p` with chosen per-block leakage caps.
-   `data.certify` and `data.certifyK` give the unique returned zero and
-   the strict finite defect needed to detect its raw rows. The Chebyshev
-   leakage check prices the signed head discrepancy and non-head
-   couplings. It accepts a comparison head with a nonzero discrepancy.
-3. Apply `data.oneSidedRootEquiv` with the checked strict defect on the
-   coefficient region. It identifies the stored root with the true raw
-   root in one-sided storage. The returned map's negative slots enforce
-   vanishing there. The equivalence concerns the zeros of the actual map.
-4. Both checks expose the component bounds by `.centre` (also
-   `ChebyshevIVP.ChebCertQ.Checks.centre` and
-   `ChebyshevIVP.ChebCertQ.ChecksK.centre`). Use
-   `data.norm_abar_le_of_checksCentre C h.centre` to bound the actual
-   stored centre by `(C.centreCap : ℝ)`, the maximum of the rational
-   component caps cast to ℝ. The same checked numbers give
-   `data.abs_eval_le_of_checksCentre` and
-   `data.eval_mem_closedBall_of_checksCentre`. At any selected state
-   `a ∈ Metric.closedBall data.abar (C.r₀ : ℝ)`, the physical component
-   bound is `(C.R i : ℝ) + K * (C.r₀ : ℝ)` and the common trajectory
-   ball uses `(C.centreCap : ℝ)` in place of `(C.R i : ℝ)`. Here
-   `K : ℝ` is a chosen bound on the physical evaluation operator norm.
-   The centre is priced using its symmetrized coefficients. The evaluator
-   bound multiplies the displacement.
-5. Use `data.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` for the
-   trajectory of the raw root. The standard evaluator bound is 2 from
-   `RadiiPolynomial.l1Chebyshev.norm_evalAtCLM_le`. Use
-   `RadiiPolynomial.l1Chebyshev.norm_evalAtCLM_le_of_two_le` to take bound
-   1 at `2 ≤ (ν : ℝ)`. With `K : NNReal` in this solution theorem,
-   `data.norm_abar_le_of_checksCentre C h.centre` and the numerical
-   inequality `(K : ℝ) * ((C.centreCap : ℝ) + (C.r₀ : ℝ)) ≤ R` supply
-   the required trajectory radius. `ChebyshevIVP.IsSolution.eqOn_of_compPoly`
-   compares solutions continuous on the closed interval with the
-   required one-sided derivative. Its common Lipschitz region must cover
-   the stated competitor class. The analytic extension at `1 < (ν : ℝ)`
-   uses the same selected solution.
+### Equation and coefficients
 
-The T-even synthesis, neighbouring vector-field coefficients in the raw
-rows, doubled degree multiplier, and anchored T/U primitive remain distinct
-from the Taylor model. The shared construction supplies the finite
-interpretation, common finite defect and reciprocal tail. The family checks
-and physical theorem use their own operator/domain laws.
+The equation input is the vector field on $[-1,1]$, with its initial value at $-1$. For an autonomous physical equation $y'=F(y)$ on $[a,a+h]$, $h>0$, set $u(t)=y(a+h(t+1)/2)$. The input field is then $f=(h/2)F$, and the original trajectory is $y(s)=u(2(s-a)/h-1)$. This polynomial interface requires the rescaled field and the anchor to have exact rational descriptions. Supply its components as `f : Fin L → MvPolyBridge.CompPoly L` and the anchor as `pQ : Fin L → ℚ`.
+
+For a cutoff `N`, store one rational array `centre i` of length `N+1` for each component. Slot zero is the constant coefficient. Positive slots use the normalization
+\[
+\bar u_i(t) = a_{i,0}+2\sum_{n=1}^N a_{i,n}T_n(t).
+\]
+Thus the anchor row uses $T_n(-1)=(-1)^n$. The derivative row at $n>0$ uses $2na_{i,n}$ and field coefficients at $n+1$ and $n-1$. The coefficient state has the maximum over components of the bilateral norm $\sum_{k\in\mathbb Z}|a_k|\nu^{|k|}$. In the one-sided state obtained by zero extension each positive coefficient is counted once. `SnormQ` instead bounds the *symmetrized* centre, which counts the positive coefficients twice.
+
+### Generate or import a finite proposal
+
+Choose a rational weight `νq ≥ 1`. The weighted norms and hence the success of a validation depend on this choice. For each input mode `mn`, `comparisonColumns N f centre l j mn` gives the output modes in component `l` resulting from input component `j`. On the head its entries agree with `compPolyDFQ` and `jacColQ` by `comparisonColumns_getD` and `comparisonColumns_getD_eq_jacColQ`. Use these columns as `DF_col`, supply a rounded version, or import another comparison matrix.
+
+Evaluate `proposeInverse N DF_col` to propose the full coupled return. Its optional `encode : ℚ → ℚ` argument rounds the output entries. For example, with positive denominator `D : ℕ`, the following encoder rounds to the nearest grid point, with ties towards $+\infty$.
+
+```lean
+def roundEntry (D : ℕ) (x : ℚ) : ℚ := (((D : ℚ) * x + 1/2).floor : ℚ) / D
+-- For the particular N and DF_col already defined in the problem:
+-- #eval ChebyshevIVP.proposeInverse N DF_col (roundEntry (2^40))
+```
+
+A missing pivot gives `none`. For a singular comparison matrix, a nonzero kernel vector also witnesses a finite defect of norm at least one for every return matrix. Change the comparison head first, for example by reducing its rounding error. For a nonsingular comparison head, use the generated return or supply an independent proposal. On success, store the `some` payload as `packed : Array (Array ℚ)`. For large arrays it is convenient to store integer numerators with one denominator. `columnsOfArray N packed` gives the block columns `A_col`. The outer array indexes input columns, the inner array indexes output rows, and both use `mode + (N+1) * component`. Missing entries read as zero. Check dimensions separately when identifying an external stored matrix. An optional agreement proof can identify `packed` with the generator's output. The validation itself checks the matrices it actually uses, including rounded or independently supplied ones.
+
+Form `q : IVP.HeadData L N` with fields `A_col`, `DF_col`, `abar_Q := centre`, `ν_q := νq`, and `habar_size : ∀ i, (centre i).size = N+1`. The validation uses `[NeZero L]`, a positive real weight `ν : PosReal`, an instance `[Fact (1 ≤ (ν : ℝ))]` and `hν : (ν : ℝ) = (q.ν_q : ℝ)`. For a concrete rational weight, a `noncomputable def` of the positive subtype and a `local instance` proved by `norm_num` suffice. Define `data := ChebyshevIVP.ofHeadData q ν hν` and the real anchor `p := fun i => (pQ i : ℝ)`.
+
+### Choose bounds and run the checks
+
+The fields of `budget : ChebCertQ L` are rational. All the diagnostic functions appearing below are computable on the finite data.
+
+| Field | Quantity it bounds or specifies |
+|---|---|
+| `Y₀` | Maximum weighted ℓ¹ norm of a returned-residual component at the centre, computed per component by `Y₀Q`. |
+| `Z₀` | Weighted finite-matrix norm of the signed defect $I-A\,DF$. |
+| `R i` | Symmetrized centre norm in component $i$, computed by `SnormQ`. |
+| `K` | Maximum of `CompPoly.Chebyshev.derivativeBound (f i) budget.R`. |
+| `ε` | Leakage cap from `epsGen` or from the row sums of the component caps below. |
+| `Z₁` | Bounds $\varepsilon + \nu_q K/(N+1)$. |
+| `C` | Returned primitive operator norm, bounded using `TCnormGen` or its kernel-scale formula `TCnormF`. |
+| `B` | Twice the maximum `CompPoly.Chebyshev.derivativeLipschitzBound` on component radii $R_i+2r_0$. |
+| `Z₂` | Bounds the product of the preceding operator and derivative caps, $C B$. |
+| `r₀` | Positive coefficient radius satisfying $Y_0+(Z_0+Z_1-1)r_0+Z_2r_0^2<0$. |
+
+`budget.Checks q f pQ` is the direct finite condition for `data.certify`. For larger data, use per-block leakage caps `E : Fin L → Fin L → ℚ` and prove `h : budget.ChecksK slot S E q f pQ`. Then
+
+```lean
+have cert := data.certifyK f pQ budget E slot S h
+```
+
+- For the finite defect, choose `slot : RadiiPolynomial.Certification.Rational.Z₀Slot` and a positive grid denominator `S : ℕ`. The `.exactCols` branch computes each signed defect entry, then rounds its magnitude *up* to the grid $1/S$. Check it via `q.ChecksZ₀ExactCols S budget.Z₀`. The `.grid` branch uses outward grid accumulators. A larger `S` reduces the worst-case allowance per upward rounding. To refine the grid while preserving its earlier grid points, use a multiple of the old denominator. The exact signed defect and either rounded check can have different computation costs. Neither branch requires exact agreement of the comparison columns with the Jacobian.
+- For each component pair $(l,j)$, bound `colNormS` by $E_{lj}\nu_q^{m}$ for every input mode from zero through `Mfar N f centre`. This includes individually checked columns beyond the head. For the remaining modes the check is `rowA0Q N q.A_col q.ν_q l j ≤ E l j * q.ν_q ^ (Mfar N f centre + 1)`. The far-column estimate and $\nu_q\ge1$ extend this bound to every higher input mode. Finally check $\sum_j E_{lj}\le\varepsilon$ for each $l$. To *choose* caps, evaluate ratios with `#eval` and round upwards. To *prove* them, use `decide +kernel` on the resulting rational comparisons. For a large head, compute the cutoff first, turn that range into a finite index, and split the check by component pair or groups of columns. This permits a failed block to be diagnosed separately and avoids evaluating a large maximum as one proof.
+- If a gate fails, inspect its computed quantity. A coarse return can enlarge the finite defect. Changing the comparison matrix affects both the defect and the head discrepancy in leakage. The far-envelope bound contains $\nu_q^{-(\mathrm{Mfar}+1)}$, while the $K$ contribution to $Z_1$ grows as $\nu_q/(N+1)$. A larger admissible weight therefore need not improve the total bound. Recheck the residual, derivative caps and strict margin with the chosen weight and radius. Exact rational elimination and the later proof of the signed defect can have very different costs.
+
+### Recover and bound the same physical trajectory
+
+The two parts of `cert` give a unique returned zero in the closed coefficient ball and a strict finite defect. Put `b := data.certifiedOneSidedRoot (banachField f) p cert` and `u := x_sol (oneSidedEmbed b.val)`. The subtype gives the stored ball membership `b.property.1` and the vanishing of every raw row. `data.certifiedOneSidedRoot_embed_eq` identifies the zero extension with `cert.1.exists.choose`. `data.oneSided_existsUnique_of_certified` gives uniqueness of the one-sided raw zero on the corresponding ball.
+
+Choose `K_eval : NNReal` and `h_eval` bounding the norm of `l1Chebyshev.evalAtCLM t ht` by `(K_eval : ℝ)` for every `ht : |t| ≤ 1`. The factor two comes from `RadiiPolynomial.l1Chebyshev.norm_evalAtCLM_le` for $1\le\nu$. The factor one comes from `norm_evalAtCLM_le_of_two_le` for $2\le\nu$. This evaluation factor has a different role from the field derivative cap `budget.K`.
+
+- **Error about the numerical centre.** `data.abs_x_sol_sub_centre_le_of_certified (banachField f) p cert ht (h_eval t ht) i` gives $|u_i(t)-\bar u_i(t)|\le K_{\rm eval}\,r_0$. Here $\bar u_i(t)$ is `x_sol data.abar t i`; `data.eval_abar_eq_sum` reads it as the explicit finite T-polynomial in the supplied rational row. By definition `x_sol a t i` is `l1Chebyshev.eval (a i) t`; use `change` when the goal displays the other form.
+- **Size and physical uniqueness.** Supply a real trajectory radius `Rtraj` and `hR : (K_eval : ℝ) * (‖data.abar‖ + (budget.r₀ : ℝ)) ≤ Rtraj`. The theorem `data.norm_abar_le_of_checksCentre budget h.centre` bounds the centre norm by `(budget.centreCap : ℝ)`, the maximum of the rational component caps. For rational choices of the evaluation bound and trajectory radius, a rational check $K_{\rm eval}(\mathrm{centreCap}+r_0)\le R_{\rm traj}$ suffices after casting the bounds. For a componentwise absolute bound, `data.abs_eval_le_of_checksCentre` takes the centre check, `ht`, the pointwise evaluator bound `h_eval t ht`, and membership of a state in the certificate ball. It gives $R_i+K_{\rm eval}r_0$; its vector form `data.eval_mem_closedBall_of_checksCentre` uses the common centre cap.
+
+```lean
+have physical := data.physical_of_certified f p (R := Rtraj) cert K_eval h_eval hR
+```
+
+This proves `IsSolution (IVP.vectorField f) p Rtraj u` and equality on $[-1,1]$ with every competitor in that class. A competitor is continuous there, starts at `p` at $-1$, has the prescribed right derivative on $[-1,1)$, and stays in the closed sup-norm ball of radius `Rtraj`. To identify a named physical field with the polynomial syntax, use function and component extensionality and simplify with `IVP.vectorField` and `CompPoly.evalBanach`. For analytic continuation use `ChebyshevIVP.analyticOnNhd_x_sol` with $1<\nu$ in `RadiiPolynomial.Applications.IVP.Chebyshev.Analyticity`.
 
 ## Checks for interval input
 
@@ -188,8 +203,10 @@ norm inequalities nor injectivity of the matrix.
 
 Interval arithmetic can overestimate due to repeated variables and coarse
 endpoints. A failed check concerns these particular computational bounds.
-`v.norm_displacement_le`, `v.norm_defect_le`, and `v.norm_step_sub_le`
-expose what was proved if another validation route needs these bounds.
+
+**Bounds used in the proof.** A caller constructing a different validation step
+can reuse `v.norm_displacement_le` for the centre, `v.norm_defect_le` for the
+signed derivative defect, and `v.norm_step_sub_le` for pairs in the ball.
 
 ## Exact finite-table interpretation
 
@@ -332,8 +349,8 @@ Work with the exact state type $X$, step $T:X→X$, and raw solution predicate $
 
 1. Choose a complete invariant set $S$ within a comparison set $U$. Supply a point of $S$, the inclusion $T(S)⊆S$, and $d(Tx,Ty)≤q\,d(x,y)$ on $U$ with $q<1$. Applying `exists_fixedPoint_of_mapsTo` gives a fixed point in $S$, unique among fixed points in $U$.
 2. Applying `exists_solution_of_mapsTo` returns the raw predicate. Its detector proves $Tx=x⇒P(x)$ for $x∈S$. The reverse implication $P(y)⇒Ty=y$ is required solely for $y∈U$. Use the actual local injection or row-detection argument when the step contains a return operator. A square finite-dimensional linear return can use `injective_of_return_secants` or `exists_zero_of_return_secants` for a ball of positive radius. A rectangular or infinite-dimensional return still needs its own detection argument.
-3. For balls, `exists_solution_of_closedBall` derives invariance from bounds $Y≥d(Tc,c)$ and $b≥d(Tx,Tc)$ on the closed ball of radius $r$, with $Y+b≤r$. The selected witness lies in the closed ball of radius $Y+b$, and raw competitors lie in the closed ball of radius $r$. A strict inequality gives open-ball location. If the centre displacement uses the same pairwise estimate, `exists_solution_of_ball_contraction` derives $b=qr$. For a finite product, `box_fixedPoint_of_secants` takes an invariant box, a nonnegative matrix $K$ of pairwise bounds, and an auxiliary positive scaling $η$ with $Kη<η$. The scaling can differ from the box radii. Derivative bounds supply the pairwise estimates through the ball and box producers. For a bounded diagonal quadratic, `dist_quadStep_le` uses the centre linear approximation and the norm of the symmetrized preconditioned bilinear map.
-4. The theorem `dist_center_le_of_fixedPoint` encloses an existing fixed point by $Y/(1-q)$ using only its comparison to the centre with factor $q<1$. To translate an old within-derivative bound, apply the mean-value inequality on the segment from the centre to the selected point. The bounded control `ValidationChecks.derivative_uniform_closedBall` has the old type and uses this recipe.
+3. For balls, `exists_solution_of_closedBall` derives invariance from bounds $Y≥d(Tc,c)$ and $b≥d(Tx,Tc)$ on the closed ball of radius $r$, with $Y+b≤r$. The selected witness lies in the closed ball of radius $Y+b$, and raw competitors lie in the closed ball of radius $r$. A strict inequality gives open-ball location. If the centre displacement uses the same pairwise estimate, `exists_solution_of_ball_contraction` derives $b=qr$. For a finite product, `box_fixedPoint_of_secants` takes an invariant box, a nonnegative matrix $K$ of pairwise bounds, and an auxiliary positive scaling $η$ with $Kη<η$. The scaling can differ from the box radii. Derivative bounds supply the pairwise estimates through the ball and box producers. For a bounded diagonal quadratic, `quadStep_bounds` in `RadiiPolynomial.Core.Quadratic` derives the centre bound, inwardness, and the pairwise estimate with $q=Z₀+Z₁+Z₂r<1$. The Fourier application also uses $Z₀≤q$ to detect the raw rows. The lower-level `dist_quadStep_le` needs only the estimates for the signed difference.
+4. The theorem `dist_center_le_of_fixedPoint` encloses an existing fixed point by $Y/(1-q)$ using only its comparison to the centre with factor $q<1$. A within-derivative bound on the closed ball gives a bound on the segment from its centre to the selected point. Apply `(convex_closedBall c r).norm_image_sub_le_of_norm_hasFDerivWithin_le`; use `dist_eq_norm` to pass the norm inequality to `RadiiPolynomial.dist_center_le_of_fixedPoint`.
 
 ## Realization and target competitors
 
@@ -355,7 +372,7 @@ A returned zero yields a raw equation only through the appropriate detector: in 
 
 - `IVP.StdIVPData` / `StdIVPDataQ` and `ChebyshevIVP.StdChebIVPData` are replaced by common `IVP.HeadData` and basis-specific data and checks. No raw Taylor recurrence is imposed on the Chebyshev model.
 - `Applications.FiniteDimensional.Polynomial` and `Scalar` move to `Certification.FinitePolynomial.Exact`; the common proposal is `RadiiPolynomial.FiniteNewton` from `Applications.FiniteDimensional.NewtonData`.
-- `Core.Aposteriori` is retired; `RadiiPolynomial.dist_center_le_of_fixedPoint` in `Core.FixedPoint` is the centre-bound service, and the Fourier quadratic family supplies `Fourier.Quadratic.exists_rawF_enclosure`. The optional Lorenz matrix-injectivity theorem remains separate.
+- For a posteriori errors, `RadiiPolynomial.dist_center_le_of_fixedPoint` in `Core.FixedPoint` is the centre-bound service, and the Fourier quadratic family supplies `Fourier.Quadratic.exists_rawF_enclosure`. The optional Lorenz matrix-injectivity theorem remains separate.
 - `Examples.PolynomialChaos.SquareRoot.Radial` moves to `Applications.Algebra.SquareRoot`, with `RadiiPolynomial.SquareRoot.exists_radial_closed`. The Legendre and Laurent instances retain their own norms and observations.
 
 These are migration descriptions, not blanket aliases for former theorem types. Consult the named source and the example's current statement before changing a consumer.
@@ -363,10 +380,11 @@ These are migration descriptions, not blanket aliases for former theorem types. 
 
 ## Worked comparisons
 
-The normal root `import RadiiPolynomial` exposes mathematical and certification APIs. Import `RadiiPolynomial.Examples.CertificationRoutes` explicitly for examples that compare two encodings, two coefficient bases or two uniqueness regions. The small uncertain-right-hand-side example additionally ships in the standard example group.
+The default build runs `RadiiPolynomialExamples`, including `RadiiPolynomial.Examples.CertificationRoutes`. Import the latter to read comparisons of two encodings, two coefficient bases or two uniqueness regions. An `import RadiiPolynomial` in a new proof loads only the library.
 
 - `RadiiPolynomial.Examples.CertificationRoutes.MeasuredPair` certifies roots for exact and outward-rounded measurements. At a rational singleton, the same proposal also validates the exact equations via `FiniteNewton.existsUnique_rhs`. `MvPolyBridge.CompPoly.SystemSolves.map` carries a real solution to the complex algebra; complex uniqueness uses a separate certificate in the complex ball.
 - `RadiiPolynomial.Examples.CertificationRoutes.InverseSeries` checks alternate proposed radii, solves an infinite coefficient equation, and uses the same root for its physical equation and error bound.
 - `RadiiPolynomial.Examples.CertificationRoutes.MarkedSquareRoot` decodes a two-mark table into an algebra with overlapping marks. The table supplies multiplication, while its weighted coefficient mass is only an upper bound on the ambient norm.
 - `RadiiPolynomial.Examples.CertificationRoutes.RegionalVolterra` validates on a complete invariant set and compares competitors on a larger domain, then returns the integral solution to its differential equation.
+- `RadiiPolynomial.Examples.CertificationRoutes.CoupledChebyshev` generates a coupled head from a nonlinear field, rounds both finite matrices, checks the near and far columns, and proves the physical IVP on $[-1,1]$.
 - `RadiiPolynomial.Examples.IVP.Rotation.Comparison` compares independently certified Taylor and Chebyshev trajectories in the same physical time. Endpoint continuity extends the comparison to the right endpoint; it does not extend the Taylor differentiation theorem beyond its original domain.

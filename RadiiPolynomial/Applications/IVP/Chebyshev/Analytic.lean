@@ -20,6 +20,14 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
 - `ChebyshevData.oneSidedRootEquiv` — the raw recurrence on zero-extended
   one-sided inputs describes the same roots as the stored returned map. The
   original centre and radius transport since zero extension is isometric.
+- `ChebyshevData.certifiedOneSidedRoot` exposes the certificate's selected root in
+  one-sided storage, with its ball membership and raw rows.
+  `certifiedOneSidedRoot_embed_eq` recovers the selected stored witness by zero extension,
+  and `oneSided_existsUnique_of_certified` gives uniqueness in the one-sided coefficient ball.
+- `ChebyshevData.eval_abar_eq_sum` reads the centre as a finite Chebyshev polynomial
+  directly from the stored rational rows.
+- `ChebyshevData.abs_x_sol_sub_centre_le_of_certified` bounds the selected trajectory's
+  error about the realized centre by the evaluator bound times the coefficient radius.
 - `ChebyshevIVP.IsSolution f p R g` (`structure`) — "`g` solves `u̇ = f(u)`, `u(-1) = p`
   on `[-1, 1]` with trajectory in `closedBall 0 R`". Four fields: `init`, `cont`, `in_R`,
   `solves` (the last is the one-sided `HasDerivWithinAt … (Ici t)` form on `[-1, 1)`, which
@@ -29,10 +37,11 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
 - `ChebyshevData.x_sol_isSolution_of_evalBound` / `solution_eq_canonical_of_evalBound` /
   `solution_existsUnique_of_evalBound`.
 - The declarations ending in `_of_evalBound` consume a proved uniform bound `C` on the
-  existing evaluator. Their radius condition is `C(‖ā‖ + r₀) ≤ R`. In
-  `Chebyshev/AnalyticPolynomial.lean` the canonical-witness face
-  `exists_canonical_solution_of_compPoly_of_evalBound` takes any such `C`; its three consumers
-  select `C = 2` or, at weights `ν ≥ 2`, `C = 1`.
+  existing evaluator. Their radius condition is `C(‖ā‖ + r₀) ≤ R`. For polynomial systems,
+  `ChebyshevData.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` realizes a raw root,
+  and `IsSolution.eqOn_of_compPoly` compares solutions in the requested ball. At `ν = 2`,
+  Example 14.2.1 uses `C = 1` for its selected witness, then compares in the sharper,
+  original doubled, and round radius-one balls.
 
 **No analyticity is claimed in this file.** The conclusions are continuity on `[-1, 1]`,
 the one-sided derivative on `[-1, 1)` (`IsSolution.solves`), plus uniqueness in the
@@ -43,6 +52,7 @@ Analyticity of the canonical solution for `1 < ν` is proved separately, in
 -/
 
 open RadiiPolynomial Set Metric
+open scoped BigOperators
 
 noncomputable section
 
@@ -218,6 +228,69 @@ theorem oneSidedEmbed_mem_abar_ball_iff (a : Fin L → l1Weighted ν) {r : ℝ} 
     oneSidedEmbed a ∈ closedBall d.abar r ↔ a ∈ closedBall (oneSidedRestrict d.abar) r := by
   have hc := (oneSidedEmbed_restrict_iff d.abar).2 d.abar_toSeq_negSucc
   simp only [mem_closedBall, ← isometry_oneSidedEmbed.dist_eq a (oneSidedRestrict d.abar), hc]
+
+/-- Restrict the certificate's selected returned root to nonnegative storage.
+Its zero extension still belongs to the certificate ball and satisfies the raw rows. -/
+def certifiedOneSidedRoot {r₀ : ℝ}
+    (h : (∃! a ∈ closedBall d.abar r₀, d.G φ p a = 0) ∧
+      finiteBlockMatrixNorm ν d.defect.finBlock < 1) :
+    {b : Fin L → l1Weighted ν // oneSidedEmbed b ∈ closedBall d.abar r₀ ∧
+      ∀ l k, chebyshevIvpCoeffs φ p (oneSidedEmbed b) l k = 0} :=
+  d.oneSidedRootEquiv φ p h.2 (closedBall d.abar r₀)
+    ⟨h.1.exists.choose, h.1.exists.choose_spec⟩
+
+/-- Zero extension recovers the exact witness selected by the returned certificate. -/
+theorem certifiedOneSidedRoot_embed_eq {r₀ : ℝ}
+    (h : (∃! a ∈ closedBall d.abar r₀, d.G φ p a = 0) ∧
+      finiteBlockMatrixNorm ν d.defect.finBlock < 1) :
+    oneSidedEmbed (d.certifiedOneSidedRoot φ p h).val = h.1.exists.choose :=
+  congrArg Subtype.val
+    ((d.oneSidedRootEquiv φ p h.2 (closedBall d.abar r₀)).left_inv
+      ⟨h.1.exists.choose, h.1.exists.choose_spec⟩)
+
+/-- Transport the returned-root uniqueness to the raw recurrence in the one-sided ball. -/
+theorem oneSided_existsUnique_of_certified {r₀ : ℝ}
+    (h : (∃! a ∈ closedBall d.abar r₀, d.G φ p a = 0) ∧
+      finiteBlockMatrixNorm ν d.defect.finBlock < 1) :
+    ∃! b : Fin L → l1Weighted ν, b ∈ closedBall (oneSidedRestrict d.abar) r₀ ∧
+      ∀ l k, chebyshevIvpCoeffs φ p (oneSidedEmbed b) l k = 0 :=
+  (existsUnique_congr fun b => and_congr (d.oneSidedEmbed_mem_abar_ball_iff b) Iff.rfl).mp
+    ((d.oneSidedRootEquiv φ p h.2 (closedBall d.abar r₀)).existsUnique_subtype_congr.mp h.1)
+
+omit [NeZero L] in
+/-- The stored centre evaluates to its finite Chebyshev polynomial at every real argument.
+The constant coefficient occurs once and the positive coefficients occur twice. -/
+theorem eval_abar_eq_sum (i : Fin L) (t : ℝ) :
+    l1Chebyshev.eval (d.abar i) t =
+      ((d.abar_Q i).getD 0 0 : ℝ) + 2 * ∑ k ∈ Finset.range N,
+        ((d.abar_Q i).getD (k + 1) 0 : ℝ) *
+          (Polynomial.Chebyshev.T ℝ ((k + 1 : ℕ) : ℤ)).eval t := by
+  unfold l1Chebyshev.eval
+  rw [show l1Chebyshev.toSeq (d.abar i) 0 = ((d.abar_Q i).getD 0 0 : ℝ)
+        from d.abar_toSeq_eq i 0,
+    tsum_eq_sum (s := Finset.range N)]
+  · simp only [d.abar_toSeq_eq]
+  · intro k hk
+    simp only [Finset.mem_range, not_lt] at hk
+    rw [d.abar_toSeq_eq, d.toHeadData.abar_Q_getD_eq_zero i _ (Nat.lt_succ_of_le hk),
+      Rat.cast_zero, zero_mul]
+
+/-- Bound the physical component error of the certificate's selected root
+about the realization of its actual centre. -/
+theorem abs_x_sol_sub_centre_le_of_certified {r₀ : ℝ}
+    (h : (∃! a ∈ closedBall d.abar r₀, d.G φ p a = 0) ∧
+      finiteBlockMatrixNorm ν d.defect.finBlock < 1)
+    {t K : ℝ} (ht : |t| ≤ 1)
+    (hK : ‖(l1Chebyshev.evalAtCLM t ht : l1Chebyshev ν →L[ℝ] ℝ)‖ ≤ K) (i : Fin L) :
+    |x_sol (oneSidedEmbed (d.certifiedOneSidedRoot φ p h).val) t i - x_sol d.abar t i| ≤ K * r₀ := by
+  let b := d.certifiedOneSidedRoot φ p h
+  let E : l1Chebyshev ν →L[ℝ] ℝ := l1Chebyshev.evalAtCLM t ht
+  have hdiff : ‖oneSidedEmbed b.val i - d.abar i‖ ≤ r₀ :=
+    (norm_le_pi_norm (oneSidedEmbed b.val - d.abar) i).trans
+      (mem_closedBall_iff_norm.mp b.property.1)
+  change ‖E (oneSidedEmbed b.val i) - E (d.abar i)‖ ≤ K * r₀
+  rw [← map_sub]
+  exact E.le_of_opNorm_le_of_le hK hdiff
 
 /-! ### From a certified zero to a certified solution -/
 

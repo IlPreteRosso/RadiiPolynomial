@@ -103,6 +103,37 @@ theorem dist_quadStep_le
   simpa only [T, dist_eq_norm] using
     Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hDT hbound (convex_closedBall xBar r) hy hx
 
+/-- The four bounds of a signed quadratic step give its centre displacement and
+uniform secant bound on the validation ball. Radii negativity makes the step inward
+and its factor strictly less than one. The bound `Z₀ ≤ q` also allows a caller to
+deduce a strict defect bound for a separate raw-zero detector. -/
+theorem quadStep_bounds
+    {c : F} {L : E →L[𝕜] F} {B : E →L[𝕜] E →L[𝕜] F}
+    {xBar : E} {A : F →L[𝕜] E} {A_dagger : E →L[𝕜] F}
+    {Y₀ Z₀ Z₁ Z₂ r : ℝ}
+    (hr : 0 < r)
+    (hY₀ : ‖A (quadMap c L B xBar)‖ ≤ Y₀)
+    (hZ₀ : ‖ContinuousLinearMap.id 𝕜 E - A.comp A_dagger‖ ≤ Z₀)
+    (hZ₁ : ‖A.comp (A_dagger - quadDeriv L B xBar)‖ ≤ Z₁)
+    (hZ₂ : ‖quadComp A B + (quadComp A B).flip‖ ≤ Z₂)
+    (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r < 0) :
+    let T := fun x => x - A (quadMap c L B x)
+    let q := Z₀ + Z₁ + Z₂ * r
+    0 ≤ q ∧ Z₀ ≤ q ∧ q < 1 ∧ dist (T xBar) xBar ≤ Y₀ ∧ Y₀ + q * r ≤ r ∧
+      ∀ x ∈ closedBall xBar r, ∀ y ∈ closedBall xBar r, dist (T x) (T y) ≤ q * dist x y := by
+  let q := Z₀ + Z₁ + Z₂ * r
+  have hcurvature := mul_nonneg ((norm_nonneg _).trans hZ₂) hr.le
+  have hZ₀q : Z₀ ≤ q := by
+    dsimp only [q]
+    linarith [(norm_nonneg _).trans hZ₁]
+  refine ⟨((norm_nonneg _).trans hZ₀).trans hZ₀q, hZ₀q,
+    general_radii_poly_neg_implies_Z_lt_one ((norm_nonneg _).trans hY₀) hr hrad, ?_, ?_,
+    fun _ hx _ hy => dist_quadStep_le hZ₀ hZ₁ hZ₂ hx hy⟩
+  · simpa only [dist_eq_norm, sub_sub_cancel_left, norm_neg] using hY₀
+  · rw [generalRadiiPolynomial_alt_form] at hrad
+    change (q - 1) * r + Y₀ < 0 at hrad
+    linarith
+
 section RealCodomain
 
 variable [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F] [CompleteSpace E]
@@ -158,20 +189,10 @@ theorem quadratic_radii_theorem_local
     (hA : Function.Injective A) :
     ∃! xTilde ∈ closedBall xBar r₀, quadMap c L B xTilde = 0 := by
   let T (x : E) := x - A (quadMap c L B x)
-  let q := Z₀ + Z₁ + Z₂ * r₀
-  have hq₀ : 0 ≤ q := add_nonneg
-    (add_nonneg ((norm_nonneg _).trans hZ₀) ((norm_nonneg _).trans hZ₁))
-    (mul_nonneg ((norm_nonneg _).trans hZ₂) hr₀.le)
-  have hq : q < 1 := general_radii_poly_neg_implies_Z_lt_one ((norm_nonneg _).trans hY₀) hr₀ hrad
-  have hinv : Y₀ + q * r₀ ≤ r₀ := by
-    rw [generalRadiiPolynomial_alt_form] at hrad
-    change (q - 1) * r₀ + Y₀ < 0 at hrad
-    linarith
+  obtain ⟨hq₀, _, hq, hY, hinv, hLip⟩ := quadStep_bounds hr₀ hY₀ hZ₀ hZ₁ hZ₂ hrad
   have hzero (x : E) : T x = x ↔ quadMap c L B x = 0 := by
     simp only [T, sub_eq_self, map_eq_zero_iff A hA]
-  obtain ⟨x, hx, hfx, hu⟩ := exists_solution_of_ball_contraction hr₀.le hq₀
-    (by simpa only [T, dist_eq_norm, sub_sub_cancel_left, norm_neg] using hY₀) hinv
-    (fun _ hx _ hy => dist_quadStep_le hZ₀ hZ₁ hZ₂ hx hy) hq
+  obtain ⟨x, hx, hfx, hu⟩ := exists_solution_of_ball_contraction hr₀.le hq₀ hY hinv hLip hq
     (fun x _ => (hzero x).mp) (fun y _ => (hzero y).mpr)
   exact ⟨x, ⟨closedBall_subset_closedBall hinv hx, hfx⟩, fun y ⟨hy, hy0⟩ => hu y hy hy0⟩
 

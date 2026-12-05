@@ -35,9 +35,10 @@ series termwise, so its zeros are read back the same way — the **integral-equa
   ball (Mathlib's one-sided
   `ODE_solution_unique_of_mem_Icc_right`, the initial time being the endpoint `-1`);
 * `eval_traj_in_closedBall_of_evalBound` — a proved uniform bound `C` for the existing
-  evaluation CLM gives trajectory radius `C‖a‖`. In `Chebyshev/AnalyticPolynomial.lean` the
-  canonical-witness face `exists_canonical_solution_of_compPoly_of_evalBound` takes any such
-  `C`; its three consumers select `2` or, at weights `ν ≥ 2`, `1`.
+  evaluation CLM gives trajectory radius `C‖a‖`. The polynomial adapter
+  `ChebyshevData.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` uses this bound for a
+  specified raw root, and `IsSolution.eqOn_of_compPoly` compares physical competitors.
+  The evaluator admits `C = 2` for `1 ≤ ν` and `C = 1` for `2 ≤ ν`.
 
 The nonlinearity enters only through the hypothesis `hφ : u_{φ(a)_l}(t) = f(u(t))_l` on
 `[-1, 1]`. For coefficient and function interpretations of the same `CompPoly` system,

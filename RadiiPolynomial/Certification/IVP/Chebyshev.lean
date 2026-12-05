@@ -7,12 +7,14 @@ import RadiiPolynomial.Certification.IVP.Chebyshev.Face
 import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.QLayer
 import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.Face
 
+import RadiiPolynomial.Certification.IVP.Chebyshev.Proposal
+
 /-!
 # Chebyshev certification adapter
 
 Exact-ℚ clauses for the standard Chebyshev IVP bundle `ChebyshevIVP.ChebyshevData` and a
 `CompPoly` system, with their soundness at every real realization. This facade imports the
-eight modules of `Certification/IVP/Chebyshev/`; they import the Chebyshev discretization
+nine modules of `Certification/IVP/Chebyshev/`; they import the Chebyshev discretization
 through its narrow owner `Applications/IVP/Chebyshev/Polynomial` and the exact-rational
 certification layer; no reusable module below `Certification` imports them.
 
@@ -39,6 +41,10 @@ certification layer; no reusable module below `Certification` imports them.
    `Z₀` and per-block leakage data `E`), `checks_of_checksK`, `d.Z₁_le_of_checksK` and the
    family face `d.certifyK`.
 
+9. `Proposal`: `comparisonColumns` generates the coupled comparison head in the
+   checked orientation. `proposeInverse` and `columnsOfArray` produce return
+   columns for the same defect and leakage checks used with imported data.
+
 Imports: `QLayer → Y0Z0 → {TC, Z1} → Face → Kernel/Face`, `Common → {TC, Z1}`,
-`{TC, Z1} → Kernel/QLayer → Kernel/Face`; `TC` and `Z1` are independent.
+`{TC, Z1} → Kernel/QLayer → {Kernel/Face, Proposal}`; `TC` and `Z1` are independent.
 -/

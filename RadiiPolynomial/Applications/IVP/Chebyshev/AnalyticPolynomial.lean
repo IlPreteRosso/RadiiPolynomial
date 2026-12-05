@@ -6,10 +6,11 @@ import RadiiPolynomial.Applications.IVP.VectorField
 # Polynomial raw rows and Chebyshev solutions
 
 The CompPoly evaluation identity supplies the physical field. The caller
-provides the selected coefficient root, its ball and its actual raw rows.
-The existence criterion and the analytic extension can therefore use the
-same root. Physical competitors are continuous on the closed interval
-and have the required one-sided derivative.
+can provide a coefficient root with its ball and raw rows, or pass the
+certificate to `ChebyshevData.physical_of_certified`, which selects the root
+through `certifiedOneSidedRoot`. The analytic extension can use the same root.
+Physical competitors are continuous on the closed interval and have the
+required one-sided derivative.
 -/
 
 open RadiiPolynomial MvPolyBridge Set Metric
@@ -45,6 +46,24 @@ theorem x_sol_isSolution_of_compPoly_of_rows_of_evalBound
     IsSolution (IVP.vectorField f) p R (x_sol a) :=
   d.x_sol_isSolution_of_rows_of_evalBound (banachField f) p (IVP.vectorField f) a C
     h_eval (fun l _ ht => CompPoly.Chebyshev.eval_eval (f l) a (abs_le.mpr ht)) hball hrows hR
+
+/-- Return the polynomial IVP trajectory of the certificate's selected one-sided root and
+compare with all physical solutions in the requested trajectory ball. The witness also
+retains the original coefficient ball and raw rows through `certifiedOneSidedRoot`. -/
+theorem physical_of_certified {r₀ R : ℝ}
+    (h : (∃! a ∈ closedBall d.abar r₀, d.G (banachField f) p a = 0) ∧
+      finiteBlockMatrixNorm ν d.defect.finBlock < 1)
+    (C : NNReal)
+    (h_eval : ∀ (t : ℝ) (ht : |t| ≤ 1),
+      ‖(l1Chebyshev.evalAtCLM t ht : l1Chebyshev ν →L[ℝ] ℝ)‖ ≤ (C : ℝ))
+    (hR : (C : ℝ) * (‖d.abar‖ + r₀) ≤ R) :
+    let u := x_sol (oneSidedEmbed (d.certifiedOneSidedRoot (banachField f) p h).val)
+    IsSolution (IVP.vectorField f) p R u ∧
+      ∀ g, IsSolution (IVP.vectorField f) p R g → EqOn g u (Icc (-1 : ℝ) 1) := by
+  let b := d.certifiedOneSidedRoot (banachField f) p h
+  have hs := d.x_sol_isSolution_of_compPoly_of_rows_of_evalBound f p C h_eval
+    b.property.1 b.property.2 hR
+  exact ⟨hs, fun _ hg => hg.eqOn_of_compPoly hs⟩
 
 end ChebyshevData
 

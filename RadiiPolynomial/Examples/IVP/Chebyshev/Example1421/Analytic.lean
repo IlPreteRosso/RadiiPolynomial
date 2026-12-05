@@ -16,9 +16,9 @@ certificate interprets on coefficients.
 The finite defect and inverse tail detect the raw rows, and the negative
 storage passes through. Restriction therefore gives a one-sided coefficient
 root on the same ball, with zero extension recovering the original witness.
-The contractive evaluator at `ν = 2` returns its trajectory once. The other two
-radii widen this trajectory enclosure and compare competitors on their own ball.
-Analyticity of the same trajectory is proved in `Analyticity.lean`.
+The contractive evaluator at `ν = 2` gives the smaller trajectory radius
+`‖ā‖ + r₀`. Each physical call compares competitors in its requested ball.
+`Analyticity.lean` proves analyticity of the same trajectory.
 -/
 
 open scoped BigOperators
@@ -39,23 +39,19 @@ abbrev R_traj : ℝ := 2 * (‖ābar‖ + ((r_minus : ℚ) : ℝ))
 evaluation is contractive despite the doubled positive-mode storage convention. -/
 abbrev R_traj_contractive : ℝ := ‖ābar‖ + ((r_minus : ℚ) : ℝ)
 
-private def rootEquiv :=
-  data.oneSidedRootEquiv (banachField f_cpoly) p₀ finite_defect_lt_one
-    (closedBall ābar ((r_minus : ℚ) : ℝ))
-
-private def storedRoot :
-    {a : XCheb ν_val L //
-      a ∈ closedBall ābar ((r_minus : ℚ) : ℝ) ∧ data.G (banachField f_cpoly) p₀ a = 0} :=
-  ⟨main_theorem.exists.choose, main_theorem.exists.choose_spec⟩
+private theorem certificate :
+    (∃! a ∈ closedBall ābar (r_minus : ℝ), data.G (banachField f_cpoly) p₀ a = 0) ∧
+      finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 :=
+  ⟨main_theorem, finite_defect_lt_one⟩
 
 /-- The selected root in one-sided coefficient storage. Its zero extension
 satisfies the original ball bound and all the raw Chebyshev rows. -/
-def oneSidedRoot := rootEquiv storedRoot
+def oneSidedRoot := data.certifiedOneSidedRoot (banachField f_cpoly) p₀ certificate
 
 /-- Zero extension recovers the exact coefficient witness chosen by the original certificate. -/
 theorem oneSidedRoot_embed_eq :
     oneSidedEmbed oneSidedRoot.val = main_theorem.exists.choose :=
-  congrArg Subtype.val (rootEquiv.left_inv storedRoot)
+  data.certifiedOneSidedRoot_embed_eq (banachField f_cpoly) p₀ certificate
 
 /-- The original certificate in the one-sided norm, with the same radius and
 with raw rows rather than returned rows. -/
@@ -63,26 +59,20 @@ theorem oneSided_main_theorem :
     ∃! a : Fin L → l1Weighted ν_val,
       a ∈ closedBall (oneSidedRestrict ābar) ((r_minus : ℚ) : ℝ) ∧
         ∀ l n, chebyshevIvpCoeffs (banachField f_cpoly) p₀ (oneSidedEmbed a) l n = 0 :=
-  (existsUnique_congr fun a => and_congr (data.oneSidedEmbed_mem_abar_ball_iff a) Iff.rfl).mp
-    (rootEquiv.existsUnique_subtype_congr.mp main_theorem)
+  data.oneSided_existsUnique_of_certified (banachField f_cpoly) p₀ certificate
 
 /-- The T-series of the selected raw root, with the original evaluation normalization. -/
 def canonicalTrajectory : ℝ → Fin L → ℝ := x_sol (oneSidedEmbed oneSidedRoot.val)
-
-private theorem canonicalTrajectory_contractive :
-    IsSolution (IVP.vectorField f_cpoly) p₀ R_traj_contractive canonicalTrajectory :=
-  data.x_sol_isSolution_of_compPoly_of_rows_of_evalBound f_cpoly p₀ 1
-    (fun t ht => l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht)
-    oneSidedRoot.property.1 oneSidedRoot.property.2 (by simp [R_traj_contractive])
 
 /-- Reuse the same trajectory at a larger radius. The comparison uses the
 Lipschitz bound for the requested ball, so it covers its full competitor class. -/
 theorem canonical_solution {R : ℝ} (hR : R_traj_contractive ≤ R) :
     IsSolution (IVP.vectorField f_cpoly) p₀ R canonicalTrajectory ∧
       ∀ g : ℝ → Fin L → ℝ, IsSolution (IVP.vectorField f_cpoly) p₀ R g →
-        Set.EqOn g canonicalTrajectory (Icc (-1 : ℝ) 1) := by
-  have hsol := canonicalTrajectory_contractive.mono_radius hR
-  exact ⟨hsol, fun _ hg => hg.eqOn_of_compPoly hsol⟩
+        Set.EqOn g canonicalTrajectory (Icc (-1 : ℝ) 1) :=
+  data.physical_of_certified f_cpoly p₀ certificate 1
+    (fun t ht => l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht)
+    (by simpa only [NNReal.coe_one, one_mul] using hR)
 
 /-! ## 2. The main theorems -/
 
@@ -111,6 +101,19 @@ theorem main_solution_existsUnique_contractive :
   ⟨canonicalTrajectory, canonical_solution le_rfl⟩
 
 /-! ## 3. Physical enclosure and round trajectory radius -/
+
+/-- At weight two, the error about the stored centre polynomial on the physical interval
+is bounded by the certified coefficient radius. -/
+theorem canonicalTrajectory_error_le {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) (i : Fin L) :
+    |canonicalTrajectory t i - (((data.abar_Q i).getD 0 0 : ℝ) +
+      2 * ∑ k ∈ Finset.range N, ((data.abar_Q i).getD (k + 1) 0 : ℝ) *
+        (Polynomial.Chebyshev.T ℝ ((k + 1 : ℕ) : ℤ)).eval t)| ≤ (r_minus : ℝ) := by
+  have ht' : |t| ≤ 1 := abs_le.mpr ht
+  have hcentre := data.eval_abar_eq_sum i t
+  change x_sol ābar t i = _ at hcentre
+  simpa only [canonicalTrajectory, oneSidedRoot, hcentre, one_mul] using
+    data.abs_x_sol_sub_centre_le_of_certified (banachField f_cpoly) p₀ certificate ht'
+      (l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht') i
 
 /-- A numerical enclosure of the same selected trajectory. -/
 theorem canonicalTrajectory_abs_le {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) (i : Fin L) :

@@ -336,35 +336,21 @@ theorem exists_rawF_enclosure {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
       ∀ z ∈ Metric.closedBall ā r₀, rawF μ g z = 0 →
         z = a ∧ ‖z - ā‖ ≤ Y₀ / (1 - (Z₀ + Z₁ + Z₂ * r₀)) := by
   let T (z : X[m]) := z - G hm F μ hs M g z
-  let q := Z₀ + Z₁ + Z₂ * r₀
-  have hY0 : 0 ≤ Y₀ := (norm_nonneg _).trans hY₀
-  have hZ10 : 0 ≤ Z₁ := (norm_nonneg _).trans hZ₁
-  have hZ20 : 0 ≤ Z₂ := (ContinuousLinearMap.opNorm_nonneg _).trans hZ₂
-  have hq0 : 0 ≤ q := add_nonneg (add_nonneg ((norm_nonneg _).trans hZ₀) hZ10)
-    (mul_nonneg hZ20 hr₀.le)
-  have hq : q < 1 := general_radii_poly_neg_implies_Z_lt_one hY0 hr₀ hrad
-  have hlt : ‖headProj (𝕜 := ℂ) F - M ∘L headBlock F μ
-      (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā))‖ < 1 :=
-    hZ₀.trans_lt ((show Z₀ ≤ q by dsimp only [q]; linarith [mul_nonneg hZ20 hr₀.le]).trans_lt hq)
+  let A := ContinuousLinearMap.id ℂ X[m]
+  let D := blockMap F μ
+    (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M
+  obtain ⟨hq0, hZ₀q, hq, hY, hinv, hLip⟩ := quadStep_bounds
+    (A := A) (A_dagger := D) (c := -M g) (L := M ∘L headDiag F μ + tailProj (𝕜 := ℂ) F)
+    (B := -quadCLM hm (AY F M (F : Set ℤ) μ hs)) hr₀
+    (by simpa only [A, ContinuousLinearMap.id_apply, ← G_eq hm F μ hs M g] using hY₀)
+    (by simpa only [A, D, ContinuousLinearMap.id_comp, id_sub_blockMap] using hZ₀)
+    (by simpa only [A, D, ContinuousLinearMap.id_comp, ← DG_eq hm F μ hs M, norm_sub_rev] using hZ₁)
+    hZ₂ hrad
   have hraw (z : X[m]) : T z = z ↔ rawF μ g z = 0 :=
     (sub_eq_self : z - G hm F μ hs M g z = z ↔ G hm F μ hs M g z = 0).trans
-      (G_eq_zero_iff_rawF_eq_zero hm F μ hs M g hg hμ hlt z)
-  have hLip : ∀ x ∈ Metric.closedBall ā r₀, ∀ y ∈ Metric.closedBall ā r₀,
-      dist (T x) (T y) ≤ q * dist x y := by
-    intro x hx y hy
-    simp only [T, q, G_eq hm F μ hs M g]
-    apply dist_quadStep_le (A := ContinuousLinearMap.id ℂ X[m])
-      (A_dagger :=
-        blockMap F μ (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (betaOf F ā hā)) M)
-        ?_ ?_ hZ₂ hx hy
-    · rwa [ContinuousLinearMap.id_comp, id_sub_blockMap]
-    · rwa [ContinuousLinearMap.id_comp, ← DG_eq, norm_sub_rev]
+      (G_eq_zero_iff_rawF_eq_zero hm F μ hs M g hg hμ (hZ₀.trans_lt (hZ₀q.trans_lt hq)) z)
+  simp only [A, ContinuousLinearMap.id_apply, ← G_eq hm F μ hs M g] at hY hLip
   have hc : ā ∈ Metric.closedBall ā r₀ := Metric.mem_closedBall_self hr₀.le
-  have hY : dist (T ā) ā ≤ Y₀ := by simpa only [T, dist_eq_norm, sub_sub_cancel_left, norm_neg] using hY₀
-  have hinv : Y₀ + q * r₀ ≤ r₀ := by
-    rw [generalRadiiPolynomial_alt_form] at hrad
-    change (q - 1) * r₀ + Y₀ < 0 at hrad
-    linarith
   obtain ⟨a, ha, ha0, hu⟩ := exists_solution_of_ball_contraction hr₀.le hq0 hY hinv hLip hq
     (fun x _ => (hraw x).mp) (fun y _ => (hraw y).mpr)
   refine ⟨a, Metric.closedBall_subset_closedBall hinv ha, ha0, fun z hz hz0 => ⟨hu z hz hz0, ?_⟩⟩

@@ -62,6 +62,20 @@ def ivpCoeffs (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
   | n + 1 => ((n : ℝ) + 1) * l1Weighted.toSeq (a l) (n + 1) -
       l1Weighted.toSeq (φ a l) n
 
+/-- The Taylor residual vanishes exactly when its constant rows give the initial
+value and each successor row gives the coefficient differential equation. -/
+theorem ivpCoeffs_zero_iff (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
+    (a : XL1 ν L) :
+    (∀ l n, ivpCoeffs φ x₀ a l n = 0) ↔
+      (∀ l, (a l).toSeq 0 = x₀ l) ∧
+        ∀ l (n : ℕ), ((n : ℝ) + 1) * (a l).toSeq (n + 1) = (φ a l).toSeq n := by
+  constructor
+  · intro h
+    exact ⟨fun l => sub_eq_zero.mp (h l 0), fun l n => sub_eq_zero.mp (h l (n + 1))⟩
+  · rintro ⟨h₀, h⟩ l (_ | n)
+    · exact sub_eq_zero.mpr (h₀ l)
+    · exact sub_eq_zero.mpr (h l n)
+
 /-! ## 2. Composed Map G = A.action(ivpCoeffs) -/
 
 /-- The composed map G = A ∘ F : XL1 → XL1.

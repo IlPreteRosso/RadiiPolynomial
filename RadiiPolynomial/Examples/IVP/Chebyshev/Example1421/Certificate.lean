@@ -5,31 +5,16 @@ import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.EvaluationBounds
 /-!
 # Example 14.2.1 — Certificate (complete)
 
-Full machine-checked verification of the Chebyshev logistic twin at ν = 2,
-N = 40 (`main_theorem`), through the family face `ChebyshevData.certifyK` of
-the Chebyshev certification adapter (`Certification/IVP/Chebyshev/Kernel/Face.lean`, through
-the facade `Certification/IVP/Chebyshev.lean`). Every
-obligation is an exact-ℚ conjunct of `ChebCertQ.ChecksK`, closed by its own
-`decide +kernel` lemma on the stored data (`A_col`, `DF_col`, `abar_0`, `ν_q`); the
-certificate uses no compiled-code evaluation. The four bounds:
+The weight-two logistic example with head `0..40` uses `checksK` to collect
+the exact rational checks of `ChebCertQ.ChecksK` on the stored data. The finite
+defect uses the grid clause at denominator `10 ^ 60`. The theorem `checks_of_checksK`
+reduces it to the exact clause by `Certification.Rational.defectBy_sound`, and
+`certify` applies `IVP.HeadData.Z₀_sound`. Separate column and far-tail
+checks bound the leakage. The checked centre, derivative, and inverse bounds
+supply the remaining estimates at radius `10⁻⁶`.
 
-- `Y₀_le` — ‖G(ā)‖ ≤ 10⁻²¹ from the exact ℚ value of the residual after the stored
-  preconditioner (`Y₀_le_of_Q`);
-- `Z₀_finBlockNorm_le` — the 41×41 block defect ‖I − A·DF‖ ≤ 10⁻¹⁶ from the grid clause
-  of `DefectBy` at denominator `10 ^ 60` (`ChebyshevData.Z₀_sound`); the function-space
-  endpoints consume this finite-block bound. `main_theorem` supplies the same grid
-  check through `ChebyshevData.certifyK`;
-- `Z₁_le` — ε + ν/(N+1)·K ≤ 0.2533 via `chebyshev_Z₁_le_relaxed` (`Z₁_le_of_checksK`):
-  negatives pass through, the tail is −shiftDiv(Dφ h), and the ε-leakage (7/2000) is
-  certified column by column in exact ℚ — columns ≤ N cancel exactly against the stored
-  Jacobian, the leaked Dφ couplings N < m ≤ 2N+2 peak at ≈ 0.0034, and beyond 2N+2 only
-  row 0's alternating functional survives; K = 5.12 is the syntactic derivative constant
-  at the certified radius `‖S(ā)‖ ≤ 39/50` (the kernel checks `k_R` and `k_K`);
-- `Z₂_le` — 14·r₀ through `Z₂_le_of_Q`: the derivative's Lipschitz constant
-  `8 = 2·derivativeLipschitzBound (X² − X)` read off the syntax, and the sharp full-column
-  bound ‖TC‖ ≤ 7/4 (closed-form `TC` rows, tail ν/(N+1) = 2/41);
-
-plus `radii_neg` (the radii polynomial at r = 10⁻⁶).
+`ChebyshevData.certifyK` turns those checks into the returned root and the strict
+finite defect used to detect the raw rows. The checks use `decide +kernel`.
 -/
 
 open scoped BigOperators Topology NNReal ENNReal
@@ -135,17 +120,7 @@ end Kernel
 
 local notation "ābar" => ChebyshevIVP.ChebyshevData.abar data
 
-/-! ## The four bounds -/
-
-/-- Y₀ obligation: `‖G(ā)‖ ≤ 10⁻²¹`, from the exact ℚ value of the preconditioned residual. -/
-lemma Y₀_le :
-    ‖data.G (banachField f_cpoly) p₀ (ChebyshevIVP.ChebyshevData.abar data)‖ ≤ (Y₀_bound : ℝ) :=
-  data.Y₀_le_of_Q f_cpoly p₀ p_q (fun _ => rfl) k_Y₀
-
-/-- Z₀ obligation in finite-block form, from the grid clause. -/
-lemma Z₀_finBlockNorm_le :
-    finiteBlockMatrixNorm ν_val data.defect.finBlock ≤ (Z₀_bound : ℝ) :=
-  numerics.defectBy_sound ν_val_eq_q (ChebyshevIVP.tail N) .grid (10 ^ 60) k_Z₀
+/-! ## Physical enclosure from the checked centre -/
 
 /-- The checked component caps bound the stored centre. -/
 lemma abar_norm_le : ‖ābar‖ ≤ ((39/50 : ℚ) : ℝ) :=
@@ -158,28 +133,6 @@ theorem abs_eval_le_of_mem_ball {a : XCheb ν_val L} {t : ℝ}
     |l1Chebyshev.eval (a i) t| ≤ ((39/50 : ℚ) : ℝ) + (r_minus : ℝ) := by
   simpa [cert] using data.abs_eval_le_of_checksCentre cert checksK.centre ht
     (RadiiPolynomial.l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht) ha i
-
-/-- **Z₁ obligation**: `‖composedApprox − DG(ā)‖ ≤ Z₁ = ε + ν/(N+1)·K`. -/
-lemma Z₁_le :
-    ‖data.composedApproxCLM - fderiv ℝ (data.G (banachField f_cpoly) p₀) ābar‖ ≤ ((Z₁_bound : ℚ) : ℝ) :=
-  data.Z₁_le_of_checksK f_cpoly p₀ p_q cert E .grid (10 ^ 60) checksK
-
-
-/-- **Z₂ obligation**: the Lipschitz bound on DG over the certificate ball, from
-`Z₂_le_of_Q`: `‖TC‖ ≤ 7/4` (closed-form rows, `TCnormF_eq`) times the syntactic derivative
-Lipschitz constant `8 = 2 · derivativeLipschitzBound (X² − X)` at the radii `39/50 + 2 r₀`. -/
-lemma Z₂_le : ∀ c ∈ Metric.closedBall ābar ((r_minus : ℚ) : ℝ),
-    ‖fderiv ℝ (data.G (banachField f_cpoly) p₀) c
-        - fderiv ℝ (data.G (banachField f_cpoly) p₀) ābar‖
-      ≤ ((Z₂_bound : ℚ) : ℝ) * ((r_minus : ℚ) : ℝ) :=
-  data.Z₂_le_of_Q f_cpoly p₀ (r₀ := cert.r₀) (C := cert.C) (B := cert.B) (Z₂ := cert.Z₂) k_R
-    k_r₀.le (by rw [← TCnormF_eq]; exact k_TC) k_B k_Z₂
-
-/-- The radii polynomial is negative at the certified radius r = 10⁻⁶. -/
-lemma radii_neg :
-    generalRadiiPolynomial (Y₀_bound : ℝ) (Z₀_bound : ℝ) (Z₁_bound : ℝ)
-      (fun _ => (Z₂_bound : ℝ)) (r_minus : ℝ) < 0 := by
-  norm_num [generalRadiiPolynomial, Y₀_bound, Z₀_bound, Z₁_bound, Z₂_bound, r_minus]
 
 /-! ## The main theorem -/
 

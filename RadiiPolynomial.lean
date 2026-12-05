@@ -32,6 +32,7 @@ import RadiiPolynomial.Operators.Matrix
 import RadiiPolynomial.Operators.BlockDiagonal
 import RadiiPolynomial.Operators.BlockDiagonal.ProdBlock
 import RadiiPolynomial.Certification
+import RadiiPolynomial.Certification.Algebra.SquareRootData
 import RadiiPolynomial.Applications.IVP.Taylor
 import RadiiPolynomial.Applications.IVP.Taylor.Analytic
 import RadiiPolynomial.Applications.IVP.Taylor.Analyticity

@@ -70,6 +70,6 @@ theorem returned_zero_iff_rows (a : XL1 ν_val L) :
 /-- The same ball contains exactly one raw zero. -/
 theorem ivp_main_theorem :
     ∃! a ∈ Metric.closedBall data.abar (r_minus : ℝ), ∀ l n, ivpCoeffs f x₀ a l n = 0 :=
-  (existsUnique_congr fun a => and_congr_right fun _ => returned_zero_iff_rows a).mp main_theorem
+  data.existsUnique_rows_of_returned main_theorem (fun a _ => returned_zero_iff_rows a)
 
 end Example83.Cert

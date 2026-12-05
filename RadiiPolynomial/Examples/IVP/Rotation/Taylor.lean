@@ -56,9 +56,7 @@ theorem checks : bounds.Checks input field initialQ .exactCols 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     fin_cases i <;> decide +kernel
-  · change Certification.Rational.DefectBy 2 4 input.A_col input.DF_col input.ν_q .exactCols 1 bounds.Z₀
-    unfold Certification.Rational.DefectBy
-    decide +kernel
+  · exact (show input.ChecksZ₀ExactCols 1 bounds.Z₀ by decide +kernel)
   · intro i
     fin_cases i <;> decide +kernel
   · decide +kernel
@@ -84,30 +82,30 @@ theorem raw_rotation_rows (a : XL1 weight 2) :
       (a 0).toSeq 0 = 1 ∧ (a 1).toSeq 0 = 0 ∧
         ∀ n : ℕ, ((n : ℝ) + 1) * (a 0).toSeq (n + 1) = -(a 1).toSeq n ∧
           ((n : ℝ) + 1) * (a 1).toSeq (n + 1) = (a 0).toSeq n := by
+  rw [IVP.ivpCoeffs_zero_iff]
   constructor
-  · intro h
-    have h₀ : (a 0).toSeq 0 = 1 := by
-      simpa [IVP.ivpCoeffs, initial, initialQ, sub_eq_zero] using h 0 0
-    have h₁ : (a 1).toSeq 0 = 0 := by
-      simpa [IVP.ivpCoeffs, initial, initialQ, sub_eq_zero] using h 1 0
-    exact ⟨h₀, h₁,
-      fun n => ⟨sub_eq_zero.mp (h 0 (n + 1)), sub_eq_zero.mp (h 1 (n + 1))⟩⟩
-  · rintro ⟨h₀, h₁, h⟩ i (_ | n) <;> fin_cases i
-    · change IVP.ivpCoeffs (IVP.banachField field) initial a 0 0 = 0
-      simpa [IVP.ivpCoeffs, initial, initialQ, sub_eq_zero] using h₀
-    · change IVP.ivpCoeffs (IVP.banachField field) initial a 1 0 = 0
-      simpa [IVP.ivpCoeffs, initial, initialQ, sub_eq_zero] using h₁
-    · exact sub_eq_zero.mpr (h n).1
-    · exact sub_eq_zero.mpr (h n).2
+  · rintro ⟨h₀, h⟩
+    exact ⟨by simpa [initial, initialQ] using h₀ 0,
+      by simpa [initial, initialQ] using h₀ 1,
+      fun n => ⟨h 0 n, h 1 n⟩⟩
+  · rintro ⟨h₀, h₁, h⟩
+    constructor
+    · intro i
+      fin_cases i
+      · simpa [initial, initialQ] using h₀
+      · simpa [initial, initialQ] using h₁
+    · intro i n
+      fin_cases i
+      · exact (h n).1
+      · exact (h n).2
 
 /-- The raw coefficient equations and the returned problem have the same zeros,
 with the same uniqueness region in the actual weighted product norm. -/
 theorem raw_zero_unique :
     ∃! a : XL1 weight 2, a ∈ Metric.closedBall data.abar (1 / 10000 : ℝ) ∧
       ∀ (i : Fin 2) (n : ℕ), IVP.ivpCoeffs (IVP.banachField field) initial a i n = 0 := by
-  let ⟨hex, hdetect⟩ := returned_zero_and_detection
-  obtain ⟨a, ⟨ha, hG⟩, hu⟩ := hex
-  exact ⟨a, ⟨ha, (hdetect a).mp hG⟩, fun b hb => hu b ⟨hb.1, (hdetect b).mpr hb.2⟩⟩
+  exact data.existsUnique_rows_of_returned returned_zero_and_detection.1
+    (fun a _ => returned_zero_and_detection.2 a)
 
 /-- The rotation vector field is globally 1-Lipschitz for the sup product norm. -/
 theorem field_lipschitz : LipschitzWith 1 (IVP.vectorField field) := by

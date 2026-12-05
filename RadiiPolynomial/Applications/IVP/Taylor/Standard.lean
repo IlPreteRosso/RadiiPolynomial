@@ -320,13 +320,23 @@ theorem existsUnique
   general_radii_polynomial_theorem hr₀ hY₀ hZ₀ hZ₁ hZ₂
     (d.differentiable_G φ x₀ hφ_diff) h_radii Function.injective_id
 
+omit [NeZero L] in
+/-- Read uniqueness of a returned zero through its two directional row laws
+on the same region. The maps between solution subtypes preserve the state. -/
+theorem existsUnique_rows_of_returned {φ : XL1 ν L → Fin L → l1Weighted ν} {x₀ : Fin L → ℝ}
+    {s : Set (XL1 ν L)}
+    (hzero : ∃! a ∈ s, d.G φ x₀ a = 0)
+    (hrows : ∀ a ∈ s, d.G φ x₀ a = 0 ↔ ∀ l n, ivpCoeffs φ x₀ a l n = 0) :
+    ∃! a ∈ s, ∀ l n, ivpCoeffs φ x₀ a l n = 0 :=
+  (Equiv.subtypeEquivRight fun a => and_congr_right (hrows a)).existsUnique_subtype_congr.mp hzero
+
 /-- Preferred existence/uniqueness theorem for standard IVP systems, stated at the
 source coefficient residual rather than only at the preconditioned map `G`.
 
 The finite `Z₀` certificate is used both for the canonical radii-polynomial bound (through
 `Z₀_le`) and for the injectivity bridge `G = 0 ↔ ivpCoeffs = 0`
 (`G_eq_zero_iff_ivpCoeffs_eq_zero`), which transports `existsUnique` along
-`existsUnique_congr`. -/
+`existsUnique_rows_of_returned`. -/
 theorem existsUnique_ivpCoeffs
     (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
     (hφ_diff : ∀ l, Differentiable ℝ (fun a : XL1 ν L => φ a l))
@@ -342,9 +352,10 @@ theorem existsUnique_ivpCoeffs
     (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ Z₂ r₀ < 0) :
     ∃! xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
       ∀ l n, ivpCoeffs φ x₀ xTilde l n = 0 :=
-  (existsUnique_congr fun _ => and_congr_right fun _ => d.G_eq_zero_iff_ivpCoeffs_eq_zero φ x₀
-    (d.defect_finBlockNorm_lt_one_of_radii φ x₀ hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii)).mp
+  d.existsUnique_rows_of_returned
     (d.existsUnique φ x₀ hφ_diff hr₀ hY₀ (d.Z₀_le hZ₀fin) hZ₁ hZ₂ h_radii)
+    (fun _ _ => d.G_eq_zero_iff_ivpCoeffs_eq_zero φ x₀
+      (d.defect_finBlockNorm_lt_one_of_radii φ x₀ hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii))
 
 end TaylorData
 

@@ -66,16 +66,8 @@ private theorem certified_return :
 noncomputable def rootCorrespondence : {a // returned a} ≃ {b // Raw b} :=
   d.oneSidedRootEquiv (banachField f) anchor certified_return.2 region
 
-theorem raw_existsUnique : ∃! b, Raw b := by
-  obtain ⟨a, ha, huniq⟩ := certified_return.1
-  let x : {a // returned a} := ⟨a, ha⟩
-  refine ⟨(rootCorrespondence x).val, (rootCorrespondence x).property, ?_⟩
-  intro b hb
-  let y : {b // Raw b} := ⟨b, hb⟩
-  have he : rootCorrespondence.symm y = x :=
-    Subtype.ext (huniq _ (rootCorrespondence.symm y).property)
-  have hy : y = rootCorrespondence x := rootCorrespondence.symm_apply_eq.mp he
-  exact congrArg Subtype.val hy
+theorem raw_existsUnique : ∃! b, Raw b :=
+  rootCorrespondence.existsUnique_subtype_congr.mp certified_return.1
 
 theorem physical_of_raw (b : OneSided) (hb : Raw b) :
     IsSolution field anchor 2 (trajectory b) := by

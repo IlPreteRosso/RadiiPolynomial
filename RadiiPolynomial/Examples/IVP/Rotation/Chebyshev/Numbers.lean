@@ -133,7 +133,6 @@ def C : ChebyshevIVP.ChebCertQ 2 where
   B := 0
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem checks : C.Checks q f pQ := by decide +kernel
 
 end Rotation.Chebyshev
