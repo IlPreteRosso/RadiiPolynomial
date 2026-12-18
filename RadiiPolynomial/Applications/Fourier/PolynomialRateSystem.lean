@@ -162,7 +162,7 @@ theorem coeff_G (g : V) (hμ : ∀ n ∉ F, IsUnit (μ n).det) (a : V) (i : Fin 
 /-- A certificate may supply any valid derivative-variation bound on the ball, including an
 aggregate or a row-resolved estimate. The bare tail-inverse bound `hd` is used for
 the preconditioned forcing `AX g`. -/
-theorem existsUnique_rawF_of_variation [CompleteSpace X] (g : V) (Lc : V →L[𝕜] V)
+theorem existsUnique_rawF_of_variation (g : V) (Lc : V →L[𝕜] V)
     (hμ : ∀ n ∉ F, IsUnit (μ n).det) {xBar : V} {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ}
     (hr : 0 < r₀) (hY₀ : ‖G h F μ hd Mh e he rates g xBar‖ ≤ Y₀)
     (hZ₀ : ‖Pi.headProj F - Mh ∘L Pi.headBlock F μ Lc‖ ≤ Z₀)
@@ -171,6 +171,7 @@ theorem existsUnique_rawF_of_variation [CompleteSpace X] (g : V) (Lc : V →L[�
       ‖DG h F μ Mh e he rates a - DG h F μ Mh e he rates xBar‖ ≤ Z₂ * r₀)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
     ∃! a ∈ closedBall xBar r₀, rawF μ e rates g a = 0 :=
+  haveI := RadiiPolynomial.WeightedLp.completeSpace_carrier (𝕜 := 𝕜) (E := E) (p := p)
   PolynomialSystem.existsUnique_raw_of_variation F μ Mh Lc
     (G h F μ hd Mh e he rates g) (DG h F μ Mh e he rates) (rawF μ e rates g) hμ
     (coeff_G h F μ hd Mh e he rates g hμ) hr
@@ -180,15 +181,16 @@ theorem existsUnique_rawF_of_variation [CompleteSpace X] (g : V) (Lc : V →L[�
 /-- Independent rate majorants certify a unique zero of the original equations on the
 physical closed ball, including when some raw output columns grow without bound.
 The bare tail-inverse bound `hd` supplies the action of the preconditioner on `g`. -/
-theorem existsUnique_rawF [CompleteSpace X] (g : V) (Lc : V →L[𝕜] V)
+theorem existsUnique_rawF (g : V) (Lc : V →L[𝕜] V)
     (hμ : ∀ n ∉ F, IsUnit (μ n).det) {xBar : V}
-    {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} {N : Fin J → ℝ} {β δ : Fin L → ℝ}
+    {Y₀ Z₀ Z₁ Z₂ r₀ : ℝ} {N : Fin J → ℝ} {β : Fin L → ℝ}
     (hr : 0 < r₀) (hY₀ : ‖G h F μ hd Mh e he rates g xBar‖ ≤ Y₀)
     (hZ₀ : ‖Pi.headProj F - Mh ∘L Pi.headBlock F μ Lc‖ ≤ Z₀)
     (hZ₁ : ‖DG h F μ Mh e he rates xBar - (Pi.blockMap F μ Lc Mh).restrictScalars ℝ‖ ≤ Z₁)
-    (hN : ∀ t, (rates t).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (β + δ) -
+    (hN : ∀ t, (rates t).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0)
+      (β + fun _ => r₀) -
       (rates t).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) β ≤ N t)
-    (hb : ∀ j, ‖xBar j‖ ≤ β j) (hδ : ∀ j, r₀ ≤ δ j)
+    (hb : ∀ j, ‖xBar j‖ ≤ β j)
     (hZ₂ : ∀ i : Fin L, (∑ t, ‖(ContinuousLinearMap.proj i : V →L[𝕜] X) ∘L
       columnAX F μ Mh e he t‖ * N t) ≤ Z₂ * r₀)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
@@ -200,14 +202,14 @@ theorem existsUnique_rawF [CompleteSpace X] (g : V) (Lc : V →L[𝕜] V)
   let _ : NeZero L := ⟨hL⟩
   have hN0 (t : Fin J) : 0 ≤ N t := scalar_majorant_nonneg
     (rates t) h.nonneg (FiberTrivialization.weight_nonneg 0) (hN t)
-    (fun j => (norm_nonneg _).trans (hb j)) (fun j => hr.le.trans (hδ j))
+    (fun j => (norm_nonneg _).trans (hb j)) (fun _ => hr.le)
   have hB : 0 ≤ Z₂ * r₀ := (Finset.sum_nonneg fun t _ => mul_nonneg (norm_nonneg _) (hN0 t)).trans
     (hZ₂ 0)
   apply existsUnique_rawF_of_variation h F μ hd Mh e he rates g Lc hμ hr hY₀ hZ₀ hZ₁ _ hrad
   intro a ha
   apply norm_DmapRates_sub_le h _ _ rates hN hb _ hB hZ₂
   intro j
-  exact (norm_le_pi_norm (a - xBar) j).trans (by rw [← dist_eq_norm]; exact ha.trans (hδ j))
+  exact (norm_le_pi_norm (a - xBar) j).trans (by rw [← dist_eq_norm]; exact ha)
 
 end Face
 

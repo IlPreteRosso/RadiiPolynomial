@@ -35,7 +35,9 @@ bounded `d`-linear map
 
 Splitting off the first index of a tuple through `Fin.cons` (`fibreConsEquiv`) gives the raw
 recursion `multiConvCoeff (Fin.cons x₀ xs) n = ∑' j, coeff x₀ j * multiConvCoeff xs (n − j)`
-(`multiConvCoeff_cons`) and the ratio recursion
+(`multiConvCoeff_cons`), whose summability premise holds when every argument has absolutely
+summable coefficients (`summable_prod_coeff_of_summable_norm`, over complete scalars), and the
+ratio recursion
 `S_{d+1}(n) = ∑' j, (m n / (m j * m (n − j))) ^ 2 * S_d(n − j)` (`hasSum_fibreRatioSq_succ`, with
 the summability criterion `summable_fibreRatioSq_succ_iff`), from `S_1 ≡ 1`
 (`hasSum_fibreRatioSq_one`).
@@ -270,6 +272,17 @@ theorem multiConvCoeff_cons (x₀ : WeightedLp ℤ (WeightedScalar 𝕜 m) 2)
   refine tsum_congr fun k => ?_
   simp only [Function.comp_apply, coe_fibreConsEquiv_symm_apply, Fin.prod_univ_succ, Fin.cons_zero,
     Fin.cons_succ]
+
+/-- **Absolutely summable arguments**: if every argument `x i` has absolutely summable
+coefficients, the family `k ↦ ∏ i, coeff (x i) (k i)` is summable on the fibre of `n`. -/
+theorem summable_prod_coeff_of_summable_norm (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2)
+    (hx : ∀ i, Summable fun k => ‖coeff (x i) k‖) (n : ℤ) :
+    Summable fun k : {k : Fin d → ℤ // ∑ i, k i = n} => ∏ i, coeff (x i) (k.1 i) := by
+  refine Summable.comp_injective (f := fun k : Fin d → ℤ => ∏ i, coeff (x i) (k i)) ?_
+    Subtype.val_injective
+  refine Summable.of_norm ((hasSum_pi_prod (fun _ _ => norm_nonneg _)
+    fun i => (hx i).hasSum).summable.congr fun k => ?_)
+  exact (norm_prod _ _).symm
 
 end Raw
 

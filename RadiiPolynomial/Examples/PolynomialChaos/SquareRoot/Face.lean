@@ -26,8 +26,7 @@ theorem table1_positive_square_root_series_with_error :
       ∀ z ∈ closedBall center 0.074, z * z = input → z = x := by
   obtain ⟨hY, hZ, hC⟩ := table1_solver_data
   obtain ⟨x, hx, hFx, herror, hu⟩ :=
-    SquareRoot.exists_radial_closed (by norm_num : 0 < (0.074 : ℝ)) hY hZ hC
-      (by norm_num) (by norm_num)
+    SquareRoot.exists_radial_closed (by norm_num : 0 < (0.074 : ℝ)) hY hZ hC (by norm_num)
   exact ⟨x, hx, hFx, herror.trans (by norm_num), hu⟩
 
 /-- The input of Table 1 has exactly one square root in the closed ball of radius `0.074` about

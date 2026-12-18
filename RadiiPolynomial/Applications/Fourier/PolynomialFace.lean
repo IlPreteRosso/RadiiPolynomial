@@ -304,29 +304,30 @@ theorem coeff_G (P : CompPoly 1) {g : WeightedLp M E p} (hg : ∀ k ∉ F, coeff
 /-- **A unique raw zero in the physical ball**, for one unknown. The zero of `G` from
 `existsUnique_polyMap` (`A = id`, `A† = B_F = M_h K_F + Q_F` with the head block
 `K_F = Λ_F − P_F L P_F` of any operator `L`), whose `Z₂` premise is the physical directional
-recursion `lipschitzBoundK K m₀` of `P` at the physical radii `β`, `β + δ`, transferred to the raw
+recursion `lipschitzBoundK K m₀` of `P` at the physical radii `β`, `β + r₀`, transferred to the raw
 equation: `p(r₀) < 0` gives
 `‖P_F − M_h K_F‖ < 1`, hence head injectivity of `P_F M_h`, and the coefficient identity `coeff_G`
 makes the zeros of `G` exactly the raw zeros. -/
-theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)] (P : CompPoly 1)
+theorem existsUnique_rawF (P : CompPoly 1)
     {g : WeightedLp M E p} (Lc : WeightedLp M E p →L[𝕜] WeightedLp M E p)
     (hg : ∀ k ∉ F, coeff g k = 0)
-    (hμ : ∀ k ∉ F, μ k ≠ 0) {xBar : WeightedLp M E p} {Y₀ Z₀ Z₁ Z₂ r₀ N β δ Λb : ℝ}
+    (hμ : ∀ k ∉ F, μ k ≠ 0) {xBar : WeightedLp M E p} {Y₀ Z₀ Z₁ Z₂ r₀ N β Λb : ℝ}
     (hr₀ : 0 < r₀) (hY₀ : ‖G h F μ hd Mh P g xBar‖ ≤ Y₀)
     (hZ₀ : ‖headProj (𝕜 := 𝕜) F - Mh ∘L headBlock F μ Lc‖ ≤ Z₀)
     (hZ₁ : ‖DG h F μ hd Mh P xBar - (blockMap F μ Lc Mh).restrictScalars ℝ‖ ≤ Z₁)
-    (hN : P.lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (fun _ => β + δ) -
+    (hN : P.lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (fun _ => β + r₀) -
       P.lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (fun _ => β) ≤ N)
-    (hb : ‖xBar‖ ≤ β) (hδ : r₀ ≤ δ) (hAX : ‖AX F μ hd Mh‖ ≤ Λb) (hZ₂ : Λb * N ≤ Z₂ * r₀)
+    (hb : ‖xBar‖ ≤ β) (hAX : ‖AX F μ hd Mh‖ ≤ Λb) (hZ₂ : Λb * N ≤ Z₂ * r₀)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
     ∃! a ∈ closedBall xBar r₀, rawF μ P g a = 0 := by
+  have := RadiiPolynomial.WeightedLp.completeSpace_carrier (𝕜 := 𝕜) (E := E) (p := p)
   have hK := h.pos (FiberTrivialization.weight_ne_zero 0)
   have hN' : ∀ l : Fin 1, ((fun _ => P) l).lipschitzBoundK K
-      (FiberTrivialization.weight (E := E) 0) ((fun _ => β) + fun _ => δ) -
+      (FiberTrivialization.weight (E := E) 0) ((fun _ => β) + fun _ => r₀) -
       ((fun _ => P) l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (fun _ => β) ≤
         N := fun _ => hN
   have hN0 : 0 ≤ N := majorant_nonneg (fun _ => P) hK.le (FiberTrivialization.weight_nonneg 0)
-    (fun _ => (norm_nonneg _).trans hb) (fun _ => hr₀.le.trans hδ) hN'
+    (fun _ => (norm_nonneg _).trans hb) (fun _ => hr₀.le) hN'
   have hΛb : 0 ≤ Λb := (norm_nonneg _).trans hAX
   have hι : ‖(asFamily : WeightedLp M E p →L[ℝ] _)‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
@@ -366,9 +367,9 @@ theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)] (P : CompPoly 1)
   have hG := existsUnique_polyMap h ((linPart F μ Mh).restrictScalars ℝ)
     (-(((AX F μ hd Mh).restrictScalars ℝ).comp (ContinuousLinearMap.proj 0))) asFamily
     (fun _ => P) (Mh g) (xBar := xBar) (A := ContinuousLinearMap.id ℝ _)
-    (A_dagger := (blockMap F μ Lc Mh).restrictScalars ℝ) (β := fun _ => β) (δ := fun _ => δ) hr₀
+    (A_dagger := (blockMap F μ Lc Mh).restrictScalars ℝ) (β := fun _ => β) (δ := fun _ => r₀) hr₀
     (by rw [ContinuousLinearMap.id_apply]; exact hY₀) hZ₀' hZ₁'
-    hN' (fun _ => hb) (fun _ => (mul_le_of_le_one_left hr₀.le hι).trans hδ) hZ₂' hrad
+    hN' (fun _ => hb) (fun _ => mul_le_of_le_one_left hr₀.le hι) hZ₂' hrad
     Function.injective_id
   have hlt : ‖headProj (𝕜 := 𝕜) F - Mh ∘L headBlock F μ Lc‖ < 1 := by
     have hY0 : 0 ≤ Y₀ := (norm_nonneg _).trans hY₀

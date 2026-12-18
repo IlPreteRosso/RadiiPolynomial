@@ -57,6 +57,9 @@ section Operations
 /-- The empty sum. -/
 instance : Zero (FinCoeff M R) := ⟨⟨[]⟩⟩
 
+/-- The empty sum has no atoms. -/
+@[simp] theorem atoms_zero : (0 : FinCoeff M R).atoms = [] := rfl
+
 /-- The sum: the concatenation of the atom lists. -/
 instance : Add (FinCoeff M R) := ⟨fun a b => ⟨a.atoms ++ b.atoms⟩⟩
 
@@ -364,5 +367,17 @@ theorem toComplex_apply (z : GaussianRat) : toComplex z = z.re + z.im * Complex.
   rw [toComplex, QuadraticAlgebra.lift_apply_apply, Rat.smul_one_eq_cast, Rat.smul_def]
 
 end GaussianRat
+
+/-- **Off the band the coefficient is zero**: finite data whose atoms lie in `[−W, W]` has no
+coefficient beyond `W` (`FinCoeff.coeff` over `ℤ` and the Gaussian rationals). -/
+theorem FinCoeff.coeff_eq_zero_of_band {a : FinCoeff ℤ GaussianRat} {W : ℕ}
+    (hb : ∀ p ∈ a.atoms, |p.1| ≤ (W : ℤ)) {n : ℤ} (hn : (W : ℤ) < |n|) : a.coeff n = 0 := by
+  rcases a with ⟨l⟩
+  induction l with
+  | nil => rfl
+  | cons p l ih =>
+    have hp : p.1 ≠ n := fun h => not_le.2 hn (h ▸ hb p List.mem_cons_self)
+    simp only [FinCoeff.coeff, List.foldr_cons, hp, ↓reduceIte]
+    exact ih fun q hq => hb q (List.mem_cons_of_mem _ hq)
 
 end MvPolyBridge

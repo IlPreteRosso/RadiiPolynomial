@@ -15,7 +15,7 @@ structure RadiusBudget where
 
 def RadiusBudget.passes (data : RadiusBudget) : Prop :=
   let ⟨Y,Z,K,r⟩ := data
-  Y + Z*r + K*r^2/2 < r ∧ Z + K*r < 1
+  Y + Z*r + K*r^2/2 < r
 
 def gravityReplayBudget : RadiusBudget :=
   ⟨41910801470851558410677029701 / 2722258935367507707706996859454145691648, 196943513868284238072955542463 / 2535301200456458802993406410752, 461155111241501 / 137438953472, 3 / 10000000⟩

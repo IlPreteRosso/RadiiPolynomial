@@ -103,9 +103,9 @@ theorem coefficientBranch_of_defect
   obtain ⟨x,hx,hzero,hu,hunique⟩ :=
     exists_zero_of_radial_derivative (G := validatedStep) (DG := closedRealDerivative)
       (c := regeneratedCenter) (r := 1/10^6) (K := 105000)
-      (by norm_num) (by norm_num)
+      (by norm_num)
       (fun x _ => (closed_real_hasFDerivAt x).hasFDerivWithinAt)
-      hY hZ' hvar (by norm_num) (by norm_num)
+      hY hZ' hvar (by norm_num)
   exact ⟨x,hx,hzero,hu,fun y hy hz =>
     hunique y hy (closed_real_hasFDerivAt y).continuousAt.continuousWithinAt hz⟩
 

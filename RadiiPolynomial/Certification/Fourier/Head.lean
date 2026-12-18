@@ -20,10 +20,12 @@ matrix `M` alone. This module states that linear part once, on the carrier
   the coefficient `pairCoeff F n` of exact finite data `F : FinCoeff M GaussianRat` in that
   encoding, through which a leaf reads the values of the exact finite evaluator `evalFin`;
 * **the bridges** from the mirror to the complex objects (`toC`, the modulus majorant `reim`, the
-  folds against `Finset` sums, the index lists against `headF`, `leakCols`, `leakRows`), and from
+  folds against `Finset` sums (`toC_sum`, `sum_eq_list`, `sum_le_qsum`), the index lists against
+  `headF`, `leakCols`, `leakRows`), and from
   the pair encoding to the Gaussian rationals: `toG` carries `cadd`, `csub`, `cmul`, `cscale`,
   `csum` to the ring operations, and the embedding `GaussianRat.toComplex` to `toC`
-  (`toComplex_toG`, `toC_ofG`);
+  (`toComplex_toG`, `toC_ofG`); the coefficient `toC (pairCoeff a n)` is the sum over the atoms
+  of `a` (`toC_pairCoeff_eq_sum`);
 * **the head record** `HeadFourierLeafQ`: the head size `N`, the band `B` of the symbol, the weight
   mirror `wQ`, the symbol mirror `muQ` of the linear part, the candidate and the head matrix as
   numerator pairs over `D`, the constants `Z0c`, `Z1c`, `RzC`, `CzC`, `RmC`, `CmC`, the squared
@@ -189,6 +191,37 @@ theorem toComplex_toG (z : ℚ × ℚ) : GaussianRat.toComplex (toG z) = toC z :
 theorem toC_ofG (z : GaussianRat) : toC (ofG z) = GaussianRat.toComplex z :=
   (GaussianRat.toComplex_apply z).symm
 
+/-- **The coefficient of finite data as a sum over its atoms**: `toC (pairCoeff a n)` is the sum
+over the atoms `(m, z)` of `a` of `toComplex z` if `n = m` and `0` otherwise. An index may occur
+several times; its coefficients add. An atom list `l.map g` is read through `List.map_map`. -/
+theorem toC_pairCoeff_eq_sum {M : Type*} [DecidableEq M] (a : FinCoeff M GaussianRat) (n : M) :
+    toC (pairCoeff a n) =
+      (a.atoms.map fun p => if n = p.1 then GaussianRat.toComplex p.2 else 0).sum := by
+  rw [pairCoeff, toC_ofG, FinCoeff.coeff]
+  induction a.atoms with
+  | nil => exact map_zero _
+  | cons p l ih =>
+    rw [List.foldr_cons, List.map_cons, List.sum_cons, ← ih]
+    by_cases h : n = p.1
+    · rw [ite_eq_left h.symm, ite_eq_left h, map_add]
+    · rw [ite_eq_right (Ne.symm h), ite_eq_right h, zero_add]
+
+/-- **Finite data without atoms** (`0` by `FinCoeff.atoms_zero`, or `⟨[]⟩`) has the coefficient
+`0` at every index. -/
+@[simp] theorem toC_pairCoeff_nil {M : Type*} [DecidableEq M] {a : FinCoeff M GaussianRat}
+    (h : a.atoms = []) (n : M) : toC (pairCoeff a n) = 0 := by
+  rw [toC_pairCoeff_eq_sum, h, List.map_nil, List.sum_nil]
+
+/-- **The coefficient of a literal atom list**: the first atom `(m, z)` contributes
+`Re z + Im z i` at the index `m`, added to the coefficient of the remaining atoms. -/
+@[simp] theorem toC_pairCoeff_cons {M : Type*} [DecidableEq M] (p : M × GaussianRat)
+    (l : List (M × GaussianRat)) (n : M) :
+    toC (pairCoeff ⟨p :: l⟩ n) =
+      (if n = p.1 then (p.2.re : ℂ) + (p.2.im : ℂ) * Complex.I else 0) +
+        toC (pairCoeff ⟨l⟩ n) := by
+  rw [toC_pairCoeff_eq_sum, toC_pairCoeff_eq_sum, List.map_cons, List.sum_cons,
+    GaussianRat.toComplex_apply]
+
 end Gaussian
 
 theorem qabs_eq (q : ℚ) : qabs q = |q| := by
@@ -225,6 +258,11 @@ theorem toC_csum (l : List ℤ) (f : ℤ → ℚ × ℚ) :
     show toC (cadd (f k) (csum l f)) = _
     rw [toC_cadd, ih, List.map_cons, List.sum_cons]
 
+/-- `toC` carries finite sums of pairs to finite sums. -/
+theorem toC_sum {ι : Type*} (s : Finset ι) (f : ι → ℚ × ℚ) :
+    toC (∑ i ∈ s, f i) = ∑ i ∈ s, toC (f i) :=
+  map_sum (⟨⟨toC, toC_zero⟩, fun x y => toC_cadd x y⟩ : ℚ × ℚ →+ ℂ) f s
+
 /-- The fold `qsum` is the list sum (a `foldr` identity). -/
 theorem qsum_eq_sum (l : List ℤ) (f : ℤ → ℚ) : qsum l f = (l.map f).sum := by
   rw [qsum, List.sum_eq_foldr, List.foldr_map]
@@ -250,6 +288,14 @@ theorem sum_eq_list {R : Type*} [AddCommMonoid R] {s : Finset ℤ} {l : List ℤ
     (hs : ∀ n, n ∈ s ↔ n ∈ l) (f : ℤ → R) : ∑ n ∈ s, f n = (l.map f).sum := by
   rw [show s = l.toFinset from Finset.ext fun n => by rw [hs, List.mem_toFinset],
     List.sum_toFinset _ hl]
+
+/-- **A finite sum of real terms, each at most a rational term, is at most the fold `qsum`** over
+a duplicate-free list with the same members. -/
+theorem sum_le_qsum {s : Finset ℤ} {l : List ℤ} (hl : l.Nodup)
+    (hs : ∀ n, n ∈ s ↔ n ∈ l) {f : ℤ → ℝ} {g : ℤ → ℚ} (h : ∀ n ∈ s, f n ≤ g n) :
+    ∑ n ∈ s, f n ≤ (qsum l g : ℝ) := by
+  rw [cast_qsum, ← sum_eq_list hl hs]
+  exact Finset.sum_le_sum h
 
 /-! #### The index lists -/
 
@@ -509,6 +555,17 @@ theorem coeff_abar (n : ℤ) : coeff (L.abar m) n = toC (L.abarQ n) := by
   split_ifs with h
   · rfl
   · rw [L.abarQ_eq_zero h, toC_zero]
+
+/-- **A conjugate-symmetric mirror gives a conjugate-symmetric candidate**: if
+`ā₋ₙ = conj āₙ` holds for the mirror on `idx N`, then `coeff ā (-n) = conj (coeff ā n)` at every
+`n`, for every weight `m`. -/
+theorem coeff_abar_neg (hsym : ∀ n ∈ idx L.N, L.abarQ (-n) = cconj (L.abarQ n)) (n : ℤ) :
+    coeff (L.abar m) (-n) = starRingEnd ℂ (coeff (L.abar m) n) := by
+  rw [L.coeff_abar, L.coeff_abar, ← toC_cconj]
+  by_cases h : n ∈ headF L.N
+  · rw [hsym n (mem_idx.2 (Finset.mem_Icc.1 h))]
+  · rw [L.abarQ_eq_zero h, L.abarQ_eq_zero ((neg_mem_headF L.N n).not.2 h)]
+    simp [cconj]
 
 theorem MQ_eq_zero {i j : ℤ} (h : ¬(i ∈ headF L.N ∧ j ∈ headF L.N)) : L.MQ i j = (0, 0) := by
   rw [MQ, ite_eq_right fun h' => h ⟨Finset.mem_Icc.2 h'.1, Finset.mem_Icc.2 h'.2⟩]

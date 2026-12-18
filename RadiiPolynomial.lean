@@ -60,12 +60,22 @@ import RadiiPolynomial.Applications.Fourier.PolynomialRateSystem
 import RadiiPolynomial.Applications.Fourier.PolynomialSystem
 import RadiiPolynomial.Applications.Fourier.SystemReality
 import RadiiPolynomial.Applications.Fourier.SystemTransfer
+import RadiiPolynomial.Applications.Fourier.SystemSymbol
+import RadiiPolynomial.Applications.Fourier.PolynomialSystem.Columns
 import RadiiPolynomial.Applications.BBM.Residual
 import RadiiPolynomial.Applications.BBM.Operators
 import RadiiPolynomial.Applications.Parameterization.HomologicalInverse
 import RadiiPolynomial.Certification.Fourier.Quadratic
 import RadiiPolynomial.Certification.Fourier.Head
 import RadiiPolynomial.Certification.Fourier.Monomial
+import RadiiPolynomial.Certification.Fourier.PolynomialEval
+import RadiiPolynomial.Certification.Fourier.System.Modulus
+import RadiiPolynomial.Certification.Fourier.System.Data
+import RadiiPolynomial.Certification.Fourier.System.Checks
+import RadiiPolynomial.Certification.Fourier.System.Propose
+import RadiiPolynomial.Certification.Fourier.System.SoundBasic
+import RadiiPolynomial.Certification.Fourier.System.SoundColumns
+import RadiiPolynomial.Certification.Fourier.System.Certify
 import RadiiPolynomial.Certification.Arithmetic.PackedPolynomial
 import RadiiPolynomial.Certification.Arithmetic.Rectangular
 

@@ -66,23 +66,18 @@ structure WaveCertificate (m : GraphModel) (w : WaveData) (budget : RadiusBudget
 
 theorem exists_graph_wave {m : GraphModel} {w : WaveData} {b : RadiusBudget}
     (D : WaveCertificate m w b)
-    (hr : 0 < b.radius) (hK : 0 ≤ b.derivativeVariation) (hpass : b.passes) :
+    (hr : 0 < b.radius) (hpass : b.passes) :
     ∃ u ∈ ball D.center (b.radius : ℝ),
       solvesFourier m u ∧
       (∀ z ∈ ball D.center (b.radius : ℝ), solvesFourier m z → z = u) ∧
       ∀ x : ℝ, |graphRealize m u x - w.center x| ≤ (2/m.gap)*(b.radius : ℝ) := by
   have h1 : (b.residual : ℝ) + (b.derivativeDefect : ℝ) * (b.radius : ℝ) +
       (b.derivativeVariation : ℝ)*(b.radius : ℝ)^2/2 < (b.radius : ℝ) := by
-    have h := Rat.cast_lt (K := ℝ).2 hpass.1
-    push_cast at h
-    exact h
-  have h2 : (b.derivativeDefect : ℝ) + (b.derivativeVariation : ℝ)*(b.radius : ℝ) < 1 := by
-    have h := Rat.cast_lt (K := ℝ).2 hpass.2
+    have h := Rat.cast_lt (K := ℝ).2 hpass
     push_cast at h
     exact h
   obtain ⟨u, hu, hu0, _, hone⟩ := exists_zero_of_radial_derivative
-    (Rat.cast_pos.2 hr) (Rat.cast_nonneg.2 hK) D.hasDerivative D.residualBound D.defectBound
-    D.variationBound h1 h2
+    (Rat.cast_pos.2 hr) D.hasDerivative D.residualBound D.defectBound D.variationBound h1
   have hzero : D.residual u = 0 := D.detects (by simpa using hu0)
   refine ⟨u, hu, (graphResidual_zero_iff m D.encodes u).1 hzero, ?_, ?_⟩
   · intro z hz hsource

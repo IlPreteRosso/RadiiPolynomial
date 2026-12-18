@@ -22,7 +22,7 @@ theorem root_with_error :
       ∀ z ∈ closedBall printedCenter (0.074 : ℝ), z * z = input → z = x := by
   obtain ⟨hY, hZ, hC⟩ := actual_bounds
   obtain ⟨x, hx, hSq, hError, hUnique⟩ := RadiiPolynomial.SquareRoot.exists_radial_closed
-    (by norm_num : 0 < (0.074 : ℝ)) hY hZ hC (by norm_num) (by norm_num)
+    (by norm_num : 0 < (0.074 : ℝ)) hY hZ hC (by norm_num)
   exact ⟨x, hx, hSq, hError.trans (by norm_num), hUnique⟩
 
 end ChaosSquareRoot.Legendre

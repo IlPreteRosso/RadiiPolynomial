@@ -56,7 +56,9 @@ coefficient space and its raw codomain each have a single element.
   (`PolynomialFace.jacX`), `DG(x̄) = (M_h Λ_F + Q_F) − A_X J(x̄)` (`DG_eq_sub_jacX`), and for every
   interaction operator `L_c`, `DG(x̄) − B_F = −A_X (J(x̄) − L_c) − (T_F L_c + M_h P_F L_c Q_F)`
   (`DG_sub_blockMap`); for an exact Jacobian `J(x̄) = L_c` only the tail part remains
-  (`DG_sub_blockMap_of_jacX_eq`).
+  (`DG_sub_blockMap_of_jacX_eq`). At the `𝕜`-linear Jacobian `L_c = PolynomialFace.jacXL h f x̄`
+  (`jacX = jacXL.restrictScalars ℝ`) the end theorem takes the `Z₁` premise on
+  `‖T_F J + M_h P_F J Q_F‖` (`existsUnique_rawF_jacXL`).
 * **The residual.** Where `rawF(x̄)` vanishes on the head, `G x̄` is the tail inverse of the
   residual (`coeff_G_of_rawF_head_eq_zero`, `G_eq_tailDiag_of_rawF_head_eq_zero`).
 * **A head operator acting on the head as a head diagonal**, `M_h P_F = Λ_F(m)`: `A_X` is
@@ -92,6 +94,19 @@ polynomial `f_l(a) = rawEval (f l) (j ↦ coeff (a j))` (raw codomain `Fin L →
 def rawF (f : Fin L → CompPoly L) (g a : Fin L → WeightedLp M E p) (l : Fin L) (n : M) : 𝕜 :=
   ∑ j, μ n l j * coeff (a j) n - PolynomialFace.rawEval (f l) (fun j => coeff (a j)) n -
     coeff (g l) n
+
+omit [Fact (1 ≤ p)] in
+variable [NormedAlgebra ℝ 𝕜] {μ} in
+/-- **Congruence of the raw map**: equal symbols, rows with the same raw evaluations and
+forcings with the same coefficients give the same raw map. -/
+theorem rawF_congr {μ' : M → Matrix (Fin L) (Fin L) 𝕜} {f f' : Fin L → CompPoly L}
+    {g g' : Fin L → WeightedLp M E p} (hμ : μ = μ')
+    (hf : ∀ l (c : Fin L → M → 𝕜) n,
+      PolynomialFace.rawEval (f l) c n = PolynomialFace.rawEval (f' l) c n)
+    (hg : ∀ l n, coeff (g l) n = coeff (g' l) n) :
+    rawF μ f g = rawF μ' f' g' := by
+  funext a l n
+  simp only [rawF, hμ, hf, hg]
 
 end HeadTail
 
@@ -331,17 +346,18 @@ injectivity of the projected head solver. At the identity output matrix the vari
 of the full derivative is bounded by `Λb * N`, where `Λb` bounds the preconditioner
 and `N` bounds every polynomial derivative variation. When there are no components,
 the unique point of the coefficient space is the unique raw zero. -/
-theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)]
+theorem existsUnique_rawF
     (f : Fin L → CompPoly L) (g : Fin L → WeightedLp M E p)
     (Lc : (Fin L → WeightedLp M E p) →L[𝕜] (Fin L → WeightedLp M E p))
     (hμ : ∀ k ∉ F, IsUnit (μ k).det) {xBar : Fin L → WeightedLp M E p}
-    {Y₀ Z₀ Z₁ Z₂ r₀ N Λb : ℝ} {β δ : Fin L → ℝ}
+    {Y₀ Z₀ Z₁ Z₂ r₀ N Λb : ℝ} {β : Fin L → ℝ}
     (hr₀ : 0 < r₀) (hY₀ : ‖G h F μ hd Mh f g xBar‖ ≤ Y₀)
     (hZ₀ : ‖Pi.headProj F - Mh ∘L Pi.headBlock F μ Lc‖ ≤ Z₀)
     (hZ₁ : ‖DG h F μ hd Mh f xBar - (Pi.blockMap F μ Lc Mh).restrictScalars ℝ‖ ≤ Z₁)
-    (hN : ∀ l, (f l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (β + δ) -
+    (hN : ∀ l, (f l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0)
+      (β + fun _ => r₀) -
       (f l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) β ≤ N)
-    (hb : ∀ i, ‖xBar i‖ ≤ β i) (hδ : ∀ i, r₀ ≤ δ i) (hAX : ‖AX F μ hd Mh‖ ≤ Λb)
+    (hb : ∀ i, ‖xBar i‖ ≤ β i) (hAX : ‖AX F μ hd Mh‖ ≤ Λb)
     (hZ₂ : Λb * N ≤ Z₂ * r₀)
     (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
     ∃! a ∈ closedBall xBar r₀, rawF μ f g a = 0 := by
@@ -356,7 +372,7 @@ theorem existsUnique_rawF [CompleteSpace (WeightedLp M E p)]
     (by simpa only [he, G_identity_output h F μ hd Mh f] using hY₀) hZ₀
     (by simpa only [he, DG_identity_output h F μ hd Mh f] using hZ₁)
     (by simpa only [he, DG_identity_output h F μ hd Mh f] using
-      norm_DG_sub_le h F μ hd Mh f hr₀ hN hb hδ hAX hZ₂)
+      norm_DG_sub_le h F μ hd Mh f (δ := fun _ => r₀) hr₀ hN hb (fun _ => le_rfl) hAX hZ₂)
     hrad
   simpa only [rawF_identity_output] using hex
 
@@ -445,6 +461,45 @@ theorem G_eq_tailDiag_of_rawF_head_eq_zero (f : Fin L → CompPoly L) (g : Fin L
     simp only [hR])
 
 end Steps
+
+section ExactJacobian
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
+  {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
+  [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
+  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  (h : RowBound (FiberTrivialization.weight (E := E)) q K)
+  [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
+  (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
+  (hd : ∀ i j, BddAbove (Set.range fun n => ‖Pi.tailSymbol (F : Set M) μ n i j‖))
+  (Mh : (Fin L → WeightedLp M E p) →L[𝕜] (Fin L → WeightedLp M E p))
+
+/-- **A unique raw zero with the exact Jacobian**: `existsUnique_rawF` at
+`L_c = J = jacXL h f x̄`, with the `Z₀` premise on `P_F − M_h K_F(J)` and the `Z₁` premise on
+the `𝕜`-linear operator `T_F J + M_h P_F J Q_F`. -/
+theorem existsUnique_rawF_jacXL
+    (f : Fin L → CompPoly L) (g : Fin L → WeightedLp M E p)
+    (hμ : ∀ k ∉ F, IsUnit (μ k).det) {xBar : Fin L → WeightedLp M E p}
+    {Y₀ Z₀ Z₁ Z₂ r₀ N Λb : ℝ} {β : Fin L → ℝ}
+    (hr₀ : 0 < r₀) (hY₀ : ‖G h F μ hd Mh f g xBar‖ ≤ Y₀)
+    (hZ₀ : ‖Pi.headProj F - Mh ∘L Pi.headBlock F μ (PolynomialFace.jacXL h f xBar)‖ ≤ Z₀)
+    (hZ₁ : ‖Pi.tailDiag (F : Set M) μ hd ∘L PolynomialFace.jacXL h f xBar +
+      Mh ∘L Pi.headProj F ∘L PolynomialFace.jacXL h f xBar ∘L Pi.tailProj F‖ ≤ Z₁)
+    (hN : ∀ l, (f l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0)
+      (β + fun _ => r₀) -
+      (f l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) β ≤ N)
+    (hb : ∀ i, ‖xBar i‖ ≤ β i) (hAX : ‖AX F μ hd Mh‖ ≤ Λb)
+    (hZ₂ : Λb * N ≤ Z₂ * r₀)
+    (hrad : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂) r₀ < 0) :
+    ∃! a ∈ closedBall xBar r₀, rawF μ f g a = 0 := by
+  refine existsUnique_rawF h F μ hd Mh f g (PolynomialFace.jacXL h f xBar) hμ hr₀ hY₀ hZ₀ ?_
+    hN hb hAX hZ₂ hrad
+  rw [DG_sub_blockMap_of_jacX_eq h F μ hd Mh f xBar _
+    (PolynomialFace.jacX_eq_restrictScalars h f xBar), norm_neg,
+    ContinuousLinearMap.norm_restrictScalars]
+  exact hZ₁
+
+end ExactJacobian
 
 /-! ### A head operator acting on the head as a head diagonal -/
 

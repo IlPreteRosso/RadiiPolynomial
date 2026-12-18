@@ -71,6 +71,11 @@ theorem pow_one_def (p : CompPoly L) : p ^ 1 = p := rfl
 
 theorem pow_succ_succ_def (p : CompPoly L) (n : ℕ) : p ^ (n + 2) = p ^ (n + 1) * p := rfl
 
+/-- **The generated combination** `∑ t, r t • p t` of polynomial terms, as syntax (a right fold
+of `add (smul (r t) (p t))` ending in `C 0`). -/
+def combine {T : ℕ} (r : Fin T → ℚ) (p : Fin T → CompPoly L) : CompPoly L :=
+  (List.finRange T).foldr (fun t acc => .add (.smul (r t) (p t)) acc) (.C 0)
+
 /-- Evaluate a computable polynomial in rational Taylor coefficient sequences. -/
 def evalCoeffSeq : CompPoly L → (Fin L → ℕ → ℚ) → ℕ → ℚ
   | .C r, _, n => if n = 0 then r else 0
@@ -230,6 +235,19 @@ theorem evalBanach_eq_evalAlg {R : Type*} [CommRing R] [Algebra ℝ R]
       rw [Algebra.smul_def]
       congr 1
       exact (IsScalarTower.algebraMap_apply ℚ ℝ R r).symm
+
+/-- **The generated combination evaluated in a real algebra** is the combination of the
+evaluations: `(∑ t, r t • p t)(a) = ∑ t, r t • p t (a)`. -/
+theorem evalBanach_combine {R : Type*} [CommRing R] [Algebra ℝ R] {T : ℕ} (r : Fin T → ℚ)
+    (p : Fin T → CompPoly L) (a : Fin L → R) :
+    (combine r p).evalBanach a = ∑ t, ((r t : ℚ) : ℝ) • (p t).evalBanach a := by
+  rw [combine, Fin.sum_univ_def]
+  generalize List.finRange T = l
+  induction l with
+  | nil => simp [evalBanach]
+  | cons t l ih =>
+    rw [List.foldr_cons, List.map_cons, List.sum_cons, ← ih]
+    rfl
 
 /-! ### Rational evaluation and the `ℚ → R` embedding
 

@@ -1,65 +1,74 @@
 import RadiiPolynomial.Examples.Fourier.GrayScott.Certificate
+import RadiiPolynomial.Certification.Fourier.System.Certify
 
 /-!
 # Forced Gray–Scott: one unique zero of the original Fourier equations
 
-One application of the public multi-species system theorem certifies the mixed
-rows `(3R₀ + 4R₁, R₁)` in the original species ball. Their invertible row relation then
-returns the zero to the original unsummed equations, for every `|ε| ≤ 1 / 400`.
+The record's end theorem `SystemFourierLeafQ.existsUnique` at `leaf` gives one zero of the
+record's original equations in its ball, for every `|ε| ≤ 1 / 400`. The bindings below identify
+the record's centre, radius, parameter range, symbol, rows and forcing with the problem's own,
+which returns the zero to the original unsummed Gray–Scott equations.
 -/
 
 open scoped ENNReal NNReal DiscreteConvolution
 open Metric RadiiPolynomial RadiiPolynomial.WeightedLp MvPolyBridge
 open RadiiPolynomial.Fourier
+open RadiiPolynomial.Certification.Fourier.System (SystemFourierLeafQ)
 
 noncomputable section
 
 namespace FourierGrayScott.Face
 
-open Certificate
+/-- The record's centre is the homogeneous centre. -/
+theorem xBar_eq : leaf.xBar = xBar := by
+  funext i
+  refine ext_coeff (funext fun n => ?_)
+  rw [SystemFourierLeafQ.coeff_xBar]
+  fin_cases i <;> simp [leaf, xBar, coeff_single, Pi.single_apply]
 
-local instance : Fact ((1 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
+/-- The record's radius is the physical radius. -/
+theorem radius_eq : ((leaf.r₀ : ℚ) : ℝ) = radius := by
+  norm_num [leaf, radius]
 
-/-- The first-order variation of either mixed cubic at the physical centre. -/
-theorem polynomial_variation (i : Fin 2) :
-    (fmix i).lipschitzBoundK 1 (FiberTrivialization.weight (E := E) 0)
-      ((![1 / 4, 1 / 2] : Fin 2 → ℝ) + fun _ => radius) -
-    (fmix i).lipschitzBoundK 1 (FiberTrivialization.weight (E := E) 0)
-      (![1 / 4, 1 / 2] : Fin 2 → ℝ) ≤ 253 / 10000 := by
-  norm_num [fmix, q, CompPoly.lipschitzBoundK, CompPoly.normBoundK, radius,
-    Matrix.vecHead, Matrix.vecTail]
+/-- The amplitude range `|ε| ≤ 1/400` is the record's range. -/
+theorem eps_le {ε : ℝ} (he : |ε| ≤ 1 / 400) : |ε| ≤ (leaf.epsBar : ℝ) := by
+  norm_num [leaf]
+  exact he
 
-/-- The componentwise norm bounds of the homogeneous centre. -/
-theorem centre_bound (i : Fin 2) : ‖xBar i‖ ≤ (![1 / 4, 1 / 2] : Fin 2 → ℝ) i := by
-  fin_cases i <;> norm_num [xBar, norm_single, oneW, norm_div]
+/-- The record's symbol is the original diagonal symbol. -/
+theorem μ_eq : leaf.μ = μ := by
+  funext n
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [SystemFourierLeafQ.μ_apply, μ, σa, σb, leaf] <;> ring
 
-/-- The uniform strict radii inequality for the signed amplitude range. -/
-theorem radii_negative (ε : ℝ) (he : |ε| ≤ 1 / 400) :
-    generalRadiiPolynomial ((12 / 13) * |ε|) 0 (6 / 13) (fun _ => 759 / 50) radius < 0 := by
-  unfold generalRadiiPolynomial radius
-  nlinarith
+/-- The record's generated rows evaluate as the original polynomial tuple. -/
+theorem rawEval_f (c : Fin 2 → ℤ → ℂ) (i : Fin 2) (n : ℤ) :
+    PolynomialFace.rawEval (leaf.f i) c n = PolynomialFace.rawEval (f i) c n := by
+  rw [SystemFourierLeafQ.rawEval_f]
+  fin_cases i <;> simp [leaf, f, PolynomialFace.rawEval]
+
+/-- The record's forcing has the coefficients of the feed and the signed cosine. -/
+theorem coeff_g (ε : ℝ) (i : Fin 2) (n : ℤ) : coeff (leaf.g ε i) n = coeff (g ε i) n := by
+  rw [SystemFourierLeafQ.coeff_g]
+  fin_cases i
+  · by_cases h0 : n = 0 <;> by_cases h1 : n = 1 <;> by_cases h2 : n = -1 <;>
+      simp [leaf, g, coeff_single, cosCoeff, h0, h1, h2] <;> first | omega | ring
+  · simp [leaf, g]
+
+/-- The record's original equations are the original Gray–Scott equations. -/
+theorem rawF_eq (ε : ℝ) (a : V) :
+    PolynomialSystem.rawF leaf.μ leaf.f (leaf.g ε) a = raw ε a :=
+  congrFun (PolynomialSystem.rawF_congr μ_eq (fun l c n => rawEval_f c l n) (coeff_g ε)) a
 
 /-- For the chosen uniform amplitude range `|ε| ≤ 1/400`, the original unsummed Fourier
 equations have exactly one coefficient zero in the closed ball of radius `1/100` about
 `(¼ δ₀, ½ δ₀)`, for the maximum over the two species of the unweighted complex `ℓ¹` norms.
-Uniqueness is among all complex coefficient zeros in this ball. The proof uses one system
-certificate with the complete preconditioner bound six. -/
+Uniqueness is among all complex coefficient zeros in this ball. The proof is the record's
+`existsUnique` at `leaf`, read through the bindings above. -/
 theorem existsUnique_original (ε : ℝ) (he : |ε| ≤ 1 / 400) :
     ∃! a ∈ closedBall xBar radius, raw ε a = 0 := by
-  have hz : ∃! a ∈ closedBall xBar radius, law ε a = 0 := by
-    apply PolynomialSystem.existsUnique_rawF rowBound head μmix tail_bdd Mh fmix (gmix ε) Lc
-      det_unit (Y₀ := (12 / 13) * |ε|) (Z₀ := 0) (Z₁ := 6 / 13)
-      (Z₂ := 759 / 50) (Λb := 6) (N := 253 / 10000) (β := ![1 / 4, 1 / 2])
-      (δ := fun _ => radius) (by norm_num [radius])
-    · exact norm_G_le ε
-    · rw [head_exact, sub_self, norm_zero]
-    · exact norm_Z1_le
-    · exact polynomial_variation
-    · exact centre_bound
-    · intro i; exact le_rfl
-    · exact norm_AX_le
-    · norm_num [radius]
-    · exact radii_negative ε he
-  simpa only [law_zero_iff] using hz
+  have h := leaf.existsUnique Certificate.checks Certificate.chunkChecks ε (eps_le he)
+  rw [xBar_eq, radius_eq] at h
+  simpa only [rawF_eq] using h
 
 end FourierGrayScott.Face

@@ -73,6 +73,54 @@ def blockOp (T : ι → ι → V →L[𝕜] V) : (ι → V) →L[𝕜] (ι → V
 
 end Blocks
 
+section HeadMatrix
+
+variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*} [DecidableEq M] {E : M → Type*}
+  [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Type*} [Fintype ι]
+
+/-- **The head operator of a finite table** `m : ι → M → ι → M → 𝕜` on the head `F`:
+`(M_h v)_i = ∑_{n ∈ F} e_n ∑_j ∑_{k ∈ F} m i n j k · coeff (v j) k`, the block operator of the
+finite matrices `(n, k) ↦ m i n j k` on `F`. -/
+def headMatrix (F : Finset M) (m : ι → M → ι → M → 𝕜) :
+    (ι → WeightedLp M E p) →L[𝕜] (ι → WeightedLp M E p) :=
+  blockOp fun i j => finMatrixCLM (E := E) (p := p) F fun n k => m i n j k
+
+/-- The head operator of a table in coordinates:
+`coeff ((M_h v) i) n = 1_{n ∈ F} ∑ j, ∑ k ∈ F, m i n j k * coeff (v j) k`. -/
+theorem coeff_headMatrix (F : Finset M) (m : ι → M → ι → M → 𝕜) (v : ι → WeightedLp M E p)
+    (i : ι) (n : M) :
+    coeff (headMatrix F m v i) n =
+      if n ∈ F then ∑ j, ∑ k ∈ F, m i n j k * coeff (v j) k else 0 := by
+  rw [headMatrix, blockOp_apply, coeff_sum]
+  by_cases hn : n ∈ F <;> simp only [coeff_finMatrixCLM, hn, ↓reduceIte, Finset.sum_const_zero]
+
+omit [Fact (1 ≤ p)] [Fintype ι] in
+/-- The coordinates of the scalar atom `e_{j,k}` of the product:
+`coeff (e_{j,k} l) n = [l = j ∧ n = k]`. -/
+theorem coeff_single_single [DecidableEq ι] (j : ι) (k : M) (l : ι) (n : M) :
+    coeff ((Pi.single j (single (E := E) (p := p) k (1 : 𝕜)) : ι → WeightedLp M E p) l) n =
+      if l = j ∧ n = k then 1 else 0 := by
+  rcases eq_or_ne l j with rfl | hl
+  · rw [Pi.single_eq_same, coeff_single, Pi.single_apply]
+    simp only [true_and]
+  · rw [Pi.single_eq_of_ne hl, coeff_zero, Pi.zero_apply, ite_eq_right fun h : _ ∧ _ => hl h.1]
+
+/-- **The columns of the head operator of a table**: the column `(j, k)` is the table column
+`n ↦ m i n j k` on the head for `k ∈ F`, and zero for `k ∉ F`. -/
+theorem coeff_headMatrix_single [DecidableEq ι] (F : Finset M) (m : ι → M → ι → M → 𝕜)
+    (j : ι) (k : M) (i : ι) (n : M) :
+    coeff (headMatrix F m
+        (Pi.single j (single (E := E) (p := p) k (1 : 𝕜)) : ι → WeightedLp M E p) i) n =
+      if n ∈ F ∧ k ∈ F then m i n j k else 0 := by
+  rw [coeff_headMatrix, Finset.sum_eq_single j (fun l _ hl => Finset.sum_eq_zero fun k' _ => by
+      rw [coeff_single_single, ite_eq_right fun h : _ ∧ _ => hl h.1, mul_zero])
+    (fun h => absurd (Finset.mem_univ j) h)]
+  simp only [coeff_single_single, true_and, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+    ite_and]
+
+end HeadMatrix
+
 section BlocksNorm
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} [Fintype ι] {V : Type*}

@@ -63,12 +63,6 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ] {E : κ → Type*}
   [∀ s, NormedAddCommGroup (E s)] [∀ s, NormedSpace ℝ (E s)]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-omit [∀ s, NormedSpace ℝ (E s)] in
-private theorem prod_norm_update (m : ∀ s, E s) (s : κ) (v : E s) :
-    ∏ s', ‖update m s v s'‖ = ‖v‖ * ∏ s' ∈ univ.erase s, ‖m s'‖ := by
-  rw [← sdiff_singleton_eq_erase, ← prod_update_of_mem (mem_univ s)]
-  exact prod_congr rfl fun s' _ => apply_update (fun s' (w : E s') => ‖w‖) m s v s'
-
 /-- **Variation of a multilinear map on a product of balls.** If `‖a s‖ ≤ ρ s` and
 `‖x s - a s‖ ≤ r s` for every `s`, then `‖f x - f a‖ ≤ ‖f‖ (∏ s, (ρ s + r s) - ∏ s, ρ s)`.
 At the same radii Mathlib's `ContinuousMultilinearMap.norm_image_sub_le'` gives the weaker
@@ -125,15 +119,6 @@ private theorem norm_map_update_sub_le (f : ContinuousMultilinearMap ℝ E F) {a
   refine (norm_map_sub_le_prod_sub_prod f ha' hx').trans_eq ?_
   rw [h₁, h₀]
   ring
-
-/-- The value of a multilinear map with one argument replaced by `v`. -/
-private theorem norm_map_update_le (f : ContinuousMultilinearMap ℝ E F) {m : ∀ s, E s}
-    {ρ : κ → ℝ} (hm : ∀ s, ‖m s‖ ≤ ρ s) (s : κ) (v : E s) :
-    ‖f (update m s v)‖ ≤ ‖f‖ * ‖v‖ * ∏ s' ∈ univ.erase s, ρ s' := by
-  refine (f.le_opNorm _).trans ?_
-  rw [prod_norm_update, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun _ _ => norm_nonneg _) fun s' _ => hm s')
-    (mul_nonneg (norm_nonneg _) (norm_nonneg _))
 
 omit [DecidableEq κ] in
 /-- A sum over the subsets of `κ`: the empty set, the singletons and the sets of at least two
@@ -265,16 +250,6 @@ theorem norm_eval_le (t : Term X Y) {x : ∀ i, X i} {ρ : ι → ℝ} (hx : ∀
   (t.B.le_opNorm _).trans (mul_le_mul_of_nonneg_left
     (prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hx _) (norm_nonneg _))
 
-/-- The value composed with `P` on the output side: `‖P (t.eval x)‖ ≤ ℓ ∏ s, ρ (slot s)` for
-`ℓ ≥ ‖P ∘ B‖`. -/
-theorem norm_comp_eval_le (t : Term X Y) (P : Y t.target →L[ℝ] Z) {ℓ : ℝ}
-    (hℓ : ‖P.compContinuousMultilinearMap t.B‖ ≤ ℓ) {x : ∀ i, X i} {ρ : ι → ℝ}
-    (hx : ∀ i, ‖x i‖ ≤ ρ i) : ‖P (t.eval x)‖ ≤ ℓ * ∏ s, ρ (t.slot s) := by
-  rw [show P (t.eval x) = P.compContinuousMultilinearMap t.B (fun s => x (t.slot s)) from rfl]
-  exact ((P.compContinuousMultilinearMap t.B).le_opNorm _).trans (mul_le_mul hℓ
-    (prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hx _)
-    (prod_nonneg fun _ _ => norm_nonneg _) ((norm_nonneg _).trans hℓ))
-
 /-- The majorant of the value: the monomial `∏ s, ρ (slot s)`. -/
 def maj (t : Term X Y) (ρ : ι → ℝ) : ℝ :=
   ∏ s, ρ (t.slot s)
@@ -382,22 +357,6 @@ private theorem slotDeriv_single_apply (B : ContinuousMultilinearMap ℝ (fun s 
   simp only [ContinuousLinearMap.comp_apply, ContinuousMultilinearMap.linearDeriv_apply]
   rfl
 
-private theorem norm_slotDeriv_le (B : ContinuousMultilinearMap ℝ (fun s => X (slot s)) Z)
-    {x : ∀ i, X i} {ρ : ι → ℝ} (hx : ∀ i, ‖x i‖ ≤ ρ i) (j : ι) :
-    ‖((B.linearDeriv (Pi.compRightL ℝ X slot x)).comp (Pi.compRightL ℝ X slot)).comp
-        (ContinuousLinearMap.single ℝ X j)‖ ≤
-      ‖B‖ * ∑ s with slot s = j, ∏ s' ∈ univ.erase s, ρ (slot s') := by
-  have hρ : ∀ i, 0 ≤ ρ i := fun i => (norm_nonneg _).trans (hx i)
-  refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg (norm_nonneg B)
-    (sum_nonneg fun _ _ => prod_nonneg fun _ _ => hρ _)) fun u => ?_
-  rw [slotDeriv_single_apply, mul_sum, sum_mul, sum_filter]
-  refine (norm_sum_le _ _).trans (sum_le_sum fun s _ => ?_)
-  split_ifs with h
-  · subst h
-    rw [Pi.single_eq_same]
-    exact (norm_map_update_le B (fun s' => hx (slot s')) s u).trans_eq (by ring)
-  · rw [B.map_coord_zero s (by rw [update_self, Pi.single_eq_of_ne h]), norm_zero]
-
 private theorem norm_slotDeriv_sub_le (B : ContinuousMultilinearMap ℝ (fun s => X (slot s)) Z)
     {a x : ∀ i, X i} {ρ r : ι → ℝ} (ha : ∀ i, ‖a i‖ ≤ ρ i) (hx : x ∈ box a r) (j : ι) :
     ‖((B.linearDeriv (Pi.compRightL ℝ X slot x)).comp (Pi.compRightL ℝ X slot) -
@@ -429,22 +388,6 @@ end Blocks
 namespace Term
 
 variable [DecidableEq ι]
-
-/-- The block `j` of the derivative of a term: `‖D_j (t.eval) x‖ ≤ ‖B‖ · dmaj ρ j`. -/
-theorem norm_deriv_comp_single_le (t : Term X Y) {x : ∀ i, X i} {ρ : ι → ℝ}
-    (hx : ∀ i, ‖x i‖ ≤ ρ i) (j : ι) :
-    ‖(t.deriv x).comp (ContinuousLinearMap.single ℝ X j)‖ ≤ ‖t.B‖ * t.dmaj ρ j :=
-  norm_slotDeriv_le t.B hx j
-
-/-- The block `j` of the derivative of a term composed with `P` on the output side, with the
-constant `ℓ ≥ ‖P ∘ B‖`. -/
-theorem norm_comp_deriv_comp_single_le (t : Term X Y) (P : Y t.target →L[ℝ] Z) {ℓ : ℝ}
-    (hℓ : ‖P.compContinuousMultilinearMap t.B‖ ≤ ℓ) {x : ∀ i, X i} {ρ : ι → ℝ}
-    (hx : ∀ i, ‖x i‖ ≤ ρ i) (j : ι) :
-    ‖P.comp ((t.deriv x).comp (ContinuousLinearMap.single ℝ X j))‖ ≤ ℓ * t.dmaj ρ j := by
-  rw [← ContinuousLinearMap.comp_assoc, comp_deriv]
-  exact (norm_slotDeriv_le _ hx j).trans (mul_le_mul_of_nonneg_right hℓ
-    (t.dmaj_nonneg (fun i => (norm_nonneg _).trans (hx i)) j))
 
 /-- **The variation of a block at a centre.** For `‖a i‖ ≤ ρ i` and `x` in the box of centre `a`
 and radii `r`, the block `j` of the derivative of a term moves by at most

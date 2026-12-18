@@ -52,10 +52,10 @@ theorem paired_waves_of_new_derivative_defects
     cdet 75 (by norm_num) capillary_product_bound
     capillary_Y_bound cZ capillary_curvature_budget
   obtain ⟨u, hu, huF, _, hobsu⟩ := exists_graph_wave G
-    (by norm_num [gravityDerivativeBudget, gravityLocalizationBudget, gravityCoarseBudget, gravityReplayBudget]) (by norm_num [gravityDerivativeBudget, gravityLocalizationBudget, gravityCoarseBudget])
+    (by norm_num [gravityDerivativeBudget, gravityLocalizationBudget, gravityCoarseBudget, gravityReplayBudget])
     gravityDerivativeBudget_passes
   obtain ⟨v, hv, hvF, _, hobsv⟩ := exists_graph_wave C
-    (by norm_num [capillaryDerivativeBudget, capillaryLocalizationBudget, capillaryCoarseBudget, capillaryReplayBudget]) (by norm_num [capillaryDerivativeBudget, capillaryLocalizationBudget, capillaryCoarseBudget])
+    (by norm_num [capillaryDerivativeBudget, capillaryLocalizationBudget, capillaryCoarseBudget, capillaryReplayBudget])
     capillaryDerivativeBudget_passes
   have h₁ : |graphRealize gravityModel u 0 - gravity.center 0| ≤ (1/10000 : ℝ) :=
     (hobsu 0).trans (by norm_num [gravityModel, gravityDerivativeBudget, gravityLocalizationBudget, gravityCoarseBudget, gravityReplayBudget])

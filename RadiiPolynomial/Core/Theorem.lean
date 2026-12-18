@@ -481,8 +481,10 @@ section RadialTheorem
 
 A zero of `G : E → E` in the open ball from an affine radial bound
 `‖DG x - DG c‖ ≤ K * ‖x - c‖` on the derivative, with derivative data inside the open ball only.
-Invariance holds on the inner closed ball of radius `Y + Z * r + K * r ^ 2 / 2`; the
-contraction factor is `Z + K * r`.
+The radial test `Y + Z * r + K * r ^ 2 / 2 < r` alone suffices: a root `s ∈ [0, r)` of
+`Y + Z t + K t² / 2 - t` gives the radius `(s + r) / 2`, at which the step contracts with
+factor `Z + K * (s + r) / 2 < 1`; every zero in the closed ball at which `G` is continuous
+within the open ball lies within `s` of `c`.
 -/
 
 /-- On a convex set, the radial bound `‖DT z‖ ≤ Z + K ‖z - c‖` integrates to
@@ -612,12 +614,8 @@ theorem norm_zero_sub_center_le_of_radial_derivative
         ‖x - c‖ - Z * ‖x - c‖ - (K * r / 2) * ‖x - c‖ := by ring
     _ ≤ Y := by linarith
 
-/-- **Radial ball theorem.** Let `G : E → E` have derivative `DG x` within the open ball
-`B_r(c)` at every point of it, with `‖G c‖ ≤ Y`, `‖I - DG c‖ ≤ Z` and `‖DG x - DG c‖ ≤ K ‖x - c‖`
-on the ball. If `Y + Z r + K r² / 2 < r` and `Z + K r < 1`, then `G` has a zero `x` in the open
-ball, `DG x` is invertible, and every zero in the closed ball at which `G` is continuous
-within the open ball equals `x`. -/
-theorem exists_zero_of_radial_derivative [CompleteSpace E]
+/-- The radial ball theorem under the additional contraction test `Z + K * r < 1`. -/
+private theorem exists_zero_of_radial_derivative_of_contraction [CompleteSpace E]
     {G : E → E} {DG : E → E →L[ℝ] E} {c : E} {r Y Z K : ℝ}
     (hr : 0 < r) (hK : 0 ≤ K)
     (hG : ∀ x ∈ ball c r, HasFDerivWithinAt G (DG x) (ball c r) x)
@@ -658,6 +656,60 @@ theorem exists_zero_of_radial_derivative [CompleteSpace E]
   intro z hz hcont hzG
   have hzcl : z ∈ closure (ball c r) := by rwa [closure_ball c hr.ne']
   exact hu z hzcl (continuous_id.continuousWithinAt.sub hcont) (by simp [T, hzG])
+
+/-- **Radial ball theorem.** Let `G : E → E` have derivative `DG x` within the open ball
+`B_r(c)` at every point of it, with `‖G c‖ ≤ Y`, `‖I - DG c‖ ≤ Z` and `‖DG x - DG c‖ ≤ K ‖x - c‖`
+on the ball. If `Y + Z r + K r² / 2 < r`, then `G` has a zero `x` in the open ball, `DG x` is
+invertible, and every zero in the closed ball at which `G` is continuous within the open ball
+equals `x`. -/
+theorem exists_zero_of_radial_derivative [CompleteSpace E]
+    {G : E → E} {DG : E → E →L[ℝ] E} {c : E} {r Y Z K : ℝ}
+    (hr : 0 < r)
+    (hG : ∀ x ∈ ball c r, HasFDerivWithinAt G (DG x) (ball c r) x)
+    (hY : ‖G c‖ ≤ Y) (hZ : ‖ContinuousLinearMap.id ℝ E - DG c‖ ≤ Z)
+    (hvar : ∀ x ∈ ball c r, ‖DG x - DG c‖ ≤ K * ‖x - c‖)
+    (hinv : Y + Z * r + K * r ^ 2 / 2 < r) :
+    ∃ x ∈ ball c r, G x = 0 ∧ IsUnit (DG x) ∧
+      ∀ z ∈ closedBall c r, ContinuousWithinAt G (ball c r) z → G z = 0 → z = x := by
+  obtain hE | hE := subsingleton_or_nontrivial E
+  · exact ⟨c, mem_ball_self hr, Subsingleton.elim _ _, isUnit_of_subsingleton _,
+      fun _ _ _ _ => Subsingleton.elim _ _⟩
+  obtain ⟨y, hy⟩ := (NormedSpace.sphere_nonempty (x := c) (r := r / 2)).mpr (half_pos hr).le
+  have hK : 0 ≤ K := radial_slope_nonneg (hvar y (sphere_subset_ball (by linarith) hy))
+    (ne_of_mem_sphere hy (half_pos hr).ne')
+  have hY₀ := (norm_nonneg _).trans hY
+  obtain ⟨s, ⟨hs₀, hsr⟩, hs⟩ := intermediate_value_Ico' hr.le
+    (f := fun t => Y + Z * t + K * t ^ 2 / 2 - t) (Continuous.continuousOn (by fun_prop))
+    (show (0 : ℝ) ∈ Ioc _ _ from ⟨by linarith, by simpa using hY₀⟩)
+  dsimp only at hs
+  have hcon : Z + K * ((s + r) / 2) < 1 := by
+    by_contra! h
+    nlinarith [mul_nonneg (sub_nonneg.mpr hsr.le) (sub_nonneg.mpr h)]
+  have hsub : ball c ((s + r) / 2) ⊆ ball c r := ball_subset_ball (by linarith)
+  have hinv' : Y + Z * ((s + r) / 2) + K * ((s + r) / 2) ^ 2 / 2 < (s + r) / 2 := by
+    have hneg : 0 < 1 - (Z + K * (((s + r) / 2 + s) / 2)) := by
+      nlinarith [mul_nonneg hK (sub_nonneg.mpr hsr.le)]
+    nlinarith [mul_pos (show 0 < (s + r) / 2 - s by linarith) hneg]
+  obtain ⟨x, hx, hx0, hunit, hu⟩ := exists_zero_of_radial_derivative_of_contraction
+    (by linarith) hK (fun x hx => (hG x (hsub hx)).mono hsub) hY hZ
+    (fun x hx => hvar x (hsub hx)) hinv' hcon
+  refine ⟨x, hsub hx, hx0, hunit, fun z hz hcont hz0 => ?_⟩
+  have hzcl : z ∈ closure (ball c r) := by rwa [closure_ball c hr.ne']
+  have hloc := ContinuousWithinAt.closure_le (f := fun y => ‖(y - G y) - c‖)
+    (g := fun y => Y + Z * ‖y - c‖ + K * ‖y - c‖ ^ 2 / 2) hzcl
+    (((continuous_id.continuousWithinAt.sub hcont).sub continuousWithinAt_const).norm)
+    (Continuous.continuousWithinAt (by fun_prop))
+    (fun y hy => norm_step_sub_center_le_of_radial_derivative hG hY hZ hvar hy)
+  simp only [hz0, sub_zero] at hloc
+  have hzr : ‖z - c‖ ≤ r := by simpa only [mem_closedBall, dist_eq_norm] using hz
+  have hzs : ‖z - c‖ ≤ s := by
+    by_contra! h
+    have hneg : 0 < 1 - (Z + K * ((‖z - c‖ + s) / 2)) := by
+      nlinarith [mul_nonneg hK (sub_nonneg.mpr hzr)]
+    nlinarith [mul_pos (sub_pos.mpr h) hneg]
+  refine hu z (ball_subset_closedBall ?_) (hcont.mono hsub) hz0
+  rw [mem_ball, dist_eq_norm]
+  linarith
 
 end RadialTheorem
 

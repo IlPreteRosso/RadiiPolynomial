@@ -122,7 +122,7 @@ theorem root :
   obtain ⟨hY, hZ, hC⟩ := certified_bounds
   obtain ⟨x, hx, hx_eq, _, hu⟩ :=
     SquareRoot.exists_radial_closed (r := (1 : ℝ) / 32)
-      (by norm_num) hY hZ hC (by norm_num) (by norm_num)
+      (by norm_num) hY hZ hC (by norm_num)
   refine ⟨x, hx, hx_eq, hu, ?_⟩
   have hdist : ‖x - ((5 / 4, 7 / 8) : A)‖ ≤ (1 : ℝ) / 32 := by
     simpa [center_value, Metric.mem_closedBall, dist_eq_norm] using hx

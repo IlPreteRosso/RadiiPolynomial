@@ -7,6 +7,7 @@ import RadiiPolynomial.Algebra.Polynomial.CompPoly.Derivative
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.WeightedL1
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Laurent
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Finite
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.FiniteConvolution
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Chebyshev
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Bounds
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.Chebyshev.Bounds
@@ -18,6 +19,8 @@ Public facade for the generic computable AST, Taylor coefficients, finite Lauren
 coefficients, and stored Chebyshev semantics.
 Import `CompPoly.Core` when only syntax, computation, or generic algebra evaluation is needed.
 `CompPoly.Convolution` interprets the same syntax on raw coefficient families by discrete convolution.
+`CompPoly.FiniteConvolution` identifies that interpretation at finitely supported data with the
+exact finite evaluator `evalFin`.
 `CompPoly.Univariate` gives the map `x ↦ P(x) - b` of a univariate polynomial on a normed
 commutative real algebra and its derivative (left multiplication by `P′(x)`).
 `CompPoly.Derivative` gives the derivative of an evaluation on `R^L` (the gradient row `gradCLM`)

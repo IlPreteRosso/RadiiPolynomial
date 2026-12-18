@@ -8,7 +8,8 @@ import RadiiPolynomial.Analysis.Norm.FiniteSum
 is a Lipschitz constant of `a ↦ p.evalBanach a` on that ball with respect to the sup norm
 `‖a - b‖` of `Fin L → A`. Both are structural recursions over the syntax tree, valued in
 any division ring (`ℚ` for exact certificates, `ℝ` for analytic statements;
-`normBound_ratCast` connects the two), and hold in any normed commutative real algebra
+`normBound_ratCast` connects the two, `normBoundK_ratCast` and `lipschitzBoundK_ratCast` for the
+recursions with a product constant), and hold in any normed commutative real algebra
 whose unit has norm one. No calculus is used; the multiplication case is
 `x y - x' y' = (x - x') y' + x (y - y')`.
 
@@ -274,6 +275,35 @@ variable {K : Type*} [DivisionRing K] [CharZero K]
   | add p q ihp ihq => simp [ihp, ihq]
   | sub p q ihp ihq => simp [ihp, ihq]
   | mul p q ihp ihq => simp [normBound_ratCast, ihp, ihq]
+  | neg p ih => simp [ih]
+  | smul r p ih => simp [ih]
+
+/-- The exact rational value recursion with a product constant casts to the recursion over
+`ℝ`. -/
+theorem normBoundK_ratCast {L : ℕ} (κ u : ℚ) (p : CompPoly L)
+    (R : Fin L → ℚ) :
+    ((p.normBoundK κ u R : ℚ) : ℝ) = p.normBoundK (κ : ℝ) (u : ℝ) (fun i => (R i : ℝ)) := by
+  induction p with
+  | C r => simp
+  | X i => simp
+  | add p q ihp ihq => simp [ihp, ihq]
+  | sub p q ihp ihq => simp [ihp, ihq]
+  | mul p q ihp ihq => simp [ihp, ihq]
+  | neg p ih => simp [ih]
+  | smul r p ih => simp [ih]
+
+/-- The exact rational first-order recursion with a product constant casts to the recursion
+over `ℝ`. -/
+theorem lipschitzBoundK_ratCast {L : ℕ} (κ u : ℚ) (p : CompPoly L)
+    (R : Fin L → ℚ) :
+    ((p.lipschitzBoundK κ u R : ℚ) : ℝ) =
+      p.lipschitzBoundK (κ : ℝ) (u : ℝ) (fun i => (R i : ℝ)) := by
+  induction p with
+  | C r => simp
+  | X i => simp
+  | add p q ihp ihq => simp [ihp, ihq]
+  | sub p q ihp ihq => simp [ihp, ihq]
+  | mul p q ihp ihq => simp [normBoundK_ratCast, ihp, ihq]
   | neg p ih => simp [ih]
   | smul r p ih => simp [ih]
 

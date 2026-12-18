@@ -121,7 +121,7 @@ private theorem direct_vector_zero (D ε : ℝ) (hD : |D| ≤ 1) (hε : |ε| ≤
   apply PolynomialRateSystem.existsUnique_rawF hrow F μ hd Mh (e D) (he D) directRates (directForcing ε)
     (0 : V →L[ℂ] V) (fun n _ => det_unit n)
     (xBar := 0) (Y₀ := 1 / 16) (Z₀ := 0) (Z₁ := 0) (Z₂ := 11 / 4)
-    (N := ![1 / 4, 3 / 64]) (β := 0) (δ := fun _ => 1 / 8) (by norm_num)
+    (N := ![1 / 4, 3 / 64]) (β := 0) (by norm_num)
   -- Y₀. Only the cosine forcing remains at the centre.
   · exact Y_bound D ε hε
   -- Z₀. The head is empty.
@@ -138,8 +138,6 @@ private theorem direct_vector_zero (D ε : ℝ) (hD : |D| ≤ 1) (hε : |ε| ≤
     exact (direct_majorants t).le
   -- hb. The centre is zero.
   · intro i; simp
-  -- hδ. Each component uses the full radius.
-  · intro i; exact le_rfl
   -- hZ₂. The column caps give `2 |D| + 6r ≤ 11/4` at `r = 1/8`.
   · intro i
     obtain rfl := Subsingleton.elim i (0 : Fin 1)

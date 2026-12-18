@@ -1,3 +1,4 @@
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.Convolution
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Monomial
 import RadiiPolynomial.Applications.Fourier.Head
 import RadiiPolynomial.Core.Monomial
@@ -61,9 +62,14 @@ tail part `P_τ = multiConvCMM hS τ hT`:
   `coeff_G` identifies the zeros of `G` with the raw zeros
   (`WeightedLp.eq_zero_iff_of_coeff_eq_headBlock`). The unique zero then transports
   to a unique raw zero in the ball (`existsUnique_rawF`).
+* **The nonlinearity as a polynomial.** For `a` with absolutely summable coefficients the raw
+  power is the raw convolution polynomial of `X₀ ^ d` in one unknown,
+  `(a^{⋆d})ₙ = rawEval (X₀ ^ d) (fun _ => coeff a) n` at every degree `d` and `n`
+  (`multiConvCoeff_eq_rawEval_X_pow`), so the transfer and reality theorems of the polynomial
+  faces apply to the zeros of this family.
 -/
 
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal DiscreteConvolution
 
 noncomputable section
 
@@ -388,6 +394,53 @@ theorem existsUnique_rawF {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0)
     (fun a k => congrFun (coeff_G hS F μ hT M g hg hμ a) k) a)
 
 end Existence
+
+/-! ### F. The nonlinearity as a polynomial -/
+
+section Polynomial
+
+open MvPolyBridge
+
+/-- **The monomial nonlinearity is polynomial evaluation at `X₀ ^ d`**: for `a` with absolutely
+summable coefficients, `(a^{⋆d})ₙ = rawEval (X₀ ^ d) (fun _ => coeff a) n` at every degree `d`
+and `n`. -/
+theorem multiConvCoeff_eq_rawEval_X_pow {a : X[m]} (ha : Summable fun n => ‖coeff a n‖) :
+    ∀ (d : ℕ) (n : ℤ), multiConvCoeff (fun _ : Fin d => a) n =
+      PolynomialFace.rawEval ((CompPoly.X 0 : CompPoly 1) ^ d) (fun _ => coeff a) n := by
+  have hrec (e : ℕ) (n : ℤ) : multiConvCoeff (fun _ : Fin (e + 1) => a) n =
+      ∑' j, coeff a j * multiConvCoeff (fun _ : Fin e => a) (n - j) := by
+    have hc : (Fin.cons a fun _ : Fin e => a : Fin (e + 1) → X[m]) = fun _ => a :=
+      Fin.cons_self_tail (fun _ : Fin (e + 1) => a)
+    rw [← hc]
+    exact multiConvCoeff_cons a _ (hc ▸ summable_prod_coeff_of_summable_norm _ (fun _ => ha) n)
+  have h0 (n : ℤ) : multiConvCoeff (fun _ : Fin 0 => a) n =
+      (Pi.single (0 : ℤ) (1 : ℂ) : ℤ → ℂ) n := by
+    rw [multiConvCoeff_eq_coeff_prod _ (fun i => i.elim0) (fun i => i.elim0) n,
+      Fin.prod_univ_zero, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single,
+      Finsupp.single_apply, Pi.single_apply]
+    exact if_congr eq_comm rfl rfl
+  intro d
+  induction d with
+  | zero =>
+    intro n
+    rw [h0]
+    change _ = (Pi.single 0 (algebraMap ℝ ℂ ((1 : ℚ) : ℝ)) : ℤ → ℂ) n
+    rw [Rat.cast_one, map_one]
+  | succ e ih =>
+    intro n
+    rw [hrec]
+    rcases e with _ | e
+    · simp_rw [h0]
+      change _ = coeff a n
+      rw [tsum_eq_single n fun j hj => by rw [Pi.single_eq_of_ne (sub_ne_zero.2 hj.symm), mul_zero],
+        sub_self, Pi.single_eq_same, mul_one]
+    · simp_rw [ih]
+      change _ = (PolynomialFace.rawEval ((CompPoly.X 0 : CompPoly 1) ^ (e + 1))
+        (fun _ => coeff a) ⋆ᵣ₊ coeff a) n
+      rw [_root_.DiscreteConvolution.addRingConvolution_comm,
+        RadiiPolynomial.DiscreteConvolution.addRingConvolution_apply_sub]
+
+end Polynomial
 
 end RadiiPolynomial.Fourier.Monomial
 

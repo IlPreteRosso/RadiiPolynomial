@@ -25,6 +25,7 @@ import RadiiPolynomial.Examples.Galerkin.Diblock
 import RadiiPolynomial.Examples.Fourier.Duffing.Certificate
 import RadiiPolynomial.Examples.Fourier.Duffing.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Cubic.Certificate
+import RadiiPolynomial.Examples.Fourier.Duffing.Cubic.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Eigenpair.Analytic
 import RadiiPolynomial.Examples.Fourier.Duffing.Polynomial.Eigenpair.Box

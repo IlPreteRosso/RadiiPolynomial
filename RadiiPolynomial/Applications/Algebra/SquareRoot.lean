@@ -21,7 +21,7 @@ private theorem quadratic_radial_closed
     (hY : ‖A (quadMap b L B c)‖ ≤ Y)
     (hZ : ‖ContinuousLinearMap.id ℝ X - A.comp (quadDeriv L B c)‖ ≤ Z)
     (hK : ‖quadComp A B + (quadComp A B).flip‖ ≤ K)
-    (hinv : Y + Z * r + K * r ^ 2 / 2 < r) (hcon : Z + K * r < 1)
+    (hinv : Y + Z * r + K * r ^ 2 / 2 < r)
     (hA : Function.Injective A) :
     ∃ x ∈ ball c r, quadMap b L B x = 0 ∧
       ‖x - c‖ ≤ Y / (1 - Z - K * r / 2) ∧
@@ -35,13 +35,13 @@ private theorem quadratic_radial_closed
     rw [← ContinuousLinearMap.comp_sub]
     exact (norm_comp_quadDeriv_sub_le A L B x c).trans
       (mul_le_mul_of_nonneg_right hK (norm_nonneg _))
-  have hK₀ : 0 ≤ K := (norm_nonneg _).trans hK
   have hDG (x : X) (_ : x ∈ ball c r) : HasFDerivWithinAt G (DG x) (ball c r) x :=
     (hG x).hasFDerivWithinAt
   obtain ⟨x, hx, hxG, _, hu⟩ :=
-    exists_zero_of_radial_derivative hr hK₀ hDG hY hZ hvar hinv hcon
+    exists_zero_of_radial_derivative hr hDG hY hZ hvar hinv
   have hden : Z + K * r / 2 < 1 := by
-    linarith [mul_nonneg hK₀ hr.le]
+    by_contra! h
+    nlinarith [mul_le_mul_of_nonneg_left h hr.le, (norm_nonneg _).trans hY]
   have herror := norm_zero_sub_center_le_of_radial_derivative hDG hY hZ hvar hx hxG hden
   refine ⟨x, hx, hA (hxG.trans A.map_zero.symm), herror,
     fun z hz hz0 => hu z hz (hG z).continuousAt.continuousWithinAt ?_⟩
@@ -72,15 +72,16 @@ private theorem injective_mul_of_squareRoot_defect {a c : X} {Z : ℝ}
   exact hz.not_ge ((mul_le_mul_iff_left₀ hp).mp (by simpa only [one_mul] using hb))
 
 /-- A Banach-algebra square root from three bounds on the actual multiplier.
-The half compensates for the two derivative contributions of the quadratic term. -/
+The quadratic term has radial constant `2 * C`; its half gives the `C * r ^ 2` of the test
+and the `C * r` of the bound. -/
 theorem exists_radial_closed [CompleteSpace X] {a c input : X} {Y Z C r : ℝ}
     (hr : 0 < r)
     (hY : ‖a * (c * c - input)‖ ≤ Y)
     (hZ : ‖1 - 2 * a * c‖ ≤ Z)
     (hC : ‖a‖ ≤ C)
-    (hrad : Y + Z * r + C * r ^ 2 < r) (hcon : Z + 2 * C * r < 1) :
+    (hrad : Y + Z * r + C * r ^ 2 < r) :
     ∃ x ∈ closedBall c r, x * x = input ∧
-      ‖x - c‖ ≤ Y / (1 - Z - 2 * C * r / 2) ∧
+      ‖x - c‖ ≤ Y / (1 - Z - C * r) ∧
       ∀ z ∈ closedBall c r, z * z = input → z = x := by
   let B := ContinuousLinearMap.mul ℝ X
   let A := B a
@@ -102,9 +103,13 @@ theorem exists_radial_closed [CompleteSpace X] {a c input : X} {Y Z C r : ℝ}
   have hRes : ‖A (quadMap (-input) 0 B c)‖ ≤ Y := by
     change ‖a * (-input + 0 + c * c)‖ ≤ _
     simpa only [add_zero, add_comm, sub_eq_add_neg] using hY
-  have h0 : Z < 1 := by nlinarith [show 0 ≤ C from (norm_nonneg _).trans hC]
+  have h0 : Z < 1 := by
+    by_contra! h
+    nlinarith [mul_le_mul_of_nonneg_left h hr.le, (norm_nonneg _).trans hY,
+      mul_nonneg ((norm_nonneg _).trans hC) (sq_nonneg r)]
   obtain ⟨x, hx, hFx, herror, hu⟩ := quadratic_radial_closed hr hRes hDef hCurv
-    (by linarith) hcon (injective_mul_of_squareRoot_defect hZ h0)
+    (by linarith) (injective_mul_of_squareRoot_defect hZ h0)
+  rw [show 2 * C * r / 2 = C * r by ring] at herror
   simp only [quadMap, zero_apply, add_zero, B, mul_apply', neg_add_eq_sub, sub_eq_zero] at hFx hu
   exact ⟨x, ball_subset_closedBall hx, hFx, herror, hu⟩
 

@@ -74,11 +74,10 @@ theorem regenerated_physical_enclosure
   have hY' : ‖restrictG hg cosineCenter‖ ≤ displacementBound := hY
   obtain ⟨u, hu, hzero, _⟩ := RadiiPolynomial.exists_zero_of_radial_derivative
     (G := restrictG hg) (DG := restrictDG hdg) (c := cosineCenter) (r := radius) (K := 2400)
-    (by norm_num [radius]) (by norm_num)
+    (by norm_num [radius])
     (fun v _ => (hasFDerivAt_restrictG hg hdg v).hasFDerivWithinAt)
     hY' hZ (restrictDG_variation hdg)
     (by norm_num [displacementBound, derivativeDefectBound, radius])
-    (by norm_num [derivativeDefectBound, radius])
   have hz : preconditionedG (u : Family) = 0 := congrArg Subtype.val hzero
   have hu' : ‖(u : Family) - approximation‖ < radius := by
     change ‖u-cosineCenter‖ < radius
