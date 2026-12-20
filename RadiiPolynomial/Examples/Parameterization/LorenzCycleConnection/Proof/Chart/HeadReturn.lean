@@ -4,6 +4,8 @@ import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cha
 
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.ShiftedReturn
 
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.BlockReturn
+
 /-! A sampled finite inverse and a nonzero diagonal Fourier tail
 produce a genuine strong return from the weak residual space. -/
 noncomputable section
@@ -82,67 +84,23 @@ theorem pushHead_coeff (ν : PosReal) (y : FiniteLayer ν) (p : Fin 3×ℤ) :
 def diagonalAtom (ν : PosReal) (d : (Fin 3×ℤ)→ℂ) (p : Fin 3×ℤ) : FlatStage ν :=
   single p (if flatHead p=none then d p else 0)
 
-def returnedTail (ν : PosReal) (d : (Fin 3×ℤ)→ℂ) (D : ℝ)
-    (hD : ∀ p, ‖diagonalAtom ν d p‖≤D*weakWeight ν p) :
-    WeakStage ν→L[ℂ] FlatStage ν :=
-  liftCLM (diagonalAtom ν d) D (fun p=>by
-    rw [WeightedScalar.fiberTrivialization_weight]
-    exact hD p)
+/-- The chart layout: the 603 head keys placed by `atKey`, with partial inverse `flatHead`. -/
+def chartLayout : lpOneAlg.BlockReturn.Layout (Fin 3×ℤ) 603 :=
+  ⟨⟨atKey,atKey_injective⟩,flatHead,flatHead_atKey,atKey_flatHead⟩
 
-theorem returnedTail_coeff (ν : PosReal) (d : (Fin 3×ℤ)→ℂ) (D : ℝ)
-    (hD : ∀ p, ‖diagonalAtom ν d p‖≤D*weakWeight ν p)
-    (x : WeakStage ν) (p : Fin 3×ℤ) :
-    toRealSeq (returnedTail ν d D hD x) p=
-      (if flatHead p=none then d p else 0)*toRealSeq x p := by
-  have h : (coeffCLM p).comp (returnedTail ν d D hD) =
-      (if flatHead p=none then d p else 0) • (coeffCLM p) := by
-    apply continuousLinearMap_ext
-    intro j
-    simp only [ContinuousLinearMap.comp_apply,returnedTail,liftCLM_single,coeffCLM_apply,
-      diagonalAtom,_root_.smul_apply,smul_eq_mul,toRealSeq_single]
-    by_cases he : p=j
-    · subst j
-      simp only [one_smul,toRealSeq_single,ite_true,mul_one]
-    · simp only [one_smul,toRealSeq_single,ite_eq_right he,mul_zero]
-  exact DFunLike.congr_fun h x
+/-- A weighted bound on the diagonal atoms is the tail bound of the block return. -/
+theorem diagonal_tail_bound (ν : PosReal) (d : (Fin 3×ℤ)→ℂ) (D : ℝ)
+    (hD : ∀ p, ‖diagonalAtom ν d p‖≤D*weakWeight ν p) :
+    ∀ p, chartLayout.index p=none → ‖d p‖*flatWeight ν p≤D*weakWeight ν p := fun p hp => by
+  have h := hD p
+  rwa [diagonalAtom,ite_eq_left (show flatHead p=none from hp),norm_single,
+    WeightedScalar.fiberTrivialization_weight] at h
 
 def weakPreconditioner (ν : PosReal) (A : Matrix Key Key ℂ)
     (d : (Fin 3×ℤ)→ℂ) (D : ℝ) (hD : ∀ p, ‖diagonalAtom ν d p‖≤D*weakWeight ν p) :
     WeakStage ν→L[ℂ] FlatStage ν :=
-  (pushHead ν).comp ((matCLM ν A).comp (pullHead ν (weakWeight ν)))+
-    returnedTail ν d D hD
-
-set_option maxRecDepth 8192 in
-theorem weakPreconditioner_injective (ν : PosReal) (A : Matrix Key Key ℂ)
-    (d : (Fin 3×ℤ)→ℂ) (D : ℝ) (hD : ∀ p, ‖diagonalAtom ν d p‖≤D*weakWeight ν p)
-    (hA : Function.Injective (matCLM ν A))
-    (hd : ∀ p, flatHead p=none → d p≠0) :
-    Function.Injective (weakPreconditioner ν A d D hD) := by
-  let C := weakPreconditioner ν A d D hD
-  apply (injective_iff_map_eq_zero C).2
-  intro x hx
-  have hr (p : Fin 3×ℤ) := congrArg (fun y : FlatStage ν=>toRealSeq y p) hx
-  simp only [C,weakPreconditioner,_root_.add_apply,toRealSeq_add,Pi.add_apply,ContinuousLinearMap.comp_apply,
-    pushHead_coeff,returnedTail_coeff,toRealSeq_zero,Pi.zero_apply] at hr
-  apply ext_toRealSeq
-  funext p
-  cases he : flatHead p with
-  | none =>
-    have h := hr p
-    simp [he,hd p he] at h
-    simpa only [toRealSeq_zero,Pi.zero_apply] using h
-  | some j =>
-    have hp := atKey_flatHead he
-    rw [←hp,←pullHead_coeff ν (weakWeight ν)]
-    have hf : matCLM ν A (pullHead ν (weakWeight ν) x)=0 := by
-      apply ext_toRealSeq
-      funext i
-      have A := hr (atKey i)
-      rw [flatHead_atKey, Option.map_some,Option.getD_some] at A
-      have hI : ¬(some i : Option Key)=none := by simp
-      simpa only [ite_eq_right hI,zero_mul,add_zero,toRealSeq_zero,Pi.zero_apply] using A
-    have hz := hA (hf.trans (map_zero _).symm)
-    rw [hz,toRealSeq_zero,Pi.zero_apply,toRealSeq_zero,Pi.zero_apply]
+  lpOneAlg.BlockReturn.blockCLM (flatWeight ν) (weakWeight ν) chartLayout A d
+    ⟨D,diagonal_tail_bound ν d D hD⟩
 
 theorem sampled_return_of_weak_preconditioner (ν : PosReal) (ω ell : ℝ) (n : ℕ)
     (B : Stage ν→L[ℂ]Stage ν) (P : WeakStage ν→L[ℂ]Stage ν) (hP : Function.Injective P)

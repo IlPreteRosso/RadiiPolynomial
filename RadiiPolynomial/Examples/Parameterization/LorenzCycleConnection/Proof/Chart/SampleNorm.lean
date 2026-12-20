@@ -2,8 +2,8 @@ import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Cha
 
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.NormMeasures
 
-/-! The exact integer sample defect gives a weighted operator norm
-bound and invertibility of the square returned Fourier head. -/
+/-! The exact integer sample defect gives the weighted column bounds
+of the square returned Fourier head. -/
 noncomputable section
 namespace RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head
 open RadiiPolynomial RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Archive.MatrixSoundness
@@ -82,13 +82,5 @@ theorem head_defect_operator (o : Label) (n : ℕ) (a : Array (Array GI))
   apply mul_le_mul hratio (down_sound (head_weight_region j))
     (by exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
   exact_mod_cast headBound_nonneg x
-
-theorem sampled_head_injective (o : Label) (n : ℕ) (a : Array (Array GI))
-    (hSafe : ∀ i : Key, ∀ j : Fin 3, safe (GProduct a (center o) i.val j.val))
-    (h : headBound (headMasses a (center o) n)<1) :
-    Function.Injective (matCLM chartNu (rawInverseMatrix a)) :=
-  matCLM_injective_of_defect _ _ (rawFieldMatrix o n) _
-    (by exact_mod_cast headBound_nonneg (headMasses a (center o) n))
-    (by exact_mod_cast h) (head_defect_operator o n a hSafe)
 
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head

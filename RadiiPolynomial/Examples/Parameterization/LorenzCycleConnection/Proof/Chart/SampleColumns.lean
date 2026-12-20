@@ -10,19 +10,20 @@ open RadiiPolynomial RadiiPolynomial.lpOneAlg RadiiPolynomial.Examples.Parameter
 uniform bounds on the weighted column norms. -/
 theorem flat_norm_of_columns (ν : PosReal) (T : FlatStage ν→L[ℂ] FlatStage ν)
     (q : ℝ) (hq : 0≤q)
-    (h : ∀ p, ‖T (single p 1)‖≤q*flatWeight ν p) : ‖T‖≤q := by
-  have hb (p : Fin 3×ℤ) : ‖T (single p 1)‖≤q*
-      FiberTrivialization.weight (E:=WeightedScalar ℂ (flatWeight ν)) p := by
-    rw [WeightedScalar.fiberTrivialization_weight]
-    exact h p
-  let T' : FlatStage ν→L[ℂ] FlatStage ν := liftCLM (fun p=>T (single p 1)) q hb
-  have he : T=T' := by
-    apply continuousLinearMap_ext
-    intro p
-    dsimp [T']
-    rw [liftCLM_single,one_smul]
-  rw [he]
-  exact norm_liftCLM_le _ _ hq
+    (h : ∀ p, ‖T (single p 1)‖≤q*flatWeight ν p) : ‖T‖≤q :=
+  T.opNorm_le_bound hq (norm_le_of_cols T (by simpa only [WeightedScalar.fiberTrivialization_weight] using h))
+
+/-- The head layer placed in the strong carrier is the head vector of the chart layout. -/
+private theorem pushHead_eq_embed (ν : PosReal) (y : FiniteLayer ν) :
+    pushHead ν y=BlockReturn.embed (flatWeight ν) chartLayout (toRealSeq y) := by
+  apply ext_toRealSeq
+  funext q
+  rw [pushHead_coeff]
+  cases h : flatHead q with
+  | none => exact (BlockReturn.toRealSeq_embed_tail (flatWeight ν) chartLayout _ h).symm
+  | some i =>
+    obtain rfl := atKey_flatHead h
+    exact (BlockReturn.toRealSeq_embed_head (flatWeight ν) chartLayout _ i).symm
 
 def flatReturn (o : Label) (n : ℕ) : WeakStage chartNu→L[ℂ]FlatStage chartNu :=
   weakPreconditioner chartNu (rawInverseMatrix (inverseMatrix o n)) (tailReturnSymbol o n)
@@ -33,31 +34,17 @@ theorem return_atom (o : Label) (n : ℕ) (p : Fin 3×ℤ) :
       match flatHead p with
       | some j => pushHead chartNu (matCLM chartNu (rawInverseMatrix (inverseMatrix o n)) (single j 1))
       | none => single p (tailReturnSymbol o n p) := by
-  have hread : pullHead chartNu (weakWeight chartNu) (single p 1)=
-      ((flatHead p).map (fun j=>single j 1)).getD 0 := by
-    apply ext_toRealSeq
-    funext j
-    rw [pullHead_coeff,toRealSeq_single]
-    cases hp : flatHead p with
-    | none =>
-      have h : atKey j≠p := by
-        intro h;rw [←h,flatHead_atKey] at hp;contradiction
-      simp [h,toRealSeq_zero]
-    | some k =>
-      have hk := atKey_flatHead hp
-      simp [←hk,atKey_injective.eq_iff,toRealSeq_single]
-  have hdiag : returnedTail chartNu _ _
-      (tail_return_weak_column o n) (single p 1) =
-      diagonalAtom chartNu (tailReturnSymbol o n) p := by
-    rw [returnedTail,liftCLM_single,one_smul]
-  rw [flatReturn,weakPreconditioner,_root_.add_apply,ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.comp_apply,hread,hdiag]
-  have hzero : (single p 0:FlatStage chartNu)=0 := by rw [single_smul,zero_smul]
+  rw [flatReturn,weakPreconditioner]
   cases hp : flatHead p with
   | none =>
-    simp only [Option.map_none,Option.getD_none,map_zero,zero_add,diagonalAtom,hp,ite_true]
+    rw [BlockReturn.blockCLM_single_tail _ _ chartLayout _ _ _ hp,one_mul]
   | some j =>
-    have hv : ¬flatHead p=none := by rw [hp];simp
-    simp only [Option.map_some,Option.getD_some,diagonalAtom,ite_eq_right hv,hzero,add_zero]
+    obtain rfl := atKey_flatHead hp
+    refine (BlockReturn.blockCLM_single_head _ _ chartLayout _ _ _ j 1).trans ?_
+    dsimp only
+    rw [one_smul,pushHead_eq_embed]
+    refine congrArg _ (funext fun i => ?_)
+    rw [matCLM_rows]
+    simp [Matrix.mulVec,dotProduct,toRealSeq_single]
 
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head

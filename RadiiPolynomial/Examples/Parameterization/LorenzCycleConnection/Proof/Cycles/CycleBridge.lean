@@ -36,7 +36,14 @@ theorem cycle_zero_of_column_identities (o : Label)
   obtain ⟨h,hh,hzero,hu⟩ := centered_zero o
   refine ⟨centerState o+h, ?_, ?_, ?_⟩
   · simpa [Metric.mem_ball,dist_eq_norm] using hh
-  · apply fullReturn_injective o
+  · have hinj : Function.Injective (fullReturn o) :=
+      lpOneAlg.BlockReturn.blockCLM_injective_of_defect w weak cycleLayout (returnHead o)
+        (tailCoefficient o) ⟨weakC o, cycle_htail o⟩
+        (quadDeriv (modeLinear+gaugeLinear o) quadratic (centerState o)) (by
+          change ‖ContinuousLinearMap.id ℂ State - (fullReturn o).comp _‖ < 1
+          rw [hD, correctionLinear, sub_sub_cancel]
+          exact (defect_norm o).trans_lt (by cases o <;> norm_num [nearThousand]))
+    apply hinj
     rw [returned_translation o hY hD h,hzero,map_zero]
   · intro y hy he
     have hd : y-centerState o ∈ closedBall (0:State) (correctionRadius o:ℝ) := by

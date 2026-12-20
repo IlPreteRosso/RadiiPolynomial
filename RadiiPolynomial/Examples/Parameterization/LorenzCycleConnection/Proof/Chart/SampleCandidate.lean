@@ -44,13 +44,4 @@ theorem sample_digits_safe (o : Label) (p : ℕ×ℚ) (hp : p∈RadiiPolynomial.
       safe (GProduct (inverseMatrix o p.1) (center o) i.val j.val) :=
   GProduct_safe _ _ (matrix_digit_limits o p hp) (kernel_digit_limits o)
 
-theorem candidate_injective (o : Label) (p : ℕ×ℚ) (hp : p∈RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Budget.sampleCaps o)
-    (hHead : headBound (headMasses (inverseMatrix o p.1) (center o) p.1)<1) :
-    Function.Injective (candidateReturn o p.1) := by
-  apply Function.Injective.comp (flatEquiv chartNu).symm.injective
-  apply weakPreconditioner_injective
-  · exact sampled_head_injective o p.1 _ (sample_digits_safe o p hp) hHead
-  · intro q hq
-    exact tail_return_nonzero o p.1 q hq
-
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Chart.Head

@@ -103,48 +103,5 @@ def returnColumn (o : Label) (p : Slot) : State :=
   | some j => embedded (atColumn (decoded o) j.val)
   | none => lpOneAlg.single p (tailCoefficient o p)
 
-theorem returnColumn_bound (o : Label) (p : Slot) :
-    ‖returnColumn o p‖ ≤ (weakC o:ℝ)*weak p := by
-  unfold returnColumn
-  split
-  next j he =>
-    rw [← slot_index he]
-    exact embedded_cap o j
-  next he =>
-    cases p with
-    | frequency | rate => simp [indexOf] at he
-    | mode n j k =>
-      have hk := index_none_mode.mp he
-      have hf := (tables_checked o).2.2.1
-      have hf' : (2:ℝ)*(scale:ℝ) < (frequency (center o):ℝ) := by exact_mod_cast hf
-      have hs : (0:ℝ)<scale := by norm_num [scale]
-      have hki : (1:ℝ) ≤ (k.natAbs:ℝ) := by exact_mod_cast (show 1 ≤ k.natAbs by omega)
-      have hfreq : 0 < frequency (center o) := lt_trans (by norm_num [scale]) hf
-      have hm := imag_lower (center o) n.val k hfreq
-      have hden : (k.natAbs:ℝ) ≤ ‖tailSymbol (center o) n.val k‖ := by
-        apply le_trans _ hm
-        rw [le_div_iff₀ hs]
-        exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
-      have hc : (1:ℝ) ≤ weakC o := by cases o <;> norm_num [weakC]
-      rw [lpOneAlg.norm_single,WeightedScalar.fiberTrivialization_weight,tailCoefficient,norm_inv]
-      change _ ≤ (weakC o:ℝ)*(geom k / max 1 |(k:ℝ)|)
-      have heq : (k.natAbs:ℝ) = |(k:ℝ)| := by
-        simpa only [Int.cast_natCast,Int.cast_abs] using congrArg (fun z : ℤ => (z:ℝ)) (Int.natCast_natAbs k)
-      rw [←heq,max_eq_right hki]
-      apply le_trans _ (le_mul_of_one_le_left (by unfold geom;positivity) hc)
-      change (‖tailSymbol (center o) n.val k‖)⁻¹ * geom k ≤ _
-      rw [mul_comm,←div_eq_mul_inv]
-      exact div_le_div_of_nonneg_left (w_pos (.mode n j k)).le (by linarith) hden
-
-def fullReturn (o : Label) : Rows →L[ℂ] State :=
-  lpOneAlg.liftCLM (returnColumn o) (weakC o) (fun p => by
-    simpa [WeightedScalar.fiberTrivialization_weight] using returnColumn_bound o p)
-
-theorem fullReturn_norm (o : Label) : ‖fullReturn o‖ ≤ weakC o :=
-  lpOneAlg.norm_liftCLM_le _ _ (Nat.cast_nonneg _)
-
-theorem fullReturn_single (o : Label) (p : Slot) :
-    fullReturn o (lpOneAlg.single p 1) = returnColumn o p := by simp [fullReturn]
-
 end
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle
