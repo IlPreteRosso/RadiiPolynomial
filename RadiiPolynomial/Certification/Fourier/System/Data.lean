@@ -77,7 +77,10 @@ position `i (2N + 1) + (n + N)`; `A[(i, n)][(j, k)]` is the entry `Mh i n j k`, 
 the array is `(0, 0)`. Reads at modes off the head alias other entries; the record reads `Mh` only
 at head modes. A large table is entered one row per definition, `def row₀ : Array (ℚ × ℚ) := #[…]`,
 and the rows are collected in an array `#[row₀, row₁, …]`: a single literal of 122 × 122
-entries exceeded the compiler's limits (a timeout, then its recursion depth). -/
+entries exceeded the compiler's limits (a timeout, then its recursion depth). In a long row each
+entry carries its type, `((a / b : ℚ), (c / d : ℚ))` with literal numerators and positive literal
+denominators, or is built from integers, `(mkRat a b, mkRat c d)`: a row of 122 untyped pairs
+`(a / b, c / d)` did not elaborate within the default heartbeats. -/
 def headTableOfArray {L : ℕ} (N : ℕ) (A : Array (Array (ℚ × ℚ))) :
     Fin L → ℤ → Fin L → ℤ → ℚ × ℚ :=
   fun i n j k =>

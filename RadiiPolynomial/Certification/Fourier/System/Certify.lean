@@ -24,8 +24,11 @@ theorems: the centre `Q.xBar` through `coeff_xBar` and the forcing `Q.g ε` thro
 `Certification/Fourier/Head.lean`, a mapped list `l.map g` with `List.map_map`; short literal
 lists by its simp cases `toC_pairCoeff_cons` and `toC_pairCoeff_nil`, zero data through
 `FinCoeff.atoms_zero`), the symbol `Q.μ` through `μ_apply`, the rows `Q.f` through `rawEval_f`,
-the radius `Q.r₀` and the range `Q.epsBar` by `norm_num`; the residual is then one application of
-`PolynomialSystem.rawF_congr`. The ball `closedBall Q.xBar r₀` is in the maximum norm of the
+the radius `Q.r₀` and the range `Q.epsBar` by `norm_num`. A residual that the consumer states as a
+`PolynomialSystem.rawF` of its own symbol, rows and forcing is then one application of
+`PolynomialSystem.rawF_congr`; a residual stated by explicit formulas is read back row by row:
+unfold `PolynomialSystem.rawF` at each row and rewrite with the same lemmas.
+The ball `closedBall Q.xBar r₀` is in the maximum norm of the
 product (`dist_pi_le_iff`), and the norm of each component is `‖x‖ = ∑' n, ‖coeff x n‖` by
 `WeightedLp.norm_eq_tsum_coeff` and `weight_eq_one`. `exists_real_solution` becomes scalar
 equations through the simp lemmas `c₀R_apply`, `c₁R_apply`, `c₂R_apply` and `evalBanach_f`, and
