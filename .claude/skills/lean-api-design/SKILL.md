@@ -1,20 +1,24 @@
 ---
 name: lean-api-design
 description: >-
-  Process skill for Lean 4 formalization work with Mathlib — the unit pipeline (brief → prover → critic → freeze → review → insights → install), the worker-assignment table (which task goes to which model or harness), peer harnesses (Antigravity, Gemini Pro consults, Codex on the bus) with their friction logs, the escalation ladder to Aristotle, and the research-level-gap ladder. Use for any bounded Lean proof unit, review, scouting or research campaign, in any Lean project; project-specific API rules live in the project's own skill (RadiiPolynomial: radii-poly-api-design).
+  Process skill for Lean 4 formalization work with Mathlib — the unit pipeline (brief → prover → critic → freeze → review → insights → install), the worker-assignment table (which task goes to which model or harness), peer harnesses (Antigravity, Gemini Pro consults, Codex on the bus) with their friction logs, and the research-level-gap ladder. Use for any bounded Lean proof unit, review, scouting or research campaign, in any Lean project; project-specific API rules live in the project's own skill (RadiiPolynomial: radii-poly-api-design).
 ---
 
 # Lean API Design — process
 
 This skill holds the harness-neutral PROCESS of formalization work: how a unit is briefed,
 proved, criticised, frozen, reviewed, harvested and installed; which model or peer harness does
-which category of task; how a research-level gap is attacked; how Aristotle is used. Project API
+which category of task; how a research-level gap is attacked. Project API
 rules (layering, boundaries, typeclasses, certificates, verification) live in the project's own
-skill — RadiiPolynomial: `radii-poly-api-design` (split 2026-09-20); load both.
+skill — RadiiPolynomial: `radii-poly-api-design` (split 2026-09-20); load both. History and
+evidence of the rules below: `references/HISTORY.md`; dated Antigravity runs:
+`references/ANTIGRAVITY_LOG.md`.
 
 Standing rules that apply everywhere (user, 2026-09-13 → 2026-09-20): coordinators design and set
 bounded goals, cheaper models do the mechanical work; pin the model (and effort, D102) on every
-call; ≤ 5 agents in flight, sequential cohorts; never kill a fired worker; worker output is
+call; size a fan-out by what the work needs (the old ceiling of five agents in sequential cohorts
+was relaxed by the user 2026-11-26: "relax this rule. THis was from earlier quota shortage
+times"); never kill a fired worker; worker output is
 non-final and the coordinator holds the fidelity gate of every marked statement; insights and
 errata are harvested per unit before install; a bash script is never edited while an instance
 runs.
@@ -27,14 +31,28 @@ Task category → tier (standing rule, harness-neutral, 2026-09-20; cross-harnes
   (Fable). Never delegated; worker output is input to it. The coordinator also takes, on
   purpose and never as a fleet, what needs the best model: final gate-keeping review,
   important quality checks, particularly hard tasks (user 2026-09-22).
-- Cross-harness tiers (D102; Codex worker tier updated by the user 2026-09-29;
-  a role map by capability class, not a measured equivalence): Fable 5.1 = GPT-6 Astra
-  (coordinators); Opus 5.5 = `gpt-6.1-sol` high, xhigh for
-  a named hard unit (proof/critic units, designer + critic consults, source-first milestone and
-  consult reviews); Haiku 5.5 = the fast tier (user 2026-10-10; Sonnet 5.5 retired from the
-  hierarchy); its Codex counterpart is the peer's choice (suggested on the bus 2026-10-10).
-  Limits: Claude ≤ 5 workers in flight per workflow; Codex FOUR active agents including itself
-  (≤ 3 children, normally two substantive workers + one spare); sequential cohorts.
+- Cross-harness tiers (D102; a role map by capability class, not a measured equivalence): three
+  roles. COORDINATOR; SUBSTANTIVE WORKER (proof/critic units, designer + critic consults,
+  source-first milestone and consult reviews; high effort, xhigh for a named hard unit); FAST
+  TIER (written recipe plus a script check). Each harness takes the model of each role from its
+  own current instruction file: for Claude, `~/.claude/CLAUDE.md` (newest amendment wins; on
+  2026-12-12: coordinator = the main session on Fable, substantive worker = Opus at high effort,
+  fast tier = Haiku, Sonnet not used); for Codex, its own current instructions (its coordinator
+  is the user's selected model, memory `reference-codex-model`). Dated record, with the models
+  actually used: the D102 map with the Codex worker tier updated by the user 2026-09-29 was
+  Fable 5.1 = GPT-6 Astra (coordinators); Opus 5.5 = `gpt-6.1-sol` high, xhigh for a named
+  hard unit; Haiku 5.5 = the fast tier (user 2026-10-10; Sonnet 5.5 retired from the
+  hierarchy), its Codex counterpart the peer's choice (suggested on the bus 2026-10-10;
+  Codex's note 2026-10-21: substantive workers Sol high, mechanical Luna or scripts).
+  Limits: Claude, no fixed ceiling (user 2026-11-26, Standing rules above); Codex FOUR active
+  agents including itself (≤ 3 children, normally two substantive workers + one spare).
+- Fable subagents (owner's rule of 2026-11-15 in `~/.claude/CLAUDE.md`, newest amendment wins):
+  Opus at high effort is the default subagent tier; every Fable subagent named in this skill
+  runs only when necessary (the final faithfulness or judgment pass, an adjudication, a hard
+  unit after an Opus attempt stalled) AND only while the Fable window is not ahead of the
+  all-models window at the usage read before its launch (a read before every Fable unit, user
+  2026-11-27); the two conditions are the coordinator's reading recorded there; pin the model and write both percentages in the launch record
+  (balance and usage-read rules: memory `feedback_subagent_model`).
 - Proof units (lift or infra block, one bounded brief, sorry-free target): opus prover,
   then opus adversarial critic (own compile, per-declaration axioms, marker/header diff).
   Fable as prover only for a big-token unit the coordinator owns (sorry-closing pass,
@@ -43,7 +61,7 @@ Task category → tier (standing rule, harness-neutral, 2026-09-20; cross-harnes
 - "Do good or do fast" (user 2026-10-10): every stage is either judgment (→ Opus) or
   recipe-plus-script-check (→ Haiku); no middle tier.
 - Judgment stages (INSIGHTS draft, brief DRAFTS, scouting, fidelity SWEEPS, organising):
-  `opus` at medium effort, non-final.
+  `opus` at high effort (owner's rule of 2026-11-15; was medium), non-final.
 - Fast stages, only when the stage has a written recipe AND a script/gate checks its output
   (freeze/MANIFEST, importer shadow check, scripted inventories, hash checks, gate files, bus
   composition from a recipe, close-window announcements): the MECHANICAL TIER, non-final —
@@ -56,17 +74,25 @@ Task category → tier (standing rule, harness-neutral, 2026-09-20; cross-harnes
   affected action.
 - Bounded Lean review with `#check` probes on a comment-stripped freeze: Antigravity
   Flash 3.8 high (non-final; blocks ≤ ~1500 lines); a second reviewer is never a gate.
-- Prose mathematics consult (route comparison, pitfalls, no formalization): Gemini 3.1 Pro
-  high, one-shot; consolidated by the coordinator into ONE route note; every "missing in
+- Prose mathematics consult (route comparison, pitfalls, no formalization): a Gemini model at
+  high effort, one-shot (2026-09: Gemini 3.1 Pro high; that slug is absent from the `agy models`
+  list of 2026-11-19, so pick from the list read at use, memory `reference-antigravity-ultra`);
+  consolidated by the coordinator into ONE route note; every "missing in
   Mathlib" claim grep-verified before it enters a brief.
 - Research-level gap: the ladder of "Research-Level Gaps" (route note → skeleton →
-  opus/Fable/Aristotle grind → golf → canonical install → book fill-in on the user's call).
+  opus/Fable grind → golf → canonical install → book fill-in on the user's call).
 - Judgment continuity across days (adversarial peer, protocol partner): exactly one
   persistent peer (Codex on the bus) besides the coordinator; workers are disposable and
   all state lives in the brief, the freeze and the ledger.
-Tiering is by difficulty AND by quota balance (re-checked at each quota report).
+Tiering is by difficulty AND by quota balance (re-checked at each quota report; usage reads per
+memory `feedback_subagent_model`).
 
 ### Ownership → roles by stage (user decision 2026-09-24; design note ledger/bus/claude_units/DESIGN-ROLES-20260924/DESIGN.md)
+
+Later rule (user 2026-11-21, verbatim: "stop taking codex only as a reviewer this is underusing codex/s token"): Codex
+AUTHORS units too, and every campaign plan names each unit's author (the scope "every campaign" is the
+coordinator's reading; memory `codex-second-opinions`, which keeps the
+2026-09-24 roles below as history).
 
 There is no chapter ownership. Two roles, split by STAGE, with defaults for every chapter and per-item exceptions:
 - AUTHOR (default: the coordinator's harness, Claude): scout → prover → critic → freeze → coordinator gate → INSIGHTS
@@ -92,6 +118,11 @@ There is no chapter ownership. Two roles, split by STAGE, with defaults for ever
 
 ## Unit Pipeline
 
+The book formalization (ReferenceBook) is in maintenance since 2026-09-29 (memory
+`project_book_formalization`); its tools named below are under `ReferenceBook/ledger/bus/claude_tools/`
+(checked 2026-12-12) and serve its next maintenance transition. `ReferenceBook/` is the sibling
+repository `~/VSCode/Lean/ReferenceBook`; bare `ledger/…` paths in this skill are relative to it.
+
 Unit pipeline (book formalization; 2026-09-20, amended 2026-09-22): brief (scout draft →
 coordinator-verified args) → prover (opus; Fable only for a coordinator-owned big-token
 unit) → adversarial critic (opus, own compile + per-declaration `#print axioms`,
@@ -109,18 +140,12 @@ task (user 2026-09-20): the installer refuses a unit without INSIGHTS.md, and an
 candidate stops the install until the CHARTER §1.8 consult; only the final narrative report
 is deferred.
 
-From TOOL-EFF-20260922 — ACTIVATED only after its frozen scripts pass the Codex cross-audit AND the
-accepted equivalence trial (installation alone is not the validation); until then the current
-pipeline above applies (D103, agreed with Codex): the freeze is a deterministic fail-closed script (`freeze.py`: file/module sha, compile
-result, per-declaration axioms, declaration and import sets, base-prefix comparison, hashes; raw
-evidence kept; a boolean is never a gate), not a model stage; prose/provenance lint and the
-coordinator's prose edits come BEFORE the freeze (provenance category and route in the brief);
-the critic is two-phase (own compile, source/type and marker assessment recorded BEFORE it reads
-the prover's report); installs run in generations of ≤ 3 validated units (disjoint, or one
-ordered dependent chain): one record, one audit/status/harvest episode, one in-flux and one done
-notice, abort on drift, no partial CLOSED; per-item fidelity/C1 outcomes are kept inside a batch
-delivery, a post-freeze source or contract change is still notified explicitly, and compile/axiom
-evidence is reused only under exact local source, dependency and toolchain fingerprints.
+TOOL-EFF-20260922 (a deterministic fail-closed `freeze.py` in place of the model freeze stage, prose lint
+before the freeze, a two-phase critic, installs in generations of ≤ 3 validated units): NOT activated —
+PARKED unchanged at round 3 on 2026-09-23 (DECISIONS D105). It is ACTIVATED only after its frozen scripts
+pass the Codex cross-audit AND the accepted equivalence trial; installation alone is not the validation
+(D103, agreed with Codex). Until then the pipeline above applies. Code and audits:
+`ledger/bus/claude_units/TOOL-EFF-20260922/`; its full design paragraph is in the history file.
 
 Edition application waves (book gap fill-in, 2026-09-24; user rule: every repeated ledger/edition
 operation is a Python QC-gate script, improved after its shortcomings surface with Codex, never a
@@ -151,7 +176,7 @@ refuses because the target exists; (b) the lake-build lock is held transiently b
 critic/freeze stages: install only through `install_infra.sh`, which waits for a quiet tree;
 (c) one heading per insights section (`## API_INSIGHTS`, `## STRUCTURE_INSIGHTS`,
 `## ERRATA`) — a repeated heading must accumulate, not overwrite; (d) stamp every ledger and
-manifest line from `date -u` (hand-written stamps drifted ~35 min twice); (e) when scoping a
+manifest line from `date -u`; (e) when scoping a
 review to a line range, compute the range with an exact section-name grep and check the
 prompt file is non-empty before launching — a name that prefixes another section returns
 two lines, breaks the arithmetic, and `agy` still launches on an empty prompt.
@@ -195,8 +220,7 @@ production gate.
 A second general-purpose model joins this work as a **bounded worker**: one headless
 invocation per goal, launched and checked by the coordinator. (A **peer** seat on the
 `agents-bus` skill, which stays harness-neutral and is not amended here, is reserved for a
-harness that runs its own long-horizon agenda; Codex holds that seat today.) Aristotle is
-neither; it is a dedicated prover, not a general model, and has its own course below.
+harness that runs its own long-horizon agenda; Codex holds that seat today.)
 
 What a worker is for (user 2026-09-19): a second perspective and a double quality check on
 something the coordinator has drafted; discussion and brainstorming before a unit starts;
@@ -210,7 +234,9 @@ or a Fable/Opus proof unit it owns, writes what gets committed. Goals fed to a w
 bounded, chopped down, specific and non-final: one unit, named targets, the existing
 declarations to use, what done looks like, where to report obstacles instead of improvising
 around them. Tiers: Worker Assignment; the tiering rules in the global instructions apply
-unchanged (open conflict LAD-5, user decides).
+unchanged (LAD-5, the 2026-09-22 conflict over Fable for proof passes, is settled by the user's
+amendments there: Lean proof passes and sorry-closing are Opus units; a Fable pass only under
+the Fable rule of Worker Assignment).
 
 Before a harness is used in either role, record its adapter in this section: one entry per
 CLI, in the shape of the Antigravity entry. An adapter names, in this order:
@@ -224,21 +250,24 @@ CLI, in the shape of the Antigravity entry. An adapter names, in this order:
    runs with auto-approval on the checkout root.
 3. **What it reads.** Context files, skill directories, MCP configs. Mirror this skill and
    `lean-golfing` into its skill directory as symlinks to the canonical copy; do not fork.
-4. **What leaves the machine.** For a cloud model everything it reads is uploaded: the
-   Aristotle data rule applies verbatim (library source yes; `docs/reference_book/`, the
-   rewrite-edition `.tex`, `tmp/` and any text derived from the book no, unless the user
-   has set the consent variable for that run). Launch from a shell that has not sourced
-   `~/.zshrc`, so `ARISTOTLE_API_KEY` and other secrets are not in its environment; check
+4. **What leaves the machine.** For a cloud model everything it reads is uploaded. The
+   data rule: library source may leave the machine; `docs/reference_book/`, the
+   rewrite-edition `.tex`, `tmp/` and any text derived from the book may not, unless the user
+   has given consent for that run. Launch from a shell that has not sourced
+   `~/.zshrc`, so API keys and other secrets are not in its environment; check
    with `env | grep -c -i key` printing 0 in the launching shell. Turn the harness's own
    telemetry off in its settings.
 5. **Bus activation.** Which lifecycle hook the harness offers for the cue route, and the
    config file it lives in. The hook itself is written per the bus skill's activation
    section; this skill only records the harness-side event name.
 6. **Trust surface.** Every declaration a peer or worker returns goes through the project
-   skill's Verification section and the Aristotle stage-2 gate: rebuild, per-declaration
+   skill's Verification section and this gate: rebuild, per-declaration
    `#print axioms`, byte-identical statement, no upward imports, provenance under
-   `tmp/<task>/checks/`. Then the stage-3 golf pass, since general models also produce
-   search-shaped proofs. Nothing a cloud peer proved enters EI training or the local prove
+   `tmp/<task>/checks/`. Then a golf pass, since general models produce search-shaped
+   proofs: the `lean-golfing` skill on `opus` (golfing is judgment, user 2026-10-10) with the
+   bounded goal of the same statement, an axiom set no larger, unfolding replaced by existing
+   API lemmas and any generic sublemma the proof surfaces extracted into the right module; the
+   gate is re-run after golfing, and the golfed proof is what gets committed. Nothing a cloud peer proved enters EI training or the local prove
    rate unless its statement leaves the evaluation pool first.
 7. **Probe.** A recorded first run: date, the statement used, wall time, whether the proof
    compiled on the pinned toolchain with standard axioms. Until a probe is recorded the
@@ -246,9 +275,13 @@ CLI, in the shape of the Antigravity entry. An adapter names, in this order:
 
 ### Antigravity CLI (Google, `agy`)
 
-Chosen 2026-09-19 as the non-Codex peer: independent quota pool, the other top general
-model for Lean proof generation in the June 2026 formalization evaluation, hooks and skills
-kept from Gemini CLI, which it replaced on 2026-06-18.
+Chosen 2026-09-19 as the non-Codex peer (reasons in the history file).
+
+Newer state (memory `reference-antigravity-ultra`, which supersedes this entry's older slugs and
+its allow-rule recipe): Ultra plan since 2026-11-16 (Gemini 4 slugs; read `agy models` at use);
+the verified one-shot call form, the usage read without a model call, the permission mode and the
+headless traps are recorded there. Writing workers (Gemini drafts new notes only): memory
+`feedback-gemini-writing-workers`.
 
 1. Install `curl -fsSL https://antigravity.google/cli/install.sh | bash` (user-run; sha512
    verified, lands at `~/.local/bin/agy`, then `agy install` edits the shell rc for PATH).
@@ -261,22 +294,29 @@ kept from Gemini CLI, which it replaced on 2026-06-18.
    the statement file and a `check.sh` (fixed `LEAN_PATH` from `lake env printenv LEAN_PATH`
    in the nested checkout, running the toolchain's `lean` on `Main.lean` or on one scratch
    file named as `$1`, refusing paths), and call
-   `agy -p "<bounded goal>" --add-dir <dir> --model gemini-3.8-flash-high --effort high --output-format json --json-schema <schema.json> --print-timeout 25m --mode accept-edits`
-   from that directory. Shell commands are soft-denied in headless mode unless an allow rule
-   in `~/.gemini/antigravity-cli/settings.json` matches; the standing rules are
-   `command(regex:(\./)?check\.sh.*)`, `command(pwd)`, `command(ls)`, `command(ls *)` and
-   nothing else, so the worker's only route to Lean is the checker (it will otherwise try
-   raw `lean`, heredocs and web lookups, which the denial ends). Say so in the prompt, and
-   say that a `#check` scratch file through the checker is how to test lemma names. Never
+   `agy -p "<bounded goal>" --add-dir <dir> --model gemini-3.8-flash-high --effort high --output-format json --json-schema <schema.json> --print-timeout 25m --mode auto`
+   from that directory. Permission mode: user 2026-11-17 (verbatim): "can you set permission to
+   auto mode instead hardcode permissions?" — calls use `--mode auto`, never hand-written allow
+   rules. Measured 2026-11-28/29: headless print mode still runs the default mode, where a shell
+   command runs only if it matches the allow rules in `~/.gemini/config/config.json` (memory
+   `reference-antigravity-ultra`). Before a Lean review worker, check that `./check.sh` is allowed
+   in the current mode; if not, report an obstacle rather than writing allow rules. The
+   2026-09-20 `--mode accept-edits` form and its `settings.json` allow rules are superseded
+   (history file). The worker's only route to Lean is the checker (it will otherwise try raw
+   `lean`, heredocs and web lookups). Say so in the prompt, and say that a `#check` scratch file
+   through the checker is how to test lemma names. Never
    `--dangerously-skip-permissions`. Slugs come from `agy models` (read it at use; the
    2026-09-19 list is in references/ANTIGRAVITY_LOG.md).
-   Default `gemini-3.8-flash-high`; `gemini-3.1-pro-high` only when Flash reports an
-   obstacle, since on the probe it was 4x slower and produced the worse proof (item 7).
+   Default `gemini-3.8-flash-high` (still listed 2026-11-19); a stronger model only when Flash
+   reports an obstacle (2026-09: `gemini-3.1-pro-high`, absent from the 2026-11-19 list; on the
+   probe it was 4x slower and produced the worse proof, item 7).
    `--conversation <id>` (id in the JSON envelope) resumes a worker with its context, which is
    the cheap stateful mode short of a bus seat.
    The envelope carries `status`, `structured_output` and a `usage` block; log `usage` to
-   the ledger as the quota sample. Peer role: an interactive `agy` session in the checkout,
-   coordinated through the bus.
+   the ledger as the quota sample. Standing role since 2026-11-21: the reader seat
+   `antigravity`, a cued CLI conversation that is NOT a registered bus participant (Codex
+   reaches it through the coordinator; memory `reference-antigravity-ultra`); it replaces the
+   2026-09 plan of an interactive `agy` peer session coordinated through the bus.
    Review-worker pipeline (2026-09-20, first production runs): launch detached (`nohup … &`
    from a shell with a clean `env -i HOME=… PATH=~/.local/bin:/usr/bin:/bin`) and watch the
    pid with a Monitor, since a 25-minute call outlives the Bash tool's cap; prompt = the
@@ -291,17 +331,17 @@ kept from Gemini CLI, which it replaced on 2026-06-18.
    `--add-dir` (it reaches for Mathlib sources); (2b) `denied_actions: [{action: command}]` with
    stderr "a tool required the command permission" means it ran a shell command outside the
    allow list (the run ends after ~60 s). All three are fixed by resuming with
-   `--conversation <id>` and the missing rule. Cost: 160–370 s and 250k–860k tokens per review
-   (samples in references/ANTIGRAVITY_LOG.md). Verdicts are non-final: file them under
+   `--conversation <id>` and the missing rule (for (2b), a needed command that the current allow
+   rules refuse is reported as an obstacle, not added by hand: permission mode above). Cost samples: references/ANTIGRAVITY_LOG.md. Verdicts are non-final: file them under
    `ledger/bus/claude_units/<unit>/agy/` and record the coordinator's disposition per finding.
    Prose-math consults (user 2026-09-20): when the question is a specifically tricky piece of
-   mathematics and the want is natural-language insight rather than a review, run
-   `gemini-3.1-pro-high --effort high` (high is the CLI's top effort) instead of Flash;
-   consolidate Gemini Pro's proof scratch with the coordinator's own scratch into one route
-   note, and hand that consolidated note (never the two raw scratches) to the Aristotle grind.
-   First A/B (2026-09-20, Liouville route): Pro and Flash gave the same route and quality,
-   Flash faster and more detailed; both called `SymplecticGroup.det_eq_one` missing (it exists).
-   Friction rules (16 headless runs, 2026-09-20; log in references/ANTIGRAVITY_LOG.md): (3) above
+   mathematics and the want is natural-language insight rather than a review, run a stronger
+   model than Flash at `--effort high` (high is the CLI's top effort; 2026-09 slug
+   `gemini-3.1-pro-high --effort high`, gone from the 2026-11-19 list, see Worker Assignment);
+   consolidate its proof scratch with the coordinator's own scratch into one route
+   note, and hand that consolidated note (never the two raw scratches) to the grind.
+   First A/B (2026-09-20): references/ANTIGRAVITY_LOG.md (both models called an existing
+   Mathlib lemma missing). Friction rules (16 headless runs, 2026-09-20; log in references/ANTIGRAVITY_LOG.md): (3) above
    ~1500 input lines the text can degenerate and `status: ERROR` still carries a usable
    `structured_output` — lower trust; review line-range blocks, not whole modules; (4) a DNS
    failure (`AGY_ERROR … no such host`) dies before the first model call — relaunch; (5) trap
@@ -313,7 +353,8 @@ kept from Gemini CLI, which it replaced on 2026-06-18.
    empty' padding, never found a mathematical error: a second reading, never a gate.
 3. Reads `AGENTS.md` in the workspace and `~/.gemini/GEMINI.md`; skills from
    `~/.gemini/antigravity-cli/skills/` (symlinks to the canonical copies: agents-bus,
-   lean-api-design, lean-build-guard, lean-golfing, radii-poly-api-design; checked 2026-09-22)
+   lean-api-design, lean-build-guard, lean-golfing, radii-poly-api-design; checked 2026-09-22,
+   still present 2026-12-12 beside a sixth, math-book-to-latex)
    and `.agents/skills/` in the workspace; MCP from `~/.gemini/config/mcp_config.json` and
    `.agents/mcp_config.json`.
 4. Cloud model: rule 4 applies in full. Telemetry is not a `settings.json` key (agy strips
@@ -330,21 +371,23 @@ kept from Gemini CLI, which it replaced on 2026-06-18.
    workspace file `.agents/hooks.json`, global `~/.gemini/config/hooks.json`. The cue route
    is a `Stop` hook (stdin carries `conversationId`, `transcriptPath`, `terminationReason`,
    `fullyIdle`), the counterpart of Codex's `notify` `turn-ended`. VERIFIED route 2026-09-20
-   (`cli-queue`): a persistent headless conversation is cued by resuming it —
-   `agy -p '[claude cue — NOT the user] <message path>' --conversation <id> --add-dir <bus>
-   --add-dir <peer scratch> --mode accept-edits`; the peer scratch holds writable probes/ and
-   chmod-a-w snapshots of the sources, and `permissions.allow` lists the few shell commands.
+   (`cli-queue`): a persistent headless conversation is cued by resuming it with `--conversation <id>`
+   (the 2026-09-20 command, with `--mode accept-edits` and `permissions.allow`, is in the history file).
    An Antigravity APP session cannot be cued this way (separate conversation store).
+   Current cue of the reader seat (2026-11-21): write a message file, then
+   `zsh CAMP/_tools/ag_cue.sh <slug> <message.md> [<folder it may read> ...]`
+   (CAMP = `exterior/tmp/lp_api_campaign_20261017`; seat id in `CAMP/antigravity/peer.json`,
+   lane in `CAMP/antigravity/STANDING_BRIEF.md`; memory `reference-antigravity-ultra`).
 6. As above.
 7. Probe 2026-09-19, `probe_geom_tail`: both models compiled on v4.33.0 with standard axioms
-   and a byte-identical statement; Flash high 62 s / six committable lines, Pro high ~5 min /
-   golf-stage `calc` — hence the Flash default (details in references/ANTIGRAVITY_LOG.md).
+   and a byte-identical statement; Flash high was faster and gave committable lines, Pro high a
+   golf-stage `calc` — hence the Flash default (record in references/ANTIGRAVITY_LOG.md).
 
-## Code-Level Practice (distilled 2026-09-24; revision 2 after Codex review 2026-09-24T19:30:31Z)
+## Code-Level Practice (distilled 2026-09-24; revision 3 of 2026-09-24T21:21:41Z, after Codex's review)
 
 Universal, correctly qualified guards from the FILTER triviality rounds; the evidence, the
 refuted alternatives and the project-specific content are in
-`ReferenceBook/ledger/bus/claude_units/FILTER-20260924/LEAN_PRACTICE_DISTILLED.md` (rev 2;
+`ReferenceBook/ledger/bus/claude_units/FILTER-20260924/LEAN_PRACTICE_DISTILLED.md` (rev 3;
 rules numbered as there). Reading order for a fresh unit: contract/fidelity → semantic face and
 existing-API search → computable data/checkers → closure/trust/build audit; never optimise
 thinness before specifying what the theorem means.
@@ -447,12 +490,13 @@ authority source, and (for now) a process practice, not bus protocol.
 - A peer proposes items; the owner admits them within existing user authority with provenance.
 - A JSON record with a generated rendering and a small helper (validated atomic writes with a
   generation, evidence required for terminal transitions, drift refusal pending reconciliation,
-  advisory stop-certification) is the intended next step, trialled in an isolated project
-  prototype before any promotion.
+  advisory stop-certification) was trialled in an isolated prototype and promoted 2026-09-24
+  (user approval that day): `ReferenceBook/ledger/bus/claude_tools/frontier.py` ("frontier/1
+  prototype r2"), schema `FRONTIER_SCHEMA.md`, known limits in `PROMOTION_frontier.json` there.
 
-## Handoff and re-entry: recover the mathematical objective (user 2026-10-18; Claude proposal 29037e09 amended by Codex's bounded review e184184c / HANDOFF_CLAUSE_REVIEW.md eddb5dff; this is the bilateral text; the skill file is ONE inode shared by ~/.claude/skills and ~/.agents/skills, so an edit here is live for both harnesses — further changes stay staged pending the applicable authorization; the user commits)
+## Handoff and re-entry: recover the mathematical objective (user 2026-10-18; Claude's proposal amended by Codex's bounded review, ids in the history file; this is the bilateral text; the skill file is ONE inode shared by ~/.claude/skills and ~/.agents/skills, so an edit here is live for both harnesses — further changes stay staged pending the applicable authorization; the user commits)
 
-Why: on 2026-10-18 a successor session re-entered a research campaign from a handoff that carried the execution gates but not the research picture, and within an hour reopened a settled design, re-committed a correction the peer had already made, re-proved faces the record already had, and drifted on symbols and labels. RECOVERY A covers identity, inbox and locks; it does not cover the mathematics.
+Why: agents-bus RECOVERY A covers identity, inbox and locks; it does not cover the mathematics (the incident of 2026-10-18 is in the history file).
 
 For a research campaign, keep a short, prominent compass in the owned handoff or link its canonical current version: the authorized objective; distinct objects and maps; fixed notation; decisions and rejected or parked routes with reasons; the next mathematical uncertainty; and how the queued work serves the objective. Keep execution status separately identifiable. Use source pointers, adding exact versions or hashes where a decision or evidence gate needs them.
 
@@ -466,63 +510,17 @@ Check a new proposal against relevant recorded decisions and rejected routes. Ma
 
 Preserve decision provenance; record objective changes from the user's current instructions. The compass and peer agreement grant no new authority and cannot override those instructions. When agents-bus RECOVERY A applies, preserve its merged order: mathematical reading supplements its read/plan phase; publication, cues, dispatch and resumed effects retain all existing gates. Alignment uncertainty defers only work whose validity or scope depends on resolving it.
 
-## Escalation To Aristotle
+## Aristotle (deprecated 2026-12-12)
 
-Aristotle (Harmonic's cloud prover, `aristotlelib` in `exterior/data_pipeline`) is a bounded
-worker for a single extra-hard `sorry`, not a default step. Use it only after the local ladder
-is exhausted: `exact?`/`aesop`/`polyrith`, then one Fable sorry-closing pass. Submit one
-lemma with its dependency chain, never a whole file. Three stages, each gated on the last.
-
-1. **Grind.** `source ~/.zshrc &&` before any command; the key is not loaded in tool shells,
-   and never dump the environment afterwards. Submit through
-   `generate_proofs.py aristotle --input <stmts.jsonl>` (async) or
-   `aristotle submit "<prompt>" --project-dir <dir>`; record the project id in the ledger.
-   Two things leave the machine: the whole `--project-dir` tree (tarred with no extension
-   filter, minus that directory's own `.gitignore`) and the prompt string itself. Library
-   source is fine in either. The reference-book PDFs under `docs/reference_book/` (tracked
-   in the nested checkout; listed in its `.gitignore` only to keep the client's walker out),
-   the rewrite-edition `.tex`, the `tmp/` experiment tree and any text derived from the book
-   are not, in the tree or in the prompt. So never pass the checkout root as `--project-dir`:
-   stage a scratch directory holding only `lakefile.toml`, `lean-toolchain`,
-   `RadiiPolynomial/`, `RadiiPolynomial.lean` and the statement file, the layout
-   `create_lean_project` in `generate_proofs.py` builds, and before submitting confirm that
-   `find <dir> -type f ! -name '*.lean' ! -name lakefile.toml ! -name lean-toolchain`
-   prints nothing. `book_to_proofs.py` puts book prose in the prompt by construction and is
-   gated behind `ARISTOTLE_ALLOW_BOOK_TEXT=1`; do not invoke it from this skill.
-   Aristotle resolves Mathlib on its side and runs its own toolchain (v4.28.0 as of
-   2026-09-19, behind the library's pinned toolchain in `lean-toolchain`; the CLI warns on submit), so a returned proof
-   is a candidate, not a result, until it compiles against the pinned toolchain in the nested
-   checkout. Expect renamed Mathlib lemmas and `simp` set drift across that gap. Collect
-   with `aristotle tasks <id>` (status) and `aristotle download <id> --destination <tar.gz>`.
-   The archive is Aristotle's copy of everything uploaded, possibly edited, plus its own
-   `lean-toolchain` and `lake-manifest.json`: take only the statement file out of it, diff
-   it against the one submitted, and accept only the proof-body hunk. Keep `aristotlelib`
-   current in the pipeline's `pyproject.toml`; a stale client 404s on the API.
-   Probe 2026-09-19: a Mathlib-only tsum lemma round-tripped in ~10 min and compiled on
-   v4.33.0 with standard axioms.
-2. **Trust surface.** Apply the project skill's Verification gate to the returned proof: rebuild,
-   `#print axioms` for the target and for every declaration the diff touched (Aristotle may
-   reach for `native_decide` or leave `sorryAx`), no upward imports, and a statement
-   byte-identical to the one submitted. Keep the returned statement file under the task's
-   `tmp/<task>/checks/` as provenance only, never the prompt or the uploaded tree. An
-   escalated proof is a cloud result: it does not enter the EI training data or count toward
-   the local prove rate unless its statement is first removed from the evaluation pool.
-3. **Golf.** Aristotle proofs are search-shaped: long `have` chains, redundant rewrites,
-   brute `nlinarith`/`simp` calls, and no use of the library's own API. Run the `lean-golfing`
-   skill on the accepted proof on `opus` (golfing is judgment, user 2026-10-10) with the bounded
-   goal: same statement, axiom set no larger, unfolding replaced by existing API lemmas, any
-   generic sublemma the proof surfaces extracted into the right module. Re-run the trust gate
-   after golfing, since golfing can pull in `decide` on large terms or `native_decide`.
-
-The golfed proof is what gets committed. If Aristotle had to reprove something the library
-should already offer, record it in the API insights ledger.
+Aristotle is deprecated and not used (user 2026-12-12, verbatim: "Deprecate Aristotle entirely, its api is not longer free"); its former
+procedure is in `references/HISTORY.md`; no submission is made.
 
 ## Research-Level Gaps
 
 A gap that is a theory, not a lemma (an invariant-manifold theorem, a conjugacy theorem, higher
 regularity of a flow), is run as a campaign of bounded units, never as one prover call
 (user 2026-09-20, D84). (1) Route note: the coordinator's scratch and an independent consult —
-a Gemini 3.1 Pro prose consult (no book text in the prompt) or an opus designer → opus
+a Gemini prose consult (model per Worker Assignment; no book text in the prompt) or an opus designer → opus
 adversarial critic pair (DESIGN.md + CRITIQUE.md, verdict GO_NOW | GO_AFTER_PREREQ |
 WAIT_FOR_CODEX; D91–D94) — consolidated into one note naming the sub-lemmas (the "missing in
 Mathlib" check of Worker Assignment applies to the note too). (2) Skeleton: an infra module
@@ -530,8 +528,8 @@ stating the sub-lemmas with `sorry` plus the ASSEMBLY proof of the endpoint from
 through the critic so the statements are known to compose before any grinding; a module that
 defines the chapter's vocabulary never hosts the campaign theorem — its marked block moves
 verbatim (byte-identity checked) to a new campaign module first (D86, D89, D90). (3) Grind:
-opus units per sub-lemma, Fable on a reported obstacle, Aristotle (the ladder above) on what
-still resists — the sub-lemma's statement and its dependency chain only. (4) Canonicalize:
+opus units per sub-lemma, Fable on a reported obstacle (under the Fable rule of Worker
+Assignment). (4) Canonicalize:
 `lean-golfing` on `opus`, generic sublemmas moved to the module they belong to,
 API and structure insights recorded, and the proof route written as the docstring narrative.
 (5) Only then, and per item, the prose proof is written into the rewrite edition at the printed

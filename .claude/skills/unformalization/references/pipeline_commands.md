@@ -3,7 +3,8 @@
 Notation: `UNF=/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization`,
 `LAKE=/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial` (Lake root; sources in
 `$LAKE/RadiiPolynomial`). The commands below are written with the literal paths, as the briefs
-wrote them. Every tool computes its own paths from its file location or hard-coded constants, so the
+wrote them. Every tool computes its own paths from its file location, root flags or env overrides (SKILL.md §7), or
+hard-coded defaults, so the
 working directory matters only for the relative `_tools/...` and `Dir/File` arguments: run them from
 `$UNF` in a SUBSHELL (never a top-level `cd`; zsh). Source of each command in a trailing comment.
 
@@ -13,9 +14,10 @@ working directory matters only for the relative `_tools/...` and `Dir/File` argu
 (cd /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization && python3 _tools/inventory.py)
 # source: README.md; _tools/inventory.py docstring
 ```
-Reads every `.lean` under `$LAKE/RadiiPolynomial` except `Examples/`, `tmp/` and files with no line
-matching its declaration regex (hubs). Writes (overwrites) `API_FILES.txt`, `INVENTORY.md`,
-`UNITS.md`, `_tools/units.json`. Prints `<n> files; <m> units` (2026-10-10: 129 files; 36 units).
+Reads every `.lean` under `$LAKE/RadiiPolynomial` (env `UNF_SRC`) except `Examples/`, `tmp/` and files with no
+comment-stripped line matching its declaration regex (hubs; `_tools/leancomments.py`, fix 2026-11-08). Writes
+(overwrites) under `$UNF` (env `UNF_ROOT`) `API_FILES.txt`, `INVENTORY.md`, `UNITS.md`, `_tools/units.json`. Prints
+`<n> files; <m> units` (2026-11-10 at 3dc787e: 140 files, 39 units).
 Does NOT write `_tools/launch_units.json` / `LAUNCH_UNITS.md` (hand-merged; UNSETTLED procedure).
 
 ## 1. Sidecars (elaborated signatures; no build)
@@ -38,7 +40,7 @@ Does NOT write `_tools/launch_units.json` / `LAUNCH_UNITS.md` (hand-merged; UNSE
   COMPLETE previous live set (+ `ALL_FQNS.txt`) to `_sidecar_prev/` with `PREV_MANIFEST.json`, replaces the selected
   `_sidecar/<Dir>/<File>.sig.tsv` (other live files untouched) and `_sidecar/ALL_FQNS.txt` (= names of the live set
   only), removes the marker; prints `published n sidecar(s) (run <id>); previous generation in _sidecar_prev/` and
-  `ALL_FQNS: n` (2026-10-11: 3311 lines); exit 0.
+  `ALL_FQNS: n`; exit 0.
 - `REFUSED: sidecar lock … is held` / `REFUSED: an earlier publication is INCOMPLETE …` → exit 2. An interrupted
   publication prints `INTERRUPTED: publication failed at <file> …` (exit 3) and leaves the marker; then
   `(cd ... && python3 -I _tools/signatures.py --recover)` → `RECOVERED run <id> (phase publish): live set = previous
@@ -121,7 +123,8 @@ out of `$TMPDIR`. Smoke examples of the macros: `_tools/smoke/smoke.tex`,
   then the statement with `simp?` / `#check` / `set_option pp.explicit true` (§7.32) / `trace_state`.
 - §7.53 alternative accepted: the v4.34.1 `lean` binary directly with `LEAN_PATH` = `$LAKE/.lake/build/lib/lean`
   plus every `$LAKE/.lake/packages/*/.lake/build/lib/lean` (the exact binary path is not recorded).
-- Keep probe files under `_records/<unit>/probes/` (§8 P2; none exist yet).
+- Keep probe files under `_records/<unit>/probes/` (§8 P2; on 2026-12-12 no launch-unit record has one, the drafting
+  runs keep theirs in `_records/<run>_<unit>/probes/`; place of record UNSETTLED, SKILL.md).
 
 ## 7. Save a subagent hand-back
 
@@ -188,8 +191,6 @@ record: `_records/<unit>/FINDINGS_checker_round1.md` (coordinator rulings are pr
 - `--restore RUN_DIR`: copies `before/` back, deletes files the run created; NEVER touches `_records/<unit>/sidecar/`
   objects: refuses if a recorded object was altered (`append-only store violated`), re-resolves every restored MANIFEST
   (`archive: restored manifests resolve ARCHIVED n …; … retained as non-current evidence`); `RESTORED n paths from …`.
-- 2026-10-11 (legacy form, as executed): `{5d0fa4f}` → `{d6fda60}` in 129/129, build 129/129 OK, gates 129/129, 26
-  freezes (PROGRESS.md).
 
 ## 10. Library side (only when the user unfreezes the library; NOT part of companion work)
 
@@ -198,7 +199,7 @@ python3 /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization
 # source: _tools/docstring_remarks.py docstring
 ```
 Extracts every companion paragraph mentioning "docstring" into `_records/docstring_sweep/REMARKS_<TopDir>.md`;
-prints `<n> files, <p> paragraphs` + a per-top-directory table (2026-10-11: 114 files, 511 paragraphs).
+prints `<n> files, <p> paragraphs` + a per-top-directory table.
 
 ```
 (cd /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial && lake env lean RadiiPolynomial/<Path>.lean)
@@ -208,7 +209,7 @@ git diff -- <file>
 # source: _records/docstring_sweep/BRIEF.md ("Git: only `git status --short` and `git diff -- <file>`")
 ```
 Full library builds: `(cd /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial && lake build)`
-(HANDOFF §4 form; library side only; 2026-10-11: 4414 jobs PASS). Never `lake --dir`.
+(HANDOFF §4 form; library side only). Never `lake --dir`.
 
 ## 11. Re-pin checker diff
 
@@ -217,7 +218,7 @@ diff -u /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization
 # source: _records/repin_20261011/CHECK_REPIN.md ("Diff them (`diff -u` per file)")
 ```
 
-## 12. Changed files since the last freeze (skill helper; not yet used in a campaign)
+## 12. Changed files since the last freeze (skill helper; on 2026-10-11 not yet used in a campaign; run since in the re-pins of 2026-10-21, 0fc3489 and 4457739)
 
 ```
 python3 -I /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial/.claude/skills/unformalization/scripts/changed_since_freeze.py /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial/RadiiPolynomial
@@ -225,8 +226,7 @@ python3 -I /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial/.clau
 Read-only. Compares each MANIFEST `files[rel].lean` and `.sidecar` sha256 with the current files; prints
 `CHANGED <unit> <rel> lean|sidecar|lean+sidecar (frozen at <sha7>)`, `NEW (no companion unit) <rel>`,
 `GONE from API_FILES <rel>`, `NO-MANIFEST <unit>`, then `checked n frozen files; m API files`. Run AFTER
-`signatures.py` (else sidecar changes are invisible). Tested 2026-10-11 at d6fda60: no CHANGED lines,
-`checked 129 frozen files; 129 API files`. Kept as the small inventory helper (own source/sidecar hashes, not complete
+`signatures.py` (else sidecar changes are invisible). Kept as the small inventory helper (own source/sidecar hashes, not complete
 dependency invalidation; Q3 of CONSENSUS_sidecar_archive); WHAT differs in a sidecar: `semdiff.py` (§12a).
 
 ## 12a. Inspection diff of sidecar records (CONSENSUS_sidecar_archive A3)
@@ -244,8 +244,7 @@ diff · META = kind/visibility/authored/span, span-only flagged · UNCHANGED · 
 (MOVED: a public name unique on both sides moving files; REMOVED/ADDED kept) and hints separately (RENAMED?, PRINT-ONLY?
 after the explicit `--prefix` normalization at identifier boundaries, MOVED? for private/non-unique names). A missing
 baseline is `BASELINE_UNAVAILABLE` (counts unknown), an empty file a valid baseline, a malformed row → incomplete.
-Exit 0 complete, 1 incomplete, 2 refused (bad prefix without trailing `.`, unknown unit). Record of the F1 regression:
-the deferF F1 scope compares to 306 = REMOVED 72 / ADDED 58 / SIGCHG 176 (the display-name probe showed 304).
+Exit 0 complete, 1 incomplete, 2 refused (bad prefix without trailing `.`, unknown unit).
 
 ## 13. Navigation page (mention only)
 
@@ -253,3 +252,4 @@ the deferF F1 scope compares to 306 = REMOVED 72 / ADDED 58 / SIGCHG 176 (the di
 python3 -I /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization/_tools/gen_reading_order.py /Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/Unformalization/_tools/READING_ORDER.src.md
 # source: _tools/gen_reading_order.py (shebang `python3 -I`; SRC = argv[1]; writes READING_ORDER.md; asserts every target exists)
 ```
+`--out <file>` writes elsewhere; env `UNF_LAKE` sets the Lake root its gates read.

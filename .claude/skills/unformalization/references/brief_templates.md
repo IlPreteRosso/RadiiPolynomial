@@ -2,8 +2,9 @@
 
 Placeholders: `<UNIT>` launch-unit id (A1 … E4), `<CONTRACT_VERSION>` (campaign: "v1.2"; contract file
 header says v1.2a), `<PIN>` library revision in the header field, `<FILE_LINES>` one line per file (format
-below), `<DATE>`, `<GROUP>` re-pin group name. Every agent call pins the model (Opus for all four briefs
-below), and the prompt names a PRIVATE scratchpad subdirectory for the worker.
+below), `<DATE>`, `<GROUP>` re-pin group name. Every agent call pins the model (Opus at effort high for all four
+briefs below, the default subagent tier of `~/.claude/CLAUDE.md` since 2026-11-15), and the prompt names a PRIVATE
+scratchpad subdirectory for the worker.
 
 The coordinator generates `<FILE_LINES>` from `_tools/launch_units.json` + `INVENTORY.md` line counts +
 sidecar row counts (format copied from `_briefs/A1_DRAFTER.md`):
@@ -62,6 +63,8 @@ Done = the four .tex build (python3 _tools/build.py Core/Theorem.tex …) and py
 Obstacles … go in your final report, not improvised around.
 ```
 For a new library the pilot is the unit whose companions become the house exemplars named in §1.
+(The foundation note named in the pilot brief moved on 2026-10-22 to `exterior/archive/notes_2026/foundation_note/`;
+`exterior/tmp/foundation_note/REDIRECT.md` points there.)
 
 ## 2. Checker brief (verbatim from `_briefs/CHECKER_TEMPLATE.md`, then the unit line from `_briefs/E1_Core_CHECKER.md`)
 

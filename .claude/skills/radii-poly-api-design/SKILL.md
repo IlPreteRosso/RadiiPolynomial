@@ -1,13 +1,14 @@
 ---
 name: radii-poly-api-design
-description: Design and refactor the RadiiPolynomial Lean API while preserving its mathematical layering, reusable-module boundaries, and compiling examples (project-specific rules; the formalization PROCESS — unit pipeline, worker assignment, peer harnesses, Aristotle, research gaps — is the sibling skill lean-api-design). Use for new formalizations, API extraction, proof cleanup, module moves, typeclass design, polynomial evaluation bridges, IVP or Chebyshev infrastructure, weighted ℓ^p/ℓ² carriers and operator membership, Fourier consumers, and certificate integration.
+description: Design and refactor the RadiiPolynomial Lean API while preserving its mathematical layering, reusable-module boundaries, and compiling examples (project-specific rules; the formalization PROCESS — unit pipeline, worker assignment, peer harnesses, research gaps — is the sibling skill lean-api-design). Use for new formalizations, API extraction, proof cleanup, module moves, typeclass design, polynomial evaluation bridges, IVP or Chebyshev infrastructure, weighted ℓ^p/ℓ² carriers and operator membership, Fourier consumers, and certificate integration.
 ---
 
 # RadiiPolynomial API Design
 
 Treat the tracked repository copy of this skill as canonical. Keep the installed Claude,
 Codex and Antigravity mirrors byte-identical to it (symlinks under `~/.claude/skills/`,
-`~/.agents/skills/` and `~/.gemini/antigravity-cli/skills/`).
+`~/.agents/skills/` and `~/.gemini/antigravity-cli/skills/`). History and evidence of the rules below:
+`references/HISTORY.md`.
 
 ## Establish Live Context
 
@@ -23,7 +24,7 @@ Codex and Antigravity mirrors byte-identical to it (symlinks under `~/.claude/sk
 ## A reader's entry point to a numerical example
 
 Start each paper-based example with the exact problem the reader should check. In
-`verification/comparator/Challenge.lean` (or the example's equivalent Comparator folder),
+`verification/comparator/<example path>/Challenge.lean` (e.g. `verification/comparator/Marchal/`),
 cite the paper version and theorem/equation/table. State the claim in mathematical language
 and as a Lean declaration. Identify the data, norm, normalization, radius and physical
 observable where they affect its meaning. A reader should be able to compare this file
@@ -101,7 +102,8 @@ representations have no backwards-compatibility veto. Record authorized renames 
 ## Preserve Core Boundaries
 
 - Follow `Algebra/Analysis → Core/Operators → Applications → Examples`.
-  `Certification` and `Tactic` are adapter layers; reusable modules never import `Examples`.
+  `Certification` is an adapter layer: it may consume the mathematical layers, which never depend on it;
+  reusable modules never import `Examples`.
   Use facades at application boundaries and narrow owning imports inside the library.
 - Boundary test: for a proposed module or face, name its coherent mathematical capability and public
   contract, the representation or design choice it hides where applicable, and the consumers/dependencies
@@ -111,7 +113,7 @@ representations have no backwards-compatibility veto. Record authorized renames 
   a new abstraction boundary. A second consumer is useful evidence of reuse, but a concrete first
   application can already justify a boundary when it removes irrelevant dependencies.
 - Keep `general_radii_polynomial_theorem` in `RadiiPolynomial.Core` as the basis-independent
-  anchor. Application layers should reduce their work to its bounds and hypotheses.
+  anchor. Application layers should reduce their work to its bounds and hypotheses. The anchor is the route when its hypotheses match. The regional fixed-point theorem (`Core/FixedPoint`), the box-secant theorem (`Core/Box`) and the local quadratic theorem (`Core/Quadratic`) are public routes of their own (agreed between the two seats, 2026-12-12).
 - Keep `CompPoly` as the computable certificate representation and `MvPolynomial` as the
   semantic algebraic representation.
 - Keep `CompPoly.evalBanach` as the public completed evaluator. Treat lower construction stages
@@ -135,11 +137,12 @@ representations have no backwards-compatibility veto. Record authorized renames 
   infrastructure.
 - Reuse the Chebyshev `G = constG + TA(a) + TC(φ(a))` decomposition and derivative bridge.
   Use the shared split-boundary mechanism for return to the IVP.
-- Residual correction is staged (formerly `Certification/Residual`; staged records: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP1.lean`, `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP2.lean`): a residual norm bound below one
+- Residual correction is staged (not in the library; formerly `Certification/Residual`; staged records: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP1.lean`, `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP2.lean`): a residual norm bound below one
   gives the matching one-sided inverse, including in noncommutative rings. Finite-support completeness
   does not by itself provide rational candidates or an effective search. Spectral
   classification is separate from these certificate consumers.
-- The shared character topology `Gelfand.pointwiseTopology` and the spectrum modules that specialized it through local instances are staged (staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5Records/Spectra/CharacterTopology.lean`);
+- The shared character topology `Gelfand.pointwiseTopology` and the spectrum modules that specialized it through local
+  instances are staged (not in the library; staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5Records/Spectra/CharacterTopology.lean`);
   do not install a global topology on the character types.
 - Keep the external LeanCert package as a dependency. Put only project-specific bridges in
   `Certification/LeanCertAdapter.lean`; never copy LeanCert into this repository.
@@ -153,11 +156,9 @@ protecting fiber/scalar parameters with `dont_translate` where needed.
 
 ## Polynomial And Certificate Automation
 
-The `compPolyOf%` reification and the polynomial derivative macros (`pderiv_simp`, `auto_poly_fderiv`) are retired (`pderiv_simp`: B4/U34, RENAMES B4; `auto_poly_fderiv` and the reifier: B5);
-use `decide +kernel` for exact finite identities where it is cheap and `native_decide` otherwise (accepted in certificates; see the Trust policy below). A certificate closes every bound by ONE call — the family checker (`data.Checks`-style, `decide +kernel`) or a LeanCert tactic (`finsum_bound`, `native_decide`) — chosen by whichever makes the example call simpler (user 2026-10-23); the exact-ℚ bridges of `Certification/Rational/Matrix.lean` are plain soundness lemmas consumed directly, and the tactic-wrapper-over-a-bridge design (`finmatrix_bound`, deleted 2026-10-23) is retired as technical debt.
-The current polynomial IVPs keep literal `f_cpoly` definitions. Examples 8.1 and 14.2.1
-no longer carry the `f_cpoly_reified` `rfl` witnesses (retired at the API-v2 merge: A29 R-ELAB,
-executed DELETE; they sat outside the certificate's dependency path).
+The `compPolyOf%` reification and the polynomial derivative macros (`pderiv_simp`, `auto_poly_fderiv`) are retired.
+Close exact finite identities by an exact decision (`decide +kernel` or `native_decide`), chosen by the one-call rule below; the route order for numerical clauses is in the Trust policy below. A certificate closes every bound by ONE call — the family checker (e.g. `TaylorCertQ.Checks`, `ChebCertQ.ChecksK`; `decide +kernel`) or a LeanCert tactic (`finsum_bound`, `native_decide`) — chosen by whichever makes the example call simpler (user 2026-10-23); the exact-ℚ bridges of `Certification/Rational/Matrix.lean` are plain soundness lemmas consumed directly, and the tactic-wrapper-over-a-bridge design (`finmatrix_bound`, deleted 2026-10-23) is retired as technical debt. ONE call stays the design goal for the example's face (user 2026-12-12). A split or conjoined check is allowed when it proves the same predicate and the single call would be too expensive (user 2026-12-12).
+The current polynomial IVPs keep literal `f_cpoly` definitions.
 
 If automation cannot cross a representation boundary, add a reusable correctness bridge at
 the owning layer. Do not expose internal representations merely to make a certificate reduce.
@@ -169,12 +170,17 @@ keep exact-arithmetic bounds when evaluated coefficients cancel, as in Example 8
 Radius-independent second-derivative bounds concern syntactically quadratic expressions;
 algebraic cancellation to a quadratic polynomial does not make its syntactic bound quadratic.
 
-Reuse the Taylor `StdIVPData.Z₁_le_of_compPoly` / `Z₂_le_of_compPoly` and Chebyshev
-`StdChebIVPData.Z₂_le_of_compPoly_max` faces. Per-example derivative or operator norm bounds
+Reuse the Taylor `TaylorData.Z₁_le_of_compPoly` / `Z₂_le_of_compPoly` and Chebyshev
+`ChebyshevData.Z₂_le_of_compPoly_max` faces. Per-example derivative or operator norm bounds
 remain inputs where needed. Chebyshev still needs its full Z₁ column/leakage calculation and
-a bound on `TC`; a bound on the nonlinearity's derivative is not Z₁ (the former `norm_compPolyDerivative_le` is retired, B5 DELETE).
+a bound on `TC`; a bound on the nonlinearity's derivative is not Z₁.
 
 ## Example Layers
+
+For a new IVP, follow the Taylor or Chebyshev route of the public caller guide `docs/new-problem.md`
+(imports, checks, physical return); its section "Migration from the previous routes" names the retired
+records (`StdIVPData`, `StdIVPDataQ`, `StdChebIVPData`). Both families share `IVP.HeadData`; each keeps its
+own residual, tail checks and physical return.
 
 For polynomial IVPs use `Numbers → Algebra → Certificate → Analytic → Analyticity`
 where applicable: data, equation-specific structure, bounds, function-space existence and
@@ -182,13 +188,15 @@ uniqueness, then proved analyticity. Keep complex-time results in their own laye
 Examples 7.7 and 2.4.5 have their own problem-specific routes; do not force them into the
 polynomial IVP interface. Claim analyticity only when the theorem proves it.
 
-Supply `f_cpoly`, the initial condition, numerical data and certificate bounds. Use
-`StdIVPData.existsUnique_of_compPoly` / `StdChebIVPData.existsUnique_of_compPoly` for
-coefficient zeros, Taylor's `analytic_existsUnique_of_compPoly_of_radii`, and Chebyshev's
-`solution_existsUnique_of_compPoly` or its contractive/analytic variants for function-space
-results. Coefficient faces derive differentiability; function-space faces also derive
-evaluation compatibility and the vector-field Lipschitz witness. The radii-based faces
-derive the defect bound below one.
+Supply `f_cpoly`, the initial condition, numerical data (`IVP.HeadData`) and certificate bounds.
+Coefficient zeros: the certificate faces `TaylorCertQ.certify` (Examples 8.1, 8.3; zero plus
+raw-row equivalence) and `ChebyshevData.certifyK` (Example 14.2.1; zero plus the finite defect
+bound below one), or the coefficient faces `TaylorData.existsUnique_of_compPoly` /
+`ChebyshevData.existsUnique_of_compPoly`. Function-space results: Taylor
+`IVP.x_analytic_isBallSolution_of_rows` with `IsBallSolution.eqOn` (Examples 8.1, 8.3) or
+`TaylorData.analytic_existsUnique_of_compPoly`; Chebyshev `ChebyshevData.physical_of_certified`
+(Example 14.2.1). Coefficient faces derive differentiability; function-space faces also derive
+evaluation compatibility and the vector-field Lipschitz witness.
 
 Both geometries use `IVP.vectorField f_cpoly` for the real vector field and their respective
 `banachField f_cpoly` for the coefficient nonlinearity. Retain per-example aliases and
@@ -201,7 +209,9 @@ Use `f` for the vector field and `F` for the coefficient operator in new interfa
 ## Verification
 
 Check focused targets while iterating; after changing reusable production modules or imports,
-run `lake build` from the nested checkout, including all production examples. Reject new
+run `lake build` from the nested checkout, including all production examples (the default targets are
+`RadiiPolynomial` and `RadiiPolynomialExamples`; `RadiiPolynomial.Examples.Literature` and
+`RadiiPolynomial.Examples.SupplementaryChecks` are separate targets, `ARCHITECTURE.md`). Include those two targets where a change affects them or an all-examples gate asks for them, and name exactly the set built in the record. No existing gate changes its scope (agreed between the two seats, 2026-12-12). Reject new
 `sorry`/`admit`, forbidden upward imports, and project-local warnings.
 When rewiring certificates, compare final theorem axiom sets; a separate finite audit
 does not enter a theorem's trust surface merely because its module is imported.
@@ -212,39 +222,54 @@ validation, not a Lean rebuild.
 
 ## Process
 
-The formalization process (unit pipeline, worker assignment, peer harnesses, Aristotle,
+The formalization process (unit pipeline, worker assignment, peer harnesses,
 research-level gaps) is the sibling skill `lean-api-design`; load both for formalization work. Handoff and re-entry (research
 compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-api-design` §Handoff and re-entry.
 
-## Project-Specific Lean Practice (2026-09-24, from the FILTER rounds; moved here from the universal set on Codex's review)
+## Project-Specific Lean Practice (2026-09-24, from the FILTER rounds)
 
-- **ν-free ℚ records:** `StdIVPDataQ L N` stores `A_col`, `DF_col`, `abar_Q`, `ν_q` and `habar_size`.
-  Realize it by `q.toStdIVPData ν hν` with the explicit positive weight and rational bridge. `ofStd`
-  forgets the real weight, and realization recovers the original data definitionally; its former named
-  round-trip lemma is retired (A29 R-ELAB, executed DELETE). Production retains the per-bound predicates
-  and soundness. The generated-only `TaylorCertQ`/`ChecksBy` contract and
-  `certified_of_bounds`/`certified_of_checksBy` are staged in
+- **ν-free ℚ records:** `IVP.HeadData L N` stores `A_col`, `DF_col`, `abar_Q`, `ν_q` and `habar_size`;
+  `HeadData.AtWeight ν L N`
+  adds `hν : (ν : ℝ) = (ν_q : ℝ)`. Realize it at an explicit positive weight by `q.taylor ν hν`
+  (`TaylorData ν L N`) or `ChebyshevIVP.ofHeadData q ν hν` (`ChebyshevData ν L N`). Production retains
+  the per-bound predicates and soundness (`ChecksY₀`/`Y₀_sound`, `ChecksZ₀By`, `ChecksZ₁ker`/`Z₁ker_sound`,
+  `ChecksZ₂`/`Z₂_sound`) and the checked plan `IVP.TaylorCertQ` (`TaylorCertQ.Checks`, `TaylorCertQ.certify`).
+  The earlier generated-only `TaylorCertQ`/`ChecksBy` contract and
+  `certified_of_bounds`/`certified_of_checksBy` are staged (not in the library) in
   `exterior/api_v2/probes/records/B4_weight_and_generated_services/staged/U42bGeneratedContract.lean`.
 - **Radii-polynomial faces**: `_of_le` override slot per bound; `anchoredBound c ρ p` (product rule
-  Aₚ|q(c)| + |p(c)|A_q + AₚA_qρ) for Z₂ — it matches the book's constants on 2.4.5/2.4.7/2.4.9, and on 2.4.8 with the exact inverse;
+  Aₚ|q(c)| + |p(c)|A_q + AₚA_qρ) for Z₂;
   three-layer local theorem (local fixed point → single-Z zero theorem → four-bound corollary; the
   four-bound layer cannot serve a single-Z statement: f(x) = x − (0.4/π) sin(πx)); Z = Z₀ + Z₂(r₀)r₀
   for the direct-Jacobian form vs Z₀ + Z₁ + Z₂(r₀)r₀ for four bounds; `Enclosure`/`PairEnclosure` (the latter staged, staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordRadiiIntervals.lean`)
-  Prop records (IsUnit A derived by the finite-dim Neumann rung); EI face with `existenceInterval`
-  = the anchored order-connected component of {r | radiiPolynomial … r < 0} and `def_2_4_4` as a
-  forwarding definition.
+  Prop records (IsUnit A derived by the finite-dim Neumann rung); EI face: ReferenceBook `def_2_4_4`
+  (`ReferenceBook/Ch02/Sec4.lean`) is defined directly as the order-connected component at r₀ of
+  {r | radiiPolynomial … r < 0}, with no library face.
 - **Carriers and polynomials**: `FνN` (a `def` synonym of Fin (N+1) → ℝ with `inferInstanceAs`
   algebra and the weighted norm |x₀| + 2Σ|x_k|ν^k), `ιN` isometry into `symmetricSubalgebra ν`, `πN`
   contraction with ‖πN‖ = 1; multiply in Aν BEFORE projecting (πN is not an algebra hom);
   `evalBanach = aeval ∘ toMvPoly` gives Df from `pderiv`; "cast commutes with evaluation" gives ℚ
-  mirrors; `supportBound`/`laurentRadius` give far-column cutoffs (Mfar = 82 = 2N + 2 for 14.2.1);
-  `clm_apply_eq_sum` decomposes CLMs on `Fin L → X` into blocks (no Fin-1 collapse).
-- **Trust policy (user ruling 2026-09-25/26)**:
-  `decide +kernel` is preferred where it is cheap (0.1–0.2 s per finite-dimensional certificate, 15 s
-  for the L = 2 Chebyshev set on the pinned toolchain; Example 14.2.1's Checks close with 15
-  per-conjunct kernel lemmas in ≈ 110–121 s). `native_decide` is accepted in certificates and
-  examples (standard Lean-community practice); LeanCert tactics close through
-  `closeBridgeWithVerificationTyped` (its configured kernel/native/auto route), and a
+  mirrors; `supportBound`/`laurentRadius` give far-column cutoffs;
+  Mathlib's `ContinuousLinearMap.sum_comp_single` decomposes CLMs on `Fin L → X` into blocks (no Fin-1
+  collapse).
+- **Trust policy (user rulings 2026-09-25/26, 2026-09-30, 2026-10-23, 2026-11-10; TRUST UPDATE 2026-12-07;
+  home: memory `feedback_certificate_route_simplicity`)**:
+  `native_decide` is accepted in certificates and examples, i.e. numerical / finite-computation faces
+  (user 2026-09-30, verbatim: "Oh yes native_decide is totally fine for numerical. Avoid for agents' bounded
+  algebraic proofs"); agents' bounded algebraic/structural units keep kernel-only validation.
+  TRUST UPDATE (user 2026-12-07, verbatim: "idk just that I'm ok with native_decide, the community seems to
+  favor *standard three axioms*."): the rulings stand, but never call `native_decide` standard Lean-community
+  practice. The community's bar is `#print axioms` = `propext`, `Classical.choice`, `Quot.sound` (Mathlib does
+  not accept `native_decide`); state each end theorem's axiom profile as its trust level (standard three, or
+  standard three plus native axioms); in design the standard-axiom route is a goal weighed with its measured cost.
+  Route order (after the user's words of 2026-11-10, verbatim: "yah this is what happens if not LeanCert"; the
+  order is the coordinator's reading recorded in that memory file): a brief for a numerical clause names the compiled
+  route (LeanCert, `native_decide`, `finsum_bound`) FIRST and `decide +kernel` as the backup; never write
+  "`decide +kernel` where it terminates, otherwise `native_decide`" for numerical data. Quote a measured checking
+  cost only with its route. Every record reports the actual per-declaration axioms and ties each measured
+  cost to its case and route (user 2026-12-12).
+  LeanCert tactics close through `closeBridgeWithVerificationTyped` (its configured kernel/native/auto route,
+  `set_option leancert.trust`; which shipped files call a LeanCert tactic: the memory file). A
   declaration's actual axioms are read from its `#print axioms` record, not from source hits. Records
   list the inherited `…._native.native_decide.ax_*` axioms as facts; talks and notes carry no
   caveat. New general API-side lemmas prefer kernel-checkable `decide`. Inventory =
@@ -252,7 +277,8 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   FILTER budget (target 60 s, ceiling 300 s per certificate) needs explicit acceptance before it is
   quoted as agreed.
 - Toolchain-specific measurements and troubleshooting notes live in
-  `FILTER-20260924/LEAN_PRACTICE_DISTILLED.md` §7–§8 with their evidence class; quote them with
+  `FILTER-20260924/LEAN_PRACTICE_DISTILLED.md` §7–§8 (folder under `ReferenceBook/ledger/bus/claude_units/`,
+  the ReferenceBook package beside the outer project) with their evidence class; quote them with
   the class, never as laws.
 
 ### Generality and placement (user rulings 2026-09-25, D145/D146)
@@ -260,9 +286,8 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
 - **Family.** A family is a class of problems or discretizations sharing mathematical assumptions and interfaces (polynomial systems; Taylor polynomial equations, Taylor IVPs, Chebyshev IVPs; the ℓ¹, ℓ² and ℓ^p sequence-space and operator families — nothing equation-specific in a family module); its reusable statements quantify over the family's varying data rather than fix one example.
 - **Generalize before a filter or landing decision.** Audit every API-side candidate for ad-hocness: a fixed number where a parameter belongs (dimension, degree, truncation N, weight ν, grid base, tolerance) or a particular algebraic expression form (x² − c, Fisher u − u², a cube-only face, a degree-2-only Z₂). A general `CompPoly` of any degree and any `L` is NOT particular; fixed numbers inside an example instance are fine. Write the general form as an experiment first; the decision waits for it and is the ship gate's (§The one goal and the production gate): generalizing removes fixed numbers and particular forms from a face an endpoint reaches; it is never a shipping reason by itself, and a general form with no endpoint stays a probe.
 - **Placement rule.** An inherited or example-level ad hoc helper is either generalized to its family and placed in the family module (`Applications/<family>`, `Certification/<family>`; these are family-level reusable modules, not example-adjacent), or, while still specific to one example, kept in that example's directory under `Examples/`; it is never left in the API core (`Core/`, `Algebra/`, `Analysis/`, `Operators/` general modules) while ad hoc. A helper that generalizes past the family (family-neutral) may enter the core once an endpoint reaches it; anything in the core is general over the family-neutral engine. Every new helper carries a placement statement (target module + why); consumers of an inherited helper are listed by grep in a migration table (generalize in place | move beside consumers | move into the example | delete after migration).
-- Evidence: FILTER-20260924/ADHOC_AUDIT.md (the PS bundle was x∗x − c end to end; Core/AffineZ2 served only degree ≤ 2 on one carrier; the Z₀ checkers baked in base 10).
 
-## Effective API — measured definition (2026-10-18, from the ℓ^p campaign; user-prompted; consensus with Codex 30bc9849 and the M9 v2 evidence card; Codex review R1 amendments A1–A3 applied)
+## Effective API — measured definition (2026-10-18, from the ℓ^p campaign; user-prompted; consensus with Codex)
 
 - **Consumers supply the mathematical data and hypotheses they own.** They choose the equation, spaces and weights, candidate,
   finite data and verifiable inequalities. The API supplies representation coherence, bounded extensions, coefficient transport
@@ -343,8 +368,7 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   is the one-field structure `ConvolutionAlgebra E p h` over a row bound (`WeightedLp/ConvolutionAlgebra`): its instances are
   built on the structure itself, its norm is K‖·‖, and `toRing h` carries `convCLM h` to the multiplication;
   for finite p and a commutative index monoid, `WeightedLp/Polynomial` computes coefficients of polynomial values in the
-  algebra (`coeff_evalBanach`) and transports the Jacobian back to the physical space (`jacX`). `ConvLp` was the scratch
-  name of the earlier prototype. Keep residual codomains at their specified raw or
+  algebra (`coeff_evalBanach`) and transports the Jacobian back to the physical space (`jacX`). Keep residual codomains at their specified raw or
   bundled boundary; do not infer closure from formal coefficient expressions. Automation handles are opt-in, not default global
   `grind` attributes.
 
@@ -354,25 +378,29 @@ User rulings (2026-10-19), verbatim: "what we should *present* and *ship with AP
 
 The user's governing statement, which followed them (2026-10-19), verbatim: "This is the ultimate goal, all the explorations and probing all serve this one goal. Don't go astray when doing the span out. No matter what, when we are deciding something that goes into production, we need to ask clearly, is this effective, or decorative. Spanning out is very helpful and even essential as a process, but it is never the target."
 
-- **Ship gate = REACH ∧ MINIMALITY.** A declaration ships only on a justified route to an independently specified example or
+- **Ship gate = REACH ∧ MINIMALITY ∧ hypothesis-free control.** A declaration ships only on a justified route to an independently specified example or
   book endpoint, with no avoidable mathematical hypothesis in its public face within the fixed frame. Record actual use
   (direct, transitive, instance or simp) and the map, identity or obligation the abstraction supplies or removes. Reach alone
   does not justify an extra wrapper. Field-use counts are diagnostic, not a proof of necessity or minimality: inspect source
   and full types, and use a weakening trial or separating model where disputed. A missing projection can hide recursor,
   opaque or definitional use. Keep coherent ambient structures required by the frame; do not split every class merely
   because one proof projects fewer fields. "Retained for capability" is not a shipping reason; probes keep the record.
+  Reach ≠ necessity (2026-11-04; flagged important by the user; memory
+  `feedback_user_top_priority_20261018`): the gate also asks for a hypothesis-free control at the endpoint —
+  drop the hypothesis and see whether the endpoint survives (decisive-hypothesis control, P6's weakening test).
 - **Unit briefs open with "EFFECTIVE or DECORATIVE?".** Every brief for a unit that touches production (the API-v2 copy) opens
   with this section, listing each shipped declaration, instance and hypothesis with (a) the endpoints that reach it (trail census)
-  and (b) the hypotheses its proof uses (field-use census). Anything without both answers is PROBE.
+  and (b) the hypotheses its proof uses (field-use census), plus the hypothesis-free control above. Anything
+  without these answers is PROBE.
 - **Names by content.** Name new weight hypotheses by their mathematical content: "positive submultiplicative weight";
   a literature label such as "Beurling weight" adds no extra condition and belongs, if useful, in a remark. This does not
   rename established ambient structures or Mathlib interfaces, or remove proper source attribution.
 - **Hypothesis minimality in every review.** Every review and checker carries a HYPOTHESIS-MINIMALITY item: does the proof use each
   hypothesis and class field the declaration carries? Fidelity to the source does not answer it. The mechanical tool is the
-  field-use census (campaign tool `API_V2/FIELD_USE_CENSUS/`): per class, which fields each taker's proof reaches. Evidence
-  (2026-10-19): the library class `lpOneAlgWeightMul` bundled v(0) = 1 with submultiplicativity although only its `NormOneClass`
-  instance used v(0) = 1; four review passes missed it: all checked fidelity to the source, none asked whether the source asks
-  for more than the proof uses.
+  field-use census (campaign tool, now
+  `exterior/archive/campaigns_2026/lp_api_campaign_20261017_stages/API_V2/FIELD_USE_CENSUS/`): per class, which fields each
+  taker's proof reaches. Why (2026-10-19): four review passes checked only fidelity to the source and missed a class field
+  that only one instance used.
 
 ## The effective-abstraction loop (user framing 2026-10-19, A5; the landing protocol of the ℓ^p merge, wave 2)
 

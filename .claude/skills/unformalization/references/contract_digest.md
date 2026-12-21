@@ -1,17 +1,15 @@
-# CONTRACT.md digest (v1.2a, 428 lines; `exterior/Unformalization/CONTRACT.md`, as of 2026-10-11)
+# CONTRACT.md digest (v1.2a, 428 lines; `exterior/Unformalization/CONTRACT.md`, as of 2026-10-11; still 428 lines, v1.2a, §7.1–7.70 on 2026-12-12)
 
 The contract file is authoritative; this digest says what each section governs and quotes the
-operative clause of every ruling. Version history (line 3): v0 (kept at `_records/CONTRACT_v0_fc5bb6e5.md`)
-→ v1 = v0 + Codex's seven positions → v1.1 = pilot drafter's mechanics (§6) → v1.2 = pilot checker's
-eleven rulings (§7) → v1.2a = trust-boundary wording (Codex C1), freeze inventory incl. per-unit
-registry copies (Codex C2), §7.12–15 + tool fixes. §7.16–7.70 and §8 were appended during the waves
-and the close-out (2026-10-10/11). Each unit's MANIFEST records `contract_sha256`, and a copy sits in
+operative clause of every ruling. Version history: CONTRACT.md line 3 (v0 kept at `_records/CONTRACT_v0_fc5bb6e5.md`;
+summary in `HISTORY.md`). Each unit's MANIFEST records `contract_sha256`, and a copy sits in
 `_records/<unit>/CONTRACT.frozen.md`.
 
 ## §1 Scope and layout
 Scope = `API_FILES.txt` (129 files from `_tools/inventory.py`); mirror `<Dir>/<File>.lean` ↦ `<Dir>/<File>.tex` + `.pdf`;
 artefacts beside them, never versioned; shared preamble `_common/unformalization.sty`; every companion starts
 `\documentclass[11pt]{article}\usepackage{unformalization}`, "no other packages". Pinned library commit (text): `5d0fa4f`.
+(The contract text is not re-pinned: on 2026-12-12 `API_FILES.txt` has 140 files and every header carries 3dc787e.)
 
 ## §2 Document template (section order fixed)
 0 title/author/date + `\unfheader{<source path>}{<pin>}{<project imports>}{<role>}{<importers or "none (facade/leaf)">}`.
@@ -146,8 +144,8 @@ wave's briefs, never applied under a running drafter."
 - "Rulings first. §7 (now §7.1–7.70) is closed; a new wave starts from the full §7 in its briefs and a checker raises only points
   that no ruling covers." Half of round-1 findings of waves 2–3 relitigated ruled points.
 - Pin: "Companions stay correct AT THEIR PIN; a re-pin pass (new MANIFESTs, line ranges, docstring Remarks turned into history or
-  dropped) is a separate campaign on the user's word." (Executed 2026-10-11; result: pin d6fda60 in the headers and MANIFESTs;
-  the §1/§8 text still says 5d0fa4f.)
+  dropped) is a separate campaign on the user's word." (First executed 2026-10-11, result pin d6fda60; since 2026-11-10 the
+  headers and MANIFESTs carry 3dc787e; the §1/§8 text still says 5d0fa4f.)
 
 ## Rulings by topic (index)
 Hypotheses/Setting: 7.1, 7.7, 7.19, 7.26, 7.29, 7.32, 7.33, 7.37 · Evidence/registry: 7.2, 7.3, 7.13, 7.16, 7.20, 7.22, 7.27, 7.31,

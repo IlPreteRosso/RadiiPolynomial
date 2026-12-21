@@ -1,5 +1,11 @@
 # Records layout (`exterior/Unformalization/`, as on disk 2026-10-11)
 
+State on 2026-12-12 (counts below in brackets are those of 2026-10-11): 140 companions, all headers at 3dc787e;
+`_tools/launch_units.json` = 38 launch units (earlier generations kept as `_tools/launch_units.<old7>.json`);
+README.md names pin 3dc787e. Later runs added, per library commit C7: `_records/repin_<C7>*` (re-pin records and
+per-unit drafting records), `_records/finalize_<C7>_*` (plans, layout pre-passes, live runs), `_records/retired_<C7>/`,
+`_records/reading_order_<C7>/`; handoffs up to `_records/HANDOFF_20261107.md`.
+
 ## Top level
 - `README.md` (8 lines: what the dir is, the four commands, pin), `CONTRACT.md`, `API_FILES.txt`, `INVENTORY.md`,
   `UNITS.md` (tool-generated), `LAUNCH_UNITS.md` (hand-merged), `READING_ORDER.md` (navigation; `gen_reading_order.py`).
@@ -47,7 +53,7 @@
 | `sidecar/<sha256>.sig.tsv` | `freeze.py` (since 2026-10-14, A1) | immutable, content-addressed copy of the exact sidecar bytes a MANIFEST recorded; written BEFORE the manifest; reused only after byte verification; never overwritten (a differing object = REFUSED); never rolled back by `repin_finalize.py --restore`; objects of an aborted freeze/finalization stay as non-current evidence |
 | `sidecar/BACKFILL.json` | `freeze.py --backfill` | digest → {rel, manifest, source, at, label}: objects stored later for a manifest WITHOUT archived content, only from bytes whose sha256 equals the recorded sidecar digest; the manifest itself is not rewritten |
 | `MANIFEST_round<k>_<sha8>.json`, `MANIFEST_accepted_<sha8>.json` [7, in E1 B9 D2 E4] | coordinator (rename before re-freeze) | the manifests Codex audit rounds referred to; `<sha8>` = first 8 hex of the MANIFEST's sha256 |
-| `probes/` [0] | drafter (§8 P2) | prescribed for the next wave; none exist yet |
+| `probes/` [0] | drafter (§8 P2) | prescribed for the next wave; still none in a launch-unit record on 2026-12-12 (the drafting runs keep theirs in `_records/<run>_<unit>/probes/`, 88 directories) |
 Fixer dispositions have no file of their own (UNSETTLED; they lived in the fixer's hand-back and the PROGRESS "fixes" cell).
 
 ### MANIFEST.json fields (`freeze.py`)
@@ -97,7 +103,7 @@ begin/end · freeze · fail|done · restore/restored with the archive report).
 
 ## Other
 `_records/CONTRACT_v0_fc5bb6e5.md` (v0 contract kept for history). Codex review artefacts live on the agents bus
-(`tmp/agents_bus/checkpoints/codex-paper/UNFORMALIZATION_*`), e.g. the contract review `…/UNFORMALIZATION_contract_review_20261010/REVIEW.md`
+(`tmp/agents_bus/checkpoints/codex-paper/UNFORMALIZATION_*`, relative to `/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial`), e.g. the contract review `…/UNFORMALIZATION_contract_review_20261010/REVIEW.md`
 and the E1 acceptance `…/UNFORMALIZATION_E1_recheck_20261010/` (paths from the memory note `project_unformalization.md`).
 Memory: `~/.claude/projects/-Users-ilpreterosso-VSCode-Lean-RadiiPolynomial/memory/project_unformalization.md` is updated at each
 milestone (COMPLETE, FOLLOW-UP, RE-PIN …) with the state of record and the lessons.
