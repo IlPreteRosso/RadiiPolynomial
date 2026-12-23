@@ -86,22 +86,12 @@ theorem dist_quadStep_le
     (hx : x ∈ closedBall xBar r) (hy : y ∈ closedBall xBar r) :
     dist (x - A (quadMap c L B x)) (y - A (quadMap c L B y)) ≤
       (Z₀ + Z₁ + Z₂ * r) * dist x y := by
-  let T (z : E) := z - A (quadMap c L B z)
-  let DT (z : E) := (ContinuousLinearMap.id 𝕜 E - A.comp (quadDeriv L B z)).restrictScalars ℝ
-  have hDT (z) (_ : z ∈ closedBall xBar r) :
-      HasFDerivWithinAt T (DT z) (closedBall xBar r) z :=
-    ((hasFDerivAt_id z).sub
-      ((A.hasFDerivAt.comp z (hasFDerivAt_quadMap c L B z)).restrictScalars ℝ)).hasFDerivWithinAt
-  have hbound (z) (hz : z ∈ closedBall xBar r) : ‖DT z‖ ≤ Z₀ + Z₁ + Z₂ * r := by
-    dsimp only [DT]
-    rw [ContinuousLinearMap.norm_restrictScalars]
-    apply norm_id_sub_comp_le_Z_bound hZ₀ hZ₁
-    exact (norm_comp_quadDeriv_sub_le A L B z xBar).trans
-      (mul_le_mul (show ‖quadComp A B + (quadComp A B).flip‖ ≤ Z₂ from hZ₂)
-        (by simpa only [mem_closedBall, dist_eq_norm] using hz) (norm_nonneg _)
-        ((norm_nonneg _).trans hZ₂))
-  simpa only [T, dist_eq_norm] using
-    Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hDT hbound (convex_closedBall xBar r) hy hx
+  exact dist_step_le_of_norm_id_sub_comp_le (convex_closedBall xBar r)
+    (fun z _ => (hasFDerivAt_quadMap c L B z).hasFDerivWithinAt)
+    (fun z hz => norm_id_sub_comp_le_Z_bound hZ₀ hZ₁
+      ((norm_comp_quadDeriv_sub_le A L B z xBar).trans
+        (mul_le_mul hZ₂ (by simpa only [mem_closedBall, dist_eq_norm] using hz) (norm_nonneg _)
+          ((norm_nonneg _).trans hZ₂)))) x hx y hy
 
 /-- The four bounds of a signed quadratic step give its centre displacement and
 uniform secant bound on the validation ball. Radii negativity makes the step inward

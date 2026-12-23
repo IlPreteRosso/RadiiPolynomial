@@ -6229,3 +6229,12 @@ The Gray–Scott and FitzHugh–Nagumo examples now run on the record `SystemFou
 | private `CoupledChebyshev.{E, solutionChecks}` | Same names, now public | `Examples/CertificationRoutes/CoupledChebyshev` | The leakage bounds and the proof of `ChebCertQ.ChecksK`; value and statement unchanged. |
 | — | `WeightedLp.Pi.eq_zero_iff_of_coeff_eq_headBlock` | `Analysis/SequenceSpace/WeightedLp/Operators/ProductHead` | Added: `G u = 0 ↔ R u = 0` for finitely many unknowns from `‖P_F − M_h K_F‖ < 1`; `Fourier.PolynomialSystem.existsUnique_raw_of_existsUnique_G` is now proved from it, statement unchanged. |
 | — | `Fourier.PolynomialSystem.conjReflL_G` | `Applications/Fourier/SystemReality` | Added: the preconditioned system map commutes with the conjugate reflection, for an even weight, a head closed under negation, a conjugate-symmetric symbol and forcing, and a head operator that commutes with the reflection. |
+
+## Bound of the inverse and Lipschitz bound of the step from a defect bound (2026-12-23)
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `RadiiPolynomial.one_sub_mul_norm_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: `(1 - q) ‖v‖ ≤ ‖A (D v)‖` from `‖I - A D‖ ≤ q`, over any nontrivially normed field. |
+| — | `RadiiPolynomial.norm_inverse_apply_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: `‖D⁻¹ y‖ ≤ ‖A y‖ / (1 - q)` for an invertible `D` with `‖I - A D‖ ≤ q < 1`. |
+| — | `RadiiPolynomial.norm_inverse_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: `‖D⁻¹‖ ≤ a / (1 - q)` if also `‖A‖ ≤ a`; `Examples.Parameterization.LorenzCycleConnection.Chart.return_of_small_defect` is now proved from it, statement unchanged. |
+| — | `RadiiPolynomial.dist_step_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: on a convex set where `‖I - A Df(x)‖ ≤ q`, the step `x - A (f x)` is Lipschitz with factor `q`; `RadiiPolynomial.dist_quadStep_le` is now proved from it, statement unchanged. |

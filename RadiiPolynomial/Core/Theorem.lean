@@ -322,6 +322,68 @@ theorem norm_id_sub_comp_le_Z_bound
   rw [hsplit]
   exact (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add h_Z₀ h_Z₁)) h_W)
 
+/-- **Lower bound from a left defect.** If `‖I - A D‖ ≤ q`, then
+`(1 - q) ‖v‖ ≤ ‖A (D v)‖` for every `v`. The proof needs neither `q < 1` nor completeness nor
+invertibility. -/
+theorem one_sub_mul_norm_le_of_norm_id_sub_comp_le
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {V V' : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    [NormedAddCommGroup V'] [NormedSpace 𝕜 V']
+    {A : V' →L[𝕜] V} {D : V →L[𝕜] V'} {q : ℝ}
+    (h : ‖ContinuousLinearMap.id 𝕜 V - A.comp D‖ ≤ q) (v : V) :
+    (1 - q) * ‖v‖ ≤ ‖A (D v)‖ := by
+  have h₁ : ‖v - A (D v)‖ ≤ q * ‖v‖ := by
+    simpa using ContinuousLinearMap.le_of_opNorm_le _ h v
+  linarith [norm_sub_norm_le v (A (D v))]
+
+/-- **Bound of the inverse in one direction.** If `D` is invertible and `‖I - A D‖ ≤ q < 1`, then
+`‖D⁻¹ y‖ ≤ ‖A y‖ / (1 - q)`. This is sharper than `norm_inverse_le_of_norm_id_sub_comp_le` when `A`
+contracts the residual `y` more than its norm suggests. -/
+theorem norm_inverse_apply_le_of_norm_id_sub_comp_le
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {V V' : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    [NormedAddCommGroup V'] [NormedSpace 𝕜 V']
+    {A : V' →L[𝕜] V} {D : V →L[𝕜] V'} {q : ℝ} (hD : D.IsInvertible)
+    (h : ‖ContinuousLinearMap.id 𝕜 V - A.comp D‖ ≤ q) (hq : q < 1) (y : V') :
+    ‖D.inverse y‖ ≤ ‖A y‖ / (1 - q) := by
+  rw [le_div_iff₀' (sub_pos.2 hq)]
+  simpa only [hD.self_apply_inverse] using
+    one_sub_mul_norm_le_of_norm_id_sub_comp_le h (D.inverse y)
+
+/-- **Bound of the inverse.** If `D` is invertible, `‖I - A D‖ ≤ q < 1` and `‖A‖ ≤ a`, then
+`‖D⁻¹‖ ≤ a / (1 - q)`. For real spaces with a complete domain and an injective `A`,
+`isInvertible_of_injective_of_norm_id_sub_comp_lt_one` gives the invertibility. -/
+theorem norm_inverse_le_of_norm_id_sub_comp_le
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {V V' : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    [NormedAddCommGroup V'] [NormedSpace 𝕜 V']
+    {A : V' →L[𝕜] V} {D : V →L[𝕜] V'} {q a : ℝ} (hD : D.IsInvertible)
+    (h : ‖ContinuousLinearMap.id 𝕜 V - A.comp D‖ ≤ q) (hq : q < 1) (hA : ‖A‖ ≤ a) :
+    ‖D.inverse‖ ≤ a / (1 - q) :=
+  D.inverse.opNorm_le_bound (div_nonneg ((norm_nonneg A).trans hA) (sub_pos.2 hq).le) fun y => by
+    rw [div_mul_eq_mul_div]
+    exact (norm_inverse_apply_le_of_norm_id_sub_comp_le hD h hq y).trans
+      (div_le_div_of_nonneg_right (A.le_of_opNorm_le hA y) (sub_pos.2 hq).le)
+
+/-- **Lipschitz bound of the step from the defect bound.** Let `s` be convex, let `f` have derivative
+`Df x` within `s` at every `x ∈ s`, and let `‖I - A Df(x)‖ ≤ q` on `s`. Then the step
+`x ↦ x - A (f x)` satisfies `dist (x - A (f x)) (y - A (f y)) ≤ q * dist x y` on `s`, which is the
+Lipschitz hypothesis of the fixed-point theorems of `Core/FixedPoint`. -/
+theorem dist_step_le_of_norm_id_sub_comp_le
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
+    {V V' : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ 𝕜 V] [NormedAddCommGroup V'] [NormedSpace 𝕜 V']
+    {f : V → V'} {Df : V → V →L[𝕜] V'} {A : V' →L[𝕜] V} {s : Set V} {q : ℝ}
+    (hs : Convex ℝ s) (hf : ∀ x ∈ s, HasFDerivWithinAt f (Df x) s x)
+    (h : ∀ x ∈ s, ‖ContinuousLinearMap.id 𝕜 V - A.comp (Df x)‖ ≤ q) :
+    ∀ x ∈ s, ∀ y ∈ s, dist (x - A (f x)) (y - A (f y)) ≤ q * dist x y := fun x hx y hy => by
+  rw [dist_eq_norm, dist_eq_norm]
+  exact hs.norm_image_sub_le_of_norm_hasFDerivWithin_le (𝕜 := ℝ) (f := fun x => x - A (f x))
+    (f' := fun z => (ContinuousLinearMap.id 𝕜 V - A.comp (Df z)).restrictScalars ℝ)
+    (fun z hz => ((hasFDerivWithinAt_id z _).sub
+      (A.hasFDerivAt.comp_hasFDerivWithinAt z (hf z hz))).restrictScalars ℝ)
+    (fun z hz => (ContinuousLinearMap.norm_restrictScalars _).trans_le (h z hz)) hy hx
+
 
 
 

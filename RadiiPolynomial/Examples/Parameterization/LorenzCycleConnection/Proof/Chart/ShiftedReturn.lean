@@ -21,35 +21,16 @@ theorem return_of_small_defect {ν : PosReal} {ω ell : ℝ} {n : ℕ}
     rw [hu]
     dsimp only [K]
     rw [sub_sub_cancel]
-  let T := u.inv.comp A
-  have hT (f : Stage ν) : M (T f)=A f := by
-    have h : M*T=A := by
-      rw [←hu',show T=u.inv*A from rfl,←mul_assoc,u.val_inv,one_mul]
-    exact congrArg (fun F : Stage ν→L[ℂ] Stage ν => F f) h
-  refine ⟨T,?_ ,fun x f => (he x f).trans ?_⟩
-  · have hG := (norm_nonneg _).trans hA
-    apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-    intro f
-    have hf : T f=A f+K (T f) := by
-      have hs : T f-K (T f)=A f := by
-        rw [show T f-K (T f)=M (T f) from by simp [K,_root_.sub_apply]]
-        exact hT f
-      exact sub_eq_iff_eq_add.mp hs
-    have hg : ‖T f‖≤G*‖f‖+q*‖T f‖ := by
-      conv_lhs => rw [hf]
-      exact (norm_add_le _ _).trans (add_le_add
-        ((ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul_of_nonneg_right hA (norm_nonneg _)))
-        ((ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul_of_nonneg_right hq (norm_nonneg _))))
-    rw [show (G/(1-q))*‖f‖=(G*‖f‖)/(1-q) by ring]
-    apply (le_div_iff₀ (sub_pos.mpr hq₁)).mpr
-    linarith
-  · constructor
-    · intro h
-      have hEq : M x=M (T f) := h.trans (hT f).symm
-      rw [←hu'] at hEq
-      exact (ContinuousLinearEquiv.unitsEquiv ℂ (Stage ν) u).injective hEq
-    · intro h
-      rw [h,hT]
+  have hM : M.IsInvertible := ⟨ContinuousLinearEquiv.unitsEquiv ℂ (Stage ν) u, hu'⟩
+  have hinv : ‖M.inverse‖ ≤ 1 / (1 - q) :=
+    norm_inverse_le_of_norm_id_sub_comp_le (A := ContinuousLinearMap.id ℂ (Stage ν)) hM
+      (by rw [ContinuousLinearMap.id_comp]; exact hq) hq₁ ContinuousLinearMap.norm_id_le
+  refine ⟨M.inverse.comp A, ?_, fun x f => (he x f).trans
+    ⟨fun h => hM.injective (h.trans (hM.self_apply_inverse (A f)).symm),
+      fun h => by rw [h]; exact hM.self_apply_inverse (A f)⟩⟩
+  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    ((mul_le_mul hinv hA (norm_nonneg _) (div_nonneg zero_le_one (sub_pos.2 hq₁).le)).trans_eq
+      (by ring))
 
 theorem return_shift {ν : PosReal} {ω ell : ℝ} {m n : ℕ}
     {B R : Stage ν→L[ℂ] Stage ν} {G : ℝ}
