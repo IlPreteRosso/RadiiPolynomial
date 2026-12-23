@@ -110,15 +110,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {L : ℕ}
 local notation "V" => Fin L → WeightedLp M E p
 
-/-- A finite head projection is contractive in the maximum product norm. -/
-private theorem norm_piHeadProj_le (F : Finset M) :
-    ‖(Pi.headProj (𝕜 := 𝕜) (E := E) (p := p) (ι := Fin L) F : V →L[𝕜] V)‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
-    rw [one_mul]
-    refine (pi_norm_le_iff_of_nonneg (norm_nonneg x)).2 fun i => ?_
-    rw [Pi.headProj_apply]
-    exact (norm_headProj_apply_le F (x i)).trans (norm_le_pi_norm x i)
-
 /-- A unique G-zero transports to a unique raw zero from the coefficient identity, tail
 invertibility and head defect < 1. Mh need not preserve the finite head. -/
 theorem existsUnique_raw_of_existsUnique_G (F : Finset M)
@@ -131,32 +122,9 @@ theorem existsUnique_raw_of_existsUnique_G (F : Finset M)
         ∑ j, Pi.tailSymbol (F : Set M) μ n i j * R a j n)
     (hG : ∃! a ∈ closedBall xBar r, G a = 0) :
     ∃! a ∈ closedBall xBar r, R a = 0 := by
-  have := Pi.finiteDimensional_range_headProj (ι := Fin L) (𝕜 := 𝕜) (E := E) (p := p) F
-  let P : V →L[𝕜] V := Pi.headProj (𝕜 := 𝕜) F
-  have hPP : P ∘L P = P := Pi.headProj_comp_headProj F
-  have hPnorm : ‖P‖ ≤ 1 := norm_piHeadProj_le (𝕜 := 𝕜) (E := E) (p := p) (L := L) F
-  have hlt' : ‖P - (P ∘L Mh) ∘L Pi.headBlock F μ Lc‖ < 1 := by
-    have he : P - (P ∘L Mh) ∘L Pi.headBlock F μ Lc =
-        P ∘L (P - Mh ∘L Pi.headBlock F μ Lc) := by
-      rw [ContinuousLinearMap.comp_sub, hPP, ContinuousLinearMap.comp_assoc]
-    rw [he]
-    exact ((ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_of_le_one_left (norm_nonneg _) hPnorm)).trans_lt hlt
-  have hinj : ∀ x : V, P x = x → P (Mh x) = 0 → x = 0 :=
-    fun x hx hMx => eq_zero_of_mem_of_norm_sub_comp_lt_one
-      (LinearMap.range P.toLinearMap) (P := P) (M := P ∘L Mh) (K := Pi.headBlock F μ Lc)
-      (by rintro _ ⟨w, rfl⟩; exact DFunLike.congr_fun hPP w)
-      (by
-        rintro _ ⟨w, rfl⟩
-        exact LinearMap.mem_range.2 ⟨Pi.headBlock F μ Lc (P w),
-          DFunLike.congr_fun (Pi.headProj_comp_headBlock F μ Lc) _⟩)
-      hlt' (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
   refine (existsUnique_congr fun a => and_congr_right fun _ => ?_).mp hG
-  exact (Pi.eq_zero_iff_of_coeff_eq_headSolve F Mh (Pi.tailSymbol (F : Set M) μ)
-    (J := fun f i => ∑ k ∈ F, single k (f i k)) (fun f i k => coeff_sum_single F (f i) k)
-    hinj (fun k hk => Pi.tailSymbol_of_mem (Finset.mem_coe.2 hk))
-    (fun k hk => Pi.isUnit_tailSymbol_of_notMem (fun h' => hk (Finset.mem_coe.1 h')) (hμ k hk))
-    hcoeff a)
+  exact Pi.eq_zero_iff_of_coeff_eq_headBlock F μ Mh Lc hμ hlt
+    (J := fun f i => ∑ k ∈ F, single k (f i k)) (fun f i k => coeff_sum_single F (f i) k) hcoeff a
 
 end NormTransport
 

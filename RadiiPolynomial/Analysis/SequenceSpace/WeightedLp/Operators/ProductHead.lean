@@ -454,6 +454,66 @@ theorem eq_zero_iff_of_coeff_eq_headSolve (F : Finset M)
 
 end RawZero
 
+section HeadBlockRawZero
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {M : Type*} [DecidableEq M] {E : M → Type*}
+  [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+local notation "V" => ι → WeightedLp M E p
+
+omit [DecidableEq ι] in
+/-- A finite head projection is contractive in the maximum product norm. -/
+private theorem norm_piHeadProj_le (F : Finset M) :
+    ‖(headProj (𝕜 := 𝕜) (E := E) (p := p) (ι := ι) F : V →L[𝕜] V)‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
+    rw [one_mul]
+    refine (pi_norm_le_iff_of_nonneg (norm_nonneg x)).2 fun i => ?_
+    rw [headProj_apply]
+    exact (norm_headProj_apply_le F (x i)).trans (norm_le_pi_norm x i)
+
+/-- **Raw zeros through a head defect below one**: let `G u` and the raw family `R u` be related by
+the coefficient identity
+`coeff (G u i) k = coeff (M_h (J (R u)) i) k + ∑ j, d k i j * R u j k` with the tail inverse
+`d = tailSymbol F μ`, where `J` realizes the head of a raw family, and let `det μ(k)` be a unit
+off `F`. If `‖P_F − M_h K_F‖ < 1` for the head block `K_F = headBlock F μ L` of some bounded
+operator `L`, then `G u = 0 ↔ R u = 0`. The defect bound makes `P_F M_h` injective on the head
+range (`eq_zero_iff_of_coeff_eq_headSolve`); `M_h` need not preserve the head. -/
+theorem eq_zero_iff_of_coeff_eq_headBlock (F : Finset M) (μ : M → Matrix ι ι 𝕜)
+    (Mh L : (ι → WeightedLp M E p) →L[𝕜] (ι → WeightedLp M E p))
+    (hμ : ∀ k ∉ F, IsUnit (μ k).det)
+    (h : ‖headProj (𝕜 := 𝕜) F - Mh ∘L headBlock F μ L‖ < 1)
+    {J : (ι → M → 𝕜) → (ι → WeightedLp M E p)}
+    (hJ : ∀ f i k, coeff (J f i) k = if k ∈ F then f i k else 0)
+    {U : Type*} {G : U → (ι → WeightedLp M E p)} {R : U → ι → M → 𝕜}
+    (hG : ∀ u i k, coeff (G u i) k =
+      coeff (Mh (J (R u)) i) k + ∑ j, tailSymbol (F : Set M) μ k i j * R u j k)
+    (u : U) : G u = 0 ↔ R u = 0 := by
+  have := finiteDimensional_range_headProj (ι := ι) (𝕜 := 𝕜) (E := E) (p := p) F
+  let P : V →L[𝕜] V := headProj (𝕜 := 𝕜) F
+  have hPP : P ∘L P = P := headProj_comp_headProj F
+  have hPnorm : ‖P‖ ≤ 1 := norm_piHeadProj_le (𝕜 := 𝕜) (E := E) (p := p) (ι := ι) F
+  have hlt : ‖P - (P ∘L Mh) ∘L headBlock F μ L‖ < 1 := by
+    have he : P - (P ∘L Mh) ∘L headBlock F μ L = P ∘L (P - Mh ∘L headBlock F μ L) := by
+      rw [ContinuousLinearMap.comp_sub, hPP, ContinuousLinearMap.comp_assoc]
+    rw [he]
+    exact ((ContinuousLinearMap.opNorm_comp_le _ _).trans
+      (mul_le_of_le_one_left (norm_nonneg _) hPnorm)).trans_lt h
+  have hinj : ∀ x : V, P x = x → P (Mh x) = 0 → x = 0 :=
+    fun x hx hMx => eq_zero_of_mem_of_norm_sub_comp_lt_one
+      (LinearMap.range P.toLinearMap) (P := P) (M := P ∘L Mh) (K := headBlock F μ L)
+      (by rintro _ ⟨w, rfl⟩; exact DFunLike.congr_fun hPP w)
+      (by
+        rintro _ ⟨w, rfl⟩
+        exact LinearMap.mem_range.2 ⟨headBlock F μ L (P w),
+          DFunLike.congr_fun (headProj_comp_headBlock F μ L) _⟩)
+      hlt (LinearMap.mem_range.2 ⟨x, hx⟩) hMx
+  exact eq_zero_iff_of_coeff_eq_headSolve F Mh (tailSymbol (F : Set M) μ) hJ hinj
+    (fun k hk => tailSymbol_of_mem (Finset.mem_coe.2 hk))
+    (fun k hk => isUnit_tailSymbol_of_notMem (fun h' => hk (Finset.mem_coe.1 h')) (hμ k hk)) hG u
+
+end HeadBlockRawZero
+
 end RadiiPolynomial.WeightedLp.Pi
 
 end

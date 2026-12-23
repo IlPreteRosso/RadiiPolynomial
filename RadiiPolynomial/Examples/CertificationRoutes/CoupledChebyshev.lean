@@ -75,7 +75,8 @@ theorem narrow_offdiag_rejected :
     (1/250 : ℚ) * 2^3 < colNormS 2 numerics.A_col comparison centre 2 field 1 0 3 := by
   decide +kernel
 
-private def E (l j : Fin 2) : ℚ := if l = j then 13/50 else 3/250
+/-- Leakage bounds per pair of components: `13/50` on the diagonal, `3/250` off it. -/
+def E (l j : Fin 2) : ℚ := if l = j then 13/50 else 3/250
 
 def cert : ChebCertQ 2 where
   Y₀ := 1/1000
@@ -102,7 +103,8 @@ private theorem colChecks : ∀ l j, ∀ m < Mfar 2 field centre + 1,
   have hcut : Mfar 2 field centre + 1 = 7 := by decide +kernel
   exact colChecksFin l j ⟨m, hcut ▸ hm⟩
 
-private theorem solutionChecks : cert.ChecksK .exactCols (10^12) E numerics field initial := by
+/-- The stored record `cert` passes the kernel checks of `ChebCertQ.ChecksK`. -/
+theorem solutionChecks : cert.ChecksK .exactCols (10^12) E numerics field initial := by
   refine ⟨finiteDefect, ?_, ?_, ?_, colChecks,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 

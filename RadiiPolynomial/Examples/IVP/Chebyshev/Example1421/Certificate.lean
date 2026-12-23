@@ -38,7 +38,7 @@ section Kernel
 open RadiiPolynomial.Certification.Rational
 
 /-- The certificate numbers. -/
-private def cert : ChebCertQ L where
+def cert : ChebCertQ L where
   Y₀ := Y₀_bound
   Z₀ := Z₀_bound
   Z₁ := Z₁_bound
@@ -50,8 +50,9 @@ private def cert : ChebCertQ L where
   C := 7 / 4
   B := 8
 
-/-- Per-block leakage datum (one block, `E = eps_bound`). -/
-private def E : Fin L → Fin L → ℚ := fun _ _ => eps_bound
+/-- Per-block leakage bounds `E l j`, the datum of `ChebCertQ.ChecksK` (one block,
+`E = eps_bound`). -/
+def E : Fin L → Fin L → ℚ := fun _ _ => eps_bound
 
 /-- The stored candidate as a component family (`data.abar_Q` by `rfl`). -/
 private abbrev abarQ := numerics.abar_Q
@@ -107,7 +108,7 @@ private theorem k_rad : cert.Z₂ * cert.r₀ ^ 2 - (1 - cert.Z₀ - cert.Z₁) 
   decide +kernel
 
 /-- The kernel-scale obligations, assembled from the per-conjunct lemmas (stored data). -/
-private theorem checksK : cert.ChecksK .grid (10 ^ 60) E numerics f_cpoly p_q :=
+theorem checksK : cert.ChecksK .grid (10 ^ 60) E numerics f_cpoly p_q :=
   ⟨k_Z₀, k_Y₀, k_R, k_K,
     fun l j mn hmn => by
       have hmn' : mn < 41 + 42 := k_Mfar ▸ hmn

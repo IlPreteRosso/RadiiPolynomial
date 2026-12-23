@@ -319,7 +319,10 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [Nor
   (Mh : (Fin L → WeightedLp M E p) →L[𝕜] (Fin L → WeightedLp M E p))
 
 
-private theorem norm_DG_sub_le [NeZero L]
+/-- On the closed ball of radius `r₀` about `xBar`, the derivative of the preconditioned system map
+varies by at most `Z₂ r₀`, from the derivative majorant `N` of every equation and the bound `Λb` of
+the preconditioner. -/
+theorem norm_DG_sub_le [NeZero L]
     (f : Fin L → CompPoly L) {xBar : Fin L → WeightedLp M E p}
     {Z₂ r₀ N Λb : ℝ} {β δ : Fin L → ℝ} (hr₀ : 0 < r₀)
     (hN : ∀ l, (f l).lipschitzBoundK K (FiberTrivialization.weight (E := E) 0) (β + δ) -
