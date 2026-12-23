@@ -280,18 +280,6 @@ its atoms of `single n (toC (pairCoeff a n))`. -/
 def toX (a : FinCoeff ℤ GaussianRat) : X :=
   ∑ n ∈ (a.atoms.map Prod.fst).toFinset, single n (toC (pairCoeff a n))
 
-/-- The coefficient of finite data off the indices of its atoms is zero. -/
-private theorem finCoeff_coeff_eq_zero {a : FinCoeff ℤ GaussianRat} {n : ℤ}
-    (h : n ∉ a.atoms.map Prod.fst) : a.coeff n = 0 := by
-  obtain ⟨l⟩ := a
-  induction l with
-  | nil => rfl
-  | cons p l ih =>
-    simp only [List.map_cons, List.mem_cons, not_or] at h
-    simp only [FinCoeff.coeff, List.foldr_cons] at ih ⊢
-    rw [ite_eq_right (Ne.symm h.1)]
-    exact ih h.2
-
 /-- The coefficient of a concatenation is the sum of the coefficients. -/
 private theorem finCoeff_coeff_add (a b : FinCoeff ℤ GaussianRat) (n : ℤ) :
     (a + b).coeff n = a.coeff n + b.coeff n := by
@@ -306,7 +294,7 @@ private theorem finCoeff_coeff_add (a b : FinCoeff ℤ GaussianRat) (n : ℤ) :
 /-- The pair coefficient off the indices of the atoms is zero. -/
 private theorem pairCoeff_eq_zero_of_notMem {a : FinCoeff ℤ GaussianRat} {n : ℤ}
     (h : n ∉ (a.atoms.map Prod.fst).toFinset) : pairCoeff a n = (0, 0) := by
-  rw [pairCoeff, finCoeff_coeff_eq_zero fun h' => h (List.mem_toFinset.2 h')]
+  rw [pairCoeff, FinCoeff.coeff_eq_zero_of_notMem fun h' => h (List.mem_toFinset.2 h')]
   rfl
 
 /-- The coefficients of `toX a` are the collected atoms of `a`. -/
@@ -335,7 +323,8 @@ theorem realRealization_coeff_toX (a : FinCoeff ℤ GaussianRat) (t : ℝ) :
     have hs : Summable fun n =>
         ‖GaussianRat.toComplex ((⟨l⟩ : FinCoeff ℤ GaussianRat).coeff n)‖ :=
       summable_of_ne_finset_zero (s := (l.map Prod.fst).toFinset) fun n hn => by
-        rw [finCoeff_coeff_eq_zero fun h => hn (List.mem_toFinset.2 h), map_zero, norm_zero]
+        rw [FinCoeff.coeff_eq_zero_of_notMem fun h => hn (List.mem_toFinset.2 h), map_zero,
+          norm_zero]
     have hf : (fun n => GaussianRat.toComplex ((⟨p :: l⟩ : FinCoeff ℤ GaussianRat).coeff n)) =
         Pi.single p.1 (GaussianRat.toComplex p.2) +
           fun n => GaussianRat.toComplex ((⟨l⟩ : FinCoeff ℤ GaussianRat).coeff n) := by

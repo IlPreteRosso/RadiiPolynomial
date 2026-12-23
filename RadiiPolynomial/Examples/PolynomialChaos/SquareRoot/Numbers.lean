@@ -32,17 +32,10 @@ def bounded (N : ℕ) (a : FinCoeff ℤ ℚ) : Bool :=
 /-- The coefficients of a list with indices in `[-N, N]` vanish outside `[-N, N]`. -/
 theorem coeff_zero_of_outside (a : FinCoeff ℤ ℚ) {N : ℕ} (ha : bounded N a)
     {k : ℤ} (hk : k < -(N : ℤ) ∨ (N : ℤ) < k) : a.coeff k = 0 := by
-  obtain ⟨l⟩ := a
-  unfold bounded at ha
-  induction l with
-  | nil => rfl
-  | cons x xs ih =>
-    simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at ha
-    have hx : x.1 ≠ k := by
-      intro h
-      rcases hk with h' | h' <;> omega
-    simp only [FinCoeff.coeff, List.foldr_cons, hx, ite_false]
-    exact ih ha.2
+  refine FinCoeff.coeff_eq_zero_of_notMem fun h => ?_
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 h
+  have := of_decide_eq_true (List.all_eq_true.1 ha x hx)
+  omega
 
 /-- The finite Laurent generator `(z + z⁻¹) / 2`. -/
 def qGenerator : FinCoeff ℤ ℚ := ⟨[(1, 1 / 2), (-1, 1 / 2)]⟩

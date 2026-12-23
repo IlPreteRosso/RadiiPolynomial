@@ -18,8 +18,9 @@ correct.
   needed for soundness. Addition concatenates, negation and scaling act on the coefficients, and
   the product inserts every pairwise atom `(i + j, c d)` into a list with one atom per index
   (`addAtom`, `mulAtom`). The computed coefficient `coeff` sums the atoms of an index
-  (`coeff_toAddMonoidAlgebra`) and is linear in the scalar (`coeff_smul`). A support list `s`
-  with a coefficient function `f` is sound when `s` is duplicate-free and `f` vanishes off `s`
+  (`coeff_toAddMonoidAlgebra`), is zero off the indices of the list (`coeff_eq_zero_of_notMem`)
+  and is linear in the scalar (`coeff_smul`). A support list `s` with
+  a coefficient function `f` is sound when `s` is duplicate-free and `f` vanishes off `s`
   (`coeff_ofFun_of_notMem`).
 * **The interpretation** commutes with zero, addition, negation, subtraction, multiplication,
   the unit, the constants and scalar multiplication (`toAddMonoidAlgebra_add`, …). Over an
@@ -102,6 +103,17 @@ def ofFun (s : List M) (f : M → R) : FinCoeff M R := ⟨s.map fun m => (m, f m
 /-- The coefficient at `n`: the sum of the coefficients of the atoms of index `n`. -/
 def coeff [DecidableEq M] [Zero R] [Add R] (a : FinCoeff M R) (n : M) : R :=
   a.atoms.foldr (fun p acc => if p.1 = n then p.2 + acc else acc) 0
+
+/-- **Off the indices of the list the coefficient is zero**: no atom of index `n` occurs, so the
+sum defining `a.coeff n` is empty. No law of `0` and `+` on `R` is used. -/
+theorem coeff_eq_zero_of_notMem [DecidableEq M] [Zero R] [Add R] {a : FinCoeff M R} {n : M}
+    (h : n ∉ a.atoms.map Prod.fst) : a.coeff n = 0 := by
+  obtain ⟨l⟩ := a
+  induction l with
+  | nil => rfl
+  | cons p l ih =>
+    rw [List.map_cons, List.mem_cons, not_or] at h
+    exact (ite_eq_right (Ne.symm h.1)).trans (ih h.2)
 
 /-- The coefficients of a duplicate-free support list `s`: `ofFun s f` has the coefficient `f n`
 at each entry `n` of `s` and `0` elsewhere. -/
@@ -372,12 +384,8 @@ end GaussianRat
 coefficient beyond `W` (`FinCoeff.coeff` over `ℤ` and the Gaussian rationals). -/
 theorem FinCoeff.coeff_eq_zero_of_band {a : FinCoeff ℤ GaussianRat} {W : ℕ}
     (hb : ∀ p ∈ a.atoms, |p.1| ≤ (W : ℤ)) {n : ℤ} (hn : (W : ℤ) < |n|) : a.coeff n = 0 := by
-  rcases a with ⟨l⟩
-  induction l with
-  | nil => rfl
-  | cons p l ih =>
-    have hp : p.1 ≠ n := fun h => not_le.2 hn (h ▸ hb p List.mem_cons_self)
-    simp only [FinCoeff.coeff, List.foldr_cons, hp, ↓reduceIte]
-    exact ih fun q hq => hb q (List.mem_cons_of_mem _ hq)
+  refine coeff_eq_zero_of_notMem fun h => ?_
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.1 h
+  exact not_le.2 hn (hb p hp)
 
 end MvPolyBridge
