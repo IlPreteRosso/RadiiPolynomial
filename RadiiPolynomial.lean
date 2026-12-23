@@ -21,6 +21,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry
 import RadiiPolynomial.Analysis.Norm.FiniteSum
 import RadiiPolynomial.Analysis.Norm.Exponential
 import RadiiPolynomial.Analysis.Calculus.ScalarSeries
+import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Analysis.NormedAlgebra.AnchoredPrimitive
 import RadiiPolynomial.Analysis.NormedAlgebra.ScalarCharacter
 import RadiiPolynomial.Analysis.Norm.InfiniteSum

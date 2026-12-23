@@ -9,7 +9,7 @@ zero of the preconditioned Chebyshev map becomes the unique solution of
 
   `u̇ = u² − u`,  `u(−1) = 1/2`
 
-on `[−1, 1]` whose trajectory stays in the certified ball. The vector field is
+on `[−1, 1]`; its trajectory stays in the certified ball. The vector field is
 `IVP.vectorField f_cpoly`, the real right-hand side of the same polynomial syntax the
 certificate interprets on coefficients.
 
@@ -17,7 +17,8 @@ The finite defect and inverse tail detect the raw rows, and the negative
 storage passes through. Restriction therefore gives a one-sided coefficient
 root on the same ball, with zero extension recovering the original witness.
 The contractive evaluator at `ν = 2` gives the smaller trajectory radius
-`‖ā‖ + r₀`. Each physical call compares competitors in its requested ball.
+`‖ā‖ + r₀`. The radius bounds the certified solution only: every trajectory
+with the initial value agrees with it.
 `Analyticity.lean` proves analyticity of the same trajectory.
 -/
 
@@ -64,11 +65,12 @@ theorem oneSided_main_theorem :
 /-- The T-series of the selected raw root, with the original evaluation normalization. -/
 def canonicalTrajectory : ℝ → Fin L → ℝ := x_sol (oneSidedEmbed oneSidedRoot.val)
 
-/-- Reuse the same trajectory at a larger radius. The comparison uses the
-Lipschitz bound for the requested ball, so it covers its full competitor class. -/
+/-- Reuse the same trajectory at a larger radius, which concerns the certified solution. Every
+trajectory with the initial value `1/2` agrees with it. -/
 theorem canonical_solution {R : ℝ} (hR : R_traj_contractive ≤ R) :
     IsSolution (IVP.vectorField f_cpoly) p₀ R canonicalTrajectory ∧
-      ∀ g : ℝ → Fin L → ℝ, IsSolution (IVP.vectorField f_cpoly) p₀ R g →
+      ∀ g : ℝ → Fin L → ℝ, g (-1) = p₀ → ContinuousOn g (Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g (IVP.vectorField f_cpoly (g t)) (Ici t) t) →
         Set.EqOn g canonicalTrajectory (Icc (-1 : ℝ) 1) :=
   data.physical_of_certified f_cpoly p₀ certificate 1
     (fun t ht => l1Chebyshev.norm_evalAtCLM_le_of_two_le two_le_ν_val t ht)
@@ -77,13 +79,14 @@ theorem canonical_solution {R : ℝ} (hR : R_traj_contractive ≤ R) :
 /-! ## 2. The main theorems -/
 
 /-- **Example 14.2.1, at the level of functions.** The IVP `u̇ = u² − u`, `u(−1) = 1/2` has
-a solution on `[−1, 1]` with trajectory in `closedBall 0 R_traj`, and every solution with
-that trajectory bound agrees with it on `[−1, 1]`.
+a solution on `[−1, 1]` with trajectory in `closedBall 0 R_traj`, and every trajectory with
+the initial value `1/2` agrees with it on `[−1, 1]`.
 
 The coefficient witness is the zero extension of `oneSidedRoot`. -/
 theorem main_solution_existsUnique :
     ∃ g : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj g ∧
-      ∀ g' : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj g' →
+      ∀ g' : ℝ → Fin L → ℝ, g' (-1) = p₀ → ContinuousOn g' (Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g' (IVP.vectorField f_cpoly (g' t)) (Ici t) t) →
         Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
   ⟨canonicalTrajectory, canonical_solution (by
     have h₀ : 0 ≤ R_traj_contractive := add_nonneg (norm_nonneg _) (by norm_num [r_minus])
@@ -91,13 +94,14 @@ theorem main_solution_existsUnique :
     linarith)⟩
 
 /-- **Contractive function-space radius.** At `ν = 2`, the same certified zero
-produces a solution in the smaller trajectory ball of radius `‖ā‖ + r₀`. -/
+produces a solution in the smaller trajectory ball of radius `‖ā‖ + r₀`, and every
+trajectory with the initial value `1/2` agrees with it. -/
 theorem main_solution_existsUnique_contractive :
     ∃ g : ℝ → Fin L → ℝ,
       ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj_contractive g ∧
-      ∀ g' : ℝ → Fin L → ℝ,
-        ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ R_traj_contractive g' →
-          Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
+      ∀ g' : ℝ → Fin L → ℝ, g' (-1) = p₀ → ContinuousOn g' (Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g' (IVP.vectorField f_cpoly (g' t)) (Ici t) t) →
+        Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
   ⟨canonicalTrajectory, canonical_solution le_rfl⟩
 
 /-! ## 3. Physical enclosure and round trajectory radius -/
@@ -128,7 +132,8 @@ lemma R_traj_contractive_le_one : R_traj_contractive ≤ 1 :=
 gives the round trajectory radius `1` (`R_traj_contractive_le_one`). -/
 theorem main_solution_existsUnique_radius_one :
     ∃ g : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ 1 g ∧
-      ∀ g' : ℝ → Fin L → ℝ, ChebyshevIVP.IsSolution (IVP.vectorField f_cpoly) p₀ 1 g' →
+      ∀ g' : ℝ → Fin L → ℝ, g' (-1) = p₀ → ContinuousOn g' (Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g' (IVP.vectorField f_cpoly (g' t)) (Ici t) t) →
         Set.EqOn g' g (Icc (-1 : ℝ) 1) :=
   ⟨canonicalTrajectory, canonical_solution R_traj_contractive_le_one⟩
 

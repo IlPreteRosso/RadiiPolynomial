@@ -127,11 +127,12 @@ private theorem certified :
 def trajectory : ℝ → Fin 2 → ℝ :=
   x_sol (oneSidedEmbed (data.certifiedOneSidedRoot (banachField field) anchor certified).val)
 
-/-- The anchored nonlinear system has this trajectory, unique among competitors
-in the physical ball of radius `61/100` on `[-1,1]`. -/
+/-- The anchored nonlinear system has this trajectory. It stays in the ball of radius
+`61/100` and is the only one with its initial value on `[-1, 1]`. -/
 theorem physical_solution :
     IsSolution (IVP.vectorField field) anchor (61/100) trajectory ∧
-      ∀ g, IsSolution (IVP.vectorField field) anchor (61/100) g →
+      ∀ g : ℝ → Fin 2 → ℝ, g (-1) = anchor → ContinuousOn g (Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g (IVP.vectorField field (g t)) (Ici t) t) →
         EqOn g trajectory (Icc (-1 : ℝ) 1) := by
   apply data.physical_of_certified field anchor certified 1
     (fun t ht => l1Chebyshev.norm_evalAtCLM_le_of_two_le (by change (2 : ℝ) ≤ 2; exact le_rfl) t ht)

@@ -47,7 +47,7 @@ The library proves $\dot u = u^2 - u$ with value $\tfrac12$ twice. These are dif
 | Anchor | $u(0) = \tfrac12$ | $u(-1) = \tfrac12$ |
 | Row 0 of $F$ | $a_0 - \tfrac12$: value at $0$ minus initial value | $\tfrac12 - a_0 - 2\sum_{n \ge 1} (-1)^n a_n$: initial value minus value at $-1$ |
 | Space, $\nu$, $N$, $r_0$ | $\ell^1_{\nu^n}(\mathbb N)$, $1$, $10$, $1/10$ | $\ell^1_{\nu^{\lvert k\rvert}}(\mathbb Z)$, $2$, $40$, $10^{-6}$ |
-| Interval and solution class | open $(-1, 1) = (-\nu, \nu)$; `IVP.IsBallSolution` | closed $[-1, 1]$, whatever $\nu$; `ChebyshevIVP.IsSolution` |
+| Interval and class of the certified solution | open $(-1, 1) = (-\nu, \nu)$; `IVP.IsBallSolution` | closed $[-1, 1]$, whatever $\nu$; `ChebyshevIVP.IsSolution` |
 | Trajectory radius | $\lVert\bar a\rVert + r_0$ | $1$ |
 | Coefficient call | `IVP.TaylorCertQ.certify`, given checked data | `data.certifyK`, given its kernel-scale checks |
 | Function call | `IVP.x_analytic_isBallSolution_of_rows` plus `IVP.IsBallSolution.eqOn` | `data.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` plus `ChebyshevIVP.IsSolution.eqOn_of_compPoly` |

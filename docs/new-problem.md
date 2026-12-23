@@ -60,7 +60,8 @@ Import `RadiiPolynomial.Certification.IVP.Taylor` for the numerical path and
    to that witness. `data.existsUnique_rows_of_returned` transfers uniqueness through both row implications, and `IVP.ivpCoeffs_zero_iff` reads those rows as the anchor and the successor recurrence. `IVP.x_analytic_isBallSolution_of_rows` consumes the raw
    rows and `norm_le_of_mem_closedBall` gives its trajectory bound.
    Compare physical competitors with `IVP.IsBallSolution.eqOn` on the
-   original open interval. Separate analytic results consume the same
+   original open interval. A competitor needs the initial value and the
+   equation, and no bound. Separate analytic results consume the same
    coefficient witness.
 
 Mathematically, at degree `n+1` the full row is
@@ -140,7 +141,7 @@ Choose `K_eval : NNReal` and `h_eval` bounding the norm of `l1Chebyshev.evalAtCL
 have physical := data.physical_of_certified f p (R := Rtraj) cert K_eval h_eval hR
 ```
 
-This proves `IsSolution (IVP.vectorField f) p Rtraj u` and equality on $[-1,1]$ with every competitor in that class. A competitor is continuous there, starts at `p` at $-1$, has the prescribed right derivative on $[-1,1)$, and stays in the closed sup-norm ball of radius `Rtraj`. To identify a named physical field with the polynomial syntax, use function and component extensionality and simplify with `IVP.vectorField` and `CompPoly.evalBanach`. For analytic continuation use `ChebyshevIVP.analyticOnNhd_x_sol` with $1<\nu$ in `RadiiPolynomial.Applications.IVP.Chebyshev.Analyticity`.
+This proves `IsSolution (IVP.vectorField f) p Rtraj u` and equality on $[-1,1]$ with every competitor. A competitor is continuous there, starts at `p` at $-1$ and has the prescribed right derivative on $[-1,1)$. It needs no bound; `Rtraj` bounds the certified trajectory only. To identify a named physical field with the polynomial syntax, use function and component extensionality and simplify with `IVP.vectorField` and `CompPoly.evalBanach`. For analytic continuation use `ChebyshevIVP.analyticOnNhd_x_sol` with $1<\nu$ in `RadiiPolynomial.Applications.IVP.Chebyshev.Analyticity`.
 
 ## Checks for interval input
 

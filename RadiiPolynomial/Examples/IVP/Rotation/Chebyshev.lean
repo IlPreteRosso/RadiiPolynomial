@@ -81,19 +81,23 @@ theorem physical_of_raw (b : OneSided) (hb : Raw b) :
     linarith [norm_center_le]
 
 theorem physical_unique_of_raw (b : OneSided) (hb : Raw b) (g : ℝ → Fin 2 → ℝ)
-    (hg : IsSolution field anchor 2 g) :
+    (h0 : g (-1) = anchor) (hc : ContinuousOn g (Set.Icc (-1 : ℝ) 1))
+    (hg : ∀ t ∈ Set.Ico (-1 : ℝ) 1, HasDerivWithinAt g (field (g t)) (Set.Ici t) t) :
     Set.EqOn (trajectory b) g (Set.Icc (-1) 1) := by
   have hx := physical_of_raw b hb
   rw [← vectorField_eq] at hx hg
-  exact IsSolution.eqOn_of_compPoly hx hg
+  exact (hx.eqOn_of_compPoly h0 hc hg).symm
 
 noncomputable def rotation (t : ℝ) : Fin 2 → ℝ := ![Real.cos t, Real.sin t]
 
 private noncomputable def physicalTime (s : ℝ) : ℝ := (s + 1) / 8
 
 private theorem rotation_solves :
-    IsSolution field anchor 2 (fun s => rotation (physicalTime s)) := by
-  constructor
+    rotation (physicalTime (-1)) = anchor ∧
+      ContinuousOn (fun s => rotation (physicalTime s)) (Set.Icc (-1 : ℝ) 1) ∧
+      ∀ s ∈ Set.Ico (-1 : ℝ) 1, HasDerivWithinAt (fun s => rotation (physicalTime s))
+        (field (rotation (physicalTime s))) (Set.Ici s) s := by
+  refine ⟨?_, ?_, ?_⟩
   · ext i
     fin_cases i <;> norm_num [rotation, physicalTime, anchor]
   · apply Continuous.continuousOn
@@ -103,17 +107,6 @@ private theorem rotation_solves :
       fun_prop
     · change Continuous fun s : ℝ => Real.sin ((s + 1) / 8)
       fun_prop
-  · intro s _
-    rw [mem_closedBall_zero_iff]
-    apply (pi_norm_le_iff_of_nonneg (by norm_num)).2
-    intro i
-    fin_cases i
-    · change ‖Real.cos (physicalTime s)‖ ≤ 2
-      rw [Real.norm_eq_abs]
-      linarith [Real.abs_cos_le_one (physicalTime s)]
-    · change ‖Real.sin (physicalTime s)‖ ≤ 2
-      rw [Real.norm_eq_abs]
-      linarith [Real.abs_sin_le_one (physicalTime s)]
   · intro s _
     apply HasDerivAt.hasDerivWithinAt
     apply hasDerivAt_pi.mpr
@@ -133,14 +126,16 @@ theorem physical_time_agreement (b : OneSided) (hb : Raw b) :
   intro t ht
   have hs : 8 * t - 1 ∈ Set.Icc (-1 : ℝ) 1 := by
     exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
-  have h := physical_unique_of_raw b hb _ rotation_solves hs
+  obtain ⟨h0, hc, hd⟩ := rotation_solves
+  have h := physical_unique_of_raw b hb (fun s => rotation (physicalTime s)) h0 hc hd hs
   have htime : physicalTime (8 * t - 1) = t := by unfold physicalTime; ring
-  rwa [htime] at h
+  simpa only [htime] using h
 
 theorem certified_rotation :
     ∃ b, Raw b ∧ (∀ b', Raw b' → b' = b) ∧
       IsSolution field anchor 2 (trajectory b) ∧
-      (∀ g, IsSolution field anchor 2 g →
+      (∀ g : ℝ → Fin 2 → ℝ, g (-1) = anchor → ContinuousOn g (Set.Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Set.Ico (-1 : ℝ) 1, HasDerivWithinAt g (field (g t)) (Set.Ici t) t) →
         Set.EqOn (trajectory b) g (Set.Icc (-1) 1)) ∧
       (∀ t ∈ Set.Icc (0 : ℝ) (1 / 4), trajectory b (8 * t - 1) = rotation t) := by
   obtain ⟨b, hb, hu⟩ := raw_existsUnique

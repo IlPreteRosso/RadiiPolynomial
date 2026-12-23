@@ -39,9 +39,9 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
 - The declarations ending in `_of_evalBound` consume a proved uniform bound `C` on the
   existing evaluator. Their radius condition is `C(‖ā‖ + r₀) ≤ R`. For polynomial systems,
   `ChebyshevData.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` realizes a raw root,
-  and `IsSolution.eqOn_of_compPoly` compares solutions in the requested ball. At `ν = 2`,
-  Example 14.2.1 uses `C = 1` for its selected witness, then compares in the sharper,
-  original doubled, and round radius-one balls.
+  and `IsSolution.eqOn_of_compPoly` shows that a certified solution is the only trajectory
+  with its initial value. At `ν = 2`, Example 14.2.1 uses `C = 1` for its selected witness and
+  states its bound at three radii.
 
 **No analyticity is claimed in this file.** The conclusions are continuity on `[-1, 1]`,
 the one-sided derivative on `[-1, 1)` (`IsSolution.solves`), plus uniqueness in the

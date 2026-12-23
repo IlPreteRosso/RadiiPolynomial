@@ -14,7 +14,7 @@ $$
 
 with $*$ the Cauchy product and $A$ the example's approximate inverse. Exactly one $\tilde x$ in the closed ball of radius $1/10$ about the center $\bar a$ satisfies $G(\tilde x) = 0$.
 
-**An IVP solution.** [`Example81.Cert.analytic_existsUnique`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Analytic.lean). There is $u$ with $u(0) = \tfrac12$, $u' = u^2 - u$ and $|u(t)| \le R$ for every $t \in (-1, 1)$, where $R = \|\bar a\| + \tfrac1{10}$; every $v$ with these three properties equals $u$ on $(-1, 1)$. The series $\sum_n\tilde x_n t^n$ supplies such a solution (`Example81.Cert.x_analytic_isBallSolution`) and is [real analytic on the interval](RadiiPolynomial/Examples/IVP/Taylor/Example81/Analyticity.lean) (`Example81.Cert.logistic_analyticOnNhd`).
+**An IVP solution.** [`Example81.Cert.analytic_existsUnique`](RadiiPolynomial/Examples/IVP/Taylor/Example81/Analytic.lean). There is $u$ with $u(0) = \tfrac12$, $u' = u^2 - u$ and $|u(t)| \le R$ for every $t \in (-1, 1)$, where $R = \|\bar a\| + \tfrac1{10}$; every $v$ with $v(0) = \tfrac12$ and $v' = v^2 - v$ on $(-1, 1)$ equals $u$ there; no bound on $v$ is assumed. The series $\sum_n\tilde x_n t^n$ supplies such a solution (`Example81.Cert.x_analytic_isBallSolution`) and is [real analytic on the interval](RadiiPolynomial/Examples/IVP/Taylor/Example81/Analyticity.lean) (`Example81.Cert.logistic_analyticOnNhd`).
 
 | Where it comes from | Value | Source |
 |---|---|---|
@@ -31,12 +31,12 @@ flowchart TD
   Z["coefficient zero: one x̃ with G(x̃) = 0 in the ball"]
   F["F(x̃) = 0"]
   S["u(t) = Σ x̃ₙ tⁿ solves the problem on (−1, 1)"]
-  U["every ball solution equals u on (−1, 1)"]
+  U["every solution with the same initial value equals u on (−1, 1)"]
   C -->|"1. soundness: a rational check implies the real bound"| B
   B -->|"2. radii-polynomial theorem of §2, with the checked rational radius inequality"| Z
   Z -->|"3. finite-block injectivity and nonzero tail diagonals recover the raw equations"| F
   F -->|"4. termwise differentiation and polynomial evaluation give the IVP"| S
-  S -->|"5. the field is Lipschitz on the trajectory ball: ODE uniqueness"| U
+  S -->|"5. a polynomial field is Lipschitz near every point: ODE uniqueness"| U
 ```
 
 **Start another problem.** The [new-problem guide](docs/new-problem.md) separates the equation, finite description, validation and physical return. For Taylor IVPs, `IVP.HeadData` supplies the common finite input and `IVP.TaylorCertQ` checks the selected return; the witness's raw rows feed the physical theorem. The analogous Chebyshev route has a different tail and physical interpretation. The [library guide](docs/library-guide.md) explains the evidence required at each step.

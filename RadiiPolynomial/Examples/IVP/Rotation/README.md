@@ -38,8 +38,8 @@ bounds the actual stored centre through `norm_abar_le_of_checksCentre`.
 At weight 2 the evaluator is contractive. This bound, the coefficient ball
 and the raw rows feed
 `x_sol_isSolution_of_compPoly_of_rows_of_evalBound`. Physical uniqueness
-compares trajectories continuous on $[-1,1]$ in the radius-2 ball, with
-right-sided derivatives on $[-1,1)$.
+compares trajectories continuous on $[-1,1]$, with right-sided derivatives
+on $[-1,1)$; no bound is assumed.
 
 **Agreement.** Both proofs use their own physical uniqueness results.
 The Taylor power series is continuous at $t=1/4$ because each term is

@@ -1,3 +1,4 @@
+import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Applications.IVP.Chebyshev.Analytic
 import RadiiPolynomial.Applications.IVP.Chebyshev.Polynomial
 import RadiiPolynomial.Applications.IVP.VectorField
@@ -19,14 +20,17 @@ noncomputable section
 
 namespace ChebyshevIVP
 
-/-- A polynomial vector field supplies the Lipschitz bound on the two
-competitors' common trajectory ball. -/
+/-- A certified solution of a polynomial system on `[-1, 1]` is the only trajectory with its
+initial value. A competitor is continuous on `[-1, 1]` and has the prescribed right derivative on
+`[-1, 1)`; no bound is asked. -/
 theorem IsSolution.eqOn_of_compPoly {L : ℕ} {f : Fin L → CompPoly L}
     {p : Fin L → ℝ} {R : ℝ} {g u : ℝ → Fin L → ℝ}
-    (hg : IsSolution (IVP.vectorField f) p R g) (hu : IsSolution (IVP.vectorField f) p R u) :
-    EqOn g u (Icc (-1 : ℝ) 1) := by
-  have hmem := hu.in_R (-1) (by norm_num : (-1 : ℝ) ∈ Icc (-1) 1)
-  exact hg.eqOn hu (IVP.vectorField_lipschitzOnWith f (dist_nonneg.trans (mem_closedBall.mp hmem)))
+    (hu : IsSolution (IVP.vectorField f) p R u) (h0 : g (-1) = p)
+    (hc : ContinuousOn g (Icc (-1 : ℝ) 1))
+    (hg : ∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g (IVP.vectorField f (g t)) (Ici t) t) :
+    EqOn g u (Icc (-1 : ℝ) 1) :=
+  (eqOn_Icc_of_lipschitzOnWith_nhds (fun t _ => IVP.locallyLipschitz_vectorField f (u t))
+    hu.cont hc hu.solves hg (hu.init.trans h0.symm)).symm
 
 namespace ChebyshevData
 
@@ -48,8 +52,9 @@ theorem x_sol_isSolution_of_compPoly_of_rows_of_evalBound
     h_eval (fun l _ ht => CompPoly.Chebyshev.eval_eval (f l) a (abs_le.mpr ht)) hball hrows hR
 
 /-- Return the polynomial IVP trajectory of the certificate's selected one-sided root and
-compare with all physical solutions in the requested trajectory ball. The witness also
-retains the original coefficient ball and raw rows through `certifiedOneSidedRoot`. -/
+show that it is the only trajectory with this initial value. `R` bounds the certified trajectory
+only. The witness also retains the original coefficient ball and raw rows through
+`certifiedOneSidedRoot`. -/
 theorem physical_of_certified {r₀ R : ℝ}
     (h : (∃! a ∈ closedBall d.abar r₀, d.G (banachField f) p a = 0) ∧
       finiteBlockMatrixNorm ν d.defect.finBlock < 1)
@@ -59,11 +64,13 @@ theorem physical_of_certified {r₀ R : ℝ}
     (hR : (C : ℝ) * (‖d.abar‖ + r₀) ≤ R) :
     let u := x_sol (oneSidedEmbed (d.certifiedOneSidedRoot (banachField f) p h).val)
     IsSolution (IVP.vectorField f) p R u ∧
-      ∀ g, IsSolution (IVP.vectorField f) p R g → EqOn g u (Icc (-1 : ℝ) 1) := by
+      ∀ g : ℝ → Fin L → ℝ, g (-1) = p → ContinuousOn g (Icc (-1 : ℝ) 1) →
+        (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g (IVP.vectorField f (g t)) (Ici t) t) →
+        EqOn g u (Icc (-1 : ℝ) 1) := by
   let b := d.certifiedOneSidedRoot (banachField f) p h
   have hs := d.x_sol_isSolution_of_compPoly_of_rows_of_evalBound f p C h_eval
     b.property.1 b.property.2 hR
-  exact ⟨hs, fun _ hg => hg.eqOn_of_compPoly hs⟩
+  exact ⟨hs, fun _ => hs.eqOn_of_compPoly⟩
 
 end ChebyshevData
 

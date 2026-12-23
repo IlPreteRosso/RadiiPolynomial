@@ -12,8 +12,10 @@ coefficient-space `banachField` maps are defined in their respective geometry mo
 The file proves `vectorField_lipschitzOnWith`,
 `lipschitzOnWith_vectorField_closedBall` and `exists_lipschitz_vectorField_closedBall`:
 the Lipschitz constants are read from `CompPoly.lipschitzBound`. The explicit closed-ball
-face accepts a constant dominating those component bounds. Polynomial derivative witnesses
-are in `CompPoly/Derivative.lean`.
+face accepts a constant dominating those component bounds. `locallyLipschitz_vectorField`,
+the Lipschitz condition near every point with no constant named, is used by the uniqueness faces
+`ChebyshevIVP.IsSolution.eqOn_of_compPoly` and `IVP.IsBallSolution.eqOn`. Polynomial derivative
+witnesses are in `CompPoly/Derivative.lean`.
 -/
 
 open RadiiPolynomial MvPolyBridge
@@ -39,6 +41,12 @@ theorem vectorField_lipschitzOnWith (φ_cpoly : Fin L → CompPoly L) {R : ℝ} 
     exact le_max_of_le_left (Finset.single_le_sum
       (fun i _ => CompPoly.lipschitzBound_nonneg (φ_cpoly i) _ fun _ => hR)
       (Finset.mem_univ l))
+
+/-- A polynomial vector field is Lipschitz near every point. -/
+theorem locallyLipschitz_vectorField (φ_cpoly : Fin L → CompPoly L) :
+    LocallyLipschitz (vectorField φ_cpoly) := fun x =>
+  ⟨_, _, Metric.closedBall_mem_nhds_of_mem (mem_ball_zero_iff.2 (lt_add_one ‖x‖)),
+    vectorField_lipschitzOnWith φ_cpoly (add_nonneg (norm_nonneg x) zero_le_one)⟩
 
 /-! ## Closed-ball Lipschitz faces: explicit and existence forms -/
 

@@ -5,9 +5,9 @@ import RadiiPolynomial.Applications.IVP.Taylor.Analytic
 # Example 8.1 — Analytic uniqueness corollary (function-space side)
 
 Function-space lift of `Certificate.lean`'s `main_theorem`. The unique
-sequence-space zero `xTilde` becomes the unique analytic solution of
+sequence-space zero `xTilde` becomes an analytic solution of
 `ẋ = x(x-1), x(0) = 1/2` on `(-ν, ν)` with trajectory in
-`closedBall 0 R_traj`.
+`closedBall 0 R_traj`. It is the only solution with this initial value.
 
 The selected zero is `main_theorem.exists.choose`. Its coefficient rows are read
 once; the same trajectory supplies the existence and uniqueness faces and is
@@ -50,20 +50,23 @@ theorem x_analytic_isBallSolution :
   IVP.x_analytic_isBallSolution_of_rows f_cpoly x₀
     (norm_le_of_mem_closedBall xTilde_ball) xTilde_rows
 
-/-- **Pinning**: any ball solution equals `x_analytic` on `(-ν, ν)`. -/
+/-- **Pinning**: any solution with the initial value `x₀` equals `x_analytic` on `(-ν, ν)`. -/
 theorem analytic_eq_canonical
-    (g : ℝ → Fin L → ℝ)
-    (hg : IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj g) :
+    (g : ℝ → Fin L → ℝ) (h0 : g 0 = x₀)
+    (hg : ∀ t ∈ Set.Ioo (-(ν_val : ℝ)) ν_val,
+      HasDerivAt g (IVP.vectorField f_cpoly (g t)) t) :
     Set.EqOn g x_analytic (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
-  hg.eqOn x_analytic_isBallSolution
+  x_analytic_isBallSolution.eqOn h0 hg
 
 
-/-- **Existence + uniqueness for Example 8.1** on `(-ν, ν)`. -/
+/-- **Existence + uniqueness for Example 8.1** on `(-ν, ν)`: a ball solution, and any solution
+with the initial value `x₀` equals it. -/
 theorem analytic_existsUnique :
     ∃ u : ℝ → Fin L → ℝ,
       IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj u ∧
-      ∀ v : ℝ → Fin L → ℝ,
-        IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj v →
+      ∀ v : ℝ → Fin L → ℝ, v 0 = x₀ →
+        (∀ t ∈ Set.Ioo (-(ν_val : ℝ)) ν_val,
+          HasDerivAt v (IVP.vectorField f_cpoly (v t)) t) →
         Set.EqOn v u (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
   ⟨x_analytic, x_analytic_isBallSolution, analytic_eq_canonical⟩
 

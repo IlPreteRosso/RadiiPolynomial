@@ -46,20 +46,23 @@ theorem x_analytic_isBallSolution :
   IVP.x_analytic_isBallSolution_of_rows f_cpoly x₀
     (norm_le_of_mem_closedBall xTilde_ball) xTilde_rows
 
-/-- **Pinning**: any ball solution equals `x_analytic` on `(-ν, ν)`. -/
+/-- **Pinning**: any solution with the initial value `x₀` equals `x_analytic` on `(-ν, ν)`. -/
 theorem analytic_eq_canonical
-    (g : ℝ → Fin L → ℝ)
-    (hg : IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj g) :
+    (g : ℝ → Fin L → ℝ) (h0 : g 0 = x₀)
+    (hg : ∀ t ∈ Set.Ioo (-(ν_val : ℝ)) ν_val,
+      HasDerivAt g (IVP.vectorField f_cpoly (g t)) t) :
     Set.EqOn g x_analytic (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
-  hg.eqOn x_analytic_isBallSolution
+  x_analytic_isBallSolution.eqOn h0 hg
 
 
-/-- **Existence + uniqueness for the Lorenz IVP** on `(-ν, ν)`. -/
+/-- **Existence + uniqueness for the Lorenz IVP** on `(-ν, ν)`: a ball solution, and any solution
+with the initial value `x₀` equals it. -/
 theorem analytic_existsUnique :
     ∃ u : ℝ → Fin L → ℝ,
       IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj u ∧
-      ∀ v : ℝ → Fin L → ℝ,
-        IVP.IsBallSolution (ν := ν_val) f_cpoly x₀ R_traj v →
+      ∀ v : ℝ → Fin L → ℝ, v 0 = x₀ →
+        (∀ t ∈ Set.Ioo (-(ν_val : ℝ)) ν_val,
+          HasDerivAt v (IVP.vectorField f_cpoly (v t)) t) →
         Set.EqOn v u (Set.Ioo (-(ν_val : ℝ)) ν_val) :=
   ⟨x_analytic, x_analytic_isBallSolution, analytic_eq_canonical⟩
 
@@ -70,7 +73,7 @@ theorem analytic_existsUnique :
 `x, y, z`). The box face `IVP.eval_traj_in_box_of_mem_closedBall` keeps each component's
 own centre norm: for `z` the certified radius drops from `26 + r₀` to `11 + r₀`. Both
 numbers are upper enclosures (certified bounds on `‖ā_l‖`, not exact trajectory extrema). The
-uniqueness statements above are unchanged; the box lies inside the ball. -/
+uniqueness clauses above use neither the ball nor the box; the box lies inside the ball. -/
 
 /-- **Per-component enclosure** of the canonical Lorenz solution: on `[-ν, ν]` its `l`-th
 component stays within `‖ā_l‖ + r₀` of `0`. -/

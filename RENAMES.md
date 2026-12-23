@@ -6238,3 +6238,17 @@ The Gray–Scott and FitzHugh–Nagumo examples now run on the record `SystemFou
 | — | `RadiiPolynomial.norm_inverse_apply_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: `‖D⁻¹ y‖ ≤ ‖A y‖ / (1 - q)` for an invertible `D` with `‖I - A D‖ ≤ q < 1`. |
 | — | `RadiiPolynomial.norm_inverse_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: `‖D⁻¹‖ ≤ a / (1 - q)` if also `‖A‖ ≤ a`; `Examples.Parameterization.LorenzCycleConnection.Chart.return_of_small_defect` is now proved from it, statement unchanged. |
 | — | `RadiiPolynomial.dist_step_le_of_norm_id_sub_comp_le` | `Core/Theorem` | Added: on a convex set where `‖I - A Df(x)‖ ≤ q`, the step `x - A (f x)` is Lipschitz with factor `q`; `RadiiPolynomial.dist_quadStep_le` is now proved from it, statement unchanged. |
+
+## Uniqueness among all trajectories for the polynomial initial value families (2026-12-23)
+
+The competitor of a certified solution is no longer asked to stay in the trajectory ball. The existence clauses and their bounds are unchanged.
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `RadiiPolynomial.eqOn_Icc_of_lipschitzOnWith_nhds` | `Analysis/Calculus/ODEUniqueness` | Added: two trajectories of `x' = f x` on `[a, b]` with the same value at `a` agree if `f` is Lipschitz on an ambient neighbourhood of each value of one of them. |
+| — | `IVP.locallyLipschitz_vectorField` | `Applications/IVP/VectorField` | Added: a polynomial vector field is Lipschitz near every point. |
+| `ChebyshevIVP.IsSolution.eqOn_of_compPoly` | Same name | `Applications/IVP/Chebyshev/AnalyticPolynomial` | The competitor `g` is given by `g (-1) = p`, its continuity on `[-1, 1]` and its right derivative on `[-1, 1)`; the hypothesis that it stays in the ball is removed. The certified solution `hu` is now the first explicit argument. An old call `hg.eqOn_of_compPoly hu` becomes `hu.eqOn_of_compPoly hg.init hg.cont hg.solves`. |
+| `ChebyshevIVP.ChebyshevData.physical_of_certified` | Same name | `Applications/IVP/Chebyshev/AnalyticPolynomial` | The same hypothesis removed from the second clause. An old use `h.2 g hg` becomes `h.2 g hg.init hg.cont hg.solves`. |
+| `IVP.IsBallSolution.eqOn` | Same name | `Applications/IVP/Taylor/Analytic` | The competitor `g` is given by `g 0 = x₀` and its derivative on `(-ν, ν)`; the hypothesis that it stays in the ball is removed. The certified solution `hu` is now the first explicit argument. An old call `hg.eqOn hu` becomes `hu.eqOn hg.init hg.solves`. |
+| `Example1421.Cert.{canonical_solution, main_solution_existsUnique, main_solution_existsUnique_contractive, main_solution_existsUnique_radius_one, analytic_solution_existsUnique_radius_one}`, `CoupledChebyshev.physical_solution`, `Rotation.Chebyshev.{physical_unique_of_raw, certified_rotation}` | Same names | `Examples/IVP/Chebyshev/Example1421/{Analytic, Analyticity}`, `Examples/CertificationRoutes/CoupledChebyshev`, `Examples/IVP/Rotation/Chebyshev` | The same hypothesis removed from the uniqueness clause. The old statement follows by `hg.init`, `hg.cont`, `hg.solves`. |
+| `Example81.Cert.{analytic_eq_canonical, analytic_existsUnique}`, `Example83.Cert.{analytic_eq_canonical, analytic_existsUnique, lorenz_analytic_existsUnique}` | Same names | `Examples/IVP/Taylor/{Example81/Analytic, Example83/Analytic, Example83/Analyticity}` | The same hypothesis removed from the uniqueness clause. The old statement follows by `hg.init`, `hg.solves`. |

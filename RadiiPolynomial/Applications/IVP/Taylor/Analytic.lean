@@ -1,3 +1,4 @@
+import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Applications.IVP.Taylor.Trajectory
 import RadiiPolynomial.Applications.IVP.Taylor.Standard
 import RadiiPolynomial.Applications.IVP.Taylor.Polynomial
@@ -17,6 +18,9 @@ to give the full existence + uniqueness statement on `(-ν, ν)`.
   to be analytic (the analytic object is `x_analytic`).
 - `IVP.x_analytic xTilde`: canonical analytic solution
   `t ↦ (eval(xTilde l, t))_l`.
+- `IVP.IsBallSolution.eqOn`: a ball solution is the only trajectory with its initial
+  value on the open interval; the competitor needs the initial value and the equation,
+  and no bound.
 - `TaylorData.x_analytic_isBallSolution`: existence half — `x_analytic`
   satisfies `IsBallSolution`.
 - `TaylorData.analytic_eq_canonical`: pinning — any ball solution equals
@@ -24,6 +28,7 @@ to give the full existence + uniqueness statement on `(-ν, ν)`.
 - `TaylorData.analytic_existsUnique`: existence + uniqueness packaged
   ("∃ unique modulo `Set.EqOn (Ioo)`" — strict `∃!` over `ℝ → Fin L → ℝ`
   doesn't hold because candidates can differ outside the interval).
+  These two still ask the competitor to stay in the ball; `IsBallSolution.eqOn` does not.
 
 Use `x_analytic_isBallSolution_of_rows` when the certificate already exposes
 the raw equations. The returned-zero faces use a strict finite defect to
@@ -78,19 +83,34 @@ theorem x_analytic_isBallSolution_of_rows
   · intro t ht
     exact hasDerivAt_pi.mpr (solves_ODE_of_F_zero φ x₀ a hrows (abs_lt.mpr ht)).1
 
-/-- Two trajectories in the same ball agree on the open Taylor interval.
-Both trajectories may be given directly as physical solutions. -/
+/-- A certified ball solution is the only trajectory with its initial value on the open interval.
+No bound on the competitor is asked. -/
 theorem IsBallSolution.eqOn {φ : Fin L → CompPoly L} {x₀ : Fin L → ℝ} {R : ℝ}
-    {g u : ℝ → Fin L → ℝ} (hg : IsBallSolution (ν := ν) φ x₀ R g)
-    (hu : IsBallSolution (ν := ν) φ x₀ R u) :
+    {g u : ℝ → Fin L → ℝ} (hu : IsBallSolution (ν := ν) φ x₀ R u) (h0 : g 0 = x₀)
+    (hg : ∀ t ∈ Ioo (-(ν : ℝ)) ν, HasDerivAt g (vectorField φ (g t)) t) :
     EqOn g u (Ioo (-(ν : ℝ)) ν) := by
-  have hzero : (0 : ℝ) ∈ Ioo (-(ν : ℝ)) ν := ⟨neg_neg_of_pos ν.2, ν.2⟩
-  obtain ⟨K, hLip⟩ := exists_lipschitz_vectorField_closedBall φ R
-  exact ODE_solution_unique_of_mem_Ioo
-    (v := fun _ => vectorField φ) (s := fun _ => closedBall (0 : Fin L → ℝ) R)
-    (K := K) (fun _ _ => hLip) hzero
-    (fun t ht => ⟨hg.solves t ht, hg.in_R t ht⟩)
-    (fun t ht => ⟨hu.solves t ht, hu.in_R t ht⟩) (hg.init.trans hu.init.symm)
+  have hν : (0 : ℝ) < ν := ν.2
+  have hL := locallyLipschitz_vectorField φ
+  have hi : u 0 = g 0 := hu.init.trans h0.symm
+  refine fun t ht => Eq.symm ?_
+  rcases le_total 0 t with h | h
+  · have hs : Icc 0 t ⊆ Ioo (-(ν : ℝ)) ν := Icc_subset_Ioo (neg_neg_of_pos hν) ht.2
+    exact eqOn_Icc_of_lipschitzOnWith_nhds (fun s _ => hL (u s))
+      (HasDerivAt.continuousOn fun s h => hu.solves s (hs h))
+      (HasDerivAt.continuousOn fun s h => hg s (hs h))
+      (fun s h => (hu.solves s (hs (Ico_subset_Icc_self h))).hasDerivWithinAt)
+      (fun s h => (hg s (hs (Ico_subset_Icc_self h))).hasDerivWithinAt) hi (right_mem_Icc.2 h)
+  · have hs : ∀ s ∈ Icc 0 (-t), -s ∈ Ioo (-(ν : ℝ)) ν := fun s h =>
+      ⟨by linarith [h.2, ht.1], by linarith [h.1]⟩
+    have hr : ∀ w : ℝ → Fin L → ℝ,
+        (∀ t ∈ Ioo (-(ν : ℝ)) ν, HasDerivAt w (vectorField φ (w t)) t) → ∀ s ∈ Icc 0 (-t),
+          HasDerivAt (fun s => w (-s)) ((-vectorField φ) (w (-s))) s := fun w hw s h => by
+      simpa [Function.comp_def] using (hw _ (hs s h)).scomp s (hasDerivAt_neg s)
+    simpa using eqOn_Icc_of_lipschitzOnWith_nhds (fun s _ => hL.neg (u (-s)))
+      (HasDerivAt.continuousOn (hr u hu.solves)) (HasDerivAt.continuousOn (hr g hg))
+      (fun s h => (hr u hu.solves s (Ico_subset_Icc_self h)).hasDerivWithinAt)
+      (fun s h => (hr g hg s (Ico_subset_Icc_self h)).hasDerivWithinAt)
+      (by simpa using hi) (right_mem_Icc.2 (neg_nonneg.2 h))
 
 end IVP
 
@@ -164,8 +184,8 @@ theorem analytic_eq_canonical
     (hg : IVP.IsBallSolution (ν := ν) φ_cpoly x₀
       (‖(d.abar : XL1 ν L)‖ + r₀) g) :
     Set.EqOn g (IVP.x_analytic xTilde) (Set.Ioo (-(ν : ℝ)) ν) :=
-  hg.eqOn (d.x_analytic_isBallSolution φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
-    xTilde hxTilde_ball hG)
+  (d.x_analytic_isBallSolution φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
+    xTilde hxTilde_ball hG).eqOn hg.init hg.solves
 
 
 /-- **Existence + uniqueness on `(-ν, ν)`**. The `∃` paired with the
@@ -190,7 +210,7 @@ theorem analytic_existsUnique
         Set.EqOn v u (Set.Ioo (-(ν : ℝ)) ν) := by
   have hu := d.x_analytic_isBallSolution φ x₀ φ_cpoly h_phi_eq h_defect_lt_one
     xTilde hxTilde_ball hG
-  exact ⟨IVP.x_analytic xTilde, hu, fun _ hv => hv.eqOn hu⟩
+  exact ⟨IVP.x_analytic xTilde, hu, fun _ hv => hu.eqOn hv.init hv.solves⟩
 
 /-! ## Certificate faces
 
