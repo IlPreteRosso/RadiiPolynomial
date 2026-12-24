@@ -1,0 +1,28 @@
+Lean 4.34.1. Three separate imports of Challenge, ChallengeNative and Solution.
+The stored types of the two targets have the same hashes in all three environments. The native axiom
+has the same type hash in ChallengeNative and Solution. The strict policy rejects both supplied
+proofs. This records Lean readback and transitive axiom checks. Comparator was not run.
+
+CostinTanveerBlasius.blasius_approximation : ∃ F dF ddF dddF,
+  CostinTanveerBlasius.IsBlasiusSolution F dF ddF dddF ∧
+    ∀ x ∈ CostinTanveerBlasius.I,
+      |F x - CostinTanveerBlasius.F0 x| ≤ ↑CostinTanveerBlasius.errF ∧
+        |dF x - deriv CostinTanveerBlasius.F0 x| ≤ ↑CostinTanveerBlasius.errDF ∧
+          |ddF x - deriv (deriv CostinTanveerBlasius.F0) x| ≤ ↑CostinTanveerBlasius.errDDF
+'CostinTanveerBlasius.blasius_approximation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.checks._native.native_decide.ax_1_1]
+@CostinTanveerBlasius.blasius_every_solution : ∀ {F dF ddF dddF : ℝ → ℝ},
+  CostinTanveerBlasius.IsBlasiusSolution F dF ddF dddF →
+    ∀ x ∈ CostinTanveerBlasius.I,
+      |F x - CostinTanveerBlasius.F0 x| ≤ ↑CostinTanveerBlasius.errF ∧
+        |dF x - deriv CostinTanveerBlasius.F0 x| ≤ ↑CostinTanveerBlasius.errDF ∧
+          |ddF x - deriv (deriv CostinTanveerBlasius.F0) x| ≤ ↑CostinTanveerBlasius.errDDF
+'CostinTanveerBlasius.blasius_every_solution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.checks._native.native_decide.ax_1_1]
+CostinTanveerBlasius.blasius_approximation type hash 3326772685
+CostinTanveerBlasius.blasius_every_solution type hash 1704657038
+RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.checks._native.native_decide.ax_1_1 type hash 1333074323

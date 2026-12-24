@@ -20,6 +20,7 @@ The generic local radii-polynomial theorem remains `RadiiPolynomial.general_radi
 | Natural-index power series | Polynomial/forcing and `SeriesNewton`, weight, head support, nonzero tail symbol and computed bound | `Certification.PowerSeries.PolynomialZero`; `SeriesPolynomialTest.existsUnique`, `.root_spec`, `.observe` |
 | Taylor IVP | Polynomial vector field, anchor, weight, finite return/comparison and checks; raw rows and physical trajectory class | `Certification.IVP.Taylor`; `IVP.TaylorCertQ.certify` and Taylor analytic module |
 | Chebyshev IVP | The same finite data format but Chebyshev rows, boundary at −1, comparison/leakage and evaluation bounds | `Certification.IVP.Chebyshev`; `data.certifyK`, `data.oneSidedRootEquiv` and Chebyshev analytic module |
+| Stored Chebyshev row against a given polynomial on $[-1, 1]$ | The rational row (undoubled: $a_0 + 2\sum a_k T_k$), the polynomial as a `CompPoly` in stored rows, and one exact rational inequality for the mass of the difference | `Analysis.SequenceSpace.Chebyshev.FiniteRow`; `abs_chebSum_sub_evalBanach_le`; used in `Examples/IVP/Chebyshev/Blasius` |
 | Quadratic Fourier Hilbert state | Symbol and forcing, head operator, tail, signed residual/derivative and curvature bounds; detection and realization | `Applications.Fourier.Quadratic`; `Fourier.Quadratic.exists_rawF_enclosure` |
 | Finite marked tables | Unit and atom-product columns, interpretation, norm and actual numerical bounds | `Analysis.NormedAlgebra.FiniteTable`; `RadiiPolynomial.FiniteTable.exactDecoder` |
 

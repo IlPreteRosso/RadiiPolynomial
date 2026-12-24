@@ -7,6 +7,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.UnitLift
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Annulus
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.AnchoredPrimitive
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.ComplexEvaluation
+import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.FiniteRow
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.ProductSlice
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Evaluation
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.SymmetricSubalgebra
@@ -21,7 +22,8 @@ import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.OneSided
 the closed annulus (`Chebyshev.UnitLift`), its scalar characters (`Chebyshev.Annulus`), its
 primitive anchored at `−1` (`Chebyshev.AnchoredPrimitive`), its complex evaluation on
 `[-1, 1]` with the primitive as an integral and the separation of reflection-fixed elements
-(`Chebyshev.ComplexEvaluation`), the Chebyshev time slice `chebSlice` of the product carrier
+(`Chebyshev.ComplexEvaluation`), the comparison of a stored one-sided row with a polynomial in
+stored rows (`Chebyshev.FiniteRow`), the Chebyshev time slice `chebSlice` of the product carrier
 (`Chebyshev.ProductSlice`), the physical spectrum branch (`Chebyshev.Spectrum`:
 classification, Bernstein ellipse, Bernstein's bound, holomorphy on the open ellipse), and the
 finite Galerkin carrier `FνN` with its even padding and truncation (`Chebyshev.Galerkin`).

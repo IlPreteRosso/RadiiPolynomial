@@ -6289,3 +6289,11 @@ example (hδ : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
     (d.ivpCoeffs_zero_of_G_zero _ x₀ hδ hG)
   ⟨hu, hu.eqOn h0 hg⟩
 ```
+
+## A Chebyshev row against a polynomial, and the Blasius example (2026-12-24)
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `MvPolyBridge.FinCoeff.{mass, norm_decode_le, norm_decode_le_mass}` | `Analysis/NormedAlgebra/FinCoeff` | Added: the norm of a decoded atom list is at most the weighted sum of the absolute values of the collected coefficients, on a chosen finite set or on the stored indices. |
+| — | `RadiiPolynomial.{chebSum, chebRow, abs_chebSum_sub_evalBanach_le}` | `Analysis/SequenceSpace/Chebyshev/FiniteRow` | Added: on `[-1, 1]`, a stored one-sided Chebyshev row against a polynomial in stored rows, with an exactly computed rational bound. |
+| — | `RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.{blasius_approximation, blasius_every_solution}` | `Examples/IVP/Chebyshev/Blasius` | Added: Proposition 2 of arXiv:1303.1416v1 on `[0, 5/2]`: a solution exists and the printed polynomial approximates it within the printed bounds; every solution on the interval has the same bounds. |

@@ -21,6 +21,7 @@ import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Algebra
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Certificate
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Analytic
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Analyticity
+import RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.Analytic
 import RadiiPolynomial.Examples.Galerkin.Fisher
 import RadiiPolynomial.Examples.Galerkin.Diblock
 import RadiiPolynomial.Examples.Fourier.Duffing.Certificate
