@@ -1,0 +1,20 @@
+Lean 4.34.1. Separate imports of the challenge and of the solution, each with the
+definitions of Paper. The stored target types match (equal printed form and equal
+expression hash). The solution uses the three standard axioms and no native axiom.
+The modules were checked as copies in which the import name of Paper differs and
+the readback commands are appended.
+This records Lean readback and a transitive axiom check. Comparator was not run.
+
+Challenge and Solution
+LessardLorenz84.lorenz84_branch : ∃ g,
+  ContDiffOn ℝ (↑⊤) g (Set.Icc 0.8 0.925) ∧
+    ∀ (k : Fin 3),
+      ∀ l ∈ Set.Icc (LessardLorenz84.node k.castSucc) (LessardLorenz84.node k.succ),
+        LessardLorenz84.F l (g l) = 0 ∧
+          g l ∈ Metric.ball (LessardLorenz84.centre k l) (LessardLorenz84.rad k) ∧
+            ∀ y ∈ Metric.closedBall (LessardLorenz84.centre k l) (LessardLorenz84.rad k),
+              LessardLorenz84.F l y = 0 → y = g l
+Solution
+'LessardLorenz84.lorenz84_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Challenge, with its proof placeholder
+'LessardLorenz84.lorenz84_branch' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

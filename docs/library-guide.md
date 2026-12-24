@@ -16,6 +16,7 @@ The generic local radii-polynomial theorem remains `RadiiPolynomial.general_radi
 |---|---|---|
 | Finite real/complex polynomial | Polynomial, `FiniteNewton` centre and return, radius, signed finite checks | `Certification.FinitePolynomial.Exact`; `FinitePolynomialTest.enclosure` or `.existsUnique` |
 | Real polynomial with interval right-hand side | Polynomial, rational endpoint box, actual `Contains` input, proposal/radius and successful interval check | `Certification.FinitePolynomial.Validate`; optional `DyadicBox` |
+| One solution for each parameter value | At each parameter, a solution in the open ball that is the only one in the closed ball, and a local solution curve (from an invertible state derivative); a polygon of centres, one radius for each interval | `Analysis.Calculus.LocalBranch`; `LocalBranch.polygon`, `LocalBranch.LocalRoot.of_isInvertible` |
 | Natural-index power series | Polynomial/forcing and `SeriesNewton`, weight, head support, nonzero tail symbol and computed bound | `Certification.PowerSeries.PolynomialZero`; `SeriesPolynomialTest.existsUnique`, `.root_spec`, `.observe` |
 | Taylor IVP | Polynomial vector field, anchor, weight, finite return/comparison and checks; raw rows and physical trajectory class | `Certification.IVP.Taylor`; `IVP.TaylorCertQ.certify` and Taylor analytic module |
 | Chebyshev IVP | The same finite data format but Chebyshev rows, boundary at −1, comparison/leakage and evaluation bounds | `Certification.IVP.Chebyshev`; `data.certifyK`, `data.oneSidedRootEquiv` and Chebyshev analytic module |

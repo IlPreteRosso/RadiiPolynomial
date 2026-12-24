@@ -14,6 +14,7 @@ import RadiiPolynomial.Examples.IVP.Taylor.Example83.ComplexTime
 import RadiiPolynomial.Core
 import RadiiPolynomial.Examples.FiniteDimensional.Example245.Certificate
 import RadiiPolynomial.Examples.FiniteDimensional.UncertainRhs.Certificate
+import RadiiPolynomial.Examples.FiniteDimensional.Lorenz84.Branch
 import RadiiPolynomial.Examples.Polynomial.Chebyshev
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Numbers
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Algebra

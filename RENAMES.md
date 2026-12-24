@@ -6259,3 +6259,10 @@ The competitor of a certified solution is no longer asked to stay in the traject
 | --- | --- | --- | --- |
 | — | `RadiiPolynomial.Fourier.norm_realization_le_tsum_norm` | `Analysis/SequenceSpace/Fourier/Realization` | Added: `‖realization c t‖ ≤ ∑' n, ‖c n‖` for every family `c` and real `t`. |
 | private `Examples.Parameterization.LorenzCycleConnection.Chart.eval_abs_le` | `RadiiPolynomial.Fourier.abs_realRealization_le_tsum_norm` | `Analysis/SequenceSpace/Fourier/Realization` | Moved from `Examples/Parameterization/LorenzCycleConnection/Proof/Chart/TraceBounds` and made public; the summability hypothesis is dropped and `c` is explicit. |
+
+## One smooth branch of solutions over a set of parameters (2026-12-24)
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `RadiiPolynomial.LocalBranch.{Isolated, Isolated.eventuallyEq, select, LocalRoot, Isolated.contDiffWithinAt, smoothBalls, LocalRoot.of_isInvertible, panel, line, polygon}` | `Analysis/Calculus/LocalBranch` | Added: from one solution at each parameter, unique in a region, to one function on a union of closed parameter sets, as smooth as the local solution curves. |
+| — | `RadiiPolynomial.Examples.FiniteDimensional.Lorenz84.lorenz84_branch` | `Examples/FiniteDimensional/Lorenz84` | Added: one smooth curve of equilibria of the Lorenz-84 model over `[0.8, 0.925]`. |
