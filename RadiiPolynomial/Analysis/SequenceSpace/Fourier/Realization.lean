@@ -29,6 +29,8 @@ equation transfers are in `Applications/Fourier/{Transfer,SystemTransfer}.lean`.
   The exponential: `realization_exp` (`u_(e^a)(t) = exp (u_a(t))` at every `t`, no evenness or
   reality hypothesis), since the lift and the evaluation at `t` are continuous ring homomorphisms
   (`NormHelpers.map_exp_of_continuous`).
+* **Bound at a real time.** `‖u_c(t)‖ ≤ ∑' n, ‖cₙ‖` at every `t : ℝ`, for every family `c`
+  (`norm_realization_le_tsum_norm`; real form `abs_realRealization_le_tsum_norm`).
 * **Exponential decay.** For the bounded-coefficient carrier `Y ℂ ν = ℓ^∞_{ν^|n|}`, the moment
   estimate `WeightedLp.Bilateral.summable_moment_Y` and the
   coefficient-preserving map `WeightedLp.Bilateral.toL1 : Y 𝕜 ν →L[𝕜] ℓ¹_{ν'}` (`0 < ν' < ν`) are
@@ -89,6 +91,23 @@ theorem norm_exp_mul_I (n : ℤ) (t : ℝ) : ‖Complex.exp (n * t * I)‖ = 1 :
 theorem hasSum_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) (t : ℝ) :
     HasSum (fun n : ℤ => c n * Complex.exp (n * t * I)) (realization c t) :=
   (Summable.of_norm (hc.congr fun n => by rw [norm_mul, norm_exp_mul_I, mul_one])).hasSum
+
+/-- The realization at a real time is bounded by the sum of the coefficient norms:
+`‖∑' n, cₙ e^{int}‖ ≤ ∑' n, ‖cₙ‖`. No summability premise: if the norms are not summable, both sums
+are `0` by convention. The statement supplies only the inequality, not convergence. The bound is for
+real `t`; it fails in complex time. -/
+theorem norm_realization_le_tsum_norm (c : ℤ → ℂ) (t : ℝ) : ‖realization c t‖ ≤ ∑' n, ‖c n‖ := by
+  have h (n : ℤ) : ‖c n * Complex.exp (n * t * I)‖ = ‖c n‖ := by
+    rw [norm_mul, norm_exp_mul_I, mul_one]
+  by_cases hc : Summable fun n => ‖c n‖
+  · exact tsum_of_norm_bounded hc.hasSum fun n => (h n).le
+  · rw [realization, tsum_eq_zero_of_not_summable fun hs => hc (hs.norm.congr h), norm_zero]
+    exact tsum_nonneg fun _ => norm_nonneg _
+
+/-- The real realization is bounded by the sum of the coefficient norms. -/
+theorem abs_realRealization_le_tsum_norm (c : ℤ → ℂ) (t : ℝ) :
+    |realRealization c t| ≤ ∑' n, ‖c n‖ :=
+  (Complex.abs_re_le_norm _).trans (norm_realization_le_tsum_norm c t)
 
 /-- Absolute coefficient summability gives continuity of the complex Fourier realization. -/
 theorem continuous_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖) :

@@ -20,14 +20,6 @@ theorem trace_hasDerivAt {c : ℤ→ℂ} (hc : Summable (fun k => ‖derivCoeff 
     simpa only [id_eq,mul_one] using (hasDerivAt_id t).const_mul ω
   exact (hasDerivAt_realRealization hc (ω*t)).scomp t hs
 
-private theorem eval_abs_le {c : ℤ→ℂ} (h : Summable (fun n => ‖c n‖)) (t : ℝ) :
-    |realRealization c t| ≤ ∑' k, ‖c k‖ := by
-  refine (Complex.abs_re_le_norm (realization c t)).trans ?_
-  have hm (k : ℤ) : ‖c k * Complex.exp (k*t*I)‖=‖c k‖ := by
-    rw [norm_mul,norm_exp_mul_I,mul_one]
-  rw [realization]
-  exact (norm_tsum_le_tsum_norm (h.congr fun k => (hm k).symm)).trans_eq (tsum_congr hm)
-
 private theorem eval_sub {c d : ℤ→ℂ} (hc : Summable fun k => ‖c k‖)
     (hd : Summable fun k => ‖d k‖) (t : ℝ) :
     realRealization (c-d) t=realRealization c t-realRealization d t := by
@@ -40,7 +32,7 @@ private theorem eval_const_change {c : ℤ→ℂ} (hc : Summable fun k => ‖der
   simpa only [Real.norm_eq_abs] using
     Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
       (fun x _ => (hasDerivAt_realRealization hc x).hasDerivWithinAt)
-      (fun x _ => (Real.norm_eq_abs _).trans_le ((eval_abs_le hc x).trans hD))
+      (fun x _ => (Real.norm_eq_abs _).trans_le ((abs_realRealization_le_tsum_norm _ x).trans hD))
       convex_univ (mem_univ s) (mem_univ t)
 
 theorem geom_weight_at_least_one {ν : ℝ} (hν : 1≤ν) (k : ℤ) :
@@ -73,7 +65,7 @@ theorem trace_value_budget (ν : ℝ) (hν : 1<ν) {c d : ℤ→ℂ}
       exact le_mul_of_one_le_right (norm_nonneg _) (geom_weight_at_least_one hν.le k))
   have heval : |realRealization c (ω*t)-realRealization d (ω*t)| ≤ E := by
     rw [←eval_sub hc hd]
-    refine (eval_abs_le hs (ω*t)).trans ((hs.tsum_le_tsum ?_ hw).trans hE)
+    refine (abs_realRealization_le_tsum_norm _ (ω*t)).trans ((hs.tsum_le_tsum ?_ hw).trans hE)
     intro k
     rw [Pi.sub_apply]
     exact le_mul_of_one_le_right (norm_nonneg _) (geom_weight_at_least_one hν.le k)
@@ -114,8 +106,8 @@ theorem trace_derivative_budget (ν : ℝ) (hν : 1<ν) {c d : ℤ→ℂ}
     simpa only [tsum_div_const] using div_le_div_of_nonneg_right hE (sub_nonneg.mpr hν.le)
   have ha : |realRealization u (ω*t)-realRealization v (ω*t)| ≤ E/(ν-1) := by
     rw [←eval_sub hc1 hd1]
-    exact (eval_abs_le hδ _).trans hm
-  have hb : |realRealization v (ω*t)|≤D1 := (eval_abs_le hd1 _).trans hD1
+    exact (abs_realRealization_le_tsum_norm _ _).trans hm
+  have hb : |realRealization v (ω*t)|≤D1 := (abs_realRealization_le_tsum_norm _ _).trans hD1
   have hc : |realRealization v (ω*t)-realRealization v (ω₀*t)|≤|ω-ω₀| *D2 := by
     have hf : |ω*t-ω₀*t|≤|ω-ω₀| := by
       rw [←sub_mul,abs_mul]
