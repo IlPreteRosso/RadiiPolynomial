@@ -6266,3 +6266,26 @@ The competitor of a certified solution is no longer asked to stay in the traject
 | --- | --- | --- | --- |
 | — | `RadiiPolynomial.LocalBranch.{Isolated, Isolated.eventuallyEq, select, LocalRoot, Isolated.contDiffWithinAt, smoothBalls, LocalRoot.of_isInvertible, panel, line, polygon}` | `Analysis/Calculus/LocalBranch` | Added: from one solution at each parameter, unique in a region, to one function on a union of closed parameter sets, as smooth as the local solution curves. |
 | — | `RadiiPolynomial.Examples.FiniteDimensional.Lorenz84.lorenz84_branch` | `Examples/FiniteDimensional/Lorenz84` | Added: one smooth curve of equilibria of the Lorenz-84 model over `[0.8, 0.925]`. |
+
+## Taylor uniqueness statements with a trajectory ball on the competitor retired (2026-12-24)
+
+Six statements asked the competitor of a Taylor solution to stay in the trajectory ball. `IVP.IsBallSolution.eqOn` compares without that bound, and no declaration outside the six used them. The ball stays as an enclosure of the computed solution (`IVP.IsBallSolution`). The theorems `Example81.Cert.{analytic_eq_canonical, analytic_existsUnique}` and `Example83.Cert.{analytic_eq_canonical, analytic_existsUnique}` have the same short names and are unchanged.
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| `IVP.analytic_solution_unique` | Retired | `Applications/IVP/Taylor/Trajectory` | Use `(IVP.x_analytic_isBallSolution_of_rows φ x₀ le_rfl hF).eqOn hg_init hg_solves`. |
+| `IVP.TaylorData.{analytic_uniqueness_wrapper, analytic_eq_canonical, analytic_eq_canonical_of_compPoly}` | Retired | `Applications/IVP/Taylor/Analytic` | Use the second part of the example below. A separate coefficient nonlinearity equals `IVP.banachField φ` by its bridge hypothesis. |
+| `IVP.TaylorData.{analytic_existsUnique, analytic_existsUnique_of_compPoly}` | Retired | `Applications/IVP/Taylor/Analytic` | Use both parts of the example below; the witness is `IVP.x_analytic a`. The same remark on the nonlinearity applies. |
+
+Migration, under `open Set Metric RadiiPolynomial MvPolyBridge`, for `d : IVP.TaylorData ν L N`, a polynomial system `φ : Fin L → CompPoly L`, a returned zero `a : XL1 ν L` in the certified ball and any competitor `g : ℝ → Fin L → ℝ`. A certificate that returns the coefficient rows passes them in place of `d.ivpCoeffs_zero_of_G_zero _ x₀ hδ hG`, and then needs no defect bound `hδ`:
+
+```lean
+example (hδ : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
+    (ha : a ∈ closedBall (d.abar : XL1 ν L) r₀) (hG : d.G (IVP.banachField φ) x₀ a = 0)
+    (h0 : g 0 = x₀) (hg : ∀ t ∈ Ioo (-(ν : ℝ)) ν, HasDerivAt g (IVP.vectorField φ (g t)) t) :
+    IVP.IsBallSolution (ν := ν) φ x₀ (‖(d.abar : XL1 ν L)‖ + r₀) (IVP.x_analytic a) ∧
+      EqOn g (IVP.x_analytic a) (Ioo (-(ν : ℝ)) ν) :=
+  have hu := IVP.x_analytic_isBallSolution_of_rows φ x₀ (norm_le_of_mem_closedBall ha)
+    (d.ivpCoeffs_zero_of_G_zero _ x₀ hδ hG)
+  ⟨hu, hu.eqOn h0 hg⟩
+```

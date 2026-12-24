@@ -239,7 +239,7 @@ lemma Z₀_le {Z₀ : ℝ} (hZ₀ : finiteBlockMatrixNorm ν d.defect.finBlock �
       ((TaylorData.composedApprox d).toCLM (ν := ν)) ≤ Z₀ :=
   IVP.ivp_Z₀_le d.approxInverse d.approxDeriv d.tailCancel hZ₀
 
-/-! ## 7'. F-Zero Bridge (for the f-F bridge / `analytic_solution_unique`) -/
+/-! ## 7'. F-Zero Bridge (for the f-F bridge `solves_ODE_of_F_zero`) -/
 
 /-- The certified finite defect and exact tail inverse detect zeros of the raw
 Taylor recurrence through its preconditioned return. -/

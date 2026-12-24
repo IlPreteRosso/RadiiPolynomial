@@ -2,8 +2,6 @@ import RadiiPolynomial.Applications.IVP.Taylor.Operator
 import RadiiPolynomial.Applications.IVP.VectorField
 import RadiiPolynomial.Algebra.Polynomial.CompPoly.WeightedL1
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.EvaluationDerivative
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -11,9 +9,10 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 This file establishes the analytic content of the radii-polynomial / Taylor-method
 correspondence: a zero `a` of the sequence-space residual `F` on `(ℓ¹_ν)^L` yields the
-solution `t ↦ (eval(a_l, t))_l` of the ODE `ẋ = f(x)` on the open interval `(-ν, ν)`, unique
-among solutions that stay in a closed ball containing it. The analyticity of this solution is
-proved in `Applications/IVP/Taylor/Analyticity.lean`, not here.
+solution `t ↦ (eval(a_l, t))_l` of the ODE `ẋ = f(x)` on the open interval `(-ν, ν)`, with an
+explicit bound on its trajectory. That no other trajectory has the same initial value is
+`IVP.IsBallSolution.eqOn` in `Applications/IVP/Taylor/Analytic.lean`. The analyticity of this
+solution is proved in `Applications/IVP/Taylor/Analyticity.lean`, not here.
 
 ## The bridge in classical terms
 
@@ -112,67 +111,6 @@ theorem solves_ODE_of_F_zero
     -- Note: eval_at_zero gives eval (a l) 0 = seq (a l) 0 = l1Weighted.toSeq (a l) 0
     linarith
 
-/-- **Function-space uniqueness lift** (the Picard-Lindelöf side of the bridge).
-
-Given a CompPoly nonlinearity `φ_cpoly`, an initial condition `x₀`, and a Taylor
-coefficient sequence `a` with `F(a) = 0`, the function `t ↦ eval(a · , t)`
-is the unique solution to the IVP `ẋ = f(x), x(0) = x₀` on `(-ν, ν)` among solutions
-whose trajectory stays in the closed ball of radius `R`, provided its own trajectory stays
-there too (`hf_in_R`). Analyticity of `g` or of `t ↦ eval(a · , t)` is not asserted.
-
-Where the Lipschitz constant comes from: on `closedBall 0 R` the polynomial vector field
-is Lipschitz with the explicit syntactic constant `Σ_l |lipschitzBound (φ_cpoly l) R|`
-(`exists_lipschitz_vectorField_closedBall`, no compactness or mean-value argument). The
-user only supplies the radius `R`, typically `‖ā‖_ν + r₀` from the radii polynomial output
-(so that both `eval(a, ·)` and the candidate solution `g` provably stay inside).
-
-The proof composes:
-- `solves_ODE_of_F_zero` (forward bridge): `eval(a, ·)` is a solution.
-- `hasDerivAt_pi`: assemble per-component derivatives into a Pi-type derivative.
-- `exists_lipschitz_vectorField_closedBall`: the syntactic Lipschitz K on the closed ball.
-- `ODE_solution_unique_of_mem_Ioo` (Mathlib's Grönwall-based uniqueness theorem): two
-  solutions on the same Lipschitz domain agree if they agree at one point. -/
-theorem analytic_solution_unique
-    (φ_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ) (a : XL1 ν L)
-    (hF : ∀ l n, ivpCoeffs (banachField φ_cpoly) x₀ a l n = 0)
-    {R : ℝ}
-    (hf_in_R : ∀ t ∈ Set.Ioo (-(ν : ℝ)) ν,
-      (fun l => l1Weighted.eval (a l) t) ∈ Metric.closedBall (0 : Fin L → ℝ) R)
-    (g : ℝ → Fin L → ℝ)
-    (hg_in_R : ∀ t ∈ Set.Ioo (-(ν : ℝ)) ν,
-      g t ∈ Metric.closedBall (0 : Fin L → ℝ) R)
-    (hg_init : g 0 = x₀)
-    (hg_solves : ∀ t ∈ Set.Ioo (-(ν : ℝ)) ν,
-      HasDerivAt g (vectorField φ_cpoly (g t)) t) :
-    Set.EqOn g (fun t => fun l => l1Weighted.eval (a l) t)
-      (Set.Ioo (-(ν : ℝ)) ν) := by
-  have hν : (0 : ℝ) < ν := ν.2
-  have h_zero_mem : (0 : ℝ) ∈ Set.Ioo (-(ν : ℝ)) ν := ⟨by linarith, hν⟩
-  -- Lipschitz constant on the closed ball, read off the polynomial syntax
-  obtain ⟨K, hLip⟩ := exists_lipschitz_vectorField_closedBall φ_cpoly R
-  -- Forward bridge: eval(a, ·) is a solution
-  have h_eval_solves : ∀ t ∈ Set.Ioo (-(ν : ℝ)) ν,
-      HasDerivAt (fun s => fun l => l1Weighted.eval (a l) s)
-        (vectorField φ_cpoly (fun l => l1Weighted.eval (a l) t)) t := by
-    intro t ht
-    have h_abs : |t| < (ν : ℝ) := abs_lt.mpr ht
-    have ⟨h_per_comp, _⟩ := solves_ODE_of_F_zero φ_cpoly x₀ a hF h_abs
-    exact hasDerivAt_pi.mpr h_per_comp
-  -- IC: eval(a, ·)(0) = x₀ (forced by F(a)_l_0 = 0)
-  have h_eval_init : (fun l => l1Weighted.eval (a l) 0) = x₀ := by
-    funext l
-    have h_abs : |(0 : ℝ)| < (ν : ℝ) := by rw [abs_zero]; exact hν
-    have ⟨_, h_init⟩ := solves_ODE_of_F_zero φ_cpoly x₀ a hF h_abs
-    exact h_init l
-  -- Grönwall-based uniqueness
-  exact ODE_solution_unique_of_mem_Ioo
-    (v := fun _ => vectorField φ_cpoly)
-    (s := fun _ => Metric.closedBall (0 : Fin L → ℝ) R) (K := K)
-    (fun _ _ => hLip) h_zero_mem
-    (fun t ht => ⟨hg_solves t ht, hg_in_R t ht⟩)
-    (fun t ht => ⟨h_eval_solves t ht, hf_in_R t ht⟩)
-    (by rw [hg_init, h_eval_init])
-
 /-- **Per-component trajectory bound.** On the closed interval `|t| ≤ ν` the `l`-th
 component of the trajectory `t ↦ (eval(a_l, t))_l` is bounded by the weighted norm `‖a_l‖`
 of its own coefficient sequence (`l1Weighted.abs_eval_le`). The box face
@@ -186,8 +124,7 @@ lemma abs_eval_traj_le (a : XL1 ν L) {t : ℝ} (ht : |t| ≤ (ν : ℝ)) (l : F
 `t ↦ (eval(a_l, t))_l` stays in the coordinate box `∏_l [-‖a_l‖, ‖a_l‖]`, one radius per
 component. It keeps the per-component information that the sup-norm ball
 `eval_traj_in_closedBall` (radius `‖a‖ = max_l ‖a_l‖`) discards; the box lies inside that
-ball, so it refines the enclosure without touching the uniqueness side of
-`analytic_solution_unique`. -/
+ball. The uniqueness theorem `IsBallSolution.eqOn` asks neither of the competitor. -/
 lemma eval_traj_in_box (a : XL1 ν L) {t : ℝ} (ht : |t| ≤ (ν : ℝ)) :
     (fun l => l1Weighted.eval (a l) t) ∈
       Set.pi Set.univ fun l => Metric.closedBall (0 : ℝ) ‖a l‖ :=
@@ -209,8 +146,8 @@ lemma eval_traj_in_box_of_mem_closedBall {a abar : XL1 ν L} {r : ℝ}
 
 /-- The pointwise trajectory `t ↦ (eval(a_l, t))_l` of an `XL1` element stays
 within the closed ball of radius `‖a‖` (the XL1 sup-of-ℓ¹ norm) on the closed interval
-`|t| ≤ ν`. Used to discharge the trajectory hypothesis `hf_in_R` in
-`analytic_solution_unique`: take `R = ‖a‖`, or any larger value.
+`|t| ≤ ν`. `x_analytic_isBallSolution_of_rows` uses it for the field `in_R` of
+`IsBallSolution`, with any radius `R ≥ ‖a‖`.
 
 For any `xTilde ∈ closedBall ā r₀` from the radii polynomial, this gives the
 explicit trajectory radius `R = ‖ā‖ + r₀` via the triangle inequality. Corollary of the

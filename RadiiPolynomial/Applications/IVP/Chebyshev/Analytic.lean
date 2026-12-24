@@ -45,8 +45,8 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
 
 **No analyticity is claimed in this file.** The conclusions are continuity on `[-1, 1]`,
 the one-sided derivative on `[-1, 1)` (`IsSolution.solves`), plus uniqueness in the
-trajectory ball; continuity of the derivative is not stated. Taylor's `analytic_existsUnique` name is deliberately *not*
-mirrored, and the `IsSolution` naming records that no analyticity is claimed.
+trajectory ball; continuity of the derivative is not stated. The `IsSolution` naming records
+that no analyticity is claimed.
 Analyticity of the canonical solution for `1 < ν` is proved separately, in
 `Chebyshev/Analyticity.lean` (`analyticOnNhd_x_sol`), which imports this file.
 -/
