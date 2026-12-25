@@ -18,8 +18,8 @@ multiplier `τ : M → 𝕜` with `‖τ n‖ S n ≤ B` then gives the bounded 
   absolutely convergent fibre series (`summable_fibre_norm_prod_coeff`);
 * the estimate on one fibre `w n ‖∑' k, ∏ i, coeff (x i) (k i)‖ ≤ ‖ρ_n‖_q ‖fibreProd x n‖_p`
   (`mul_norm_tsum_prod_coeff_le`), where `fibreProd x n k = ∏ i, ‖x i (k i)‖`;
-* the bounds `‖multiConv h τ hB x‖ ≤ B ∏ i, ‖x i‖` (`norm_multiConv_apply_le`) and
-  `‖multiConv h τ hB‖ ≤ B` (`opNorm_multiConv_le`), one statement for every `1 ≤ p ≤ ∞`.
+* the bound `‖multiConv h τ hB x‖ ≤ B ∏ i, ‖x i‖` (`norm_multiConv_apply_le`), hence
+  `‖multiConv h τ hB‖ ≤ B`, one statement for every `1 ≤ p ≤ ∞`.
 
 At `p = 2` and an index that is an abelian group, the bound `‖multiConv h τ hB‖ ≤ B` is, by the
 duality of `ℓ²`, the bound of the `(d + 1)`-linear form with multiplier `τ n w n / ∏ i, w (k i)`
@@ -339,10 +339,6 @@ variable (h : FibreBound (FiberTrivialization.weight (E := E)) d q S) (τ : M �
 theorem norm_multiConv_apply_le (x : Fin d → WeightedLp M E p) :
     ‖multiConv h τ hB x‖ ≤ B * ∏ i, ‖x i‖ :=
   norm_mul_tsum_prod_coeff_le h τ hB x
-
-/-- `‖multiConv h τ hB‖ ≤ B`. -/
-theorem opNorm_multiConv_le : ‖multiConv (p := p) h τ hB‖ ≤ B :=
-  MultilinearMap.mkContinuous_norm_le _ ((mul_nonneg (norm_nonneg _) (h.nonneg 0)).trans (hB 0)) _
 
 end Multilinear
 

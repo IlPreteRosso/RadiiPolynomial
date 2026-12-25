@@ -21,9 +21,7 @@ type `ConvolutionAlgebra E p h` is a copy of `X` with this norm and the multipli
 The coordinates `coeff a` of an element are those of its state; they are additive
 (`coeff_add`, `coeff_sum`). The continuous linear equivalence
 `toRing h : X ≃L[𝕜] ConvolutionAlgebra E p h` keeps the coordinates (`coeff_toRing`), scales the norm by `K` (`norm_toRing`), carries `convCLM h` to the
-multiplication (`toRing_mul`) and `single 0 1` to the unit (`toRing_single_zero_one`), and carries
-the closed ball of radius `r` about `x₀` onto the closed ball of radius `K r` about `toRing h x₀`
-(`toRing_mem_closedBall_iff`, `toRing_symm_mem_closedBall_iff`).
+multiplication (`toRing_mul`) and `single 0 1` to the unit (`toRing_single_zero_one`).
 
 ## Design
 
@@ -40,8 +38,6 @@ this construction, not a property of `p = ∞`.
 -/
 
 open scoped ENNReal NNReal DiscreteConvolution
-open Metric
-
 noncomputable section
 
 namespace RadiiPolynomial.WeightedLp
@@ -192,25 +188,6 @@ theorem coeff_toRing (x : WeightedLp M E p) : coeff (toRing h x) = WeightedLp.co
 /-- **The norm factor**: `‖toRing h x‖ = K ‖x‖`. -/
 theorem norm_toRing (x : WeightedLp M E p) : ‖toRing h x‖ = K * ‖x‖ := rfl
 
-/-- **The distance factor**: `dist (toRing h x) (toRing h y) = K dist x y`. -/
-theorem dist_toRing (x y : WeightedLp M E p) :
-    dist (toRing h x) (toRing h y) = K * dist x y := by
-  rw [dist_eq_norm, dist_eq_norm, ← map_sub, norm_toRing]
-
-/-- **Transport of balls, forward**: `toRing h x` lies in the closed ball of radius `K r` about
-`toRing h x₀` iff `x` lies in the closed ball of radius `r` about `x₀`. -/
-theorem toRing_mem_closedBall_iff {x x₀ : WeightedLp M E p} {r : ℝ} :
-    toRing h x ∈ closedBall (toRing h x₀) (K * r) ↔ x ∈ closedBall x₀ r := by
-  have hK := h.pos (FiberTrivialization.weight_ne_zero 0)
-  rw [mem_closedBall, mem_closedBall, dist_toRing]
-  exact ⟨fun hle => le_of_mul_le_mul_left hle hK, fun hle => mul_le_mul_of_nonneg_left hle hK.le⟩
-
-/-- **Transport of balls, backward**: `(toRing h).symm a` lies in the closed ball of radius `r`
-about `x₀` iff `a` lies in the closed ball of radius `K r` about `toRing h x₀`. -/
-theorem toRing_symm_mem_closedBall_iff {a : ConvolutionAlgebra E p h} {x₀ : WeightedLp M E p}
-    {r : ℝ} : (toRing h).symm a ∈ closedBall x₀ r ↔ a ∈ closedBall (toRing h x₀) (K * r) := by
-  rw [← toRing_mem_closedBall_iff, ContinuousLinearEquiv.apply_symm_apply]
-
 /-- Completeness is inherited from the state space. -/
 instance [CompleteSpace (WeightedLp M E p)] : CompleteSpace (ConvolutionAlgebra E p h) :=
   (completeSpace_congr (e := (toRing (p := p) h).toLinearEquiv.toEquiv)
@@ -250,10 +227,6 @@ theorem coeff_mul (a b : ConvolutionAlgebra E p h) : coeff (a * b) = coeff a ⋆
 /-- **The transport is multiplicative**: `toRing h (convCLM h x y) = toRing h x * toRing h y`. -/
 theorem toRing_mul (x y : WeightedLp M E p) :
     toRing h (convCLM h x y) = toRing h x * toRing h y := rfl
-
-/-- The inverse transport carries the multiplication to `convCLM h`. -/
-theorem toRing_symm_mul (a b : ConvolutionAlgebra E p h) :
-    (toRing h).symm (a * b) = convCLM h ((toRing h).symm a) ((toRing h).symm b) := rfl
 
 /-- The rescaled norm is submultiplicative: `‖a * b‖ ≤ ‖a‖ ‖b‖`. -/
 private theorem norm_mul_le' (a b : ConvolutionAlgebra E p h) : ‖a * b‖ ≤ ‖a‖ * ‖b‖ := by

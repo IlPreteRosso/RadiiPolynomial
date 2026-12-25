@@ -59,12 +59,9 @@ coefficient space and its raw codomain each have a single element.
   (`DG_sub_blockMap_of_jacX_eq`). At the `𝕜`-linear Jacobian `L_c = PolynomialFace.jacXL h f x̄`
   (`jacX = jacXL.restrictScalars ℝ`) the end theorem takes the `Z₁` premise on
   `‖T_F J + M_h P_F J Q_F‖` (`existsUnique_rawF_jacXL`).
-* **The residual.** Where `rawF(x̄)` vanishes on the head, `G x̄` is the tail inverse of the
-  residual (`coeff_G_of_rawF_head_eq_zero`, `G_eq_tailDiag_of_rawF_head_eq_zero`).
-* **A head operator acting on the head as a head diagonal**, `M_h P_F = Λ_F(m)`: `A_X` is
-  the matrix diagonal of the symbol equal to `m` on the head and to the tail inverse off it
-  (`headTailSymbol`, `AX_eq_diagCLM`), and `‖A_X‖` is bounded by the row sums of entry bounds
-  (`norm_AX_le_of_comp_headProj`).
+* **The residual.** Where `det μ(n)` is a unit off `F` and `rawF(x̄)` vanishes on the head, the
+  head term of `coeff_G` is zero, so `G x̄` is the tail inverse of the residual, coefficient by
+  coefficient: `coeff (G x̄ l) n = ∑ j, d(n)_{lj} rawF(x̄)_{j,n}`.
 -/
 
 open scoped ENNReal NNReal
@@ -381,7 +378,7 @@ theorem existsUnique_rawF
 
 end Aggregate
 
-/-! ### The derivative through the Jacobian and the residual on the head -/
+/-! ### The derivative through the Jacobian -/
 
 section Steps
 
@@ -434,35 +431,6 @@ theorem DG_sub_blockMap_of_jacX_eq (f : Fin L → CompPoly L) (xBar : Fin L → 
           Mh ∘L Pi.headProj F ∘L Lc ∘L Pi.tailProj F).restrictScalars ℝ := by
   rw [DG_sub_blockMap, hJ, sub_self, ContinuousLinearMap.comp_zero, neg_zero, zero_sub]
 
-/-- **`G` where the residual vanishes on the head**: if `det μ(k)` is a unit off `F` and
-`rawF(x̄)_{i,k} = 0` for every `k ∈ F`, the head realization vanishes and
-`coeff (G x̄)_l n = ∑ j, d(n)_{lj} rawF(x̄)_{j,n}` with the tail inverse `d = tailSymbol ↑F μ`. -/
-theorem coeff_G_of_rawF_head_eq_zero (f : Fin L → CompPoly L) (g : Fin L → WeightedLp M E p)
-    (hμ : ∀ k ∉ F, IsUnit (μ k).det) {xBar : Fin L → WeightedLp M E p}
-    (hF : ∀ i, ∀ k ∈ F, rawF μ f g xBar i k = 0) (l : Fin L) (n : M) :
-    coeff (G h F μ hd Mh f g xBar l) n =
-      ∑ j, Pi.tailSymbol (F : Set M) μ n l j * rawF μ f g xBar j n := by
-  have hJ : (fun i => ∑ k ∈ F, single (E := E) (p := p) k (rawF μ f g xBar i k)) = 0 :=
-    funext fun i => ext_coeff (funext fun k => by
-      rw [coeff_sum_single, Pi.zero_apply, coeff_zero, Pi.zero_apply]
-      split_ifs with hk
-      · exact hF i k hk
-      · rfl)
-  rw [coeff_G h F μ hd Mh f g hμ xBar l n, hJ, map_zero, Pi.zero_apply, coeff_zero, Pi.zero_apply,
-    zero_add]
-
-/-- **`G` where the residual vanishes on the head, operator form**: if `det μ(k)` is a unit off
-`F`, the raw residual at `x̄` is the coefficient family of `R` (`rawF(x̄)_i = coeff R_i`) and
-`coeff R_i` vanishes on `F`, then `G x̄ = T_F R`. -/
-theorem G_eq_tailDiag_of_rawF_head_eq_zero (f : Fin L → CompPoly L) (g : Fin L → WeightedLp M E p)
-    (hμ : ∀ k ∉ F, IsUnit (μ k).det) {xBar R : Fin L → WeightedLp M E p}
-    (hR : ∀ i, rawF μ f g xBar i = coeff (R i)) (hF : ∀ i, ∀ k ∈ F, coeff (R i) k = 0) :
-    G h F μ hd Mh f g xBar = Pi.tailDiag (F : Set M) μ hd R :=
-  funext fun l => ext_coeff (funext fun n => by
-    rw [coeff_G_of_rawF_head_eq_zero h F μ hd Mh f g hμ (fun i k hk => by rw [hR]; exact hF i k hk),
-      Pi.coeff_tailDiag]
-    simp only [hR])
-
 end Steps
 
 section ExactJacobian
@@ -503,83 +471,6 @@ theorem existsUnique_rawF_jacXL
   exact hZ₁
 
 end ExactJacobian
-
-/-! ### A head operator acting on the head as a head diagonal -/
-
-section HeadDiagonal
-
-variable {𝕜 : Type*} [NormedField 𝕜] {M : Type*} [DecidableEq M] {E : M → Type*}
-  [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
-  {p : ℝ≥0∞} [Fact (1 ≤ p)] {L : ℕ}
-  (F : Finset M) (μ m : M → Matrix (Fin L) (Fin L) 𝕜)
-  (hd : ∀ i j, BddAbove (Set.range fun n => ‖Pi.tailSymbol (F : Set M) μ n i j‖))
-
-/-- **The mode symbol of `A_X` for a head-diagonal head operator**: `m n` on the head `F`, the
-tail inverse `tailSymbol ↑F μ n` off it. -/
-def headTailSymbol (n : M) : Matrix (Fin L) (Fin L) 𝕜 :=
-  if n ∈ F then m n else Pi.tailSymbol (F : Set M) μ n
-
-include hd in
-/-- The entries of `headTailSymbol` are bounded: finitely many head modes and the bounded tail
-inverse. -/
-theorem headTailSymbol_bdd :
-    ∀ i j, BddAbove (Set.range fun n => ‖headTailSymbol F μ m n i j‖) := fun i j => by
-  obtain ⟨B, hB⟩ := hd i j
-  refine ⟨max B (∑ k ∈ F, ‖m k i j‖), ?_⟩
-  rintro _ ⟨n, rfl⟩
-  by_cases hn : n ∈ F
-  · simp only [headTailSymbol, hn, ↓reduceIte]
-    exact le_max_of_le_right
-      (Finset.single_le_sum (f := fun k => ‖m k i j‖) (fun k _ => norm_nonneg _) hn)
-  · simp only [headTailSymbol, hn, ↓reduceIte]
-    exact le_max_of_le_left (hB ⟨n, rfl⟩)
-
-variable {Mh : (Fin L → WeightedLp M E p) →L[𝕜] (Fin L → WeightedLp M E p)}
-
-/-- **`A_X` for a head operator acting on the head as a head diagonal** is one matrix diagonal:
-if `M_h P_F = Λ_F(m)`, then `A_X = D_{headTailSymbol F μ m}` (`m` on the head, the tail inverse
-off it). `M_h = Λ_F(m)` is the case `Pi.headDiag_comp_headProj`. -/
-theorem AX_eq_diagCLM (hM : Mh ∘L Pi.headProj F = Pi.headDiag F m) :
-    AX F μ hd Mh = Pi.diagCLM (headTailSymbol F μ m) (headTailSymbol_bdd F μ m hd) := by
-  rw [AX, hM]
-  refine ContinuousLinearMap.ext fun v => funext fun i => ext_coeff (funext fun n => ?_)
-  rw [add_apply, Pi.add_apply, coeff_add, Pi.add_apply, Pi.coeff_headDiag,
-    Pi.coeff_tailDiag, Pi.coeff_diagCLM]
-  by_cases hn : n ∈ F
-  · simp only [hn, ↓reduceIte, headTailSymbol, Pi.tailSymbol_of_mem (Finset.mem_coe.2 hn),
-      Matrix.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-  · simp only [hn, ↓reduceIte, headTailSymbol, zero_add]
-
-end HeadDiagonal
-
-section HeadDiagonalNorm
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {M : Type*} [DecidableEq M]
-  {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)]
-  [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {L : ℕ}
-  (F : Finset M) (μ m : M → Matrix (Fin L) (Fin L) 𝕜)
-  (hd : ∀ i j, BddAbove (Set.range fun n => ‖Pi.tailSymbol (F : Set M) μ n i j‖))
-  {Mh : (Fin L → WeightedLp M E p) →L[𝕜] (Fin L → WeightedLp M E p)}
-
-/-- **The norm of `A_X` for a head operator acting on the head as a head diagonal**: if
-`M_h P_F = Λ_F(m)`, entry bounds `‖m n i j‖ ≤ C i j` on the head and
-`‖tailSymbol ↑F μ n i j‖ ≤ C i j` off it, with `0 ≤ C i j`, and row sums `∑ j, C i j ≤ B`,
-`0 ≤ B`, give `‖A_X‖ ≤ B`. -/
-theorem norm_AX_le_of_comp_headProj (hM : Mh ∘L Pi.headProj F = Pi.headDiag F m)
-    {C : Fin L → Fin L → ℝ} {B : ℝ}
-    (hm : ∀ n ∈ F, ∀ i j, ‖m n i j‖ ≤ C i j)
-    (ht : ∀ n ∉ F, ∀ i j, ‖Pi.tailSymbol (F : Set M) μ n i j‖ ≤ C i j)
-    (hC0 : ∀ i j, 0 ≤ C i j) (hB : ∀ i, ∑ j, C i j ≤ B) (hB0 : 0 ≤ B) :
-    ‖AX F μ hd Mh‖ ≤ B := by
-  rw [AX_eq_diagCLM F μ m hd hM]
-  refine Pi.norm_diagCLM_le _ _ (fun n i j => ?_) hC0 hB hB0
-  by_cases hn : n ∈ F
-  · rw [headTailSymbol, ite_eq_left hn]
-    exact hm n hn i j
-  · rw [headTailSymbol, ite_eq_right hn]
-    exact ht n hn i j
-
-end HeadDiagonalNorm
 
 end RadiiPolynomial.Fourier.PolynomialSystem
 

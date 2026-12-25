@@ -21,8 +21,7 @@ Contents (namespace `RadiiPolynomial.lpOneAlg`):
   `chebSlice_single_of_mem` (`e_(m,j) ↦ T_j(s) • e_m`, `s ∈ [-1, 1]`).
 * Pure tensors (additive commutative monoid `M`, positive submultiplicative `u`, the classes of
   the factor embeddings), `s ∈ [-1, 1]`: `chebSlice_embFst_mul_embSnd`
-  (`ι₁ b * ι₂ c ↦ chebEval μ c s • b`) and its atom case `chebSlice_embFst_single_mul_embSnd`
-  (`ι₁ e_m * ι₂ c ↦ chebEval μ c s • e_m`), with the bilateral evaluation `chebEval` of
+  (`ι₁ b * ι₂ c ↦ chebEval μ c s • b`), with the bilateral evaluation `chebEval` of
   `Chebyshev/ComplexEvaluation`.
 
 Consumer: the slice law `chebSlice_comp_affineSubstProd` of `CrossGeometry/AffineProduct`.
@@ -88,15 +87,6 @@ theorem chebSlice_embFst_mul_embSnd {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
           rw [embFst_single_mul_embSnd_single, chebSlice_single_of_mem u μ hs, chebEvalAtCLM_apply,
             chebEval_single]) c
       rwa [ContinuousLinearMap.smulRight_apply, chebEvalAtCLM_apply] at h) b
-
-/-- Pure tensors with an atom in the first factor, `s ∈ [-1, 1]`:
-`chebSlice (ι₁ e_m * ι₂ c) = chebEval μ c s • e_m`. -/
-theorem chebSlice_embFst_single_mul_embSnd {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1) (m : M)
-    (c : lpOneAlg ℤ (geomFiberZ ℂ μ)) :
-    chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1)
-        * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) c)
-      = chebEval μ c s • single m 1 :=
-  chebSlice_embFst_mul_embSnd u μ hs (single m 1) c
 
 end ChebSliceTensor
 

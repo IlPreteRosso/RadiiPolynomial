@@ -9,9 +9,10 @@ The family `prodChar χ₁ χ₂` multiplies the values of the two scalar famili
 `(m, n)`. For unital multiplicative families bounded by their factor weights,
 `lpOneAlg.tensorCharEval` sends the atom `e_(m,n)` to `χ₁ m * χ₂ n`.
 
-The equivalences `lpOneAlg.prodCharEquiv` and `lpOneAlg.continuousProdCharEquiv`
-restrict a character along the factor embeddings. Their inverses evaluate the product
-carrier at the families obtained from the two factor characters.
+The equivalence `lpOneAlg.prodCharEquiv` restricts a character along the factor embeddings.
+Its inverse evaluates the product carrier at the families obtained from the two factor
+characters. A continuous character is read through `autoContEquiv`
+(`NormedAlgebra/ScalarCharacter`).
 -/
 
 noncomputable section
@@ -124,27 +125,6 @@ def prodCharEquiv :
     (m : M) (n : N) :
     (prodCharEquiv u v).symm φ (single (m, n) 1) = φ.1 (single m 1) * φ.2 (single n 1) :=
   prodCharHom_single u v φ.1 φ.2 m n
-
-/-- **Continuous characters of the product carrier**: `prodCharEquiv` transported along
-`autoContEquiv` on the product carrier and on both factors. The continuous form is the one whose
-inverse is the evaluation constructor itself (`tensorCharEval` of a pair), so it is the
-uniqueness-and-converse specification of that constructor. -/
-def continuousProdCharEquiv :
-    (l1Product 𝕜 u v →A[𝕜] 𝕜) ≃
-      (lpOneAlg M (WeightedScalar 𝕜 u) →A[𝕜] 𝕜) × (lpOneAlg N (WeightedScalar 𝕜 v) →A[𝕜] 𝕜) :=
-  autoContEquiv.symm.trans ((prodCharEquiv u v).trans (autoContEquiv.prodCongr autoContEquiv))
-
-/-- Forward law: `φ ↦ (φ ∘ embFst, φ ∘ embSnd)`. -/
-@[simp] theorem continuousProdCharEquiv_apply (φ : l1Product 𝕜 u v →A[𝕜] 𝕜) :
-    continuousProdCharEquiv u v φ = (φ.comp (embFst (𝕜 := 𝕜) u v), φ.comp (embSnd (𝕜 := 𝕜) u v)) :=
-  rfl
-
-/-- Inverse law on atoms: `e_(m,n) ↦ φ.1 e_m * φ.2 e_n`. -/
-@[simp] theorem continuousProdCharEquiv_symm_apply_single
-    (φ : (lpOneAlg M (WeightedScalar 𝕜 u) →A[𝕜] 𝕜) × (lpOneAlg N (WeightedScalar 𝕜 v) →A[𝕜] 𝕜))
-    (m : M) (n : N) :
-    (continuousProdCharEquiv u v).symm φ (single (m, n) 1) = φ.1 (single m 1) * φ.2 (single n 1) :=
-  prodCharEquiv_symm_apply_single u v (φ.1.toAlgHom, φ.2.toAlgHom) m n
 
 end ProductCharacter
 

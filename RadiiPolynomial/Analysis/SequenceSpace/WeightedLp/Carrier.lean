@@ -22,8 +22,7 @@ the scalar coordinates and the scalar atoms of this file:
 * `coeff x m = θ_m⁻¹ (x m)`, with the norm law `norm_apply_eq : ‖x m‖ = ‖coeff x m‖ * ω_m`, its
   additive and scalar faces, and extensionality `ext_coeff`;
 * `coeffCLM m : WeightedLp M E p →L[𝕜] 𝕜`, with the pointwise estimate `norm_coeff_le` over any
-  normed field and the operator-norm face `norm_coeffCLM_le : ‖coeffCLM m‖ ≤ ω_m⁻¹` over a
-  nontrivially normed field;
+  normed field;
 * the scalar atom `single m r = lp.single p m (θ_m r)`, with `coeff_single` and
   `norm_single : ‖single m r‖ = ‖r‖ * ω_m`;
 * absolute summability of the coordinates at exponent `2` when `∑ ω_m⁻² < ∞`
@@ -237,19 +236,6 @@ theorem norm_single [DecidableEq M] (m : M) (r : 𝕜) :
     FiberTrivialization.norm_equiv_apply]
 
 end Normed
-
-section OpNorm
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {M : Type*} {E : M → Type*}
-  [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
-  {p : ℝ≥0∞} [Fact (1 ≤ p)]
-
-/-- The operator-norm face of the coordinate functional: `‖coeffCLM m‖ ≤ ω_m⁻¹`. -/
-theorem norm_coeffCLM_le (m : M) :
-    ‖coeffCLM (E := E) (p := p) m‖ ≤ (FiberTrivialization.weight (E := E) m)⁻¹ :=
-  LinearMap.mkContinuous_norm_le _ (inv_nonneg.2 (FiberTrivialization.weight_nonneg m)) _
-
-end OpNorm
 
 section Summability
 

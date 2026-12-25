@@ -244,15 +244,6 @@ def symbolSeries (a : M → 𝕜) (_ha : MemL1v v a)
     WeightedLp M E p →L[𝕜] WeightedLp M E p :=
   ∑' l, a l • shift hC l
 
-variable (ha : MemL1v v a) (hC : Moderate (FiberTrivialization.weight (E := E)) v C)
-
-/-- `‖∑' l, a l • S_l‖ ≤ C ‖a‖_{1,v}`. -/
-theorem norm_symbolSeries_le : ‖symbolSeries (p := p) a ha hC‖ ≤ C * normL1v v a :=
-  tsum_of_norm_bounded (ha.hasSum.mul_left C) fun l =>
-    (norm_smul_le (a l) (shift (p := p) hC l)).trans
-      ((mul_le_mul_of_nonneg_left (norm_shift_le hC l) (norm_nonneg (a l))).trans_eq (by ring))
-
-
 end SeriesBounds
 
 section SeriesComplete

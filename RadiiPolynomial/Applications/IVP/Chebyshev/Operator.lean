@@ -477,8 +477,8 @@ semi-major form (`chebyshev_Z₁_component_le_semiMajor`, tail factor `(ν⁻¹ 
 the `ν/(N+1)` forms follow from `semiMajor_div_le_div`, and the forms with `d = 0` on the
 modes `k ≤ N` are their `ε = 0` cases.
 
-This is the ℤ-indexed analogue of the Taylor recipe bound (`shiftDivN_tailTsum_le_div` fed into
-the private `Z₁_component_le_exact` behind `IVP.ivp_Z₁_le`,
+This is the ℤ-indexed analogue of the Taylor bound (`shiftDivN_tailTsum_le_div` fed into
+the private `Z₁_component_le_exact` behind `IVP.ivp_Z₁_le_exact`,
 `Applications/IVP/Taylor/Operator.lean`). -/
 
 /-- **Semi-major** relaxed Chebyshev Z₁ per-component bound.
@@ -543,7 +543,7 @@ lemma chebyshev_Z₁_component_le (d w : l1Chebyshev ν) (N : ℕ)
 /-! ## Chebyshev Z₁ Operator Norm Bound
 
 Assembles per-component Z₁ bounds into `‖composedApprox - fderiv G ā‖ ≤ Z₁`.
-Analogous to `ivp_Z₁_le` from `Applications/IVP/Taylor/Operator.lean`. -/
+Analogous to `ivp_Z₁_le_exact` from `Applications/IVP/Taylor/Operator.lean`. -/
 
 omit [NeZero L] in
 /-- **Semi-major relaxed Chebyshev Z₁ bound**: `chebyshev_Z₁_le_relaxed` with the

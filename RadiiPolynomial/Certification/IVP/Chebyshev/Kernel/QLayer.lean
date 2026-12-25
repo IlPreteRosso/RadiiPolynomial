@@ -33,8 +33,7 @@ closes certificates with a few dozen modes:
   onto a grid, or grid accumulators), the `ε` conjunct by per-block certificate data
   `E l j` (one comparison per column and one far-envelope comparison per block), and every
   conjunct stated separately so a certificate closes each by its own `decide +kernel`
-  (`checks_of_checksK`: `ChecksK → Checks`; `Z₁_le_of_checksK`: the same `Z₁` operator
-  bound `Z₁_le_of_Q` produces). -/
+  (`checks_of_checksK`: `ChecksK → Checks`, so `Z₁_le_of_Q` gives the `Z₁` operator bound). -/
 
 section KernelQ
 

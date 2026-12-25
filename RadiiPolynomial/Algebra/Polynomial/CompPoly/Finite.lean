@@ -29,8 +29,8 @@ correct.
   (`coeff_mul_eq_sum_of_support_subset`).
 * **Exact finite evaluation** `CompPoly.evalFin p ι x`, with the correctness theorem
   `toAddMonoidAlgebra_evalFin` (the value of `p.toMvPoly` under `MvPolynomial.eval₂` at
-  `single 0 ∘ ι`, the evaluator of the syntax for an arbitrary commutative ring target) and its
-  coefficient form `coeff_evalFin`.
+  `single 0 ∘ ι`, the evaluator of the syntax for an arbitrary commutative ring target). Its
+  coefficients are read by `coeff_toAddMonoidAlgebra`.
 * **The Gaussian rationals** `GaussianRat = QuadraticAlgebra ℚ (-1) 0`, a computable commutative
   ring with decidable equality: the componentwise product formulas `re_mul`, `im_mul` and the
   embedding `toComplex` into `ℂ` at `i`.
@@ -342,14 +342,6 @@ theorem toAddMonoidAlgebra_evalFin (p : CompPoly L) (ι : ℚ →+* R) (x : Fin 
   | neg p ih => rw [evalFin, toMvPoly, toAddMonoidAlgebra_neg, MvPolynomial.eval₂_neg, ih]
   | smul r p ih => rw [evalFin, toMvPoly, toAddMonoidAlgebra_smul_eq_mul, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, ih]; rfl
-
-/-- The coefficients of exact finite evaluation are the coefficients of the value of
-`p.toMvPoly` in the monoid algebra. -/
-theorem coeff_evalFin (p : CompPoly L) (ι : ℚ →+* R) (x : Fin L → FinCoeff M R) (n : M) :
-    (p.evalFin ι x).coeff n =
-      (MvPolynomial.eval₂ (singleZeroRingHom.comp ι) (fun i => (x i).toAddMonoidAlgebra)
-        p.toMvPoly).coeff n := by
-  rw [← toAddMonoidAlgebra_evalFin, coeff_toAddMonoidAlgebra]
 
 end Correctness
 

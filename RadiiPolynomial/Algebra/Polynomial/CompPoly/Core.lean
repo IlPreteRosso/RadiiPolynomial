@@ -122,25 +122,6 @@ attribute [simp] pderiv.eq_1 pderiv.eq_2 pderiv.eq_3 pderiv.eq_4
       toMvPoly_pow p (n + 1)]
     exact (_root_.pow_succ _ (n + 1)).symm
 
-
-
-
-
-
-
-
-@[simp] theorem pderiv_add_op (m : Fin L) (p q : CompPoly L) :
-    pderiv m (p + q) = pderiv m p + pderiv m q := rfl
-
-@[simp] theorem pderiv_sub_op (m : Fin L) (p q : CompPoly L) :
-    pderiv m (p - q) = pderiv m p - pderiv m q := rfl
-
-@[simp] theorem pderiv_mul_op (m : Fin L) (p q : CompPoly L) :
-    pderiv m (p * q) = pderiv m p * q + p * pderiv m q := rfl
-
-@[simp] theorem pderiv_neg_op (m : Fin L) (p : CompPoly L) :
-    pderiv m (-p) = -pderiv m p := rfl
-
 theorem evalCoeffSeq_eq_mvPolyCoeff (p : CompPoly L) (seqs : Fin L → ℕ → ℚ) (n : ℕ) :
     p.evalCoeffSeq seqs n = mvPolyCoeff p.toMvPoly seqs n := by
   induction p generalizing n with
@@ -286,12 +267,6 @@ theorem evalBanach_ratMap {R : Type*} [CommRing R] [Algebra ℝ R] {L : ℕ} (p 
   | smul r p ih =>
     simp only [CompPoly.evalBanach, evalQ, map_mul, ih, Algebra.smul_def]
     rfl
-
-
-/-- The norm of an embedded rational in a normed real algebra whose unit has norm one. -/
-theorem norm_ratMap (R : Type*) [NormedCommRing R] [NormedAlgebra ℝ R] [NormOneClass R]
-    (q : ℚ) : ‖ratMap R q‖ = |(q : ℝ)| := by
-  rw [ratMap_apply, norm_algebraMap', Real.norm_eq_abs]
 
 /-- `evalBanach` in a real algebra `R` is `aeval` of the `ℝ`-mapped `MvPolynomial`: the bridge to
 Mathlib's polynomial calculus through the canonical `Algebra ℝ R` only (no `Algebra ℚ R`). -/

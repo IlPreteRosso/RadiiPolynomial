@@ -15,8 +15,7 @@ Contents (namespace `RadiiPolynomial.lpOneAlg`, except the scalar inequality):
 * `geomPrimitiveCol ν n = (n + 1)⁻¹ e_(n+1)` (any normed field) and its column bound
   `norm_geomPrimitiveCol_le`: `‖(n + 1)⁻¹ e_(n+1)‖ ≤ ν νⁿ`.
 * `geomPrimitive ν` with its atom law `geomPrimitive_single` (`e_n ↦ (n + 1)⁻¹ e_(n+1)`) and the
-  bounds `norm_geomPrimitive_apply_le` (`‖J a‖ ≤ ν ‖a‖`) and `norm_geomPrimitive_le`
-  (`‖J‖ ≤ ν`).
+  bound `norm_geomPrimitive_le` (`‖J‖ ≤ ν`).
 * The hypotheses of the sufficiency criterion
   `RadiiPolynomial.AnchoredPrimitive.smul_comp_eq_of_map_apply_one_eq` at `J = geomPrimitive ν`:
   the unit value `geomPrimitive_one` (`J 1 = e₁`), the power law `geomPrimitive_pow`
@@ -74,11 +73,6 @@ theorem geomPrimitive_single (n : ℕ) :
     geomPrimitive (𝕜 := 𝕜) ν (single n 1) = ((n : 𝕜) + 1)⁻¹ • single (n + 1) 1 := by
   rw [geomPrimitive, liftCLM_single, one_smul, geomPrimitiveCol]
   exact single_smul (E := geomFiber 𝕜 ν) (n + 1) _
-
-/-- `‖J a‖ ≤ ν ‖a‖`. -/
-theorem norm_geomPrimitive_apply_le (c : lpOneAlg ℕ (geomFiber 𝕜 ν)) :
-    ‖geomPrimitive ν c‖ ≤ (ν : ℝ) * ‖c‖ :=
-  norm_liftCLM_apply_le _ _ _ c
 
 /-- `‖J‖ ≤ ν`. -/
 theorem norm_geomPrimitive_le :

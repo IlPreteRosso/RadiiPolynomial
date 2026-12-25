@@ -295,8 +295,8 @@ expects; `existsUnique_of_compPoly` takes the four bounds (`Z₀` in the finite-
 the certificate proves) and the radii-polynomial inequality. To realize its
 selected raw rows as a trajectory, use `Chebyshev/AnalyticPolynomial.lean`.
 The `Z₁` face lives in the certification layer:
-`ChebyshevData.Z₁_le_of_Q` in `Certification/IVP/Chebyshev/Z1.lean` (and its kernel-scale
-form `Z₁_le_of_checksK` in `Certification/IVP/Chebyshev/Kernel/Face.lean`) applies
+`ChebyshevData.Z₁_le_of_Q` in `Certification/IVP/Chebyshev/Z1.lean` (the kernel-scale checks
+reach it through `checks_of_checksK` in `Certification/IVP/Chebyshev/Kernel/Face.lean`) applies
 `chebyshev_Z₁_le_relaxed` with the componentwise derivative bound
 `CompPoly.Chebyshev.norm_derivative_apply_le`. -/
 

@@ -16,11 +16,10 @@ Contents:
 * `lpOneAlg.annulusEquiv ν`: the plain algebra homomorphisms to `𝕜` correspond to the points of
   the closed annulus `ν⁻¹ ≤ ‖z‖ ≤ ν`; forward `ψ ↦ ψ e₁`, backward `geomUnitLift` at constant
   `1`. `annulusEquiv_apply`, `annulusEquiv_symm_apply_gen`.
-* `lpOneAlg.continuousAnnulusEquiv ν`: the continuous form, `autoContEquiv.symm.trans
-  (annulusEquiv ν)`, with `continuousAnnulusEquiv_apply`,
-  `continuousAnnulusEquiv_symm_apply_gen`.
+  A continuous homomorphism to `𝕜` is read through `autoContEquiv`
+  (`NormedAlgebra/ScalarCharacter`): its annulus point is `annulusEquiv ν φ.toAlgHom`.
 
-The equivalences are type equivalences; no topology or algebra structure is put on either side.
+The equivalence is a type equivalence; no topology or algebra structure is put on either side.
 Consumer: the disk-times-annulus example `Examples/Characters/DiskAnnulus`.
 -/
 
@@ -94,27 +93,6 @@ def annulusEquiv :
 @[simp] theorem annulusEquiv_symm_apply_gen (z : {z : 𝕜 // (ν : ℝ)⁻¹ ≤ ‖z‖ ∧ ‖z‖ ≤ (ν : ℝ)}) :
     (annulusEquiv ν).symm z (single 1 1) = z.1 :=
   congrArg Subtype.val ((annulusEquiv ν).apply_symm_apply z)
-
-/-- The continuous scalar characters of the bilateral algebra correspond to the points of the
-closed annulus: `annulusEquiv` composed with `autoContEquiv.symm`. The continuous form is the
-one whose inverse is the evaluation constructor itself (the unit lift `geomUnitLift` at
-scalars), so it is the uniqueness-and-converse specification of that constructor. -/
-def continuousAnnulusEquiv :
-    (lpOneAlg ℤ (geomFiberZ 𝕜 ν) →A[𝕜] 𝕜) ≃
-      {z : 𝕜 // (ν : ℝ)⁻¹ ≤ ‖z‖ ∧ ‖z‖ ≤ (ν : ℝ)} :=
-  autoContEquiv.symm.trans (annulusEquiv ν)
-
-/-- The annulus point of a continuous character `φ` is its generator value `φ e₁`. -/
-@[simp] theorem continuousAnnulusEquiv_apply (φ : lpOneAlg ℤ (geomFiberZ 𝕜 ν) →A[𝕜] 𝕜) :
-    ((continuousAnnulusEquiv ν φ : {z : 𝕜 // (ν : ℝ)⁻¹ ≤ ‖z‖ ∧ ‖z‖ ≤ (ν : ℝ)}) : 𝕜) =
-      φ (single 1 1) :=
-  rfl
-
-/-- The continuous character of an annulus point `z` sends the generator `e₁` to `z`. -/
-@[simp] theorem continuousAnnulusEquiv_symm_apply_gen
-    (z : {z : 𝕜 // (ν : ℝ)⁻¹ ≤ ‖z‖ ∧ ‖z‖ ≤ (ν : ℝ)}) :
-    (continuousAnnulusEquiv ν).symm z (single 1 1) = z.1 :=
-  annulusEquiv_symm_apply_gen ν z
 
 end AnnulusCharacters
 

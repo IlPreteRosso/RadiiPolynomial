@@ -6,7 +6,7 @@ import RadiiPolynomial.Applications.IVP.Taylor.Polynomial
 /-!
 # Taylor solution faces: from a `TaylorData` certificate to the analytic solution
 
-Combines `TaylorData.ivpCoeffs_zero_of_G_zero` (sequence-space F-zero bridge)
+Combines `x_analytic_isBallSolution_of_rows` (the raw coefficient equations give a solution)
 with `IsBallSolution.eqOn` (function-space uniqueness among all solutions):
 together they give existence and uniqueness on `(-ν, ν)`.
 
@@ -21,14 +21,12 @@ together they give existence and uniqueness on `(-ν, ν)`.
 - `IVP.IsBallSolution.eqOn`: a ball solution is the only trajectory with its initial
   value on the open interval; the competitor needs the initial value and the equation,
   and no bound.
-- `TaylorData.x_analytic_isBallSolution`: existence half — `x_analytic`
-  satisfies `IsBallSolution`.
+- `IVP.x_analytic_isBallSolution_of_rows`: existence half — `x_analytic`
+  satisfies `IsBallSolution` when the raw coefficient equations hold.
 
-Use `x_analytic_isBallSolution_of_rows` when the certificate already exposes
-the raw equations. The returned-zero faces use a strict finite defect to
-obtain those rows; the version for a polynomial system supplies its
-coefficient interpretation. These theorems consume the selected root and
-leave selection to its certificate.
+A certificate that exposes a returned zero instead of the raw equations obtains them from
+`TaylorData.ivpCoeffs_zero_of_G_zero` under a strict finite defect. These theorems consume the
+selected root and leave selection to its certificate.
 -/
 
 open Set Metric RadiiPolynomial MvPolyBridge
@@ -107,50 +105,3 @@ theorem IsBallSolution.eqOn {φ : Fin L → CompPoly L} {x₀ : Fin L → ℝ} {
       (by simpa using hi) (right_mem_Icc.2 (neg_nonneg.2 h))
 
 end IVP
-
-namespace IVP.TaylorData
-
-variable {ν : PosReal} {L N : ℕ} [NeZero L] (d : TaylorData ν L N)
-
-/-! ## Existence from a returned zero -/
-
-/-- **Existence**: `x_analytic xTilde` satisfies `IsBallSolution` on `(-ν, ν)` with
-trajectory bound `R = ‖d.abar‖ + r₀` (the ball bound is `norm_le_of_mem_closedBall`). -/
-theorem x_analytic_isBallSolution
-    (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
-    (φ_cpoly : Fin L → CompPoly L)
-    (h_phi_eq : ∀ a l, banachField φ_cpoly a l = φ a l)
-    (h_defect_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
-    {r₀ : ℝ}
-    (xTilde : XL1 ν L)
-    (hxTilde_ball : xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀)
-    (hG : d.G φ x₀ xTilde = 0) :
-    IVP.IsBallSolution (ν := ν) φ_cpoly x₀
-      (‖(d.abar : XL1 ν L)‖ + r₀) (IVP.x_analytic xTilde) := by
-  obtain rfl : banachField φ_cpoly = φ := funext fun a => funext (h_phi_eq a)
-  exact IVP.x_analytic_isBallSolution_of_rows φ_cpoly x₀
-    (norm_le_of_mem_closedBall hxTilde_ball)
-    (d.ivpCoeffs_zero_of_G_zero _ x₀ h_defect_lt_one hG)
-
-/-! ## Certificate face
-
-`x_analytic_isBallSolution` accepts any coefficient nonlinearity `φ` that agrees with
-`banachField φ_cpoly`. When the certificate is written from the syntax alone, `φ` *is*
-`banachField φ_cpoly` and the bridge hypothesis is `rfl`; this specialization drops both from
-the call. -/
-
-/-- `x_analytic_isBallSolution` with the coefficient nonlinearity taken from the
-syntax. -/
-theorem x_analytic_isBallSolution_of_compPoly
-    (φ_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
-    (h_defect_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
-    {r₀ : ℝ}
-    (xTilde : XL1 ν L)
-    (hxTilde_ball : xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀)
-    (hG : d.G (banachField φ_cpoly) x₀ xTilde = 0) :
-    IVP.IsBallSolution (ν := ν) φ_cpoly x₀
-      (‖(d.abar : XL1 ν L)‖ + r₀) (IVP.x_analytic xTilde) :=
-  d.x_analytic_isBallSolution (banachField φ_cpoly) x₀ φ_cpoly (fun _ _ => rfl)
-    h_defect_lt_one xTilde hxTilde_ball hG
-
-end IVP.TaylorData

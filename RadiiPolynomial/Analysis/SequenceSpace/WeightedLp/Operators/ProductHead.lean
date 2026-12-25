@@ -19,14 +19,13 @@ norms is at most `B` (`Pi.opNorm_le_of_apply_eq_sum`).
 A matrix symbol `d : M → Matrix ι ι 𝕜` with bounded entries acts mode by mode,
 `coeff ((D_d a) i) n = ∑ j, d n i j * coeff (a j) n` (`Pi.diagCLM`, `Pi.coeff_diagCLM`). In the
 maximum norm, `‖D_d‖ ≤ B` as soon as `‖d n i j‖ ≤ C i j` for every mode with `0 ≤ C i j`, and
-`∑ j, C i j ≤ B` for every row with `0 ≤ B` (`Pi.norm_diagCLM_le`); on one element `a`,
-`‖D_d a‖ ≤ B` as soon as `∑ j, C i j ‖a j‖ ≤ B` for every row (`Pi.norm_diagCLM_apply_le`).
+`∑ j, C i j ≤ B` for every row with `0 ≤ B` (`Pi.norm_diagCLM_le`).
 
 ## One head for every component
 
 One finite head `F` serves all components: the head and tail projections act componentwise
 (`Pi.headProj`, `Pi.tailProj`, `Q_F = I − P_F`), the head diagonal of a symbol
-`μ : M → Matrix ι ι 𝕜` is the matrix symbol `1_F μ` (`Pi.headDiag`, `P_F Λ_F = Λ_F = Λ_F P_F`),
+`μ : M → Matrix ι ι 𝕜` is the matrix symbol `1_F μ` (`Pi.headDiag`, `P_F Λ_F = Λ_F`),
 and the
 range of `P_F` is finite-dimensional (`Pi.finiteDimensional_range_headProj`). The head block
 `K_F = Λ_F − P_F L P_F` of an operator `L` has its range in the head, and the approximate
@@ -200,20 +199,6 @@ theorem norm_diagCLM_le (d : M → Matrix ι ι 𝕜)
   · rw [← Finset.sum_mul]
     exact mul_le_mul_of_nonneg_right (hB i) (norm_nonneg _)
 
-/-- **The row-sum bound of a matrix diagonal on one element**: entrywise bounds
-`‖d n i j‖ ≤ C i j` for every mode `n`, with `0 ≤ C i j`, and `∑ j, C i j ‖a j‖ ≤ B` for every
-row, `0 ≤ B`, give `‖D_d a‖ ≤ B`. -/
-theorem norm_diagCLM_apply_le (d : M → Matrix ι ι 𝕜)
-    (hd : ∀ i j, BddAbove (Set.range fun n => ‖d n i j‖)) {C : ι → ι → ℝ} {B : ℝ}
-    (hC : ∀ n i j, ‖d n i j‖ ≤ C i j) (hC0 : ∀ i j, 0 ≤ C i j) (a : ι → WeightedLp M E p)
-    (hB : ∀ i, ∑ j, C i j * ‖a j‖ ≤ B) (hB0 : 0 ≤ B) : ‖diagCLM d hd a‖ ≤ B := by
-  classical
-  refine (pi_norm_le_iff_of_nonneg hB0).2 fun i => ?_
-  rw [diagCLM_apply]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => ?_).trans (hB i))
-  exact (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul_of_nonneg_right
-    (WeightedLp.norm_diagCLM_le _ _ (fun n => hC n i j) (hC0 i j)) (norm_nonneg _))
-
 end SymbolDiagonalNorm
 
 section Projections
@@ -296,15 +281,6 @@ theorem headProj_comp_headDiag :
   ContinuousLinearMap.ext fun x => funext fun i => ext_coeff <| funext fun n => by
     rw [ContinuousLinearMap.comp_apply, headProj_apply, coeff_headProj, coeff_headDiag]
     split_ifs <;> rfl
-
-/-- `Λ_F` reads the head only: `Λ_F P_F = Λ_F`. -/
-theorem headDiag_comp_headProj :
-    headDiag (E := E) (p := p) F μ ∘L headProj F = headDiag F μ :=
-  ContinuousLinearMap.ext fun v => funext fun i => ext_coeff (funext fun n => by
-    rw [ContinuousLinearMap.comp_apply, coeff_headDiag, coeff_headDiag]
-    split_ifs with hn
-    · simp only [headProj_apply, coeff_headProj, hn, ↓reduceIte]
-    · rfl)
 
 end HeadDiag
 

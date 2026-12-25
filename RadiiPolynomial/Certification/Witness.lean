@@ -26,7 +26,6 @@ are in `Operators/Matrix/WeightedNorm.lean`.)
 
 - Z₁ structure (how A† approximates DF) and Z₂ Lipschitz constant (depends on derivative of
   F): equation-specific, in the application, family certification and example modules
-- LeanCert evaluators (`IntervalDyadic` computations): `Certification/LeanCertAdapter.lean`
 -/
 
 open scoped BigOperators Topology

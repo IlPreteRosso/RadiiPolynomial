@@ -19,14 +19,11 @@ two primitives up to a scalar, in the division-free form `c • (J' ∘ ψ) = ψ
   and the power laws `J (J 1 ^ n) = (n + 1)⁻¹ • J 1 ^ (n + 1)`,
   `J' (J' 1 ^ n) = (n + 1)⁻¹ • J' 1 ^ (n + 1)`, the generator equation gives
   `c • (J' ∘ ψ) = ψ ∘ J`, for every `c` (`c = 0` included); the target is separated.
-* `smul_comp_eq_iff_map_apply_one_eq`: under the same density and power laws, the equivalence of the two.
-* `comp_eq_inv_smul_iff_smul_comp_eq`: for `c ≠ 0`, `J' ∘ ψ = c⁻¹ • (ψ ∘ J)` is equivalent to
-  `c • (J' ∘ ψ) = ψ ∘ J`.
 
 Scope. The maps are continuous maps over a normed field; continuity is not a norm bound at this
 generality. The power laws are premises, not a construction of an integral. No completeness,
 commutativity or unit-norm assumption; no target density. The source and the target are
-seminormed rings, except that sufficiency and the equivalence take a normed (separated) target.
+seminormed rings, except that sufficiency takes a normed (separated) target.
 
 Consumed by the affine substitutions of `CrossGeometry/Affine`
 (`smul_chebPrimitive_comp_affineSubst`).
@@ -70,17 +67,6 @@ theorem map_apply_one_eq_smul_of_smul_comp_eq {c : 𝕜}
   rw [map_one] at h
   exact h.symm
 
-/-- **The bridge between the two forms.** For `c ≠ 0`:
-`J' ∘ ψ = c⁻¹ • (ψ ∘ J) ↔ c • (J' ∘ ψ) = ψ ∘ J` (the scalar of the scalar form is `λ = 1/c`). -/
-theorem comp_eq_inv_smul_iff_smul_comp_eq {c : 𝕜} (hc : c ≠ 0) :
-    J'.comp ψ.toContinuousLinearMap = c⁻¹ • ψ.toContinuousLinearMap.comp J ↔
-      c • J'.comp ψ.toContinuousLinearMap = ψ.toContinuousLinearMap.comp J := by
-  constructor
-  · intro h
-    rw [h, smul_smul, mul_inv_cancel₀ hc, one_smul]
-  · intro h
-    rw [← h, smul_smul, inv_mul_cancel₀ hc, one_smul]
-
 end Unit
 
 section Dense
@@ -107,16 +93,6 @@ theorem smul_comp_eq_of_map_apply_one_eq {c : 𝕜}
   simp only [smul_smul]
   congr 1
   ring
-
-/-- **The division-free equivalence.** Under source density of the powers of `J 1` and the two
-power laws: `c • (J' ∘ ψ) = ψ ∘ J ↔ ψ (J 1) = c • J' 1`. -/
-theorem smul_comp_eq_iff_map_apply_one_eq {c : 𝕜}
-    (hdense : Dense (Submodule.span 𝕜 (Set.range fun n : ℕ => J 1 ^ n) : Set A))
-    (hJpow : ∀ n : ℕ, J (J 1 ^ n) = ((n : 𝕜) + 1)⁻¹ • J 1 ^ (n + 1))
-    (hJ'pow : ∀ n : ℕ, J' (J' 1 ^ n) = ((n : 𝕜) + 1)⁻¹ • J' 1 ^ (n + 1)) :
-    c • J'.comp ψ.toContinuousLinearMap = ψ.toContinuousLinearMap.comp J ↔
-      ψ (J 1) = c • J' 1 :=
-  ⟨map_apply_one_eq_smul_of_smul_comp_eq ψ J J', smul_comp_eq_of_map_apply_one_eq ψ J J' hdense hJpow hJ'pow⟩
 
 end Dense
 

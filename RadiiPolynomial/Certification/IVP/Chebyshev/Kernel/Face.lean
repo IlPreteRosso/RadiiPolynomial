@@ -5,8 +5,7 @@ import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.QLayer
 # Chebyshev certification adapter: kernel-scale face
 
 The obligations `ChebCertQ.ChecksK` (with a `DefectBy` slot for `Z₀` and per-block leakage
-data `E`), `checks_of_checksK`, `d.Z₁_le_of_checksK` and the family face
-`d.certifyK`.
+data `E`), `checks_of_checksK` and the family face `d.certifyK`.
 -/
 
 open scoped BigOperators Topology
@@ -68,16 +67,6 @@ namespace ChebyshevData
 section KernelFaceBundle
 
 variable {ν : PosReal} {N : ℕ} [Fact (1 ≤ (ν : ℝ))]
-
-/-- The `Z₁` operator bound from the kernel-scale checks (the bound `Z₁_le_of_Q` produces). -/
-theorem Z₁_le_of_checksK (d : ChebyshevData ν L N) (f : Fin L → CompPoly L)
-    (p : Fin L → ℝ) (p_q : Fin L → ℚ) (C : ChebCertQ L) (E : Fin L → Fin L → ℚ)
-    (s : Z₀Slot) (S : ℕ) (h : C.ChecksK s S E d.toHeadData f p_q) :
-    ‖d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar‖ ≤ (C.Z₁ : ℝ) := by
-  obtain ⟨-, -, hR, hK, hε, hZ₁, -⟩ := checks_of_checksK C E (d.toAtWeight.ν_q_pos) s S h
-  exact Z₁_le_of_Q d f p hR hK hε hZ₁
-
-
 
 /-- The streamed finite checker produces a returned root and the detector
 bound. Its leakage estimate allows independently chosen comparison columns. -/

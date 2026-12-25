@@ -155,32 +155,11 @@ private lemma composedApprox_sub_fderiv_G_toSeq
         toCoeff (ν := ν) ((fderiv ℝ (d.G φ x₀) d.abar) h) l n = _
     rw [hc, hf]; simp [toCoeff]
 
-/-- **`Z₁` recipe bound** `ν/(N+1) · K ≤ Z₁` for a `TaylorData` bundle: `IVP.ivp_Z₁_le`
-with the finite/tail plumbing discharged. The certificate supplies the finite Jacobian
-check `hfin` (coefficient form), its derivative map `Dφ` with the identification `hDφ`,
-and the per-component bound `‖Dφ h l‖ ≤ K ‖h‖`. -/
-theorem Z₁_le
-    (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
-    (hφ_diff : ∀ l, Differentiable ℝ (fun a : XL1 ν L => φ a l))
-    (hfin : ∀ (h : XL1 ν L) (l : Fin L) (n : ℕ), n ≤ N →
-      toCoeff (ν := ν) ((TaylorData.composedApprox d).toCLM (ν := ν) h) l n =
-        toCoeff (ν := ν) ((fderiv ℝ (d.G φ x₀) d.abar) h) l n)
-    (Dφ : (Fin L → l1Weighted ν) → Fin L → l1Weighted ν)
-    (hDφ : ∀ h l, Dφ h l = (fderiv ℝ (fun a => φ a l) d.abar) h)
-    {K : ℝ} (hK : 0 ≤ K)
-    (hDφ_norm : ∀ (h : XL1 ν L) (l : Fin L), ‖Dφ h l‖ ≤ K * ‖h‖)
-    {Z₁ : ℝ} (hZ₁ : (ν : ℝ) / ((N : ℝ) + 1) * K ≤ Z₁) :
-    Z₁_norm (d.G φ x₀) d.abar (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((TaylorData.composedApprox d).toCLM (ν := ν)) ≤ Z₁ := by
-  obtain ⟨h1, h2⟩ := d.composedApprox_sub_fderiv_G_toSeq φ x₀ hφ_diff hfin Dφ hDφ
-  show ‖(ContinuousLinearMap.id ℝ _).comp
-    ((TaylorData.composedApprox d).toCLM (ν := ν) - fderiv ℝ (d.G φ x₀) d.abar)‖ ≤ _
-  rw [ContinuousLinearMap.id_comp]
-  exact ivp_Z₁_le (TaylorData.composedApprox d) (d.G φ x₀) d.abar Dφ h1 h2 hK hDφ_norm hZ₁
-
-/-- **`Z₁` exact-column bound** for a `TaylorData` bundle: `IVP.ivp_Z₁_le_exact` with the
-finite/tail plumbing discharged. Same inputs as `Z₁_le`, with the recipe `‖Dφ h l‖ ≤ K ‖h‖`
-replaced by the per-component tail-tsum bound `hDtail` (an exact weighted column-sup). -/
+/-- **`Z₁` bound** for a `TaylorData` bundle: `IVP.ivp_Z₁_le_exact` with the finite/tail
+plumbing discharged. The certificate supplies the finite Jacobian check `hfin` (coefficient
+form), its derivative map `Dφ` with the identification `hDφ`, and the per-component tail-tsum
+bound `hDtail` (an exact weighted column-sup, or `C = ν/(N+1) · K` by
+`shiftDivN_tailTsum_le_div` when `‖Dφ h l‖ ≤ K ‖h‖`). -/
 theorem Z₁_le_exact
     (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
     (hφ_diff : ∀ l, Differentiable ℝ (fun a : XL1 ν L => φ a l))
@@ -329,33 +308,6 @@ theorem existsUnique_rows_of_returned {φ : XL1 ν L → Fin L → l1Weighted ν
     (hrows : ∀ a ∈ s, d.G φ x₀ a = 0 ↔ ∀ l n, ivpCoeffs φ x₀ a l n = 0) :
     ∃! a ∈ s, ∀ l n, ivpCoeffs φ x₀ a l n = 0 :=
   (Equiv.subtypeEquivRight fun a => and_congr_right (hrows a)).existsUnique_subtype_congr.mp hzero
-
-/-- Preferred existence/uniqueness theorem for standard IVP systems, stated at the
-source coefficient residual rather than only at the preconditioned map `G`.
-
-The finite `Z₀` certificate is used both for the canonical radii-polynomial bound (through
-`Z₀_le`) and for the injectivity bridge `G = 0 ↔ ivpCoeffs = 0`
-(`G_eq_zero_iff_ivpCoeffs_eq_zero`), which transports `existsUnique` along
-`existsUnique_rows_of_returned`. -/
-theorem existsUnique_ivpCoeffs
-    (φ : XL1 ν L → Fin L → l1Weighted ν) (x₀ : Fin L → ℝ)
-    (hφ_diff : ∀ l, Differentiable ℝ (fun a : XL1 ν L => φ a l))
-    {Y₀ Z₀ Z₁ : ℝ} {Z₂ : ℝ → ℝ} {r₀ : ℝ}
-    (hr₀ : 0 < r₀)
-    (hY₀ : Y₀_norm (d.G φ x₀) d.abar (ContinuousLinearMap.id ℝ (XL1 ν L)) ≤ Y₀)
-    (hZ₀fin : finiteBlockMatrixNorm ν d.defect.finBlock ≤ Z₀)
-    (hZ₁ : Z₁_norm (d.G φ x₀) d.abar (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((TaylorData.composedApprox d).toCLM (ν := ν)) ≤ Z₁)
-    (hZ₂ : ∀ c ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      Z₂_norm (d.G φ x₀) d.abar (ContinuousLinearMap.id ℝ (XL1 ν L)) c ≤
-        Z₂ r₀ * r₀)
-    (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ Z₂ r₀ < 0) :
-    ∃! xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      ∀ l n, ivpCoeffs φ x₀ xTilde l n = 0 :=
-  d.existsUnique_rows_of_returned
-    (d.existsUnique φ x₀ hφ_diff hr₀ hY₀ (d.Z₀_le hZ₀fin) hZ₁ hZ₂ h_radii)
-    (fun _ _ => d.G_eq_zero_iff_ivpCoeffs_eq_zero φ x₀
-      (d.defect_finBlockNorm_lt_one_of_radii φ x₀ hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii))
 
 end TaylorData
 

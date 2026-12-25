@@ -6333,3 +6333,137 @@ example (hδ : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
 | — | `MvPolyBridge.FinCoeff.{mass, norm_decode_le, norm_decode_le_mass}` | `Analysis/NormedAlgebra/FinCoeff` | Added: the norm of a decoded atom list is at most the weighted sum of the absolute values of the collected coefficients, on a chosen finite set or on the stored indices. |
 | — | `RadiiPolynomial.{chebSum, chebRow, abs_chebSum_sub_evalBanach_le}` | `Analysis/SequenceSpace/Chebyshev/FiniteRow` | Added: on `[-1, 1]`, a stored one-sided Chebyshev row against a polynomial in stored rows, with an exactly computed rational bound. |
 | — | `RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.{blasius_approximation, blasius_every_solution}` | `Examples/IVP/Chebyshev/Blasius` | Added: Proposition 2 of arXiv:1303.1416v1 on `[0, 5/2]`: a solution exists and the printed polynomial approximates it within the printed bounds; every solution on the interval has the same bounds. |
+
+## Declarations that no example, proof or document needs, retired (2026-12-25)
+
+The review of the public declarations that no end theorem of the examples reaches removes the 93 declarations below. No kept statement changes. Each entry of the last column gives the route that stays; declarations without a caller and without a replacement are marked "no caller".
+
+The retired texts stay recoverable at 402b27e, three of them as prior forms by name. `Fourier.PolynomialSystem.norm_AX_le_of_comp_headProj`, with `AX_eq_diagCLM` and the fused symbol `headTailSymbol`, holds at every exponent `1 ≤ p ≤ ∞` under the exact factorization `Mh ∘L Pi.headProj F = Pi.headDiag F m`: then `A_X` is one matrix diagonal, equal to `m` on the head and to the tail inverse off it, and entry bounds `C i j` for both parts with row sums at most `B` give `‖A_X‖ ≤ B`. `WeightedLp.opNorm_multiConv_le` is a separate prior form: the operator norm of the convolution at every exponent. `WeightedLp.Pi.norm_diagCLM_apply_le` is the componentwise estimate, sharper than the row-sum bound that stays.
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| `MvPolyBridge.CompPoly.{pderiv_add_op, pderiv_sub_op, pderiv_mul_op, pderiv_neg_op}` | Retired | `Algebra/Polynomial/CompPoly/Core` | Each is `rfl`; `simp only [CompPoly.pderiv]` on the constructors. |
+| `MvPolyBridge.CompPoly.{normBound_add_op, normBound_sub_op, normBound_mul_op, normBoundU_add_op, normBoundU_sub_op, normBoundU_mul_op}` | Retired | `Algebra/Polynomial/CompPoly/Bounds` | Each is `rfl`; `simp only [CompPoly.normBound]`, `simp only [CompPoly.normBoundU]` on the constructors. |
+| `MvPolyBridge.CompPoly.{norm_evalBanach_add_sub_le, norm_evalBanach_one_sub_le, norm_evalBanach_sub_center_le}` | Retired | `Algebra/Polynomial/CompPoly/Bounds` | Use the theorem of the same name with the ending `_of_norm_one_le` at the unit bound `1`, then `CompPoly.anchoredBoundU_one` (for `norm_evalBanach_one_sub_le`: `CompPoly.lipschitzBoundU_one`). |
+| `MvPolyBridge.CompPoly.norm_evalBanach_sub_le_centred` | Retired | `Algebra/Polynomial/CompPoly/Bounds` | Use `CompPoly.norm_evalBanach_sub_le_centred_of_norm_one_le` at `norm_one.le`, then `CompPoly.normBoundU_one`. |
+| `MvPolyBridge.CompPoly.{norm_ratMap, norm_evalBanach_center, anchoredBound_nonneg, derivativeCentredBound_nonneg}` | Retired | `Algebra/Polynomial/CompPoly/{Core, Bounds}` | No caller. |
+| `RadiiPolynomial.Galerkin.norm_gradCLM_sub_le_centred` | Retired | `Applications/Galerkin/Face` | Use `norm_gradCLM_sub_le_centred_of_norm_one_le` at `norm_one.le`, then `CompPoly.derivativeCentredBound_eq_lipschitzBound_sub` and `CompPoly.lipschitzBoundU_one`; `norm_jacCLM_sub_le_centred` for a system. |
+| `MvPolyBridge.CompPoly.coeff_evalFin` | Retired | `Algebra/Polynomial/CompPoly/Finite` | Rewrite by `← CompPoly.toAddMonoidAlgebra_evalFin, FinCoeff.coeff_toAddMonoidAlgebra`. |
+| `MvPolyBridge.CompPoly.sum_norm_aeval_pderiv_le`, `IVP.{ivp_Dφ_norm_le, ivp_Dφ_norm_le_of_compPoly}` | Retired | `Algebra/Polynomial/CompPoly/WeightedL1`, `Applications/IVP/Taylor/Jacobian` | Bound the derivative by `CompPoly.norm_sum_pderiv_mul_le`. |
+| `IVP.ivp_Z₁_le`, `IVP.TaylorData.{Z₁_le, Z₁_le_of_compPoly}` | Retired | `Applications/IVP/Taylor/{Operator, Standard, Polynomial}` | Use `ivp_Z₁_le_exact`, `Z₁_le_exact`, `Z₁_le_exact_of_compPoly`. A bound `‖Dφ h l‖ ≤ K ‖h‖` gives the tail hypothesis with `C = ν/(N+1) · K` by `shiftDivN_tailTsum_le_div`, as in the third example below. |
+| `IVP.TaylorData.{existsUnique_ivpCoeffs, existsUnique_ivpCoeffs_of_compPoly}` | Retired | `Applications/IVP/Taylor/{Standard, Polynomial}` | Use `TaylorData.existsUnique` or `TaylorData.existsUnique_of_compPoly`, then `TaylorData.existsUnique_rows_of_returned`, with `TaylorData.G_eq_zero_iff_ivpCoeffs_eq_zero` at `TaylorData.defect_finBlockNorm_lt_one_of_radii` for its second hypothesis. |
+| `IVP.TaylorData.{x_analytic_isBallSolution, x_analytic_isBallSolution_of_compPoly}` | Retired | `Applications/IVP/Taylor/Analytic` | Use `IVP.x_analytic_isBallSolution_of_rows φ x₀ (norm_le_of_mem_closedBall ha) (d.ivpCoeffs_zero_of_G_zero _ x₀ hδ hG)`, as in the Taylor section of 2026-12-24. |
+| `ChebyshevIVP.{solution_unique, IsSolution.eqOn, IsSolution.mono_radius}`, `ChebyshevIVP.ChebyshevData.{x_sol_isSolution_of_evalBound, solution_eq_canonical_of_evalBound, solution_existsUnique_of_evalBound}` | Retired | `Applications/IVP/Chebyshev/{Trajectory, Analytic}` | Polynomial field: `x_sol_isSolution_of_compPoly_of_rows_of_evalBound` with `IsSolution.eqOn_of_compPoly`. General field: the first example below. |
+| `IVP.{lipschitzOnWith_vectorField_closedBall, exists_lipschitz_vectorField_closedBall}` | Retired | `Applications/IVP/VectorField` | Use `CompPoly.lipschitzOnWith_evalBanach_pi φ R hK` for a constant of the caller, `IVP.vectorField_lipschitzOnWith` for the constant read from the syntax. |
+| `ChebyshevIVP.ChebyshevData.certified_of_Y₀Z₀` | Retired | `Certification/IVP/Chebyshev/Face` | Use its body, the second example below. |
+| `ChebyshevIVP.ChebyshevData.Z₁_le_of_checksK` | Retired | `Certification/IVP/Chebyshev/Kernel/Face` | Use `Z₁_le_of_Q` on the clauses of `checks_of_checksK`; `p` stays real. |
+| `RadiiPolynomial.AnchoredPrimitive.{comp_eq_inv_smul_iff_smul_comp_eq, smul_comp_eq_iff_map_apply_one_eq}` | Retired | `Analysis/NormedAlgebra/AnchoredPrimitive` | Use `map_apply_one_eq_smul_of_smul_comp_eq` (necessity) and `smul_comp_eq_of_map_apply_one_eq` (sufficiency). |
+| `RadiiPolynomial.WeightedLp.ConvolutionAlgebra.{dist_toRing, toRing_mem_closedBall_iff, toRing_symm_mem_closedBall_iff, toRing_symm_mul}` | Retired | `Analysis/SequenceSpace/WeightedLp/ConvolutionAlgebra` | Use `norm_toRing` with `map_sub`; `toRing_symm_mul` is `rfl`. |
+| `RadiiPolynomial.lpOneAlg.{continuousAnnulusEquiv, continuousAnnulusEquiv_apply, continuousAnnulusEquiv_symm_apply_gen}` | Retired | `Analysis/SequenceSpace/Chebyshev/Annulus` | Use `autoContEquiv.symm.trans (annulusEquiv ν)`, `annulusEquiv_apply`, `annulusEquiv_symm_apply_gen`. |
+| `RadiiPolynomial.lpOneAlg.{continuousProdCharEquiv, continuousProdCharEquiv_apply, continuousProdCharEquiv_symm_apply_single}` | Retired | `Analysis/SequenceSpace/WeightedL1/ProductCharacter` | Use `autoContEquiv.symm.trans ((prodCharEquiv u v).trans (autoContEquiv.prodCongr autoContEquiv))`, `prodCharEquiv_apply`, `prodCharEquiv_symm_apply_single`. |
+| `RadiiPolynomial.lpOneAlg.chebSlice_embFst_single_mul_embSnd` | Retired | `Analysis/SequenceSpace/Chebyshev/ProductSlice` | Use `chebSlice_embFst_mul_embSnd u μ hs (single m 1) c`. |
+| `RadiiPolynomial.WeightedLp.Bilateral.{memℓp_multiConv, norm_multiConv_le}` | Retired | `Analysis/SequenceSpace/WeightedLp/Bilateral/MultilinearConvolution` | Use `WeightedLp.memℓp_mul_tsum_prod_coeff`, `WeightedLp.norm_mul_tsum_prod_coeff_le` at `fibreBound_of_summable hS`, after `WeightedScalar.fiberTrivialization_weight` rewrites the frame weight to `m`. |
+| `RadiiPolynomial.WeightedLp.{norm_coeffCLM_le, opNorm_multiConv_le, headProj_comp_tailProj, symbolAction₀_apply_eq}` | Retired | `Analysis/SequenceSpace/WeightedLp/{Carrier, MultilinearConvolution, Operators/HeadProj, Module}` | In this order: `norm_coeff_le`; `norm_multiConv_apply_le` with `ContinuousMultilinearMap.opNorm_le_bound`; no caller; `rfl`. |
+| `RadiiPolynomial.WeightedLp.norm_symbolSeries_le` | Retired | `Analysis/SequenceSpace/WeightedLp/SymbolAction` | At the same hypotheses: `tsum_of_norm_bounded (ha.hasSum.mul_left C)` with `norm_smul_le` and `norm_shift_le`, the last example below. The bundled route (`norm_symbolAction₀_le` with `ContinuousLinearMap.le_opNorm` and `norm_symbol_eq_normL1v`) asks in addition for a positive `v` and a complete field. |
+| `RadiiPolynomial.WeightedLp.{hasSum_liftCLM, hasSum_coeff_kernelCLMOf}` | Retired | `Analysis/SequenceSpace/WeightedLp/Operators/{LiftBound, Schur}` | Use `(h.summable hp x).hasSum`, `(summable_kernel hrow hcol x i).hasSum` with `coeff_kernelCLMOf`. |
+| `RadiiPolynomial.WeightedLp.Pi.{norm_diagCLM_apply_le, headDiag_comp_headProj}` | Retired | `Analysis/SequenceSpace/WeightedLp/Operators/ProductHead` | `norm_diagCLM_apply_le`: `Pi.norm_diagCLM_le` is the coarser bound by row sums. The componentwise bound (`∑ j, C i j * ‖a j‖ ≤ B` for every `i` gives `‖D_d a‖ ≤ B`) is recovered from 402b27e, or by `Pi.diagCLM_apply`, `norm_sum_le` and the scalar bound `WeightedLp.norm_diagCLM_le` in each component. `headDiag_comp_headProj`: no caller. |
+| `RadiiPolynomial.Fourier.PolynomialSystem.{headTailSymbol, headTailSymbol_bdd, AX_eq_diagCLM, norm_AX_le_of_comp_headProj}` | Retired | `Applications/Fourier/PolynomialSystem` | No caller: the certificates bound the head and the tail of `AX` separately. Prior form at 402b27e, as said above. |
+| `RadiiPolynomial.Fourier.PolynomialSystem.{coeff_G_of_rawF_head_eq_zero, G_eq_tailDiag_of_rawF_head_eq_zero}` | Retired | `Applications/Fourier/PolynomialSystem` | Use `coeff_G`, whose head term is zero, as in the example below. If the raw rows are the coefficients of `R` in the state, `ext_coeff` and `Pi.coeff_tailDiag` then give `G h F μ hd Mh f g xBar = Pi.tailDiag ↑F μ hd R`. |
+| `RadiiPolynomial.Fourier.norm_circleLift_apply_le` | Retired | `Analysis/SequenceSpace/Fourier/Realization` | Use `circleLift_apply_coe` and `norm_realization_le_tsum_norm` at each real time, then compare the two sums, as in the example below. |
+| `RadiiPolynomial.l1Weighted.toSeq_ofRatArray_eq_zero` | Retired | `Analysis/SequenceSpace/Geometric/FiniteArray` | `rw [toSeq_ofRatArray]`, then `simp [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none hn]`. |
+| `RadiiPolynomial.lpOneAlg.norm_geomPrimitive_apply_le` | Retired | `Analysis/SequenceSpace/Geometric/Primitive` | Use `((geomPrimitive (𝕜 := 𝕜) ν).le_opNorm c).trans (mul_le_mul_of_nonneg_right (norm_geomPrimitive_le (𝕜 := 𝕜) ν) (norm_nonneg c))`. |
+| `RadiiPolynomial.lpOneAlg.norm_tailProj_apply_le` | Retired | `Analysis/SequenceSpace/WeightedL1/Diagonal` | Use `norm_tailProj_diagCLM_apply_le` at the symbol `1`, as in the example below. |
+| `RadiiPolynomial.WeightedLp.Bilateral.norm_apply_Y` | Retired | `Analysis/SequenceSpace/WeightedLp/Bilateral/Carrier` | `rw [WeightedLp.norm_apply_eq, geomFiberZ_weight]`. |
+| `RadiiPolynomial.Fourier.SystemTransfer.system_transfer` | Retired | `Applications/Fourier/SystemTransfer` | Use `system_transfer_mixed` at `fun _ => true`. |
+| `RadiiPolynomial.Fourier.DuffingMonomial.rawF_duffing` | Retired | `Applications/Fourier/DuffingMonomial` | `rw [rawF, duffing, coeff_cosineForcing, Fourier.cosCoeff]`. The quadratic law `Fourier.Duffing.rawF_duffing` stays. |
+| `RadiiPolynomial.Certification.Fourier.{ofG_toG, toG_ofG, toG_cadd, toG_csub, toG_cmul, toG_cscale, toG_csum}` | Retired | `Certification/Fourier/Head` | No caller: the soundness proofs use the laws `toC_cadd` to `toC_cconj` of the complex value. |
+| `RadiiPolynomial.Certification.Fourier.Monomial.MonoFourierLeafQ.abar_supp_band` | Retired | `Certification/Fourier/Monomial` | No caller. |
+| `RadiiPolynomial.{weightedTermEval, weightedTermEval_correct, systemBlockDiagActionEval, systemBlockDiagActionEval_correct}` | Retired | `Certification/LeanCertAdapter` | No caller; the module is deleted. `import RadiiPolynomial` no longer imports the umbrella `LeanCert`: a file that calls LeanCert imports the LeanCert module it uses. |
+| `RadiiPolynomial.Term.{dmaj_nonneg, norm_eval_le, norm_deriv_sub_comp_single_le, norm_eval_add_sub_sub_deriv_le}` | Retired | `Core/BlockPolynomial` | The last two are `Term.norm_comp_deriv_sub_comp_single_le` and `Term.norm_comp_eval_add_sub_sub_deriv_le` at `ContinuousLinearMap.id` with `ℓ = ‖t.B‖`; the value bound is `t.B.le_opNorm`. |
+
+Migration for a general Chebyshev field `f`, under `open Set Metric RadiiPolynomial ChebyshevIVP` and `import Mathlib.Analysis.ODE.ExistUnique`: the witness `a` in the certified ball has vanishing raw rows, `f` is Lipschitz on the trajectory ball, and the competitor `g` stays in that ball.
+
+```lean
+example (hball : a ∈ closedBall d.abar r₀) (hrows : ∀ l k, chebyshevIvpCoeffs φ p a l k = 0)
+    (hR : (C : ℝ) * (‖d.abar‖ + r₀) ≤ R) (hf : LipschitzOnWith K f (closedBall 0 R))
+    (hg : IsSolution f p R g) :
+    IsSolution f p R (x_sol a) ∧ EqOn g (x_sol a) (Icc (-1 : ℝ) 1) :=
+  have hu := d.x_sol_isSolution_of_rows_of_evalBound φ p f a C h_eval hφ hball hrows hR
+  ⟨hu, ODE_solution_unique_of_mem_Icc_right (v := fun _ => f) (s := fun _ => closedBall 0 R)
+    (fun _ _ => hf) hg.cont hg.solves (fun t ht => hg.in_R t (Ico_subset_Icc_self ht))
+    hu.cont hu.solves (fun t ht => hu.in_R t (Ico_subset_Icc_self ht))
+    (hg.init.trans hu.init.symm)⟩
+```
+
+Migration of `certified_of_Y₀Z₀`, with `Y₀`, `Z₀` from rational checks and `Z₁`, `Z₂` as separate operator bounds:
+
+```lean
+  d.existsUnique_of_compPoly f p (Z₂_val := (Z₂ : ℝ)) (by exact_mod_cast hr₀)
+    (Y₀_le_of_Q d f p p_q hp hY₀) (d.toHeadData.Z₀_sound d.hν (tail N) hZ₀) hZ₁ hZ₂
+    (generalRadiiPolynomial_neg_of_Q_const _ _ _ _ _ hradii)
+```
+
+Migration of the Taylor `Z₁` bound from one constant `K` per component:
+
+```lean
+example {K : ℝ} (hK : 0 ≤ K) (hD : ∀ (h : XL1 ν L) (l : Fin L), ‖Dφ h l‖ ≤ K * ‖h‖)
+    {Z₁ : ℝ} (hZ₁ : (ν : ℝ) / ((N : ℝ) + 1) * K ≤ Z₁) :
+    Z₁_norm (d.G φ x₀) d.abar (ContinuousLinearMap.id ℝ (XL1 ν L))
+      ((IVP.TaylorData.composedApprox d).toCLM (ν := ν)) ≤ Z₁ :=
+  have hν : (0 : ℝ) ≤ (ν : ℝ) / ((N : ℝ) + 1) := div_nonneg ν.coe_nonneg (by positivity)
+  d.Z₁_le_exact φ x₀ hdiff hfin Dφ hDφ (mul_nonneg hν hK)
+    (fun h l => (shiftDivN_tailTsum_le_div (Dφ h l) N).trans <|
+      (mul_le_mul_of_nonneg_left (hD h l) hν).trans_eq (mul_assoc _ _ _).symm) hZ₁
+```
+
+Migration of `norm_circleLift_apply_le`, under `open RadiiPolynomial`, with `[Fact (1 ≤ (ν : ℝ))]`: the bound at each real time, then the comparison of the unweighted sum with the norm.
+
+```lean
+example (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) : ‖Fourier.circleLift ν a‖ ≤ ‖a‖ := by
+  refine (ContinuousMap.norm_le _ (norm_nonneg a)).2 fun z => ?_
+  obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective z
+  refine ((congrArg norm (Fourier.circleLift_apply_coe ν a t)).trans_le
+    (Fourier.norm_realization_le_tsum_norm _ t)).trans ?_
+  rw [lpOneAlg.norm_eq_tsum]
+  refine (WeightedLp.Bilateral.summable_norm_toRealSeq ν a).tsum_le_tsum (fun n => ?_)
+    (lpOneAlg.summable_norm a)
+  rw [lpOneAlg.norm_eq_abs_toReal_mul_weight]
+  exact le_mul_of_one_le_right (norm_nonneg _)
+    (by rw [geomFiberZ_weight]; exact one_le_pow₀ Fact.out)
+```
+
+Migration of `norm_tailProj_apply_le`, under `open RadiiPolynomial lpOneAlg`: the diagonal with the symbol `1` is the identity.
+
+```lean
+example (H : Finset J) (x : lpOneAlg J G) : ‖tailProj (𝕜 := 𝕜) H x‖ ≤ ‖x‖ := by
+  have h := norm_tailProj_diagCLM_apply_le (𝕜 := 𝕜) H (fun _ => (1 : 𝕜)) 1
+    (fun _ => norm_one.le) zero_le_one (fun _ _ => norm_one.le) x
+  rwa [one_mul, show diagCLM (fun _ => (1 : 𝕜)) 1 (fun _ => norm_one.le) x = x from
+    lpOneAlg.ext fun j => one_smul 𝕜 (x j)] at h
+```
+
+Migration of `coeff_G_of_rawF_head_eq_zero`, under `open RadiiPolynomial WeightedLp Fourier.PolynomialSystem`, with the data of `coeff_G`: the realized head family is zero. The raw rows need not be the coefficients of an element of the state.
+
+```lean
+example (hμ : ∀ k ∉ F, IsUnit (μ k).det) (hF : ∀ i, ∀ k ∈ F, rawF μ f g xBar i k = 0)
+    (l : Fin L) (n : M) :
+    coeff (G h F μ hd Mh f g xBar l) n =
+      ∑ j, Pi.tailSymbol (F : Set M) μ n l j * rawF μ f g xBar j n := by
+  have hJ : (fun i => ∑ k ∈ F, single (E := E) (p := p) k (rawF μ f g xBar i k)) = 0 :=
+    funext fun i => ext_coeff (funext fun k => by
+      rw [coeff_sum_single, Pi.zero_apply, coeff_zero, Pi.zero_apply]
+      split_ifs with hk
+      · exact hF i k hk
+      · rfl)
+  rw [coeff_G h F μ hd Mh f g hμ xBar l n, hJ, map_zero, Pi.zero_apply, coeff_zero,
+    Pi.zero_apply, zero_add]
+```
+
+Migration of `norm_symbolSeries_le`, under `open RadiiPolynomial WeightedLp`, at its own hypotheses (`ha : MemL1v v a`, `hC` moderate for `v` and `C`; no positive `v`, no complete field):
+
+```lean
+example : ‖symbolSeries (p := p) a ha hC‖ ≤ C * normL1v v a :=
+  tsum_of_norm_bounded (ha.hasSum.mul_left C) fun l =>
+    (norm_smul_le (a l) (shift (p := p) hC l)).trans
+      ((mul_le_mul_of_nonneg_left (norm_shift_le hC l) (norm_nonneg (a l))).trans_eq (by ring))
+```

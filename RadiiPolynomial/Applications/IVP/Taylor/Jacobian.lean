@@ -175,58 +175,7 @@ theorem ivp_hDF_block
     simpa only [toCoeff] using
       sum_ivp_DF_succ Dφ_Q (fun m p => toCoeff (ν := ν) h m (p : ℕ)) j n hk
 
-/-! ## 4. Generic Dφ Operator Norm Bound -/
-
-/-- **Generic Dφ operator norm bound for IVP systems.**
-
-Given `φ_spec` and a per-component bound `K` on `Σ_m ‖pderiv_m(φ_spec l) at ā‖`,
-proves `‖(fderiv φ l ā) h‖ ≤ K * ‖h‖`.
-
-The user provides `hDφ_le`: for each `l`, the row sum
-`Σ_m ‖aeval ā (pderiv m (φ_spec l))‖ ≤ K`, proved directly (the lemma takes no
-separate table of per-entry bounds).
-
-`ivp_Dφ_norm_le_of_compPoly` discharges the sum from the polynomial syntax
-(`CompPoly.derivativeBound`) when the nonlinearity is given by a `CompPoly` system.
--/
-lemma ivp_Dφ_norm_le
-    (φ : XL1 ν L → Fin L → l1Weighted ν)
-    (φ_spec : Fin L → MvPolynomial (Fin L) ℚ)
-    (ā : XL1 ν L)
-    (hφ_eq : ∀ (a : XL1 ν L) (l : Fin L),
-      φ a l = MvPolynomial.aeval a (φ_spec l))
-    {K : ℝ}
-    (hDφ_le : ∀ (l : Fin L),
-      ∑ m : Fin L,
-        ‖MvPolynomial.aeval ā (MvPolynomial.pderiv (↑m) (φ_spec l))‖ ≤ K)
-    (h : XL1 ν L) (l : Fin L) :
-    ‖(fderiv ℝ (fun a => φ a l) ā) h‖ ≤ K * ‖h‖ := by
-  rw [show (fun a : XL1 ν L => φ a l) =
-      (fun a => MvPolynomial.aeval a (φ_spec l)) from funext fun a => hφ_eq a l,
-    fderiv_aeval]
-  simp only [sum_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.proj_apply, l1Weighted.leftMul_apply]
-  exact (RadiiPolynomial.NormHelpers.norm_sum_mul_pi_le _ _).trans
-    (mul_le_mul_of_nonneg_right (hDφ_le l) (norm_nonneg _))
-
-/-- **Syntactic Dφ operator norm bound.** For a `CompPoly` system the per-component sum
-`Σ_m ‖∂_m φ_l (ā)‖` is bounded by `CompPoly.derivativeBound (f l) R` whenever `‖ā i‖ ≤ R i`,
-so `K` can be read off the syntax and checked by `norm_num`/`native_decide`. -/
-lemma ivp_Dφ_norm_le_of_compPoly
-    (φ : XL1 ν L → Fin L → l1Weighted ν)
-    (f : Fin L → MvPolyBridge.CompPoly L)
-    (ā : XL1 ν L)
-    (hφ_eq : ∀ (a : XL1 ν L) (l : Fin L), φ a l = (f l).evalBanach a)
-    (R : Fin L → ℝ) (hā : ∀ i, ‖ā i‖ ≤ R i)
-    {K : ℝ} (hK : ∀ l, (f l).derivativeBound R ≤ K)
-    (h : XL1 ν L) (l : Fin L) :
-    ‖(fderiv ℝ (fun a => φ a l) ā) h‖ ≤ K * ‖h‖ :=
-  ivp_Dφ_norm_le φ (fun l => (f l).toMvPoly) ā
-    (fun a l => (hφ_eq a l).trans (MvPolyBridge.compPoly_evalBanach_eq_aeval _ _))
-    (fun l => (MvPolyBridge.CompPoly.sum_norm_aeval_pderiv_le (f l) ā R hā).trans (hK l))
-    h l
-
-/-! ## 5. Convenience: ivp_hDF_block_nat -/
+/-! ## 4. Convenience: ivp_hDF_block_nat -/
 
 /-- Convenience version of `ivp_hDF_block` accepting a `Fin`-bounded `native_decide` proof.
 

@@ -39,10 +39,6 @@ theorem norm_equiv_geomFiberZ (k : ℤ) (z : 𝕜) :
 theorem norm_apply_X₂ (x : X₂ 𝕜 ν) (k : ℤ) : ‖x k‖ = ‖coeff x k‖ * (ν : ℝ) ^ k.natAbs := by
   rw [norm_apply_eq, geomFiberZ_weight]
 
-/-- The normalized magnitude of `c ∈ Y 𝕜 ν` at `k`: `‖c k‖ = ‖coeff c k‖ * ν ^ |k|`. -/
-theorem norm_apply_Y (c : Y 𝕜 ν) (k : ℤ) : ‖c k‖ = ‖coeff c k‖ * (ν : ℝ) ^ k.natAbs := by
-  rw [norm_apply_eq, geomFiberZ_weight]
-
 /-- The squared normalized magnitudes of `x ∈ X₂ 𝕜 ν` are summable. -/
 theorem summable_sq_X₂ (x : X₂ 𝕜 ν) :
     Summable fun k : ℤ => ‖coeff x k‖ ^ 2 * (ν : ℝ) ^ (2 * k.natAbs) := by

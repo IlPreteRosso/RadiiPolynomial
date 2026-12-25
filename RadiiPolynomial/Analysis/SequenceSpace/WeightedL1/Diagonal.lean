@@ -13,8 +13,8 @@ are `toRealSeq_diagCLM` and `diagCLM_single`.
 
 The indicator of `H : Finset J` defines `headProj H`; `tailProj H` is its complement
 `1 - headProj H`. The coefficient formulas `toRealSeq_headProj` and `toRealSeq_tailProj`
-describe their support, and `norm_tailProj_apply_le` gives `‖tailProj H x‖ ≤ ‖x‖` over a
-`NormedField`.
+describe their support. The tail projection is a contraction over a `NormedField`:
+`‖tailProj H x‖ ≤ ‖x‖` is `norm_tailProj_diagCLM_apply_le` at the symbol `1`.
 
 The head/tail faces reached by a finite-head certificate: the atom faces `headProj_single` and
 `tailProj_single`, idempotence `isIdempotentElem_headProj`, the head expansion
@@ -220,19 +220,6 @@ instance finiteDimensional_range_headProj {𝕜 : Type*} [NormedField 𝕜] {J :
   haveI := FiniteDimensional.span_of_finite 𝕜
     (Set.finite_range fun j : H => (single (j : J) (1 : 𝕜) : lpOneAlg J G))
   Submodule.finiteDimensional_of_le (range_headProj_le H)
-
-/-- The tail projection is a contraction. -/
-theorem norm_tailProj_apply_le {𝕜 : Type*} [NormedField 𝕜] {J : Type*} {G : J → Type*}
-    [∀ j, NormedAddCommGroup (G j)] [∀ j, NormedSpace 𝕜 (G j)] [DecidableEq J]
-    (H : Finset J) (x : lpOneAlg J G) : ‖tailProj (𝕜 := 𝕜) H x‖ ≤ ‖x‖ := by
-  rw [norm_eq_tsum, norm_eq_tsum]
-  refine (summable_norm _).tsum_le_tsum (fun j => ?_) (summable_norm x)
-  rw [tailProj_eq_one_sub, sub_apply, one_apply_eq_self]
-  change ‖x j - headSymbol H j • x j‖ ≤ ‖x j‖
-  rw [headSymbol]
-  split_ifs
-  · rw [one_smul, sub_self, norm_zero]; exact norm_nonneg _
-  · rw [zero_smul, sub_zero]
 
 /-- **The head norm identity** `‖P_H y‖ = ∑_(k ∈ H) ‖y k‖` (fiber norms; no frame). -/
 theorem norm_headProj {𝕜 : Type*} [NormedField 𝕜] {J : Type*} {G : J → Type*}

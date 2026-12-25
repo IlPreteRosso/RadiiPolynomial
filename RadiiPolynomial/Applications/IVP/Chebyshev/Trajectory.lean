@@ -1,6 +1,5 @@
 import RadiiPolynomial.Applications.IVP.Chebyshev.Operator
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.EvaluationBounds
-import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -30,10 +29,6 @@ series termwise, so its zeros are read back the same way — the **integral-equa
 * `solves_ODE_of_F_zero` — by the fundamental theorem of calculus, the trajectory
   `t ↦ (u_{a_l}(t))_l` is continuous on `[-1, 1]`, right-differentiable on `[-1, 1)` and
   differentiable on `(-1, 1)` with derivative `f(u(t))`, and `u(-1) = p`;
-* `solution_unique` — any solution of the IVP that stays in a ball on which `f` is
-  Lipschitz agrees on `[-1, 1]` with the trajectory, when the trajectory stays in the same
-  ball (Mathlib's one-sided
-  `ODE_solution_unique_of_mem_Icc_right`, the initial time being the endpoint `-1`);
 * `eval_traj_in_closedBall_of_evalBound` — a proved uniform bound `C` for the existing
   evaluation CLM gives trajectory radius `C‖a‖`. The polynomial adapter
   `ChebyshevData.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` uses this bound for a
@@ -367,29 +362,6 @@ theorem solves_ODE_of_F_zero
   · exact HasDerivWithinAt.hasDerivAt
       (hasDerivWithinAt_eval_of_F_zero φ p a f hφ hF l (Ioo_subset_Icc_self ht))
       (Icc_mem_nhds ht.1 ht.2)
-
-/-- **Uniqueness from the endpoint** (Picard–Lindelöf via Grönwall, one-sided at `t = -1`).
-Any `g` continuous on `[-1, 1]`, solving `ġ = f(g)` from the right on `[-1, 1)` inside a
-closed ball on which `f` is Lipschitz, with `g(-1) = p`, agrees with the trajectory of a
-zero of `F` that stays in the same ball. -/
-theorem solution_unique
-    (hφ : ∀ l t, t ∈ Icc (-1 : ℝ) 1 →
-      l1Chebyshev.eval (φ a l) t = f (fun i => l1Chebyshev.eval (a i) t) l)
-    (hF : ∀ l k, chebyshevIvpCoeffs φ p a l k = 0)
-    {K : NNReal} {R : ℝ} (hf_lip : LipschitzOnWith K f (Metric.closedBall 0 R))
-    (hin : ∀ t ∈ Icc (-1 : ℝ) 1,
-      (fun l => l1Chebyshev.eval (a l) t) ∈ Metric.closedBall (0 : Fin L → ℝ) R)
-    (g : ℝ → Fin L → ℝ) (hg_cont : ContinuousOn g (Icc (-1 : ℝ) 1))
-    (hg_in : ∀ t ∈ Ico (-1 : ℝ) 1, g t ∈ Metric.closedBall (0 : Fin L → ℝ) R)
-    (hg' : ∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g (f (g t)) (Ici t) t)
-    (hg_init : g (-1) = p) :
-    Set.EqOn g (fun t l => l1Chebyshev.eval (a l) t) (Icc (-1 : ℝ) 1) := by
-  obtain ⟨hinit, hcont, hderiv, -⟩ := solves_ODE_of_F_zero φ p a f hφ hF
-  exact ODE_solution_unique_of_mem_Icc_right (v := fun _ => f)
-    (s := fun _ => Metric.closedBall (0 : Fin L → ℝ) R) (K := K)
-    (fun _ _ => hf_lip) hg_cont hg' hg_in hcont hderiv
-    (fun t ht => hin t (Ico_subset_Icc_self ht))
-    (by rw [hg_init]; exact (funext hinit).symm)
 
 /-- A proved uniform operator bound gives the trajectory radius `C‖a‖`.
 Only nonnegativity of `C` is needed; evaluation uses the existing raw-storage CLM. -/

@@ -192,10 +192,6 @@ theorem liftCLM_apply (hp : p ≠ ∞) (h : LiftBound E p y C) (x : WeightedLp J
     liftCLM hp h x = ∑' j, coeff x j • y j :=
   rfl
 
-theorem hasSum_liftCLM (hp : p ≠ ∞) (h : LiftBound E p y C) (x : WeightedLp J E p) :
-    HasSum (fun j => coeff x j • y j) (liftCLM hp h x) :=
-  (h.summable hp x).hasSum
-
 @[simp] theorem liftCLM_single (hp : p ≠ ∞) (h : LiftBound E p y C) (j : J) (r : 𝕜) :
     liftCLM hp h (single j r) = r • y j := by
   rw [liftCLM_apply, tsum_eq_single j fun k hk => by rw [coeff_single, Pi.single_eq_of_ne hk, zero_smul],

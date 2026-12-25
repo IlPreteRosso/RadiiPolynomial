@@ -193,12 +193,15 @@ theorem l2_TC (w : XCheb ν2 2) :
   TC_norm_le_gen d2 w
 
 /-- The same `certify` conclusion with every bridge spelled out in the term
-(`Y₀_le_of_Q` and `IVP.HeadData.Z₀_sound` via `certified_of_Y₀Z₀`,
-`Z₁_le_of_Q`, `Z₂_le_of_Q`). -/
+(`Y₀_le_of_Q`, `IVP.HeadData.Z₀_sound`, `Z₁_le_of_Q`, `Z₂_le_of_Q` and the cast
+`generalRadiiPolynomial_neg_of_Q_const` of the rational radii polynomial). -/
 theorem l2_main_explicit :
     ∃! x ∈ Metric.closedBall d2.abar ((cert2.r₀ : ℚ) : ℝ), d2.G (banachField f2) p₀ x = 0 :=
-  certified_of_Y₀Z₀ d2 f2 p₀ p_q hp checks2.1 checks2.2.1 l2_Z₁ l2_Z₂
-    checks2.2.2.2.2.2.2.2.2.2.1 checks2.2.2.2.2.2.2.2.2.2.2
+  d2.existsUnique_of_compPoly f2 p₀ (Z₂_val := ((cert2.Z₂ : ℚ) : ℝ))
+    (by exact_mod_cast checks2.2.2.2.2.2.2.2.2.2.1)
+    (Y₀_le_of_Q d2 f2 p₀ p_q hp checks2.2.1)
+    (d2.toHeadData.Z₀_sound d2.hν (tail N2) checks2.1) l2_Z₁ l2_Z₂
+    (generalRadiiPolynomial_neg_of_Q_const _ _ _ _ _ checks2.2.2.2.2.2.2.2.2.2.2)
 
 /-- `hneg` at `d2` (negative modes, generic). -/
 theorem l2_hneg (h : XCheb ν2 2) (l : Fin 2) (m : ℕ) :

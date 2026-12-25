@@ -250,14 +250,6 @@ section Data
 
 variable {m : ℤ → ℝ} [PosWeight m]
 
-/-- **The band of the candidate**: `ā` vanishes off `|n| ≤ A` (the band clause). -/
-theorem abar_supp_band (hL : L.Checks) : ∀ k ∉ headF L.A, coeff (L.abar m) k = 0 := fun k hk => by
-  rw [L.coeff_abar]
-  by_cases h : k ∈ idx L.N
-  · have hA : (L.A : ℤ) < |k| := lt_abs.2 (by rw [Finset.mem_Icc] at hk; omega)
-    rw [hL.2.1 k h hA, toC_zero]
-  · rw [L.abarQ_eq_zero fun h' => h (mem_idx.2 (Finset.mem_Icc.1 h')), toC_zero]
-
 /-- The candidate data are the coefficients of the candidate (the band clause). -/
 theorem coeff_abarFin (hL : L.Checks) (n : ℤ) : L.abarFin.coeff n = toG (L.abarQ n) := by
   refine FinCoeff.coeff_ofFun_of_notMem (nodup_idx _) (fun k hk => ?_) n

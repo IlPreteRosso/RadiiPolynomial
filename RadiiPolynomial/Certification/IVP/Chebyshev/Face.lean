@@ -6,7 +6,7 @@ import RadiiPolynomial.Certification.RadiiPolynomialQ
 # Chebyshev certification adapter: the family face
 
 `ChebCertQ` (the certificate numbers and override slots), `ChebCertQ.Checks` (all obligations
-as one ℚ-decidable conjunction), `d.certified_of_Y₀Z₀` and `d.certify`.
+as one ℚ-decidable conjunction) and `d.certify`.
 -/
 
 open scoped BigOperators Topology
@@ -116,24 +116,6 @@ theorem eval_mem_closedBall_of_checksCentre (d : ChebyshevData ν L N) (C : Cheb
   rw [Metric.mem_closedBall, dist_zero_right,
     pi_norm_le_iff_of_nonneg ((abs_nonneg _).trans (hcomp 0))]
   exact hcomp
-
-/-- Face with `Y₀`, `Z₀` from ℚ checks and `Z₁`, `Z₂` as explicit operator bounds; `hradii` is
-the radii polynomial `Z₂ r₀² − (1 − Z₀ − Z₁) r₀ + Y₀ < 0` in exact arithmetic
-(`generalRadiiPolynomial_ratCast`). -/
-theorem certified_of_Y₀Z₀ (d : ChebyshevData ν L N) (f : Fin L → CompPoly L)
-    (p : Fin L → ℝ) (p_q : Fin L → ℚ) (hp : ∀ l, p l = (p_q l : ℝ)) {Y₀ Z₀ Z₁ Z₂ r₀ : ℚ}
-    (hZ₀ : finiteBlockMatrixNormQ L N (defectCols d.A_col d.DF_col) d.ν_q ≤ Z₀)
-    (hY₀ : ∀ l, Y₀Q N d.A_col d.abar_Q d.ν_q f p_q l ≤ Y₀)
-    (hZ₁ : ‖d.composedApproxCLM - fderiv ℝ (d.G (banachField f) p) d.abar‖ ≤ (Z₁ : ℝ))
-    (hZ₂ : ∀ c ∈ Metric.closedBall d.abar (r₀ : ℝ),
-      ‖fderiv ℝ (d.G (banachField f) p) c - fderiv ℝ (d.G (banachField f) p) d.abar‖
-        ≤ (Z₂ : ℝ) * (r₀ : ℝ))
-    (hr₀ : 0 < r₀) (hradii : Z₂ * r₀ ^ 2 - (1 - Z₀ - Z₁) * r₀ + Y₀ < 0) :
-    ∃! xTilde ∈ Metric.closedBall d.abar (r₀ : ℝ), d.G (banachField f) p xTilde = 0 :=
-  d.existsUnique_of_compPoly f p (Z₂_val := (Z₂ : ℝ)) (by exact_mod_cast hr₀)
-    (Y₀_le_of_Q d f p p_q hp hY₀) (d.toHeadData.Z₀_sound d.hν (tail N) hZ₀) hZ₁ hZ₂
-    (generalRadiiPolynomial_neg_of_Q_const _ _ _ _ _ hradii)
-
 
 /-- Interpret the rational checks. The strict finite defect is derived from
 the same bounds and is available to detect raw zeros and inactive slots. -/

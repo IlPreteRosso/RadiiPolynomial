@@ -18,7 +18,7 @@ and the bound `R^(1/q) * C^(1/p)` for a Hölder conjugate `q`. It needs the row 
 only when `p ≠ 1`, and the column hypothesis only when `p ≠ ∞`.
 
 `kernelCLMOf` bundles this coordinate operator using precisely those hypotheses;
-`coeff_kernelCLMOf` and `hasSum_coeff_kernelCLMOf` give its computation and convergent
+`coeff_kernelCLMOf` gives its computation, and `summable_kernel` the convergence of the
 coordinate series. `kernelCLM` takes both hypotheses, with its coefficient formula.
 `SchurBound.ofFinsets` supplies the finite-support sufficient conditions.
 
@@ -353,11 +353,6 @@ def kernelCLMOf : WeightedLp J E p →L[𝕜] WeightedLp I F p :=
 theorem coeff_kernelCLMOf (x : WeightedLp J E p) (i : I) :
     coeff (kernelCLMOf hrow hcol x) i = ∑' j, K i j * coeff x j :=
   coeff_mk_equiv _ _ i
-
-theorem hasSum_coeff_kernelCLMOf (x : WeightedLp J E p) (i : I) :
-    HasSum (fun j => K i j * coeff x j) (coeff (kernelCLMOf hrow hcol x) i) := by
-  rw [coeff_kernelCLMOf]
-  exact (summable_kernel hrow hcol x i).hasSum
 
 end CLM
 

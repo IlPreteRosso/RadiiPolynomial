@@ -100,14 +100,6 @@ theorem headProj_comp_headProj :
     rw [ContinuousLinearMap.comp_apply, coeff_headProj, coeff_headProj]
     split_ifs <;> rfl
 
-/-- `P_F ∘ Q_F = 0`. -/
-theorem headProj_comp_tailProj :
-    (headProj (𝕜 := 𝕜) (E := E) (p := p) F).comp (tailProj (𝕜 := 𝕜) F) = 0 :=
-  ContinuousLinearMap.ext fun x => ext_coeff <| funext fun k => by
-    rw [ContinuousLinearMap.comp_apply, coeff_headProj, coeff_tailProj,
-      zero_apply, coeff_zero]
-    split_ifs <;> rfl
-
 end Projections
 
 section ProjectionApplyNorm

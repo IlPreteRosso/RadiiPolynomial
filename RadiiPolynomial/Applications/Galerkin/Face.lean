@@ -15,8 +15,8 @@ continuous linear map `Λ`. Its derivative is `DpolyFace`, built from the syntac
 `CompPoly.jacCLM` (`hasFDerivAt_polyFace`).
 
 The derivative difference is controlled by the centred majorant
-`CompPoly.derivativeCentredBound` (`norm_gradCLM_sub_le_centred`, `norm_jacCLM_sub_le_centred`,
-`norm_DpolyFace_sub_le`), with no global Lipschitz hypothesis. In an algebra whose unit has norm at
+`CompPoly.derivativeCentredBound` (`norm_jacCLM_sub_le_centred`, `norm_DpolyFace_sub_le`), with no
+global Lipschitz hypothesis. In an algebra whose unit has norm at
 most `u` the derivative difference is controlled by the centred difference
 `lipschitzBoundU u p (β + δ) - lipschitzBoundU u p β` of the directional recursion (the
 `…_of_norm_one_le` faces), which does not read the constants created by differentiation as
@@ -135,15 +135,6 @@ end FaceUnitNorm
 section Face
 
 variable {R : Type*} [NormedCommRing R] [NormedAlgebra ℝ R] [NormOneClass R] {L : ℕ}
-
-/-- One component: the centred majorant bounds the gradient difference,
-`‖∇p(a) − ∇p(b)‖ ≤ Σᵢ p̂ᵢ(β + δ) − p̂ᵢ(β)` on `‖b i‖ ≤ β i`, `‖a i − b i‖ ≤ δ i`. -/
-theorem norm_gradCLM_sub_le_centred (p : CompPoly L) (a b : Fin L → R) (β δ : Fin L → ℝ)
-    (hb : ∀ i, ‖b i‖ ≤ β i) (hab : ∀ i, ‖a i - b i‖ ≤ δ i) :
-    ‖CompPoly.gradCLM p a - CompPoly.gradCLM p b‖ ≤ CompPoly.derivativeCentredBound p β δ := by
-  rw [CompPoly.derivativeCentredBound_eq_lipschitzBound_sub, ← CompPoly.lipschitzBoundU_one,
-    ← CompPoly.lipschitzBoundU_one]
-  exact norm_gradCLM_sub_le_centred_of_norm_one_le p a b β δ norm_one.le hb hab
 
 /-- The system: `‖jacCLM f a − jacCLM f b‖ ≤ M` for any `M` dominating every component's
 centred majorant. -/

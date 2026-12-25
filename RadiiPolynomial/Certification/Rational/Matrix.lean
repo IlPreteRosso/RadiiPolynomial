@@ -9,8 +9,7 @@ defect `I − A B` and the weighted (block) matrix norms computed in exact arith
 the bridge that bounds the corresponding real quantity. Every norm bridge reduces a real norm
 bound to one decidable ℚ inequality, and the entry and action bridges identify real values with
 casts of exact ℚ values; which checker closes an inequality is the consumer's choice.
-The module imports no `LeanCert` module; the dyadic evaluators are in
-`Certification/LeanCertAdapter.lean`.
+The module imports no `LeanCert` module.
 
 ## Contents
 

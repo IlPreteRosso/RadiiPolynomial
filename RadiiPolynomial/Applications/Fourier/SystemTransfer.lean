@@ -16,8 +16,9 @@ Real matrices and conjugate-symmetric unknown coefficients give the correspondin
 statement; the forcing needs only absolute summability.
 
 The uniform second-order moment bootstrap is the analytic engine: projection onto the masked
-family gives a uniform second-order equation with identity leading matrix. The uniform
-first- and second-order transfer statements are corollaries of the mixed-order theorem.
+family gives a uniform second-order equation with identity leading matrix. The statements of
+uniform order, `system_transfer_first` and `system_transfer_real`, are corollaries of the
+mixed-order theorem.
 -/
 
 open scoped ComplexConjugate DiscreteConvolution
@@ -541,27 +542,6 @@ theorem system_transfer_mixed_real {L : ℕ} (second : Fin L → Bool)
     simpa only [hd, realRealization] using he
 
 /-! ### Uniform-order corollaries -/
-
-/-- **The transfer for second-order polynomial systems.** Let `c₀ c₁ c₂` be `L × L` complex
-matrices with `det c₂` a unit, `f : Fin L → CompPoly L`, and `a g : Fin L → ℤ → ℂ` absolutely
-summable with `∑ j, μ(n)_{lj} a_{j,n} − f_l(a)_n − g_{l,n} = 0` at every mode,
-`μ(n) = c₀ + i n c₁ − n² c₂`. Then every realization `u_j = realization (a j)` is `2π`-periodic and
-twice differentiable, and for every `t : ℝ`
-`∑ j, (c₂_{lj} u_j''(t) + c₁_{lj} u_j'(t) + c₀_{lj} u_j(t)) − f_l(u(t)) − G_l(t) = 0`,
-where `G_l = realization (g l)` is the Fourier realization of the forcing coefficients. -/
-theorem system_transfer {L : ℕ} (c₀ c₁ c₂ : Matrix (Fin L) (Fin L) ℂ) (hc₂ : IsUnit c₂.det)
-    (f : Fin L → CompPoly L) {a g : Fin L → ℤ → ℂ}
-    (ha : ∀ j, Summable fun n => ‖a j n‖) (hg : ∀ l, Summable fun n => ‖g l n‖)
-    (hE : ∀ l n, ∑ j, symbol2 c₀ c₁ c₂ n l j * a j n - PolynomialFace.rawEval (f l) a n -
-      g l n = 0) :
-    (∀ j, Function.Periodic (realization (a j)) (2 * Real.pi)) ∧
-    (∀ j, Differentiable ℝ (realization (a j)) ∧ Differentiable ℝ (deriv (realization (a j)))) ∧
-    ∀ l (t : ℝ), ∑ j, (c₂ l j * deriv (deriv (realization (a j))) t +
-        c₁ l j * deriv (realization (a j)) t + c₀ l j * realization (a j) t) -
-      (f l).evalBanach (fun j => realization (a j) t) - realization (g l) t = 0 := by
-  obtain ⟨hp, hd, hd2, heq⟩ := system_transfer_mixed (fun _ => true) c₀ c₁ c₂
-    (by simp) (by change IsUnit c₂.det; exact hc₂) f ha hg hE
-  exact ⟨hp, fun j => ⟨hd j, hd2 j rfl⟩, heq⟩
 
 /-- For real matrices with invertible leading coefficient and conjugate-symmetric unknowns,
 the real realizations are `2π`-periodic, twice differentiable, and solve the real polynomial

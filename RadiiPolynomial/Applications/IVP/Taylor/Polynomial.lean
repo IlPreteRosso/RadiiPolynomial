@@ -148,8 +148,8 @@ lemma TaylorData.composedApprox_eq_fderiv_G_fin_of_compPoly
 coefficient nonlinearity and its differentiability witness read off one polynomial system,
 and `Z₀` in the finite-block form the certificate proves (the operator form is derived by
 `TaylorData.Z₀_le`). Taylor counterpart of
-`ChebyshevIVP.ChebyshevData.existsUnique_of_compPoly`; same hypothesis list as its
-source-residual sibling `existsUnique_ivpCoeffs_of_compPoly`. -/
+`ChebyshevIVP.ChebyshevData.existsUnique_of_compPoly`. `TaylorData.existsUnique_rows_of_returned`
+restates the conclusion for the raw coefficient equations. -/
 theorem TaylorData.existsUnique_of_compPoly
     (d : TaylorData ν L N) (f_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
     {Y₀ Z₀ Z₁ : ℝ} {Z₂ : ℝ → ℝ} {r₀ : ℝ}
@@ -170,54 +170,11 @@ theorem TaylorData.existsUnique_of_compPoly
     (fun l => MvPolyBridge.differentiable_evalBanach_l1Weighted (f_cpoly l))
     hr₀ hY₀ (d.Z₀_le hZ₀fin) hZ₁ hZ₂ h_radii
 
-/-- The same statement at the source coefficient residual, with `Z₀` in the finite-block
-form the certificate proves. Taylor counterpart of the Chebyshev face; the injectivity
-bridge `G = 0 ↔ ivpCoeffs = 0` is supplied by `existsUnique_ivpCoeffs`. -/
-theorem TaylorData.existsUnique_ivpCoeffs_of_compPoly
-    (d : TaylorData ν L N) (f_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
-    {Y₀ Z₀ Z₁ : ℝ} {Z₂ : ℝ → ℝ} {r₀ : ℝ}
-    (hr₀ : 0 < r₀)
-    (hY₀ : Y₀_norm (d.G (banachField f_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L)) ≤ Y₀)
-    (hZ₀fin : finiteBlockMatrixNorm ν d.defect.finBlock ≤ Z₀)
-    (hZ₁ : Z₁_norm (d.G (banachField f_cpoly) x₀) d.abar
-      (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((TaylorData.composedApprox d).toCLM (ν := ν)) ≤ Z₁)
-    (hZ₂ : ∀ c ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      Z₂_norm (d.G (banachField f_cpoly) x₀) d.abar
-        (ContinuousLinearMap.id ℝ (XL1 ν L)) c ≤ Z₂ r₀ * r₀)
-    (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ Z₂ r₀ < 0) :
-    ∃! xTilde ∈ Metric.closedBall (d.abar : XL1 ν L) r₀,
-      ∀ l n, ivpCoeffs (banachField f_cpoly) x₀ xTilde l n = 0 :=
-  d.existsUnique_ivpCoeffs (banachField f_cpoly) x₀
-    (fun l => MvPolyBridge.differentiable_evalBanach_l1Weighted (f_cpoly l))
-    hr₀ hY₀ hZ₀fin hZ₁ hZ₂ h_radii
-
-/-- `Z₁` recipe bound with the coefficient nonlinearity and its differentiability witness
-read off the polynomial system: `TaylorData.Z₁_le` at `φ := banachField f_cpoly`. The
-certificate supplies the finite Jacobian check in coefficient form (its
-`composedApprox_eq_fderiv_G_fin`, itself `composedApprox_eq_fderiv_G_fin_of_compPoly` at
-the stored matrix), its derivative map `Dφ` with the identification `hDφ`, and the bound
-`‖Dφ h l‖ ≤ K ‖h‖` (by hand, or by `ivp_Dφ_norm_le_of_compPoly` from the syntax). -/
-theorem TaylorData.Z₁_le_of_compPoly
-    (d : TaylorData ν L N) (f_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
-    (hfin : ∀ (h : XL1 ν L) (l : Fin L) (n : ℕ), n ≤ N →
-      toCoeff (ν := ν) ((TaylorData.composedApprox d).toCLM (ν := ν) h) l n =
-        toCoeff (ν := ν) ((fderiv ℝ (d.G (banachField f_cpoly) x₀) d.abar) h) l n)
-    (Dφ : (Fin L → l1Weighted ν) → Fin L → l1Weighted ν)
-    (hDφ : ∀ h l, Dφ h l = (fderiv ℝ (fun a => banachField f_cpoly a l) d.abar) h)
-    {K : ℝ} (hK : 0 ≤ K)
-    (hDφ_norm : ∀ (h : XL1 ν L) (l : Fin L), ‖Dφ h l‖ ≤ K * ‖h‖)
-    {Z₁ : ℝ} (hZ₁ : (ν : ℝ) / ((N : ℝ) + 1) * K ≤ Z₁) :
-    Z₁_norm (d.G (banachField f_cpoly) x₀) d.abar (ContinuousLinearMap.id ℝ (XL1 ν L))
-      ((TaylorData.composedApprox d).toCLM (ν := ν)) ≤ Z₁ :=
-  d.Z₁_le (banachField f_cpoly) x₀
-    (fun l => MvPolyBridge.differentiable_evalBanach_l1Weighted (f_cpoly l))
-    hfin Dφ hDφ hK hDφ_norm hZ₁
-
 /-- `Z₁` exact-column bound with the coefficient nonlinearity and its differentiability
 witness read off the polynomial system: `TaylorData.Z₁_le_exact` at
-`φ := banachField f_cpoly`. -/
+`φ := banachField f_cpoly`. The certificate supplies the finite Jacobian check in coefficient form
+(`composedApprox_eq_fderiv_G_fin_of_compPoly` at the stored matrix), its derivative map `Dφ` with
+the identification `hDφ`, and the bound `hDtail` of the tail sum. -/
 theorem TaylorData.Z₁_le_exact_of_compPoly
     (d : TaylorData ν L N) (f_cpoly : Fin L → CompPoly L) (x₀ : Fin L → ℝ)
     (hfin : ∀ (h : XL1 ν L) (l : Fin L) (n : ℕ), n ≤ N →

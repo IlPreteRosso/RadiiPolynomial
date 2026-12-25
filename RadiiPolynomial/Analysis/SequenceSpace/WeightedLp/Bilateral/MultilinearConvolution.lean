@@ -27,7 +27,8 @@ at `p = q = 2` gives
 
 For a multiplier `τ : ℤ → 𝕜` with `‖τ n‖ * √S_d(n) ≤ B` at every `n`, the sequence
 `n ↦ τ n * multiConvCoeff x n` lies in `X` with norm at most `B * ∏ i, ‖x i‖`
-(`memℓp_multiConv`, `norm_multiConv_le`). Over complete nontrivially normed scalars it is the
+(`WeightedLp.memℓp_mul_tsum_prod_coeff` and `WeightedLp.norm_mul_tsum_prod_coeff_le` at the fibre
+bound `fibreBound_of_summable`). Over complete nontrivially normed scalars it is the
 bounded `d`-linear map
 `multiConvCMM : X [×d]→L[𝕜] X`, defined as `WeightedLp.multiConv` at the fibre bound
 `fibreBound_of_summable`, with `‖multiConvCMM x‖ ≤ B * ∏ i, ‖x i‖`
@@ -173,26 +174,6 @@ theorem mul_norm_multiConvCoeff_le {n : ℤ} (hS : Summable (fibreRatioSq m d n)
       rw [WeightedLp.fibreProd, Real.norm_of_nonneg (Finset.prod_nonneg fun _ _ => norm_nonneg _),
         Real.rpow_two, ← Finset.prod_pow]
       simp only [norm_apply_eq, WeightedScalar.fiberTrivialization_weight]
-
-/-- **Membership of the smoothed convolution**: if the squared ratio is summable on every fibre
-and `‖τ n‖ * √S_d(n) ≤ B` for every `n`, then `n ↦ τ n * multiConvCoeff x n` lies in
-`WeightedLp ℤ (WeightedScalar 𝕜 m) 2`. -/
-theorem memℓp_multiConv (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜) {B : ℝ}
-    (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B)
-    (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
-    Memℓp (fun n => FiberTrivialization.equiv (E := WeightedScalar 𝕜 m) n
-      (τ n * multiConvCoeff x n)) 2 :=
-  WeightedLp.memℓp_mul_tsum_prod_coeff (fibreBound_weight hS) τ hB x
-
-/-- **The smoothed convolution estimate**: under the hypotheses of `memℓp_multiConv`, the norm of
-`n ↦ τ n * multiConvCoeff x n` in `WeightedLp ℤ (WeightedScalar 𝕜 m) 2` is at most
-`B * ∏ i, ‖x i‖`. -/
-theorem norm_multiConv_le (hS : ∀ n, Summable (fibreRatioSq m d n)) (τ : ℤ → 𝕜) {B : ℝ}
-    (hB : ∀ n, ‖τ n‖ * √(∑' k, fibreRatioSq m d n k) ≤ B)
-    (x : Fin d → WeightedLp ℤ (WeightedScalar 𝕜 m) 2) :
-    ‖(⟨_, memℓp_multiConv hS τ hB x⟩ : WeightedLp ℤ (WeightedScalar 𝕜 m) 2)‖ ≤
-      B * ∏ i, ‖x i‖ :=
-  WeightedLp.norm_mul_tsum_prod_coeff_le (fibreBound_weight hS) τ hB x
 
 end Fibre
 

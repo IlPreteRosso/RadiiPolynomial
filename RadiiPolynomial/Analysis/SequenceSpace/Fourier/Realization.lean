@@ -23,8 +23,9 @@ equation transfers are in `Applications/Fourier/{Transfer,SystemTransfer}.lean`.
   on `AddCircle (2π)` is unital, multiplicative and dominated by the weight `ν^|n|` at `C = 1`, so
   `liftAlgHom` gives `circleLift ν : ℓ¹_ν →A[ℂ] C(AddCircle (2π), ℂ)`. Its series converges in
   the sup norm (`hasSum_circleLift`: uniform convergence), its coefficients are absolutely
-  summable (`WeightedLp.Bilateral.summable_norm_toRealSeq`), `‖circleLift ν a‖ ≤ ‖a‖`, and at
-  `t : ℝ` it is `realization (toRealSeq a) t` (`circleLift_apply_coe`). Multiplicativity
+  summable (`WeightedLp.Bilateral.summable_norm_toRealSeq`), `‖circleLift ν a‖ ≤ ‖a‖`
+  (`norm_liftAlgHom_apply_le` at `C = 1`), and at `t : ℝ` it is `realization (toRealSeq a) t`
+  (`circleLift_apply_coe`). Multiplicativity
   `realization_mul` is `map_mul` of the lift; no rearrangement of double series is proved here.
   The exponential: `realization_exp` (`u_(e^a)(t) = exp (u_a(t))` at every `t`, no evenness or
   reality hypothesis), since the lift and the evaluation at `t` are continuous ring homomorphisms
@@ -234,10 +235,6 @@ theorem hasSum_circleLift (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) :
     HasSum (fun n => toRealSeq a n • (fourier n : C(AddCircle (2 * Real.pi), ℂ)))
       (circleLift ν a) :=
   (liftCLM_summable _ (norm_fourier_le_weight ν) a).hasSum
-
-/-- The sup bound `‖u_a‖_∞ ≤ ‖a‖`. -/
-theorem norm_circleLift_apply_le (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) : ‖circleLift ν a‖ ≤ ‖a‖ :=
-  (norm_liftAlgHom_apply_le _ _ _ _ _ a).trans_eq (one_mul _)
 
 /-- `fourier n` at the point `t` of the circle `AddCircle (2π)` is `e^{int}`. -/
 private theorem fourier_coe_two_pi (n : ℤ) (t : ℝ) :

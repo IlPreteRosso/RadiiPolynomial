@@ -6,9 +6,10 @@ import RadiiPolynomial.Applications.IVP.Chebyshev.Standard
 
 Combines the sequence-space existence/uniqueness theorem `ChebyshevData.existsUnique`
 (a zero of the preconditioned map `G` inside a ball around the numerical candidate) with
-the f-F bridge of `Chebyshev/Trajectory.lean` (`solves_ODE_of_F_zero`, `solution_unique`)
-into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solution on
-`[-1, 1]`, and it is the only one that stays in the trajectory ball.
+the f-F bridge of `Chebyshev/Trajectory.lean` (`solves_ODE_of_F_zero`) into the
+function-level statement: the trajectory of the selected zero solves the IVP `u̇ = f(u)`,
+`u(-1) = p` on `[-1, 1]`, for every field `f` with the evaluation identity `hφ`. For a polynomial
+field, `Chebyshev/AnalyticPolynomial.lean` shows that no other trajectory has its initial value.
 
 ## Surface
 
@@ -34,8 +35,8 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
   is what Mathlib's endpoint uniqueness theorem consumes).
 - `ChebyshevIVP.x_sol xTilde` — the canonical solution `t ↦ (u_{xTilde l}(t))_l` read off a
   sequence-space zero through `l1Chebyshev.eval` (book (14.9)).
-- `ChebyshevData.x_sol_isSolution_of_evalBound` / `solution_eq_canonical_of_evalBound` /
-  `solution_existsUnique_of_evalBound`.
+- `ChebyshevData.x_sol_isSolution_of_rows_of_evalBound`: a witness of the certificate ball with
+  vanishing raw rows solves the IVP, for a general field `f`.
 - The declarations ending in `_of_evalBound` consume a proved uniform bound `C` on the
   existing evaluator. Their radius condition is `C(‖ā‖ + r₀) ≤ R`. For polynomial systems,
   `ChebyshevData.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` realizes a raw root,
@@ -44,9 +45,8 @@ into the function-level statement: the IVP `u̇ = f(u)`, `u(-1) = p` has a solut
   states its bound at three radii.
 
 **No analyticity is claimed in this file.** The conclusions are continuity on `[-1, 1]`,
-the one-sided derivative on `[-1, 1)` (`IsSolution.solves`), plus uniqueness in the
-trajectory ball; continuity of the derivative is not stated. The `IsSolution` naming records
-that no analyticity is claimed.
+and the one-sided derivative on `[-1, 1)` (`IsSolution.solves`); continuity of the derivative is
+not stated. The `IsSolution` naming records that no analyticity is claimed.
 Analyticity of the canonical solution for `1 < ν` is proved separately, in
 `Chebyshev/Analyticity.lean` (`analyticOnNhd_x_sol`), which imports this file.
 -/
@@ -82,23 +82,6 @@ structure IsSolution (f : (Fin L → ℝ) → Fin L → ℝ) (p : Fin L → ℝ)
 each component read as the T-series of book (14.9) (`l1Chebyshev.eval`). -/
 def x_sol [Fact (1 ≤ (ν : ℝ))] (xTilde : XCheb ν L) : ℝ → Fin L → ℝ :=
   fun t l => l1Chebyshev.eval (xTilde l) t
-
-/-- Physical uniqueness on the original closed interval, given two solutions
-in the same Lipschitz region. -/
-theorem IsSolution.eqOn {f : (Fin L → ℝ) → Fin L → ℝ} {p : Fin L → ℝ} {R : ℝ}
-    {g u : ℝ → Fin L → ℝ} (hg : IsSolution f p R g) (hu : IsSolution f p R u)
-    {K : NNReal} (hf : LipschitzOnWith K f (closedBall (0 : Fin L → ℝ) R)) :
-    EqOn g u (Icc (-1 : ℝ) 1) :=
-  ODE_solution_unique_of_mem_Icc_right (v := fun _ => f)
-    (s := fun _ => closedBall (0 : Fin L → ℝ) R) (K := K)
-    (fun _ _ => hf) hg.cont hg.solves (fun t ht => hg.in_R t (Ico_subset_Icc_self ht))
-    hu.cont hu.solves (fun t ht => hu.in_R t (Ico_subset_Icc_self ht)) (hg.init.trans hu.init.symm)
-
-/-- Widen the trajectory bound of an already solved IVP. -/
-theorem IsSolution.mono_radius {f : (Fin L → ℝ) → Fin L → ℝ} {p : Fin L → ℝ}
-    {R S : ℝ} {u : ℝ → Fin L → ℝ} (hu : IsSolution f p R u) (hRS : R ≤ S) :
-    IsSolution f p S u :=
-  ⟨hu.init, hu.cont, fun t ht => closedBall_subset_closedBall hRS (hu.in_R t ht), hu.solves⟩
 
 /-- One-sided Chebyshev storage in the bilateral carrier, by zero extension.
 The positive-mode normalization used by `x_sol` is left to the evaluator. -/
@@ -323,81 +306,6 @@ theorem x_sol_isSolution_of_rows_of_evalBound (C : NNReal)
   obtain ⟨hinit, hcont, hderiv, -⟩ := solves_ODE_of_F_zero φ p xTilde f hφ hrows
   exact ⟨funext hinit, hcont,
     fun t ht => d.x_sol_mem_closedBall_of_evalBound xTilde C h_eval hball hR ht, hderiv⟩
-
-/-- **Existence**: the T-series of a certified zero solves the IVP on `[-1, 1]`. -/
-theorem x_sol_isSolution_of_evalBound (C : NNReal)
-    (h_eval : ∀ (t : ℝ) (ht : |t| ≤ 1),
-      ‖(l1Chebyshev.evalAtCLM t ht : l1Chebyshev ν →L[ℝ] ℝ)‖ ≤ (C : ℝ))
-    (hφ : ∀ (a : XCheb ν L) (l : Fin L) (t : ℝ), t ∈ Icc (-1 : ℝ) 1 →
-      l1Chebyshev.eval (φ a l) t = f (fun i => l1Chebyshev.eval (a i) t) l)
-    (hZ₀_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1) {r₀ R : ℝ}
-    (hball : xTilde ∈ closedBall (abar d) r₀) (hG : d.G φ p xTilde = 0)
-    (hR : (C : ℝ) * (‖abar d‖ + r₀) ≤ R) :
-    IsSolution f p R (x_sol xTilde) :=
-  d.x_sol_isSolution_of_rows_of_evalBound φ p f xTilde C h_eval (hφ xTilde) hball
-    (d.chebyshevIvpCoeffs_zero_of_G_zero φ p hZ₀_lt_one hG) hR
-
-/-- **Pinning**: any solution staying in the trajectory ball agrees with the canonical one
-on `[-1, 1]` (Picard–Lindelöf from the endpoint `t = -1`). -/
-theorem solution_eq_canonical_of_evalBound (C : NNReal)
-    (h_eval : ∀ (t : ℝ) (ht : |t| ≤ 1),
-      ‖(l1Chebyshev.evalAtCLM t ht : l1Chebyshev ν →L[ℝ] ℝ)‖ ≤ (C : ℝ))
-    (hφ : ∀ (a : XCheb ν L) (l : Fin L) (t : ℝ), t ∈ Icc (-1 : ℝ) 1 →
-      l1Chebyshev.eval (φ a l) t = f (fun i => l1Chebyshev.eval (a i) t) l)
-    (hZ₀_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1) {K : NNReal} {r₀ R : ℝ}
-    (hf_lip : LipschitzOnWith K f (closedBall (0 : Fin L → ℝ) R))
-    (hball : xTilde ∈ closedBall (abar d) r₀) (hG : d.G φ p xTilde = 0)
-    (hR : (C : ℝ) * (‖abar d‖ + r₀) ≤ R)
-    (g : ℝ → Fin L → ℝ) (hg : IsSolution f p R g) :
-    EqOn g (x_sol xTilde) (Icc (-1 : ℝ) 1) :=
-  hg.eqOn
-    (d.x_sol_isSolution_of_evalBound φ p f xTilde C h_eval hφ hZ₀_lt_one hball hG hR) hf_lip
-
-end ChebyshevData
-
-namespace ChebyshevData
-
-variable [NeZero L] [Fact (1 ≤ (ν : ℝ))] (d : ChebyshevData ν L N)
-  (φ : XCheb ν L → Fin L → l1Chebyshev ν) (p : Fin L → ℝ)
-  (f : (Fin L → ℝ) → Fin L → ℝ)
-
-/-- **Existence + uniqueness on `[-1, 1]`**, from the four radii-polynomial bounds
-together with a proved uniform evaluator bound. The coefficient witness exposes the
-canonical trajectory `x_sol xTilde`, the object of `analyticOnNhd_x_sol`. Uniqueness is
-modulo `Set.EqOn`: competitors may differ outside `[-1, 1]`.
-
-`hφ` says that the coefficient nonlinearity `φ` evaluates to the ODE vector field `f`.
-When both interpret the same `CompPoly` system, `MvPolyBridge.CompPoly.Chebyshev.eval_eval`
-supplies this identity through the physical Chebyshev evaluation character. The theorem
-also accepts any other nonlinearity with this identity. The radii-polynomial bounds,
-Lipschitz bound, and trajectory-radius bound remain separate hypotheses, as do the
-finite-defect condition `hZ₀_lt_one` and the differentiability `hG_diff` of `G`.
-No analyticity is asserted — see the module docstring. -/
-theorem solution_existsUnique_of_evalBound (C : NNReal)
-    (h_eval : ∀ (t : ℝ) (ht : |t| ≤ 1),
-      ‖(l1Chebyshev.evalAtCLM t ht : l1Chebyshev ν →L[ℝ] ℝ)‖ ≤ (C : ℝ))
-    (hφ : ∀ (a : XCheb ν L) (l : Fin L) (t : ℝ), t ∈ Icc (-1 : ℝ) 1 →
-      l1Chebyshev.eval (φ a l) t = f (fun i => l1Chebyshev.eval (a i) t) l)
-    (hZ₀_lt_one : finiteBlockMatrixNorm ν d.defect.finBlock < 1)
-    (hG_diff : Differentiable ℝ (d.G φ p))
-    {Y₀ Z₀ Z₁ Z₂_val r₀ : ℝ}
-    (hr₀ : 0 < r₀)
-    (hY₀ : ‖d.G φ p (abar d)‖ ≤ Y₀)
-    (hZ₀ : ‖ContinuousLinearMap.id ℝ (XCheb ν L) - d.composedApproxCLM‖ ≤ Z₀)
-    (hZ₁ : ‖d.composedApproxCLM - fderiv ℝ (d.G φ p) (abar d)‖ ≤ Z₁)
-    (hZ₂ : ∀ c ∈ closedBall (abar d) r₀,
-      ‖fderiv ℝ (d.G φ p) c - fderiv ℝ (d.G φ p) (abar d)‖ ≤ Z₂_val * r₀)
-    (h_radii : generalRadiiPolynomial Y₀ Z₀ Z₁ (fun _ => Z₂_val) r₀ < 0)
-    {K : NNReal} {R : ℝ}
-    (hf_lip : LipschitzOnWith K f (closedBall (0 : Fin L → ℝ) R))
-    (hR : (C : ℝ) * (‖abar d‖ + r₀) ≤ R) :
-    ∃ xTilde : XCheb ν L, IsSolution f p R (x_sol xTilde) ∧
-      ∀ g' : ℝ → Fin L → ℝ, IsSolution f p R g' →
-        EqOn g' (x_sol xTilde) (Icc (-1 : ℝ) 1) := by
-  obtain ⟨xTilde, hball, hG⟩ :=
-    (d.existsUnique φ p hG_diff hr₀ hY₀ hZ₀ hZ₁ hZ₂ h_radii).exists
-  have hsol := d.x_sol_isSolution_of_evalBound φ p f xTilde C h_eval hφ hZ₀_lt_one hball hG hR
-  exact ⟨xTilde, hsol, fun _ hg' => hg'.eqOn hsol hf_lip⟩
 
 end ChebyshevData
 

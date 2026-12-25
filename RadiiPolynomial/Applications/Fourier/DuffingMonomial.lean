@@ -13,7 +13,6 @@ This module instantiates the Fourier family of degree `d`, `RadiiPolynomial.Four
 `forcing c₃` of `Applications/Fourier/Duffing.lean`, for every real `(c₁, c₂, c₃)`, head
 `headF N` and degree `d = e + 1`.
 
-* `rawF_duffing`: the family's raw map at the Duffing data is the book's `F_n`.
 * `duffing_existsUnique`: on the carrier `X = ℓ²_m(ℤ; ℂ)` of a positive weight `m` with
   `hm : Moderate m m 1`, the finiteness of the fibre sums `S_{e+1}(n)`, a certificate
   `Cert (headF N) (duffing c₁ c₂) hm e`, a tail bound `‖τₙ‖ √S_{e+1}(n) ≤ T` and the radii
@@ -40,23 +39,7 @@ open RadiiPolynomial RadiiPolynomial.WeightedLp RadiiPolynomial.WeightedLp.Bilat
 open RadiiPolynomial.Fourier.Duffing
   (duffing duffing_ne_zero norm_tailSymbol_duffing_le duffing_lower_linear)
 
-/-! ### A. The raw map at the Duffing data -/
-
-section RawMap
-
-variable {m : ℤ → ℝ} [PosWeight m] {c₁ c₂ c₃ : ℝ}
-
-/-- **The raw Fourier map at the Duffing data of degree `d`**:
-`F_n(a) = (−n² + i c₁ n + c₂) aₙ − (a^{⋆d})ₙ − c₃ bₙ`. -/
-theorem rawF_duffing (d : ℕ) (a : WeightedLp ℤ (WeightedScalar ℂ m) 2) (n : ℤ) :
-    rawF d (duffing c₁ c₂) (cosineForcing c₃) a n =
-      (-(n : ℂ) ^ 2 + Complex.I * c₁ * n + c₂) * coeff a n -
-        multiConvCoeff (fun _ : Fin d => a) n - c₃ * (if n = 1 ∨ n = -1 then 1 / 2 else 0) := by
-  rw [rawF, duffing, coeff_cosineForcing, Fourier.cosCoeff]
-
-end RawMap
-
-/-! ### B. The existence theorem -/
+/-! ### A. The existence theorem -/
 
 section Existence
 
@@ -100,7 +83,7 @@ theorem duffing_existsUnique (hm : Moderate m m 1) (hN : c₂ < ((N : ℝ) + 1) 
 
 end Existence
 
-/-! ### C. The tail bound at degree three on the geometric weight -/
+/-! ### B. The tail bound at degree three on the geometric weight -/
 
 section GeometricTail
 

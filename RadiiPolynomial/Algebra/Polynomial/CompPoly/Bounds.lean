@@ -24,13 +24,16 @@ constant on a closed ball of `Fin L → ℝ`, replacing compactness arguments th
 an existential constant.
 
 `anchoredBound c ρ p` bounds the difference anchored at a rational centre `c`,
-`‖p(c + u) - p(c)‖ ≤ anchoredBound c ρ p · ‖u‖` for `‖u‖ ≤ ρ` (`norm_evalBanach_add_sub_le`,
-`norm_evalBanach_sub_center_le`), with the centre values computed exactly by `evalQ`.
+`‖p(c + u) - p(c)‖ ≤ anchoredBound c ρ p · ‖u‖` for `‖u‖ ≤ ρ`, with the centre values computed
+exactly by `evalQ`. This is the case of the unit bound `1` in
+`norm_evalBanach_add_sub_le_of_norm_one_le` and `norm_evalBanach_sub_center_le_of_norm_one_le`
+(`anchoredBoundU_one`).
 
-`derivativeCentredBound p β δ` is the centred value bound of `norm_evalBanach_sub_le_centred` summed
-over the formal partials of `p`: the majorant of the derivative difference on the centred ball
-`‖b i‖ ≤ β i`, `‖a i - b i‖ ≤ δ i` (the derivative bound itself is
-`RadiiPolynomial.Galerkin.norm_gradCLM_sub_le_centred`).
+`derivativeCentredBound p β δ` is the centred value bound of
+`norm_evalBanach_sub_le_centred_of_norm_one_le` at `u = 1`, summed over the formal partials of
+`p`: the majorant of the derivative difference on the centred ball `‖b i‖ ≤ β i`,
+`‖a i - b i‖ ≤ δ i` (the derivative bound of a system is
+`RadiiPolynomial.Galerkin.norm_jacCLM_sub_le_centred`).
 
 ## A unit of any norm
 
@@ -43,8 +46,8 @@ resp. `1`. The readings through the formal partials (`derivativeBound`,
 `derivativeLipschitzBound`, `derivativeCentredBound`) are provided for a unit of norm one only: at
 a general unit they would pay the norm `u` of every constant `1 = ∂X` the differentiation creates,
 which the directional recursion `lipschitzBoundU u` does not. At `u = 1` each procedure is the one
-above (`normBoundU_one` and its siblings), and the estimates for a unit of norm one are the
-corollaries.
+above (`normBoundU_one` and its siblings), so an estimate for a unit of norm one is the general
+one at `norm_one.le`.
 
 A product constant `κ` (`φ (x y) ≤ κ φ x φ y` for a norm `φ`) is carried by scaling: the ring norm
 `κ φ` is submultiplicative, `normBoundK κ u` and `lipschitzBoundK κ u` are the recursions with
@@ -87,8 +90,7 @@ the sup norm `‖a - b‖`. -/
 `‖a i‖ ≤ R i`, for a geometry whose inputs enter unsymmetrized (Taylor): the sum of the
 syntactic bounds of the formal partials. The Chebyshev constant is twice this
 (`CompPoly.Chebyshev.derivativeBound_eq_two_mul`). The direction bound in sum form is
-`norm_sum_pderiv_mul_le` below; on `l1Weighted` the partial-derivative sum is bounded by
-`CompPoly.sum_norm_aeval_pderiv_le` (`CompPoly/WeightedL1.lean`). -/
+`norm_sum_pderiv_mul_le` below. -/
 def derivativeBound (p : CompPoly L) (R : Fin L → K) : K :=
   ∑ i, (p.pderiv i).normBound R
 
@@ -149,24 +151,6 @@ value `u ≥ φ 1`: a variable contributes `1`, the product clause is `κ (L_p N
         p.normBoundK κ u R * q.lipschitzBoundK κ u R)
   | .neg p, R => p.lipschitzBoundK κ u R
   | .smul r p, R => ((|r| : ℚ) : K) * p.lipschitzBoundK κ u R
-
-@[simp] theorem normBound_add_op (p q : CompPoly L) (R : Fin L → K) :
-    (p + q).normBound R = p.normBound R + q.normBound R := rfl
-
-@[simp] theorem normBound_sub_op (p q : CompPoly L) (R : Fin L → K) :
-    (p - q).normBound R = p.normBound R + q.normBound R := rfl
-
-@[simp] theorem normBound_mul_op (p q : CompPoly L) (R : Fin L → K) :
-    (p * q).normBound R = p.normBound R * q.normBound R := rfl
-
-@[simp] theorem normBoundU_add_op (u : K) (p q : CompPoly L) (R : Fin L → K) :
-    (p + q).normBoundU u R = p.normBoundU u R + q.normBoundU u R := rfl
-
-@[simp] theorem normBoundU_sub_op (u : K) (p q : CompPoly L) (R : Fin L → K) :
-    (p - q).normBoundU u R = p.normBoundU u R + q.normBoundU u R := rfl
-
-@[simp] theorem normBoundU_mul_op (u : K) (p q : CompPoly L) (R : Fin L → K) :
-    (p * q).normBoundU u R = p.normBoundU u R * q.normBoundU u R := rfl
 
 /-- At `u = 1` the unit-norm value bound is `normBound`. -/
 theorem normBoundU_one (p : CompPoly L) (R : Fin L → K) : p.normBoundU 1 R = p.normBound R := by
@@ -593,8 +577,8 @@ section Centred
 
 /-! Centred bounds. On the centred ball `‖b i‖ ≤ β i`, `‖a i - b i‖ ≤ δ i`, the value difference
 satisfies `‖p(a) - p(b)‖ ≤ p̂(β + δ) - p̂(β)` with `p̂ = normBound p`
-(`norm_evalBanach_sub_le_centred`), and `derivativeCentredBound p β δ` sums the same difference
-over the formal partials. -/
+for a unit of norm one (`norm_evalBanach_sub_le_centred_of_norm_one_le` at `u = 1`), and
+`derivativeCentredBound p β δ` sums the same difference over the formal partials. -/
 
 /-- **Centred derivative majorant.**  For the ball `‖b i‖ ≤ β i`, `‖a i − b i‖ ≤ δ i`, the sum over
 the formal partials `∂ᵢ p` of `p̂ᵢ(β + δ) − p̂ᵢ(β)`, where `p̂ᵢ = normBound (∂ᵢ p)` is the
@@ -658,23 +642,6 @@ theorem norm_evalBanach_sub_le_centred_of_norm_one_le (p : CompPoly L) (a b : Fi
       exact mul_le_mul_of_nonneg_left ih (abs_nonneg _)
 
 end UnitNorm
-
-variable {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A] [NormOneClass A]
-
-/-- **Centred value majorant**: `‖p(a) − p(b)‖ ≤ p̂(β + δ) − p̂(β)` on the centred ball. -/
-theorem norm_evalBanach_sub_le_centred (p : CompPoly L) (a b : Fin L → A) (β δ : Fin L → ℝ)
-    (hb : ∀ i, ‖b i‖ ≤ β i) (hab : ∀ i, ‖a i - b i‖ ≤ δ i) :
-    ‖p.evalBanach a - p.evalBanach b‖ ≤ p.normBound (β + δ) - p.normBound β := by
-  rw [← normBoundU_one, ← normBoundU_one]
-  exact norm_evalBanach_sub_le_centred_of_norm_one_le p a b β δ norm_one.le hb hab
-
-/-- The centred majorant is nonnegative on nonnegative radii (the value lemma at `A = ℝ`). -/
-theorem derivativeCentredBound_nonneg (p : CompPoly L) (β δ : Fin L → ℝ) (hβ : ∀ i, 0 ≤ β i)
-    (hδ : ∀ i, 0 ≤ δ i) : 0 ≤ derivativeCentredBound p β δ :=
-  Finset.sum_nonneg fun i _ => (norm_nonneg _).trans
-    (norm_evalBanach_sub_le_centred (A := ℝ) (p.pderiv i) (β + δ) β β δ
-      (fun j => (Real.norm_eq_abs _).trans_le (abs_of_nonneg (hβ j)).le)
-      (fun j => by rw [Pi.add_apply, add_sub_cancel_left, Real.norm_eq_abs, abs_of_nonneg (hδ j)]))
 
 end Centred
 
@@ -855,19 +822,6 @@ def anchoredBound (c : Fin L → ℚ) (ρ : ℚ) : CompPoly L → ℚ
   | .neg p => anchoredBound c ρ p
   | .smul r p => |r| * anchoredBound c ρ p
 
-theorem anchoredBound_nonneg (c : Fin L → ℚ) {ρ : ℚ} (hρ : 0 ≤ ρ) (p : CompPoly L) :
-    0 ≤ anchoredBound c ρ p := by
-  induction p with
-  | C _ => exact le_rfl
-  | X _ => exact zero_le_one
-  | add p q hp hq => exact add_nonneg hp hq
-  | sub p q hp hq => exact add_nonneg hp hq
-  | mul p q hp hq =>
-    exact add_nonneg (add_nonneg (mul_nonneg hp (abs_nonneg _)) (mul_nonneg (abs_nonneg _) hq))
-      (mul_nonneg (mul_nonneg hp hq) hρ)
-  | neg p hp => exact hp
-  | smul r p hp => exact mul_nonneg (abs_nonneg r) hp
-
 /-- Centre-anchored difference bound of `p` at the rational centre `c`, for displacements of norm at
 most `ρ`, in an algebra whose unit has norm at most `u`: the centre values of a product are read
 as `|evalQ q c| * u`. -/
@@ -996,30 +950,6 @@ theorem norm_evalBanach_sub_center_le_of_norm_one_le (p : CompPoly L) (c : Fin L
 
 end UnitNorm
 
-variable {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A] [NormOneClass A]
-
-theorem norm_evalBanach_center (p : CompPoly L) (c : Fin L → ℚ) :
-    ‖p.evalBanach (fun i => ratMap A (c i))‖ = |((evalQ p c : ℚ) : ℝ)| := by
-  rw [evalBanach_ratMap, norm_ratMap]
-
-theorem norm_evalBanach_add_sub_le (p : CompPoly L) (c : Fin L → ℚ) (ρ : ℚ)
-    (u : Fin L → A) (hu : ‖u‖ ≤ ρ) :
-    ‖p.evalBanach (fun i => ratMap A (c i) + u i) -
-        p.evalBanach (fun i => ratMap A (c i))‖ ≤
-      (anchoredBound c ρ p : ℝ) * ‖u‖ := by
-  rw [← anchoredBoundU_one]
-  exact norm_evalBanach_add_sub_le_of_norm_one_le p c ρ 1 u (by rw [norm_one, Rat.cast_one]) hu
-
-/-- Anchored difference bound at a point `x` of the ball around the rational centre `c`. -/
-theorem norm_evalBanach_sub_center_le (p : CompPoly L) (c : Fin L → ℚ) (ρ : ℚ)
-    (x : Fin L → A) (hx : ‖x - fun i => ratMap A (c i)‖ ≤ ρ) :
-    ‖p.evalBanach x - p.evalBanach (fun i => ratMap A (c i))‖ ≤
-      (anchoredBound c ρ p : ℝ) * ‖x - fun i => ratMap A (c i)‖ := by
-  have h := norm_evalBanach_add_sub_le p c ρ _ hx
-  have hx' : (fun i => ratMap A (c i) + (x - fun i => ratMap A (c i)) i) = x :=
-    funext fun i => by simp
-  rwa [hx'] at h
-
 end Anchored
 
 section Univariate
@@ -1037,15 +967,6 @@ theorem norm_evalBanach_one_sub_le_of_norm_one_le (P : CompPoly 1) (x y : 𝔸) 
   have hn : ‖(fun _ : Fin 1 => x) - (fun _ => y)‖ = ‖x - y‖ :=
     pi_norm_const (ι := Fin 1) (x - y)
   rwa [hn] at h
-
-/-- Ball Lipschitz bound of a univariate evaluation from the syntactic constant.
-General in `P`, `𝔸`, `R`. -/
-theorem norm_evalBanach_one_sub_le [NormOneClass 𝔸] (P : CompPoly 1) (x y : 𝔸) (R : ℝ)
-    (hx : ‖x‖ ≤ R) (hy : ‖y‖ ≤ R) :
-    ‖P.evalBanach (fun _ => x) - P.evalBanach (fun _ => y)‖ ≤
-      P.lipschitzBound (fun _ => R) * ‖x - y‖ := by
-  rw [← lipschitzBoundU_one]
-  exact norm_evalBanach_one_sub_le_of_norm_one_le P x y R norm_one.le hx hy
 
 end Univariate
 

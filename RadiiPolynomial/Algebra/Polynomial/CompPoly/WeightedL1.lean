@@ -46,19 +46,10 @@ theorem toSeq_evalBanach_eq_evalCoeff {ν : PosReal} {L : ℕ} (p : CompPoly L)
 
 /-! ## Certificate constants from syntax (Taylor face)
 
-On `l1Weighted ν` the inputs enter unsymmetrized, so the partial-derivative sum is bounded by
-the geometry-free `CompPoly.derivativeBound` (`sum_norm_aeval_pderiv_le`) and the derivative
+On `l1Weighted ν` the inputs enter unsymmetrized, so the derivative is bounded by the
+geometry-free `CompPoly.derivativeBound` (`CompPoly.norm_sum_pderiv_mul_le`) and its
 Lipschitz constant is `CompPoly.derivativeLipschitzBound` (`norm_fderiv_evalBanach_sub_le`), with
 no extra factor. -/
-
-theorem sum_norm_aeval_pderiv_le {ν : PosReal} {L : ℕ} (p : CompPoly L)
-    (a : Fin L → l1Weighted ν) (R : Fin L → ℝ) (ha : ∀ i, ‖a i‖ ≤ R i) :
-    ∑ m, ‖MvPolynomial.aeval a (MvPolynomial.pderiv m p.toMvPoly)‖ ≤ p.derivativeBound R := by
-  refine Finset.sum_le_sum fun m _ => ?_
-  rw [← pderiv_toMvPoly, ← compPoly_evalBanach_eq_aeval]
-  exact norm_evalBanach_le _ a R ha
-
-
 
 /-- Lipschitz bound on the derivative of a Taylor polynomial nonlinearity in the raw
 displacement `‖c - a‖`, from the syntactic constant `derivativeLipschitzBound` at radii

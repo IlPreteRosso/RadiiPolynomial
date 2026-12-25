@@ -1,5 +1,4 @@
 import RadiiPolynomial.Certification.Witness
-import RadiiPolynomial.Certification.LeanCertAdapter
 import RadiiPolynomial.Certification.Rational.Matrix
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Omega
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -13,8 +12,9 @@ import RadiiPolynomial.Certification.Rational.Grid
 # Certification facade
 
 The facade exposes witness reductions (`Witness`), exact rational matrix/action
-bridges (`Rational.Matrix`), grid checkers (`Rational.Frac`, `Rational.Grid`), rational radii
-polynomial checks (`RadiiPolynomialQ`) and the LeanCert evaluators (`LeanCertAdapter`).
+bridges (`Rational.Matrix`), grid checkers (`Rational.Frac`, `Rational.Grid`) and rational radii
+polynomial checks (`RadiiPolynomialQ`). A file that calls LeanCert imports the LeanCert module it
+uses.
 
 The family faces `Certification.IVP.Taylor`, `Certification.IVP.Chebyshev` and
 `Certification.PowerSeries.PolynomialZero` import their application discretizations and are

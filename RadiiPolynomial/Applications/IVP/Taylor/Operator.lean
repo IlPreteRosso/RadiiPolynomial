@@ -26,7 +26,7 @@ the Newton-like map for the radii polynomial theorem.
 1. `ivpCoeffs` — the F coefficient formula
 2. `ivpMap` — the composed map G = A.action(F)
 3. `fderiv_ivpMap_coeff_at` — chain rule for G coefficients
-4. `ivp_Y₀_le`, `ivp_Z₁_le`, `ivp_Z₂_le` — generic bounds for the radii polynomial
+4. `ivp_Y₀_le`, `ivp_Z₁_le_exact`, `ivp_Z₂_le` — generic bounds for the radii polynomial
 5. `ivpTail` + `ivpFinCorrection` — decomposition for differentiability
 6. `differentiable_ivpMap` — G is differentiable (from φ differentiability)
 7. `fderiv_ivpMap_tail` — fderiv of G on tail modes
@@ -149,18 +149,19 @@ For the Z₁ bound, the difference `composedApprox.toCLM - fderiv G ā` satisfie
 - On finite modes (n ≤ N): zero (by construction of composedApprox)
 - On tail modes (n > N): equals `shiftDivN_CLM(Dφ(h) l)` (since composedApprox tail = id)
 
-The per-component norm is then bounded by `ν/(N+1) * ‖Dφ(h) l‖` via `shiftDivN_tailTsum_le_div`.
+The per-component norm is then a weighted tail sum of `shiftDivN (Dφ(h) l)`. The caller bounds it:
+by an exact weighted column sum, or by `ν/(N+1) * ‖Dφ(h) l‖` (`shiftDivN_tailTsum_le_div`).
 
-This section provides the generic Z₁ bounds (recipe and exact-column), parameterized by:
+This section provides the generic Z₁ bound, parameterized by:
 - `hfin`: finite modes agree (equation-specific, from composedApprox construction)
 - `htail`: tail difference = shiftDivN(Dφ) (from `fderiv_ivpTail` when the composedApprox
   tail is the identity; that fact is not a separate parameter) -/
 
-/-- Generic Z₁ per-component bound, exact-column variant (tightening B).
+/-- Generic Z₁ per-component bound.
 Finite modes cancel and the tail difference is `shiftDivN(Dφ(h) l)`; the tail is bounded by
 a caller-supplied per-component tail-tsum estimate `hDtail` — e.g. the head-column
 bound `WeightedLp.tailTsum_shiftDivN_mul_le_of_colMass` —
-in place of the `shiftDivN_tailTsum_le_div` recipe `ν/(N+1) · ‖Dφ h l‖`. -/
+or the estimate `ν/(N+1) · ‖Dφ h l‖` of `shiftDivN_tailTsum_le_div`. -/
 private lemma Z₁_component_le_exact [NeZero L]
     (composedApprox : SystemBlockDiagData L N)
     (G : XL1 ν L → XL1 ν L) (ā : XL1 ν L)
@@ -185,17 +186,17 @@ private lemma Z₁_component_le_exact [NeZero L]
   simp_rw [htail', shiftDivN_CLM_apply]
   exact hDtail h l
 
-/-- **Generic Z₁ bound, exact-column variant**:
-`‖composedApprox.toCLM - fderiv G ā‖ ≤ Z₁` from a per-component tail-tsum
-bound. Mirror of `ivp_Z₁_le` in which the recipe hypotheses `hK`/`hDφ`/`hZ₁`
-are replaced by:
+/-- **Generic Z₁ bound**: `‖composedApprox.toCLM - fderiv G ā‖ ≤ Z₁` from a per-component
+tail-tsum bound. The caller provides:
+- `hfin`: finite modes agree (from composedApprox = fderiv G on n ≤ N);
+- `htail`: tail difference = shiftDivN(Dφ);
 - `hC`: `0 ≤ C`;
 - `hDtail`: per-component tail sum
   `∑' n, |(shiftDivN (Dφ h l))_(n+N+1)| · ν^(n+N+1) ≤ C * ‖h‖`
   (instances discharge it through `WeightedLp.tailTsum_shiftDivN_mul_le_of_check` after a
-  structural rewrite of `Dφ` as a sum of left multiplications);
-- `hZ₁`: `C ≤ Z₁`.
-`hfin`/`htail` are exactly as in `ivp_Z₁_le`. -/
+  structural rewrite of `Dφ` as a sum of left multiplications; from a bound
+  `‖Dφ h l‖ ≤ K * ‖h‖` it holds with `C = ν/(N+1) * K` by `shiftDivN_tailTsum_le_div`);
+- `hZ₁`: `C ≤ Z₁`. -/
 lemma ivp_Z₁_le_exact [NeZero L]
     (composedApprox : SystemBlockDiagData L N)
     (G : XL1 ν L → XL1 ν L) (ā : XL1 ν L)
@@ -217,33 +218,6 @@ lemma ivp_Z₁_le_exact [NeZero L]
     (norm_nonneg _))).mpr fun l => ?_
   refine (Z₁_component_le_exact composedApprox G ā Dφ hfin htail hDtail h l).trans ?_
   exact mul_le_mul_of_nonneg_right hZ₁ (norm_nonneg h)
-
-/-- **Generic Z₁ bound**: `‖composedApprox.toCLM - fderiv G ā‖ ≤ Z₁`.
-The recipe instance of `ivp_Z₁_le_exact`: `C = ν/(N+1) · K`, the tail sum bounded by
-`shiftDivN_tailTsum_le_div`.
-
-The caller provides:
-- `hfin`: finite modes agree (from composedApprox = fderiv G on n ≤ N)
-- `htail`: tail difference = shiftDivN(Dφ)
-- `hDφ`: per-component `‖Dφ(h) l‖ ≤ K * ‖h‖`
-- `hZ₁`: `ν/(N+1) * K ≤ Z₁` -/
-lemma ivp_Z₁_le [NeZero L]
-    (composedApprox : SystemBlockDiagData L N)
-    (G : XL1 ν L → XL1 ν L) (ā : XL1 ν L)
-    (Dφ : XL1 ν L → Fin L → l1Weighted ν)
-    (hfin : ∀ h : XL1 ν L, ∀ l : Fin L, ∀ n : ℕ, n ≤ N →
-      l1Weighted.toSeq (((composedApprox.toCLM (ν := ν) - fderiv ℝ G ā) h) l) n = 0)
-    (htail : ∀ h : XL1 ν L, ∀ l : Fin L, ∀ n : ℕ, N < n →
-      l1Weighted.toSeq (((composedApprox.toCLM (ν := ν) - fderiv ℝ G ā) h) l) n =
-        l1Weighted.toSeq (shiftDivN_CLM (Dφ h l)) n)
-    {K : ℝ} (hK : 0 ≤ K)
-    (hDφ : ∀ h : XL1 ν L, ∀ l : Fin L, ‖Dφ h l‖ ≤ K * ‖h‖)
-    {Z₁ : ℝ} (hZ₁ : (ν : ℝ) / ((N : ℝ) + 1) * K ≤ Z₁) :
-    ‖composedApprox.toCLM (ν := ν) - fderiv ℝ G ā‖ ≤ Z₁ :=
-  have hν : (0 : ℝ) ≤ (ν : ℝ) / ((N : ℝ) + 1) := div_nonneg ν.coe_nonneg (by positivity)
-  ivp_Z₁_le_exact composedApprox G ā Dφ hfin htail (mul_nonneg hν hK)
-    (fun h l => (shiftDivN_tailTsum_le_div (Dφ h l) N).trans <|
-      (mul_le_mul_of_nonneg_left (hDφ h l) hν).trans_eq (mul_assoc _ _ _).symm) hZ₁
 
 /-! ## 6. Generic Y₀ Bound
 

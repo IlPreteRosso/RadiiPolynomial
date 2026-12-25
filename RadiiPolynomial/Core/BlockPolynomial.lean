@@ -15,9 +15,9 @@ is symmetric (`Term.deriv_apply`).
 The majorant `dmaj ρ j = ∑_{slot s = j} ∏_{s' ≠ s} ρ (slot s')` is the partial derivative in
 `ρ j` of the monomial `∏ s, ρ (slot s)`. For `‖a i‖ ≤ ρ i` and `x` in the box of centre `a` and
 radii `r`, the block `j` of the derivative moves by at most `‖B‖ (dmaj (ρ + r) j - dmaj ρ j)`
-(`Term.norm_deriv_sub_comp_single_le`). The proof expands `B` over the sets of slots that carry
-the increment (`norm_map_sub_le_prod_sub_prod`). Composed on the output side with a continuous
-linear map `P`, the constant is `‖P ∘ B‖`, which can be smaller than `‖P‖ ‖B‖`.
+(`Term.norm_comp_deriv_sub_comp_single_le` at `P = id`). The proof expands `B` over the sets of
+slots that carry the increment (`norm_map_sub_le_prod_sub_prod`). Composed on the output side
+with a continuous linear map `P`, the constant is `‖P ∘ B‖`, which can be smaller than `‖P‖ ‖B‖`.
 
 A polynomial map is `blockPolyMap c L ts x = c + L x + ∑ k, (ts k).eval x` for a finite family
 `ts : τ → Term X Y`, each value placed in its output component. For an injective `A`, the block
@@ -32,7 +32,7 @@ exactly one zero in the box.
 The invariance of the box can be read off the value of the terms instead of their derivative.
 With the value majorant `maj ρ = ∏ s, ρ (slot s)`, for `‖a i‖ ≤ ρ i` and `‖h i‖ ≤ r i` the
 remainder of a term is bounded by the terms of degree at least two of the expansion of
-`maj (ρ + r)` (`Term.norm_eval_add_sub_sub_deriv_le`):
+`maj (ρ + r)` (`Term.norm_comp_eval_add_sub_sub_deriv_le` at `P = id`):
 `‖t (a + h) - t a - D t (a) h‖ ≤ ‖B‖ (maj (ρ + r) - maj ρ - ∑ j, dmaj ρ j r j)`,
 which is `‖B‖ r_i r_j` for a bilinear term (`Term.maj_add_sub_sub_bilin`) and zero at arity at
 most one. The rows `y i + ∑ j, E i j r j + ∑ k, ℓ i k (maj_k (ρ + r) - maj_k ρ -
@@ -244,12 +244,6 @@ theorem comp_deriv (t : Term X Y) (P : Y t.target →L[ℝ] Z) (x : ∀ i, X i) 
   simp only [deriv, ContinuousLinearMap.comp_apply, ContinuousMultilinearMap.linearDeriv_apply,
     ContinuousLinearMap.compContinuousMultilinearMap_coe, Function.comp_apply, map_sum]
 
-/-- The value bound `‖B (x (slot s))_s‖ ≤ ‖B‖ ∏ s, ρ (slot s)` for `‖x i‖ ≤ ρ i`. -/
-theorem norm_eval_le (t : Term X Y) {x : ∀ i, X i} {ρ : ι → ℝ} (hx : ∀ i, ‖x i‖ ≤ ρ i) :
-    ‖t.eval x‖ ≤ ‖t.B‖ * ∏ s, ρ (t.slot s) :=
-  (t.B.le_opNorm _).trans (mul_le_mul_of_nonneg_left
-    (prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hx _) (norm_nonneg _))
-
 /-- The majorant of the value: the monomial `∏ s, ρ (slot s)`. -/
 def maj (t : Term X Y) (ρ : ι → ℝ) : ℝ :=
   ∏ s, ρ (t.slot s)
@@ -261,11 +255,6 @@ of the monomial `∏ s, ρ (slot s)`, each slot of `j` counted once,
 `dmaj ρ j = ∑_{slot s = j} ∏_{s' ≠ s} ρ (slot s')`. -/
 def dmaj (t : Term X Y) (ρ : ι → ℝ) (j : ι) : ℝ :=
   ∑ s with t.slot s = j, ∏ s' ∈ univ.erase s, ρ (t.slot s')
-
-/-- The majorant is nonnegative at nonnegative radii. -/
-theorem dmaj_nonneg (t : Term X Y) {ρ : ι → ℝ} (hρ : ∀ i, 0 ≤ ρ i) (j : ι) :
-    0 ≤ t.dmaj ρ j :=
-  sum_nonneg fun _ _ => prod_nonneg fun _ _ => hρ _
 
 /-- The majorant is monotone. -/
 theorem dmaj_le_dmaj_add (t : Term X Y) {ρ r : ι → ℝ} (hρ : ∀ i, 0 ≤ ρ i) (hr : ∀ i, 0 ≤ r i)
@@ -309,16 +298,6 @@ theorem maj_add_sub_sub_eq_zero_of_d_le_one [Fintype ι] (t : Term X Y) (h : t.d
   refine sum_eq_zero fun S hS => absurd ((mem_filter.1 hS).2.trans (card_le_univ S)) ?_
   rw [Fintype.card_fin]
   omega
-
-/-- **The remainder of a term.** For `‖a i‖ ≤ ρ i` and `‖h i‖ ≤ r i`,
-`‖t (a + h) - t a - D t (a) h‖ ≤ ‖B‖ (maj (ρ + r) - maj ρ - ∑ j, dmaj ρ j r j)`. -/
-theorem norm_eval_add_sub_sub_deriv_le [Fintype ι] (t : Term X Y) {a h : ∀ i, X i}
-    {ρ r : ι → ℝ} (ha : ∀ i, ‖a i‖ ≤ ρ i) (hh : ∀ i, ‖h i‖ ≤ r i) :
-    ‖t.eval (a + h) - t.eval a - t.deriv a h‖ ≤
-      ‖t.B‖ * (t.maj (ρ + r) - t.maj ρ - ∑ j, t.dmaj ρ j * r j) := by
-  rw [maj_add_sub_sub_eq, deriv_apply]
-  exact norm_map_add_sub_sub_sum_update_le t.B (a := fun s => a (t.slot s))
-    (h := fun s => h (t.slot s)) (fun s => ha _) fun s => hh _
 
 /-- The remainder of a term composed with `P` on the output side, with the constant
 `ℓ ≥ ‖P ∘ B‖`. -/
@@ -388,15 +367,6 @@ end Blocks
 namespace Term
 
 variable [DecidableEq ι]
-
-/-- **The variation of a block at a centre.** For `‖a i‖ ≤ ρ i` and `x` in the box of centre `a`
-and radii `r`, the block `j` of the derivative of a term moves by at most
-`‖B‖ (dmaj (ρ + r) j - dmaj ρ j)`. -/
-theorem norm_deriv_sub_comp_single_le (t : Term X Y) {a x : ∀ i, X i} {ρ r : ι → ℝ}
-    (ha : ∀ i, ‖a i‖ ≤ ρ i) (hx : x ∈ box a r) (j : ι) :
-    ‖(t.deriv x - t.deriv a).comp (ContinuousLinearMap.single ℝ X j)‖ ≤
-      ‖t.B‖ * (t.dmaj (ρ + r) j - t.dmaj ρ j) :=
-  norm_slotDeriv_sub_le t.B ha hx j
 
 /-- The variation of a block of a term composed with `P` on the output side, with the constant
 `ℓ ≥ ‖P ∘ B‖`. -/

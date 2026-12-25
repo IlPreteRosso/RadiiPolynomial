@@ -50,10 +50,6 @@ theorem symbolAction₀_eq :
     symbolAction₀ (p := p) hC = (symbolAction hC).toContinuousLinearMap :=
   rfl
 
-theorem symbolAction₀_apply_eq (a : lpOneAlg M (WeightedScalar 𝕜 v)) :
-    symbolAction₀ (p := p) hC a = symbolAction hC a :=
-  rfl
-
 /-- Multiplicativity of the operator series, inherited from the lift:
 `M_{a * b} = M_a ∘ M_b`. -/
 theorem symbolAction₀_mul (a b : lpOneAlg M (WeightedScalar 𝕜 v)) :

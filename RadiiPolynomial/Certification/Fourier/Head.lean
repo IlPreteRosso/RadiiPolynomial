@@ -22,10 +22,9 @@ matrix `M` alone. This module states that linear part once, on the carrier
 * **the bridges** from the mirror to the complex objects (`toC`, the modulus majorant `reim`, the
   folds against `Finset` sums (`toC_sum`, `sum_eq_list`, `sum_le_qsum`), the index lists against
   `headF`, `leakCols`, `leakRows`), and from
-  the pair encoding to the Gaussian rationals: `toG` carries `cadd`, `csub`, `cmul`, `cscale`,
-  `csum` to the ring operations, and the embedding `GaussianRat.toComplex` to `toC`
-  (`toComplex_toG`, `toC_ofG`); the coefficient `toC (pairCoeff a n)` is the sum over the atoms
-  of `a` (`toC_pairCoeff_eq_sum`);
+  the pair encoding to the Gaussian rationals: `toC` of a pair is `GaussianRat.toComplex` of the
+  number it encodes (`toComplex_toG`, `toC_ofG`); the coefficient `toC (pairCoeff a n)` is the
+  sum over the atoms of `a` (`toC_pairCoeff_eq_sum`);
 * **the head record** `HeadFourierLeafQ`: the head size `N`, the band `B` of the symbol, the weight
   mirror `wQ`, the symbol mirror `muQ` of the linear part, the candidate and the head matrix as
   numerator pairs over `D`, the constants `Z0c`, `Z1c`, `RzC`, `CzC`, `RmC`, `CmC`, the squared
@@ -157,31 +156,9 @@ section Gaussian
 
 open MvPolyBridge
 
-theorem ofG_toG (z : ℚ × ℚ) : ofG (toG z) = z := rfl
-
-theorem toG_ofG (z : GaussianRat) : toG (ofG z) = z := rfl
-
 theorem toG_zero : toG (0, 0) = 0 := rfl
 
 theorem ofG_zero : ofG 0 = (0, 0) := rfl
-
-theorem toG_cadd (x y : ℚ × ℚ) : toG (cadd x y) = toG x + toG y := rfl
-
-theorem toG_csub (x y : ℚ × ℚ) : toG (csub x y) = toG x - toG y := rfl
-
-/-- The complex product on pairs is the product of the Gaussian rationals. -/
-theorem toG_cmul (x y : ℚ × ℚ) : toG (cmul x y) = toG x * toG y :=
-  QuadraticAlgebra.ext (by rw [GaussianRat.re_mul]; rfl) (by rw [GaussianRat.im_mul]; rfl)
-
-theorem toG_cscale (t : ℚ) (x : ℚ × ℚ) : toG (cscale t x) = t • toG x := rfl
-
-theorem toG_csum (l : List ℤ) (f : ℤ → ℚ × ℚ) :
-    toG (csum l f) = (l.map fun k => toG (f k)).sum := by
-  induction l with
-  | nil => exact toG_zero
-  | cons k l ih =>
-    show toG (cadd (f k) (csum l f)) = _
-    rw [toG_cadd, ih, List.map_cons, List.sum_cons]
 
 /-- The embedding of the Gaussian rationals into `ℂ` is the cast `toC` of the pair encoding. -/
 theorem toComplex_toG (z : ℚ × ℚ) : GaussianRat.toComplex (toG z) = toC z := by

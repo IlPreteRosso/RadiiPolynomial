@@ -32,14 +32,12 @@ certification layer; no reusable module below `Certification` imports them.
    `Mfar`, `rowA0Q`, `epsBlockGen`, `epsGen`; the hypotheses `d.Z₁_hneg`, `d.Z₁_htail`,
    `d.Z₁_hDφ`, `d.Z₁_hfin` of `chebyshev_Z₁_le_relaxed`, and `d.Z₁_le_of_Q`.
 6. `Face`: the family face: `ChebCertQ` (the certificate numbers and override slots),
-   `ChebCertQ.Checks` (all obligations as one ℚ-decidable conjunction), `d.certified_of_Y₀Z₀`
-   and `d.certify`.
+   `ChebCertQ.Checks` (all obligations as one ℚ-decidable conjunction) and `d.certify`.
 7. `Kernel/QLayer`: the clipped Laurent interpreter `evalFast` (`evalFast_eq`), the sparse
    leakage columns `colNormS` (`colNormS_eq`), the closed-form `TC` rows `TCnormF`
    (`TCnormF_eq`).
 8. `Kernel/Face`: the kernel-scale obligations `ChebCertQ.ChecksK` (with a `DefectBy` slot for
-   `Z₀` and per-block leakage data `E`), `checks_of_checksK`, `d.Z₁_le_of_checksK` and the
-   family face `d.certifyK`.
+   `Z₀` and per-block leakage data `E`), `checks_of_checksK` and the family face `d.certifyK`.
 
 9. `Proposal`: `comparisonColumns` generates the coupled comparison head in the
    checked orientation. `proposeInverse` and `columnsOfArray` produce return

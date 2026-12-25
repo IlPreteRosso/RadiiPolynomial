@@ -48,12 +48,6 @@ theorem toSeq_ofRatArray (coeffs : Array ℚ) (n : ℕ) :
   simp only [Array.getD_eq_getD_getElem?, Array.getElem?_map]
   cases coeffs[n]? <;> simp
 
-theorem toSeq_ofRatArray_eq_zero (coeffs : Array ℚ) {n : ℕ} (hn : coeffs.size ≤ n) :
-    toSeq (ofRatArray coeffs : l1Weighted ν) n = 0 := by
-  simpa only [ofRatArray] using
-    (toSeq_ofArray_eq_zero (ν := ν) (coeffs.map (fun q : ℚ => (q : ℝ)))
-      (by simpa only [Array.size_map] using hn))
-
 /-- Exact finite polynomial at any real argument, including outside the
 admissible interval for arbitrary infinite series. -/
 theorem eval_ofRatArray (coeffs : Array ℚ) (t : ℝ) :
