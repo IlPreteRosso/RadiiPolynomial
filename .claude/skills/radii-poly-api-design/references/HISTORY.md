@@ -29,7 +29,7 @@ moved here from the universal set on Codex's review
 
 ## ν-free ℚ records
 
-(it replaced `StdIVPDataQ`, `toStdIVPData` and `ofStd`; no RENAMES.md row)
+(it replaced `StdIVPDataQ`, `toStdIVPData` and `ofStd`; recorded retrospectively under 2026-12-05)
 
 ## Radii-polynomial faces
 

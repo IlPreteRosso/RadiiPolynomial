@@ -17,7 +17,7 @@ RadiiPolynomial/
     Analysis/                    -- weighted sequence spaces, evaluation, and calculus
     Core/                        -- abstract theorem and canonical bounds
     Operators/                   -- finite matrices and finite-plus-tail block operators
-    Certification/               -- witness reductions, the LeanCert adapter, and the IVP/, PowerSeries/,
+    Certification/               -- witness reductions and the IVP/, PowerSeries/,
                                     Rational/ certificate faces (residual correction, formerly Residual/, is staged in
                                     exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP{1,2}.lean)
     Applications/IVP/            -- shared vector field (VectorField.lean); the split boundary `IVP.SplitBoundary` (formerly Boundary.lean) is staged (staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordIVPBoundaryP5.lean`);
@@ -44,8 +44,8 @@ The semantic bridge from the sequence-space zero F(a) = 0 back to the original e
   `solves_ODE_of_F_zero` (F(a)=0 ⟹ t ↦ eval(a,t) solves the ODE), plus the
   Picard–Lindelöf uniqueness lift `IsBallSolution.eqOn` (in `Taylor/Analytic.lean`; no trajectory
   bound on the competitor)
-- `Applications/IVP/Taylor/Analytic.lean` — packages both for any `TaylorData`:
-  `IsBallSolution`, canonical solution `x_analytic`, and `x_analytic_isBallSolution`
+- `Applications/IVP/Taylor/Analytic.lean` — packages both for any coefficient state with vanishing rows:
+  `IsBallSolution`, canonical solution `x_analytic`, and `x_analytic_isBallSolution_of_rows`
   with `IsBallSolution.eqOn` on (-ν, ν)
 - Example81/83 `Analytic.lean` prove their `analytic_existsUnique` from `IVP.x_analytic_isBallSolution_of_rows` and `IVP.IsBallSolution.eqOn`; Example77 `Analytic.lean` proves the pinning theorem `x_analytic_sq_eq` (eval(x̃,t)² = λ₀ + t via `eval_mul`/Mertens)
 

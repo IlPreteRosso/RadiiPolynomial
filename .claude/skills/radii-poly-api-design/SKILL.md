@@ -144,8 +144,8 @@ representations have no backwards-compatibility veto. Record authorized renames 
 - The shared character topology `Gelfand.pointwiseTopology` and the spectrum modules that specialized it through local
   instances are staged (not in the library; staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5Records/Spectra/CharacterTopology.lean`);
   do not install a global topology on the character types.
-- Keep the external LeanCert package as a dependency. Put only project-specific bridges in
-  `Certification/LeanCertAdapter.lean`; never copy LeanCert into this repository.
+- Keep the external LeanCert package as a dependency. A file that calls it imports the
+  LeanCert module it uses, never the umbrella `LeanCert`; never copy LeanCert into this repository.
 
 ## Typeclasses And Mathlib Alignment
 
@@ -170,7 +170,7 @@ keep exact-arithmetic bounds when evaluated coefficients cancel, as in Example 8
 Radius-independent second-derivative bounds concern syntactically quadratic expressions;
 algebraic cancellation to a quadratic polynomial does not make its syntactic bound quadratic.
 
-Reuse the Taylor `TaylorData.Z₁_le_of_compPoly` / `Z₂_le_of_compPoly` and Chebyshev
+Reuse the Taylor `TaylorData.Z₁_le_exact_of_compPoly` / `Z₂_le_of_compPoly` and Chebyshev
 `ChebyshevData.Z₂_le_of_compPoly_max` faces. Per-example derivative or operator norm bounds
 remain inputs where needed. Chebyshev still needs its full Z₁ column/leakage calculation and
 a bound on `TC`; a bound on the nonlinearity's derivative is not Z₁.
@@ -193,8 +193,8 @@ Coefficient zeros: the certificate faces `TaylorCertQ.certify` (Examples 8.1, 8.
 raw-row equivalence) and `ChebyshevData.certifyK` (Example 14.2.1; zero plus the finite defect
 bound below one), or the coefficient faces `TaylorData.existsUnique_of_compPoly` /
 `ChebyshevData.existsUnique_of_compPoly`. Function-space results: Taylor
-`IVP.x_analytic_isBallSolution_of_rows` with `IsBallSolution.eqOn` (Examples 8.1, 8.3) or
-`TaylorData.x_analytic_isBallSolution_of_compPoly` with the same `eqOn`; Chebyshev `ChebyshevData.physical_of_certified`
+`IVP.x_analytic_isBallSolution_of_rows` with `IsBallSolution.eqOn` (Examples 8.1, 8.3), a returned
+zero giving the rows by `TaylorData.ivpCoeffs_zero_of_G_zero`; Chebyshev `ChebyshevData.physical_of_certified`
 (Example 14.2.1). Coefficient faces derive differentiability; function-space faces also derive
 evaluation compatibility and the vector-field Lipschitz witness.
 
