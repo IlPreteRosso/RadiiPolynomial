@@ -36,8 +36,6 @@ noncomputable section
 
 namespace FourierDuffing.System.Face
 
-local instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
-
 /-! ### The coefficient equations -/
 
 /-- The first coefficient equation: `i n u_n − λ w_n`. -/

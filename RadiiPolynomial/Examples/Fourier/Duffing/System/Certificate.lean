@@ -59,8 +59,6 @@ noncomputable section
 
 namespace FourierDuffing.System.Certificate
 
-local instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
-
 /-! ### The symbol and its tail inverse -/
 
 /-- **The matrix symbol** of the first-order system:

@@ -250,7 +250,7 @@ section DefectColumns
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
   (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
@@ -424,7 +424,7 @@ section DefectBound
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
-  [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] [Fact ((1 : ℝ≥0∞) ≠ ∞)]
+  [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
   {q : ℝ≥0∞} [(1 : ℝ≥0∞).HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E 1)] [IsScalarTower ℝ 𝕜 (WeightedLp M E 1)] {L : ℕ}

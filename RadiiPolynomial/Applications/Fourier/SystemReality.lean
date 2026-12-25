@@ -43,7 +43,7 @@ a head operator that commutes with the conjugate reflection, the preconditioned 
 it. The symbol need not be invertible off the head. -/
 theorem conjReflL_G {M : Type*} [AddCommGroup M] [DecidableEq M]
     {w : M → ℝ} [PosWeight w] (hw : ∀ n, w (-n) = w n)
-    {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (p ≠ ∞)] [p.HolderConjugate q] {K : ℝ}
+    {p q : ℝ≥0∞} [Fact (1 ≤ p)] [p.HolderConjugate q] {K : ℝ}
     (h : RowBound (FiberTrivialization.weight (E := WeightedScalar ℂ w)) q K) {L : ℕ}
     (F : Finset M) (hF : ∀ n, -n ∈ F ↔ n ∈ F) (μ : M → Matrix (Fin L) (Fin L) ℂ)
     (hd : ∀ i j, BddAbove (Set.range fun n => ‖WeightedLp.Pi.tailSymbol (F : Set M) μ n i j‖))

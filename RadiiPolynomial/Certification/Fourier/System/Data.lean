@@ -263,10 +263,6 @@ abbrev E := WeightedScalar ℂ (unitWeight : ℤ → ℝ)
 /-- The carrier `ℓ¹(ℤ; ℂ)` (unit weight). -/
 abbrev X := WeightedLp ℤ E 1
 
-/-- The exponent `1` of the carrier is finite (the premise of the `ℓ¹` operator bounds), as a
-scoped instance of the record's namespace, where `Data`, `SoundColumns` and `Certify` use it. -/
-scoped instance fact_one_ne_top : Fact ((1 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.one_ne_top⟩
-
 /-- The frame weight of the carrier is one. -/
 theorem weight_eq_one (n : ℤ) : FiberTrivialization.weight (E := E) n = 1 :=
   (WeightedScalar.fiberTrivialization_weight n).trans rfl

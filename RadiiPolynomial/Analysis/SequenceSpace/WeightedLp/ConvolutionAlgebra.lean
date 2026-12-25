@@ -13,9 +13,9 @@ and Automatic Continuity*, LMS Monographs 24, Oxford University Press, 2000, §2
 type `ConvolutionAlgebra E p h` is a copy of `X` with this norm and the multiplication `⋆`:
 
 * it is a normed space over every normed field acting on `X`, complete when `X` is complete;
-* for `p ≠ ∞` (`[Fact (p ≠ ∞)]`) it is a ring with unit the atom `single 0 1`, commutative over
-  a commutative index, a normed ring and a normed algebra over every normed field `R` with
-  `[NormedAlgebra R 𝕜]` acting on `X` through `𝕜` (`R = 𝕜`, and `R = ℝ` for a complex frame);
+* it is a ring with unit the atom `single 0 1`, commutative over a commutative index, a normed
+  ring and a normed algebra over every normed field `R` with `[NormedAlgebra R 𝕜]` acting on `X`
+  through `𝕜` (`R = 𝕜`, and `R = ℝ` for a complex frame);
 * the unit has norm `‖1‖ = K m₀`, in general different from `1`.
 
 The coordinates `coeff a` of an element are those of its state; they are additive
@@ -33,8 +33,7 @@ along `toLp`. The type is indexed by the row bound `h`, a proposition, so it dep
 `(E, p, q, K)` and carries one multiplication. The scale is positive with no further hypothesis:
 the row at `0` contains the pair `(0, 0)` with ratio `m₀⁻¹ ≠ 0`, so a row bound has `K > 0`
 (`RowBound.pos`); for `K = 0` there is no row bound, and `0 · ‖·‖` would not be a norm. The ring
-axioms use `convCLM_assoc`, proved for `p ≠ ∞` from the atoms by density; that is the scope of
-this construction, not a property of `p = ∞`.
+axioms use `convCLM_assoc`, which holds at every `1 ≤ p ≤ ∞` under the row bound alone.
 -/
 
 open scoped ENNReal NNReal DiscreteConvolution
@@ -234,11 +233,11 @@ private theorem norm_mul_le' (a b : ConvolutionAlgebra E p h) : ‖a * b‖ ≤ 
   refine (mul_le_mul_of_nonneg_left (norm_convCLM_apply_le h _ _) h.nonneg).trans_eq ?_
   ring
 
-variable [DecidableEq M] [Fact (p ≠ ∞)]
+variable [DecidableEq M]
 
-/-- **The ring** (`p ≠ ∞`): associativity is `convCLM_assoc`, the unit is `single 0 1`. -/
+/-- **The ring**: associativity is `convCLM_assoc`, the unit is `single 0 1`. -/
 instance instRing : Ring (ConvolutionAlgebra E p h) where
-  mul_assoc a b c := ConvolutionAlgebra.ext (convCLM_assoc h Fact.out a.toLp b.toLp c.toLp)
+  mul_assoc a b c := ConvolutionAlgebra.ext (convCLM_assoc h a.toLp b.toLp c.toLp)
   one_mul a := ConvolutionAlgebra.ext (convCLM_unit_left h a.toLp)
   mul_one a := ConvolutionAlgebra.ext (convCLM_unit_right h a.toLp)
   left_distrib a b c := ConvolutionAlgebra.ext (map_add (convCLM h a.toLp) b.toLp c.toLp)
@@ -275,7 +274,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {M :
   [AddCommMonoid M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)]
   [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {q : ℝ≥0∞} [p.HolderConjugate q]
   {K : ℝ} {h : RowBound (FiberTrivialization.weight (E := E)) q K} [DecidableEq M]
-  [Fact (p ≠ ∞)]
 
 /-- **The commutative normed ring** over a commutative index (`convCLM_comm`). -/
 instance : NormedCommRing (ConvolutionAlgebra E p h) :=

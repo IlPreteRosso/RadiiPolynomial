@@ -7,7 +7,6 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Polynomial
 Each polynomial is evaluated once in the convolution algebra and transported back to the
 physical carrier. The columns are already bounded operators; they need not come from a
 constant raw output matrix. Input dimension L and number of rates J may both be zero.
-The finite-exponent premise is inherited from the existing ConvolutionAlgebra service.
 -/
 
 open scoped ENNReal NNReal
@@ -20,7 +19,7 @@ section Calculus
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*}
   [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
-  {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (p ≠ ∞)]
+  {p : ℝ≥0∞} [Fact (1 ≤ p)]
   {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)]

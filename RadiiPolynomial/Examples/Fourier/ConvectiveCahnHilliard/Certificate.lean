@@ -10,7 +10,6 @@ open RadiiPolynomial.Fourier
 
 noncomputable section
 namespace RadiiPolynomial.Examples.ConvectiveCahnHilliard
-local instance : Fact ((1 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
 
 /-- The rates are the square and cube of the Fourier unknown. -/
 def directRates : Fin 2 → CompPoly 1 :=

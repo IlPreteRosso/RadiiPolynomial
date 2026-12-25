@@ -46,7 +46,7 @@ The system theorem specializes `PolynomialRateSystem.existsUnique_rawF_of_variat
 at the identity output matrix, using the estimate on the whole-system derivative variation.
 Its unique zero satisfies the original coefficient equations in the closed radius-`r₀`
 ball (`existsUnique_rawF`).
-The row bound, `p ≠ ∞` and the real structure of `X` enter through polynomial evaluation
+The row bound and the real structure of `X` enter through polynomial evaluation
 and differentiation. No nonempty-component hypothesis is required: when `L = 0`, the
 coefficient space and its raw codomain each have a single element.
 
@@ -165,7 +165,7 @@ section Raw
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
   (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
@@ -256,7 +256,7 @@ section IdentityMaps
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*}
   [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E]
-  {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {p : ℝ≥0∞} [Fact (1 ≤ p)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
 local notation "X" => WeightedLp M E p
@@ -308,7 +308,7 @@ section Aggregate
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
   (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
@@ -385,7 +385,7 @@ section Steps
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
   (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)
@@ -438,7 +438,7 @@ section ExactJacobian
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)] {L : ℕ}
   (F : Finset M) (μ : M → Matrix (Fin L) (Fin L) 𝕜)

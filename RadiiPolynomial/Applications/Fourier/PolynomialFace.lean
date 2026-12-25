@@ -9,8 +9,8 @@ import RadiiPolynomial.Core.Theorem
 
 Let `X = WeightedLp M E p` be framed over `𝕜` (`[NormedAlgebra ℝ 𝕜]`, a real normed space
 compatible with the frame), let `h : RowBound m q K` be a row bound of the frame weight, and let
-`A = ConvolutionAlgebra E p h` be the convolution algebra: a commutative normed real algebra for
-`p ≠ ∞` over a commutative index, with norm `K ‖·‖` and unit of norm `‖1‖ = K m₀`, in general
+`A = ConvolutionAlgebra E p h` be the convolution algebra: a commutative normed real algebra
+over a commutative index, with norm `K ‖·‖` and unit of norm `‖1‖ = K m₀`, in general
 different from `1`. The transport `toRing h : X ≃L[𝕜] A` keeps the coordinates and scales the norm
 by `K`.
 
@@ -96,7 +96,7 @@ section Face
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)]
   {L : ℕ} {V Y : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup Y]
@@ -233,7 +233,7 @@ section Raw
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAlgebra ℝ 𝕜]
   {M : Type*} [AddCommMonoid M] [DecidableEq M] {E : M → Type*} [∀ m, NormedAddCommGroup (E m)]
   [∀ m, NormedSpace 𝕜 (E m)] [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-  [Fact (p ≠ ∞)] {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
+  {q : ℝ≥0∞} [p.HolderConjugate q] {K : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := E)) q K)
   [NormedSpace ℝ (WeightedLp M E p)] [IsScalarTower ℝ 𝕜 (WeightedLp M E p)]
   (F : Finset M) (μ : M → 𝕜) (hd : BddAbove (Set.range fun k => ‖tailSymbol (F : Set M) μ k‖))

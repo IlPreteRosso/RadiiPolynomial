@@ -341,7 +341,7 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   never the characterization. Exact norm, upper enclosure and attainment are distinct claims. The convolution product
   is uniform over 1 ≤ p ≤ ∞ under an explicit row bound (`RowBound m q K` on the ratio rows, q the Hölder conjugate of p), not
   for arbitrary weights: `WeightedLp/Convolution` ships the bounded bilinear `convCLM h` with ‖convCLM h‖ ≤ K, and
-  `WeightedLp/ConvolutionAlgebra` ships the separate renormed algebra `ConvolutionAlgebra E p h` (a ring for p ≠ ∞). The
+  `WeightedLp/ConvolutionAlgebra` ships the separate renormed algebra `ConvolutionAlgebra E p h` (a ring at every 1 ≤ p ≤ ∞). The
   library exposes convolution on the physical space `WeightedLp` through `convCLM h`. At p = ∞, Mathlib can also supply
   pointwise multiplication when the fibres admit it.
 - Retirement of an API follows a capability inventory (what each consumer takes from it), never constant agreement alone, and never
@@ -367,7 +367,7 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   inventory for current endpoints and retired routes; historical notes do not revive them. The shipped convolution realization
   is the one-field structure `ConvolutionAlgebra E p h` over a row bound (`WeightedLp/ConvolutionAlgebra`): its instances are
   built on the structure itself, its norm is K‖·‖, and `toRing h` carries `convCLM h` to the multiplication;
-  for finite p and a commutative index monoid, `WeightedLp/Polynomial` computes coefficients of polynomial values in the
+  for a commutative index monoid, `WeightedLp/Polynomial` computes coefficients of polynomial values in the
   algebra (`coeff_evalBanach`) and transports the Jacobian back to the physical space (`jacX`). Keep residual codomains at their specified raw or
   bundled boundary; do not infer closure from formal coefficient expressions. Automation handles are opt-in, not default global
   `grind` attributes.

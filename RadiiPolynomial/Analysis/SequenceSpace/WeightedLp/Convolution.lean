@@ -23,8 +23,9 @@ convolution `convCLM h : X →L[𝕜] X →L[𝕜] X`, `X = WeightedLp M E p`, w
   `p ≠ ∞`, determination by the unit atoms (`eq_convCLM_of_single`), so the product does not
   depend on the bound witness;
 * the algebra contract: the two-sided unit `single 0 1`, commutativity over a commutative index
-  and, for `p ≠ ∞`, associativity, proved from the atoms by density of the finite atom span
-  (no reciprocal-mass summability and no Fubini step);
+  and associativity at every `1 ≤ p ≤ ∞`: the row bound, applied twice to the absolute values of
+  the coordinates, makes the triple sums converge absolutely, and `addRingConvolution_assoc`
+  reorders them (no reciprocal-mass summability and no density of the atoms);
 * the coherence `convCLM h a x = symbolAction₀ hC b x` with the ℓ¹ symbol action of
   `Module.lean` whenever `rawSymbol b = coeff a` (additive commutative group index).
 
@@ -62,7 +63,7 @@ condition. Coefficient algebra, state and operator image remain different roles 
 roles use the same carrier. No `Mul` or `NormedRing` instance is installed on `WeightedLp`: a
 `K`-bounded multiplication is not the contractive multiplication of a normed ring. The ring is
 carried by the separate type `ConvolutionAlgebra E p h` of `ConvolutionAlgebra.lean`, a copy of
-`WeightedLp M E p` with the rescaled norm `K ‖·‖`, which is a normed ring for `p ≠ ∞`.
+`WeightedLp M E p` with the rescaled norm `K ‖·‖`, which is a normed ring.
 
 ## Proof
 
@@ -79,7 +80,8 @@ open scoped ENNReal NNReal DiscreteConvolution
 open _root_.DiscreteConvolution (addFiber mem_addFiber addRingConvolution_apply
   single_addRingConvolution addRingConvolution_single addRingConvolution_comm)
 open RadiiPolynomial.DiscreteConvolution (sigmaAddFiberEquiv addRingConvolution_apply_sub
-  single_addRingConvolution_single)
+  single_addRingConvolution_single AddTripleConvolutionSummable addRingConvolution_assoc
+  leftAddAssocEquiv)
 
 noncomputable section
 
@@ -461,29 +463,80 @@ theorem convCLM_unit_right [DecidableEq M] (x : WeightedLp M E p) :
     convCLM h x (single 0 1) = x :=
   ext_coeff <| by rw [coeff_convCLM, coeff_single, addRingConvolution_single]
 
-/-- **Associativity** (`p ≠ ∞`): the two bracketings are continuous and agree on the atoms, which
-span a dense subspace. -/
-theorem convCLM_assoc (hp : p ≠ ∞) (x y z : WeightedLp M E p) :
-    convCLM h (convCLM h x y) z = convCLM h x (convCLM h y z) := by
-  classical
-  have hz (a b : M) : convCLM h (convCLM h (single a 1) (single b 1)) =
-      (convCLM h (single a 1)).comp (convCLM h (single b 1)) :=
-    ext_single hp fun c => by
-      rw [ContinuousLinearMap.comp_apply]
-      simp only [convCLM_single_single, add_assoc, mul_one]
-  have hy (a : M) (z : WeightedLp M E p) :
-      ((convCLM h).flip z).comp (convCLM h (single a 1)) =
-        (convCLM h (single a 1)).comp ((convCLM h).flip z) :=
-    ext_single hp fun b => by
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply]
-      exact DFunLike.congr_fun (hz a b) z
-  have hx : ((convCLM h).flip z).comp ((convCLM h).flip y) = (convCLM h).flip (convCLM h y z) :=
-    ext_single hp fun a => by
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply]
-      exact DFunLike.congr_fun (hy a z) y
-  exact DFunLike.congr_fun hx x
-
 end Product
+
+/-! ### Associativity -/
+
+section Associativity
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {M : Type*} [AddMonoid M]
+  {E : M → Type*} [∀ m, NormedAddCommGroup (E m)] [∀ m, NormedSpace 𝕜 (E m)]
+  [FiberTrivialization 𝕜 M E] {p : ℝ≥0∞} [Fact (1 ≤ p)] {q : ℝ≥0∞} [p.HolderConjugate q]
+  {K : ℝ}
+
+/-- The frame weight as a positive weight, for the real states of this section. -/
+private local instance framePosWeight : PosWeight (FiberTrivialization.weight (E := E)) :=
+  ⟨FiberTrivialization.weight_pos⟩
+
+/-- The real state of the absolute values of the coordinates, for the same weight. -/
+private def absState (x : WeightedLp M E p) :
+    WeightedLp M (WeightedScalar ℝ (FiberTrivialization.weight (E := E))) p :=
+  ⟨fun n => FiberTrivialization.equiv
+      (E := WeightedScalar ℝ (FiberTrivialization.weight (E := E))) n ‖coeff x n‖,
+    (lp.memℓp x).mono' fun n => by
+      rw [FiberTrivialization.norm_equiv_apply, norm_norm,
+        WeightedScalar.fiberTrivialization_weight, norm_apply_eq]⟩
+
+omit [CompleteSpace 𝕜] [AddMonoid M] [Fact (1 ≤ p)] in
+private theorem coeff_absState (x : WeightedLp M E p) (n : M) :
+    coeff (absState x) n = ‖coeff x n‖ :=
+  LinearEquiv.symm_apply_apply _ _
+
+/-- Triple sums of families from the iterated sums of the absolute values. -/
+private theorem tripleSummable_of {f g k : M → 𝕜} {n : M}
+    (h1 : ∀ m, Summable fun ab : addFiber m => ‖f ab.1.1 * g ab.1.2‖)
+    (h2 : Summable fun cd : addFiber n =>
+      (∑' ab : addFiber cd.1.1, ‖f ab.1.1 * g ab.1.2‖) * ‖k cd.1.2‖) :
+    AddTripleConvolutionSummable f g k n := by
+  have hS : Summable fun s : (Σ cd : addFiber n, addFiber cd.1.1) =>
+      ‖f s.2.1.1 * g s.2.1.2‖ * ‖k s.1.1.2‖ :=
+    (summable_sigma_of_nonneg fun s => mul_nonneg (norm_nonneg _) (norm_nonneg _)).2
+      ⟨fun cd => (h1 cd.1.1).mul_right ‖k cd.1.2‖, h2.congr fun cd => tsum_mul_right.symm⟩
+  refine Summable.of_norm (((leftAddAssocEquiv n).summable_iff).1 (hS.congr ?_))
+  rintro ⟨⟨⟨c, d⟩, _⟩, ⟨⟨a, b⟩, _⟩⟩
+  exact (norm_mul _ _).symm
+
+/-- The triple sums of three states converge absolutely: the row bound is applied twice to the
+absolute values of the coordinates. -/
+private theorem tripleSummable (h : RowBound (FiberTrivialization.weight (E := E)) q K)
+    (x y z : WeightedLp M E p) (n : M) :
+    AddTripleConvolutionSummable (coeff x) (coeff y) (coeff z) n := by
+  have h' : RowBound (FiberTrivialization.weight
+      (E := WeightedScalar ℝ (FiberTrivialization.weight (E := E)))) q K :=
+    (funext WeightedScalar.fiberTrivialization_weight :
+      FiberTrivialization.weight (E := WeightedScalar ℝ (FiberTrivialization.weight (E := E)))
+        = FiberTrivialization.weight (E := E)).symm ▸ h
+  refine tripleSummable_of (fun m => summable_norm_coeff_mul h x y m) ?_
+  have hz := summable_norm_coeff_mul h' (convCLM h' (absState x) (absState y)) (absState z) n
+  have hxy (m : M) : coeff (convCLM h' (absState x) (absState y)) m =
+      ∑' ab : addFiber m, ‖coeff x ab.1.1 * coeff y ab.1.2‖ := by
+    rw [coeff_convCLM, addRingConvolution_apply]
+    exact tsum_congr fun ab => by rw [coeff_absState, coeff_absState, norm_mul]
+  refine hz.congr fun cd => ?_
+  rw [hxy, coeff_absState, norm_mul, norm_norm,
+    Real.norm_of_nonneg (tsum_nonneg fun _ => norm_nonneg _)]
+
+/-- **Associativity** at every `1 ≤ p ≤ ∞`: the row bound makes the triple sums absolutely
+convergent, so the two bracketings are the same sum over the triple fibre. -/
+theorem convCLM_assoc (h : RowBound (FiberTrivialization.weight (E := E)) q K)
+    (x y z : WeightedLp M E p) :
+    convCLM h (convCLM h x y) z = convCLM h x (convCLM h y z) :=
+  ext_coeff <| by
+    simp only [coeff_convCLM]
+    exact addRingConvolution_assoc _ _ _ (summable_coeff_mul h x y) (summable_coeff_mul h y z)
+      (tripleSummable h x y z)
+
+end Associativity
 
 section Commutative
 

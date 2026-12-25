@@ -44,8 +44,6 @@ noncomputable section
 
 namespace FourierDuffing.Polynomial.Face
 
-local instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
-
 /-- The tail symbol is square-summable. -/
 theorem tail_summable : Summable fun k => ‖tailSymbol ((S : Finset ℤ) : Set ℤ) μ k‖ ^ 2 :=
   summable_sq_tailSymbol_duffing_headF control_hN
