@@ -194,7 +194,7 @@ raw-row equivalence) and `ChebyshevData.certifyK` (Example 14.2.1; zero plus the
 bound below one), or the coefficient faces `TaylorData.existsUnique_of_compPoly` /
 `ChebyshevData.existsUnique_of_compPoly`. Function-space results: Taylor
 `IVP.x_analytic_isBallSolution_of_rows` with `IsBallSolution.eqOn` (Examples 8.1, 8.3) or
-`TaylorData.analytic_existsUnique_of_compPoly`; Chebyshev `ChebyshevData.physical_of_certified`
+`TaylorData.x_analytic_isBallSolution_of_compPoly` with the same `eqOn`; Chebyshev `ChebyshevData.physical_of_certified`
 (Example 14.2.1). Coefficient faces derive differentiability; function-space faces also derive
 evaluation compatibility and the vector-field Lipschitz witness.
 

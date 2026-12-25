@@ -49,8 +49,8 @@ Invariants (CONTRACT §1–§3; each is gate-checked or checker-checked):
    declaration, an index longtable at the end. The companion adds nothing the file does not prove.
 4. **Effective binders, not section variables.** Hypotheses are the declaration's ELABORATED
    signature from the sidecar `_sidecar/<Dir>/<File>.sig.tsv` (Lean `PrettyPrinter.ppSignature`;
-   unused section variables are omitted). Witness of record: `NewtonLikeMap.differentiable` carries
-   no completeness although its section declares it (CONTRACT §2).
+   unused section variables are omitted). Witness of record: `NewtonLikeMap.differentiable` (deleted
+   2026-10-21, `RENAMES.md`) carried no completeness although its section declared it (CONTRACT §2).
 5. **Proof = the route the Lean proof establishes** (case split, auxiliary inequalities, instantiated
    theorems); tactic bookkeeping dropped; `simp` is never "compute" (name the lemmas; probe with `simp?`).
 6. **Evidence taxonomy** for anything not proved in this file: `\evidl{Lean: <Dir/File.lean>}{name}`,

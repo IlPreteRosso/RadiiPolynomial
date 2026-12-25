@@ -36,18 +36,18 @@ RadiiPolynomial/
 - `ivp_system_theorem` (Thm 8.2.2, book-faithful global IVP theorem) and its ball-local form `ivp_system_theorem_local` — retired at the API-v2 merge (B5 DELETE, no staged record; neither was used by the examples)
 - `chebyshev_system_theorem` — system IVP specialization (Chebyshev), calls 7.6.2
 - Example77 uses 7.6.2 directly (parameterized zero-finding, NOT an IVP)
-- Example81/83 use `StdIVPData.existsUnique` which calls 7.6.2 directly (not 8.2.2)
+- Example81/83 use `TaylorData.existsUnique` which calls 7.6.2 directly (not 8.2.2)
 
 **f-F bridge (formalized end-to-end, sorry-free):**
 The semantic bridge from the sequence-space zero F(a) = 0 back to the original equation:
 - `Applications/IVP/Taylor/Trajectory.lean` — forward bridge (book Lemma 8.1.4):
   `solves_ODE_of_F_zero` (F(a)=0 ⟹ t ↦ eval(a,t) solves the ODE), plus the
-  Picard–Lindelöf uniqueness lift `analytic_solution_unique` (the RP trajectory bound
-  supplies the Lipschitz radius)
-- `Applications/IVP/Taylor/Analytic.lean` — packages both for any `StdIVPData`:
-  `IsBallSolution`, canonical solution `x_analytic`, and `analytic_existsUnique`
-  on (-ν, ν)
-- Example81/83 `Analytic.lean` prove their `analytic_existsUnique` from the face `analytic_existsUnique_of_compPoly_of_radii`; Example77 `Analytic.lean` proves the pinning theorem `x_analytic_sq_eq` (eval(x̃,t)² = λ₀ + t via `eval_mul`/Mertens)
+  Picard–Lindelöf uniqueness lift `IsBallSolution.eqOn` (in `Taylor/Analytic.lean`; no trajectory
+  bound on the competitor)
+- `Applications/IVP/Taylor/Analytic.lean` — packages both for any `TaylorData`:
+  `IsBallSolution`, canonical solution `x_analytic`, and `x_analytic_isBallSolution`
+  with `IsBallSolution.eqOn` on (-ν, ν)
+- Example81/83 `Analytic.lean` prove their `analytic_existsUnique` from `IVP.x_analytic_isBallSolution_of_rows` and `IVP.IsBallSolution.eqOn`; Example77 `Analytic.lean` proves the pinning theorem `x_analytic_sq_eq` (eval(x̃,t)² = λ₀ + t via `eval_mul`/Mertens)
 
 **Algebra architecture:**
 - `lpOneAlg M E` (`Analysis/SequenceSpace/WeightedL1/Carrier.lean`; the convolution ring in `Algebra.lean`) — generic ℓ¹
@@ -140,8 +140,8 @@ Every bound of a certificate is decided by ONE call: the family checker (`data.C
 
 ### Example-facing IVP interface
 
-An IVP example supplies only what it owns: the polynomial system `f_cpoly : Fin L → CompPoly L`, the initial condition, the numbers (candidate, finite blocks, rational bounds) and the radii inequality. It uses the `_of_compPoly` faces directly or through the family certificate checkers (`StdIVPData.existsUnique_of_compPoly`, `StdIVPData.composedApprox_eq_fderiv_G_fin_of_compPoly`, `StdChebIVPData.existsUnique_of_compPoly`; UBIQUITOUS_LANGUAGE "End-consumer interface"); the library derives differentiability, the Fréchet derivative and the symbolic Jacobian. `ivp_hDF_block_nat` is an internal step (`Applications/IVP/Taylor/Standard.lean`), not an example-facing API.
-The finite Jacobian remains a checked certificate obligation. Example 8.3 supplies `hDF_nat` by `native_decide` and uses `composedApprox_eq_fderiv_G_fin_of_compPoly`. Example 8.1 packages `ChecksDF` with `ChecksZ₁ker` in `z1_checks`, proved by `decide +kernel`, and consumes `Z₁ker_sound`. The numerical bounds and radii inequality remain certificate obligations.
+An IVP example supplies only what it owns: the polynomial system `f_cpoly : Fin L → CompPoly L`, the initial condition, the numbers (candidate, finite blocks, rational bounds) and the radii inequality. It uses the `_of_compPoly` faces directly or through the family certificate checkers (`TaylorData.existsUnique_of_compPoly`, `TaylorData.composedApprox_eq_fderiv_G_fin_of_compPoly`, `ChebyshevData.existsUnique_of_compPoly`; UBIQUITOUS_LANGUAGE "End-consumer interface"); the library derives differentiability, the Fréchet derivative and the symbolic Jacobian. `ivp_hDF_block_nat` is an internal step (`Applications/IVP/Taylor/Standard.lean`), not an example-facing API.
+Finite Jacobian agreement may follow by construction or require a separate check. Example 8.3 proves `HeadData.TaylorJacobianAgrees` by `native_decide` and passes it to `HeadData.Z₁ker_sound` and `TaylorCertQ.certify`. Example 8.1 takes `TaylorJacobianAgrees` from `HeadData.forTaylor_agrees`, proves `ChecksZ₁ker` in `z1_check` by `decide +kernel`, and consumes `Z₁ker_sound`. The numerical bounds and radii inequality remain certificate obligations.
 
 ## Reference book
 
