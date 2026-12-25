@@ -26,22 +26,10 @@ def reflectParameter : Family →A[ℂ] Family :=
       exact le_rfl)
 
 theorem reflectParameter_coeff (f : Family) (p : ℤ×ℤ) :
-    toRealSeq (reflectParameter f) p = toRealSeq f (p.1,-p.2) := by
-  let L : Family →L[ℂ] ℂ := (coeffCLM p).comp reflectParameter.toContinuousLinearMap
-  have h : L=coeffCLM (p.1,-p.2) := by
-    apply continuousLinearMap_ext
-    intro q
-    change toRealSeq (reflectParameter (single q (1:ℂ))) p =
-      toRealSeq (single q (1:ℂ) : Family) (p.1,-p.2)
-    rw [reflectParameter,autMap_single,toRealSeq_single,toRealSeq_single]
-    change (if p=(q.1,-q.2) then (1:ℂ) else 0) = if (p.1,-p.2)=q then 1 else 0
-    have he : p=(q.1,-q.2) ↔ (p.1,-p.2)=q := by
-      rcases p with ⟨k,n⟩
-      rcases q with ⟨l,m⟩
-      simp only [Prod.mk.injEq]
-      omega
-    simp only [he]
-  exact DFunLike.congr_fun h f
+    toRealSeq (reflectParameter f) p = toRealSeq f (p.1,-p.2) :=
+  congr($(show coeffCLM p ∘L reflectParameter.toContinuousLinearMap = coeffCLM (p.1,-p.2) from
+    continuousLinearMap_ext fun q => by
+      simp [reflectParameter,toRealSeq_single,← AddEquiv.symm_apply_eq]; rfl) f)
 
 theorem reflectParameter_fix (f : Family) : reflectParameter f=f ↔ familyParamEven f := by
   constructor
@@ -69,16 +57,10 @@ def halfShift : Family →A[ℂ] Family :=
     (fun p q => by rw [single_mul_single]; exact congrArg (single (p+q)) (halfSign_add p.1 q.1))
 
 theorem halfShift_coeff (f : Family) (p : ℤ×ℤ) :
-    toRealSeq (halfShift f) p = halfSign p.1 * toRealSeq f p := by
-  let L : Family →L[ℂ] ℂ := (coeffCLM p).comp halfShift.toContinuousLinearMap
-  have h : L=halfSign p.1 • coeffCLM p := by
-    apply continuousLinearMap_ext
-    intro q
-    change toRealSeq (halfShift (single q (1:ℂ))) p =
-      halfSign p.1 * toRealSeq (single q (1:ℂ) : Family) p
-    rw [halfShift,liftAlgHom_single,toRealSeq_single,toRealSeq_single]
-    by_cases H : p=q <;> simp [H]
-  exact DFunLike.congr_fun h f
+    toRealSeq (halfShift f) p = halfSign p.1 * toRealSeq f p :=
+  congr($(show coeffCLM p ∘L halfShift.toContinuousLinearMap = halfSign p.1 • coeffCLM p from
+    continuousLinearMap_ext fun q => by by_cases h : p=q <;> simp
+      [show halfShift (single q 1)=_ from liftAlgHom_single ..,toRealSeq_single,h]) f)
 
 theorem reflectParameter_diag (s : ℤ×ℤ→ℂ) (C : ℝ) (h : ∀ p, ‖s p‖≤C)
     (hs : ∀ k n : ℤ,s (k,-n)=s (k,n)) (f : Family) :

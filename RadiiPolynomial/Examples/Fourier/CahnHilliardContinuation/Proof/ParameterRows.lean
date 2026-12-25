@@ -46,19 +46,12 @@ private theorem projectRow_atom (j : ℤ) (n : Grid) :
     projectRow j (familyAtom n) = projectRowColumn j n := by simp [projectRow]
 
 theorem projectRow_coeff (j : ℤ) (x : Family) (n : Grid) :
-    toRealSeq (projectRow j x) n = if n.1=0 then toRealSeq x (j,n.2) else 0 := by
-  let read := (coeffCLM n : Family →L[ℂ] ℂ).comp (projectRow j)
-  let expected : Family →L[ℂ] ℂ := if n.1 = 0 then coeffCLM (j,n.2) else 0
-  have hr : read = expected := by
-    apply continuousLinearMap_ext
-    intro i
-    rcases n with ⟨a,b⟩
-    rcases i with ⟨c,d⟩
-    by_cases ha : a = 0 <;> by_cases hc : c = j <;>
-      simp [read, expected, projectRow_atom, projectRowColumn, toRealSeq_single,
-        toRealSeq_zero, ha, hc, show j = c ↔ c = j from eq_comm]
-  have h := congrArg (fun L : Family →L[ℂ] ℂ => L x) hr
-  by_cases hn : n.1 = 0 <;> simpa [read, expected, hn] using h
+    toRealSeq (projectRow j x) n = if n.1=0 then toRealSeq x (j,n.2) else 0 :=
+  congr($(show coeffCLM n ∘L projectRow j = (if n.1=0 then (1:ℂ) else 0) • coeffCLM (j,n.2) from
+    continuousLinearMap_ext fun i => by
+      by_cases ha : n.1=0 <;> by_cases hc : i.1=j <;> simp [projectRow_atom,projectRowColumn,
+        toRealSeq_single,toRealSeq_zero,Prod.ext_iff,ha,hc,eq_comm (a := j)]) x).trans
+    (boole_mul _ _)
 
 theorem projectRow_parameter {x : Family} (hx : CosineFamily x) (j : ℤ) :
     projectRow j x ∈ parameterRing := by

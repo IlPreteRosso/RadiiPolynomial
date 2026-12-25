@@ -27,12 +27,9 @@ def permute : Weighted v →L[ℂ] Weighted v := lpOneAlg.liftCLM
   (fun p => lpOneAlg.single (reflSlot p) (1:ℂ)) 1 (perm_cost v hv)
 
 theorem permute_at (x : Weighted v) (p : Slot) :
-    lpOneAlg.toRealSeq (permute v hv x) p = lpOneAlg.toRealSeq x (reflSlot p) := by
-  let f := (lpOneAlg.coeffCLM (E:=WeightedScalar ℂ v) p).comp (permute v hv)
-  have he : f=lpOneAlg.coeffCLM (E:=WeightedScalar ℂ v) (reflSlot p) := by
-    apply lpOneAlg.continuousLinearMap_ext;intro j
-    simp [f,permute,lpOneAlg.coeffCLM_apply,lpOneAlg.toRealSeq_single,refl_eq]
-  exact DFunLike.congr_fun he x
+    lpOneAlg.toRealSeq (permute v hv x) p = lpOneAlg.toRealSeq x (reflSlot p) :=
+  congr($(show lpOneAlg.coeffCLM p ∘L permute v hv = lpOneAlg.coeffCLM (reflSlot p) from
+    lpOneAlg.continuousLinearMap_ext (by simp [permute,lpOneAlg.toRealSeq_single,refl_eq])) x)
 
 def mirror : Weighted v →L⋆[ℂ] Weighted v :=
   (permute v hv).comp (lpOneAlg.coeffConj (𝕜:=ℂ) (E:=WeightedScalar ℂ v)).toContinuousLinearEquiv.toContinuousLinearMap

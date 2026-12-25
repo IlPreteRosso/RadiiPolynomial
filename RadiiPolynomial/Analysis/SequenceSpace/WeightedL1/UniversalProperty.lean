@@ -288,20 +288,9 @@ theorem refl_refl (x : lpOneAlg M E) : refl hw (refl hw x) = x := by
 
 /-- **Coefficient face of the reflection**: `(refl x)_k = x_(−k)`. -/
 theorem toRealSeq_refl (x : lpOneAlg M E) (k : M) :
-    toRealSeq (refl hw x) k = toRealSeq x (-k) := by
-  let c : lpOneAlg M E →L[𝕜] 𝕜 :=
-    ((FiberTrivialization.equivL (E := E) k).symm : E k →L[𝕜] 𝕜).comp (evalCLM k)
-  have hc : ∀ y, c y = toRealSeq y k := fun _ => rfl
-  have h := (hasSum_single_mapCLM (refl hw).toContinuousLinearMap x).mapL c
-  rw [← hc]
-  refine h.unique ?_
-  convert hasSum_ite_eq (-k) (toRealSeq x (-k)) using 1
-  funext m
-  simp only [ContinuousAlgHom.coe_toContinuousLinearMap]
-  rw [single_smul, map_smul, refl_single, map_smul, hc, toRealSeq_single, smul_eq_mul]
-  by_cases hm : m = -k
-  · rw [ite_eq_left (by rw [hm, neg_neg]), ite_eq_left hm, mul_one, hm]
-  · rw [ite_eq_right (fun h => hm (by rw [h, neg_neg])), ite_eq_right hm, mul_zero]
+    toRealSeq (refl hw x) k = toRealSeq x (-k) :=
+  congr($(show coeffCLM k ∘L (refl hw).toContinuousLinearMap = coeffCLM (-k) from
+    continuousLinearMap_ext (by simp [refl_single, toRealSeq_single, neg_eq_iff_eq_neg])) x)
 
 end Reflection
 

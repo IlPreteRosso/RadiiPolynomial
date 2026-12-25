@@ -255,22 +255,10 @@ theorem toRealSeq_blockCLM_head (x : lpOneAlg S (WeightedScalar 𝕜 w')) (i : F
 /-- Tail rows: `(A x)_p = diag p x_p` off the head. -/
 theorem toRealSeq_blockCLM_tail (x : lpOneAlg S (WeightedScalar 𝕜 w')) {p : S}
     (hp : L.index p = none) :
-    toRealSeq (blockCLM w w' L M diag htail x) p = diag p * toRealSeq x p := by
-  let lhs : lpOneAlg S (WeightedScalar 𝕜 w') →L[𝕜] 𝕜 :=
-    (coeffCLM (E := WeightedScalar 𝕜 w) p).comp (blockCLM w w' L M diag htail)
-  let rhs : lpOneAlg S (WeightedScalar 𝕜 w') →L[𝕜] 𝕜 :=
-    diag p • coeffCLM (E := WeightedScalar 𝕜 w') p
-  have h : lhs = rhs := by
-    apply continuousLinearMap_ext
-    intro q
-    simp only [lhs, rhs, ContinuousLinearMap.comp_apply, blockCLM_single, one_smul,
-      _root_.smul_apply, coeffCLM_apply, toRealSeq_single, smul_eq_mul]
-    cases hq : L.index q with
-    | none => by_cases he : p = q <;> simp [column, hq, toRealSeq_single, he]
-    | some j =>
-      have he : p ≠ q := by rintro rfl; rw [hp] at hq; contradiction
-      simp [column, hq, toRealSeq_embed_tail w L _ hp, he]
-  simpa [lhs, rhs, smul_eq_mul] using DFunLike.congr_fun h x
+    toRealSeq (blockCLM w w' L M diag htail x) p = diag p * toRealSeq x p :=
+  congr($(show coeffCLM p ∘L blockCLM w w' L M diag htail = diag p • coeffCLM p from
+    continuousLinearMap_ext fun q => by by_cases h : p = q <;> cases hq : L.index q <;> simp_all
+      [blockCLM_single, column, toRealSeq_single, toRealSeq_embed_tail w L _ hp]) x)
 
 /-- The block return of a head vector is the head vector of `M n`. -/
 private theorem blockCLM_embed (n : Fin d → 𝕜) :

@@ -75,22 +75,9 @@ theorem derivM_value (j : ℕ) : (derivM j).value = finiteDeriv (xM j).value := 
     simp [hz]
 
 theorem timeReflect_coeff (f : Family) (p : ℤ×ℤ) :
-    toRealSeq (timeReflect f) p = toRealSeq f (-p.1,p.2) := by
-  let m : Family →L[ℂ] ℂ := (coeffCLM p).comp timeReflect.toContinuousLinearMap
-  have h : m = coeffCLM (-p.1,p.2) := by
-    apply continuousLinearMap_ext
-    intro q
-    change toRealSeq (timeReflect (single q (1:ℂ))) p = toRealSeq (single q (1:ℂ) : Family) (-p.1,p.2)
-    unfold timeReflect
-    rw [autMap_single,toRealSeq_single,toRealSeq_single]
-    change (if p=(-q.1,q.2) then 1 else 0) = if (-p.1,p.2)=q then 1 else 0
-    have e : p=(-q.1,q.2) ↔ (-p.1,p.2)=q := by
-      rcases p with ⟨a,b⟩
-      rcases q with ⟨c,d⟩
-      simp only [Prod.mk.injEq]
-      omega
-    simp [e]
-  exact DFunLike.congr_fun h f
+    toRealSeq (timeReflect f) p = toRealSeq f (-p.1,p.2) :=
+  congr($(continuousLinearMap_ext (ψ₁ := coeffCLM p ∘L timeReflect.toContinuousLinearMap) (ψ₂ :=
+    coeffCLM _) fun q => by simp [timeReflect,toRealSeq_single,← AddEquiv.symm_apply_eq]; rfl) f)
 
 theorem reflectM_value (j : ℕ) : (reflectM j).value = timeReflect (xM j).value := by
   apply ext_toRealSeq

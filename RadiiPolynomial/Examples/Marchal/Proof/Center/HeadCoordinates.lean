@@ -38,42 +38,14 @@ def selectTime (k : ℤ) : Family →L[ℂ] Parameters :=
   simp [selectTime]
 
 theorem selectTime_coeff (k : ℤ) (f : Family) (n : ℤ) :
-    toRealSeq (selectTime k f) n = toRealSeq f (k,n) := by
-  let L : Family →L[ℂ] ℂ := (coeffCLM n).comp (selectTime k)
-  have h : L = coeffCLM (k,n) := by
-    apply continuousLinearMap_ext
-    rintro ⟨l,m⟩
-    change toRealSeq (selectTime k (single (l,m) (1:ℂ))) n =
-      toRealSeq (single (l,m) (1:ℂ) : Family) (k,n)
-    rw [selectTime_single,toRealSeq_single]
-    by_cases h : l=k
-    · subst l
-      simp [selectColumn,paramAtom,toRealSeq_single]
-    · simp [selectColumn,h,Ne.symm h,toRealSeq_zero]
-  exact DFunLike.congr_fun h f
+    toRealSeq (selectTime k f) n = toRealSeq f (k,n) :=
+  congr($(show coeffCLM n ∘L selectTime k = coeffCLM (k,n) from continuousLinearMap_ext (by
+    simp [selectColumn,paramAtom]; aesop (add simp toRealSeq_single))) f)
 
 theorem timeInsert_coeff (k : ℤ) (f : Parameters) (p : ℤ×ℤ) :
-    toRealSeq (timeInsert k f) p = if p.1=k then toRealSeq f p.2 else 0 := by
-  let L : Parameters →L[ℂ] ℂ := (coeffCLM p).comp (timeInsert k)
-  by_cases hk : p.1=k
-  · have h : L = coeffCLM p.2 := by
-      apply continuousLinearMap_ext
-      intro n
-      change toRealSeq (timeInsert k (single n (1:ℂ))) p = toRealSeq (single n (1:ℂ) : Parameters) p.2
-      rcases p with ⟨l,m⟩
-      change l=k at hk
-      subst l
-      simp [timeInsert,toRealSeq_single]
-    rw [ite_eq_left hk]
-    exact DFunLike.congr_fun h f
-  · have h : L = 0 := by
-      apply continuousLinearMap_ext
-      intro n
-      change toRealSeq (timeInsert k (single n (1:ℂ))) p = 0
-      have hp : p ≠ (k,n) := fun e => hk (congrArg Prod.fst e)
-      simp [timeInsert,toRealSeq_single,hp]
-    rw [ite_eq_right hk]
-    exact DFunLike.congr_fun h f
+    toRealSeq (timeInsert k f) p = if p.1=k then toRealSeq f p.2 else 0 :=
+  congr($(continuousLinearMap_ext (ψ₁ := coeffCLM p ∘L timeInsert k) (ψ₂ := ite (p.1=k) (1:ℂ) 0 •
+    coeffCLM p.2) (by simp [timeInsert]; aesop (add simp toRealSeq_single))) f).trans (boole_mul ..)
 
 private theorem headKey_injective :
     ∀ i j : Fin activeRows, headKey i=headKey j → i=j := by native_decide

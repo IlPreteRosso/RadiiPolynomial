@@ -30,17 +30,9 @@ def parameterReflect : Parameters →A[ℂ] Parameters :=
     rw [WeightedScalar.fiberTrivialization_weight, WeightedScalar.fiberTrivialization_weight])
 
 theorem parameterReflect_coeff (f : Parameters) (n : ℤ) :
-    toRealSeq (parameterReflect f) n = toRealSeq f (-n) := by
-  let L : Parameters →L[ℂ] ℂ := (coeffCLM n).comp parameterReflect.toContinuousLinearMap
-  have h : L = coeffCLM (-n) := by
-    apply continuousLinearMap_ext
-    intro k
-    change toRealSeq (parameterReflect (single k (1:ℂ))) n =
-      toRealSeq (single k (1:ℂ) : Parameters) (-n)
-    rw [parameterReflect,autMap_single,toRealSeq_single,toRealSeq_single]
-    have he : n = -k ↔ -n = k := by omega
-    simp [he]
-  exact DFunLike.congr_fun h f
+    toRealSeq (parameterReflect f) n = toRealSeq f (-n) :=
+  congr($(show coeffCLM n ∘L parameterReflect.toContinuousLinearMap = coeffCLM (-n) from
+    continuousLinearMap_ext (by simp [parameterReflect,toRealSeq_single,neg_eq_iff_eq_neg])) f)
 
 theorem parameterEven_iff (f : Parameters) : parameterEven f ↔ parameterReflect f=f := by
   constructor

@@ -37,14 +37,9 @@ theorem axisAction_atom (e : Grid ≃+ Grid) (n : Grid) :
   autMap_single _ _ _
 
 theorem axisAction_coeff (e : Grid ≃+ Grid) (x : Family) (k : Grid) :
-    toRealSeq (axisAction e x) k = toRealSeq x (e.symm k) := by
-  have h : (coeffCLM k : Family →L[ℂ] ℂ).comp (axisAction e).toContinuousLinearMap =
-      coeffCLM (e.symm k) := by
-    apply continuousLinearMap_ext
-    intro n
-    have hk : k = e n ↔ e.symm k = n := (e.symm_apply_eq).symm
-    simp [axisAction_atom, toRealSeq_single, hk]
-  exact congrArg (fun T : Family →L[ℂ] ℂ => T x) h
+    toRealSeq (axisAction e x) k = toRealSeq x (e.symm k) :=
+  congr($(show coeffCLM k ∘L (axisAction e).toContinuousLinearMap = coeffCLM (e.symm k) from
+    continuousLinearMap_ext (by simp [axisAction_atom,toRealSeq_single,e.symm_apply_eq])) x)
 
 private theorem axis_fixed_iff (e : Grid ≃+ Grid) (x : Family) :
     axisAction e x = x ↔ ∀ n, toRealSeq x (e.symm n) = toRealSeq x n := by
