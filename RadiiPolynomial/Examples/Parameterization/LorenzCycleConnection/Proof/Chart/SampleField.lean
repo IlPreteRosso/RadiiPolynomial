@@ -53,7 +53,7 @@ theorem opNumerator_rows (o : Label) (i j : Fin 3) (k : ℤ) :
       toRealSeq_smul,Pi.smul_apply,smul_eq_mul,hz,DiscreteConvolution.addDelta] <;>
     (try split_ifs) <;> simp_all [] <;>
     (try field_simp [hs]) <;>
-    (try simp [GaussianInt.toComplex_def',map_ofNat,toRealSeq_zero]) <;> ring_nf <;> exact Or.inl trivial
+    simp [GaussianInt.toComplex_def',map_ofNat,toRealSeq_zero] <;> ring_nf <;> exact Or.inl trivial
 
 theorem opNumerator_far (o : Label) (i j : Fin 3) (k : ℤ) (hk : 100<k.natAbs) :
     opNumerator (center o) i.val j.val k=0 := by

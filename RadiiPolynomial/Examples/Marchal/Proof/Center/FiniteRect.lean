@@ -46,7 +46,7 @@ def scalar (a : ℤ) : Biv := C (C a)
 lemma Box.monoTerm (k n : ℕ) : Box (monomial2 k n) k n := by
   refine ⟨natDegree_monomial_le _,fun i => ?_⟩
   unfold monomial2
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs <;> simp
 
 lemma Box.scalarTerm (a : ℤ) : Box (scalar a) 0 0 := by
@@ -60,7 +60,7 @@ lemma Box.gridTerm (k n : ℕ) (f : ℕ → ℕ → ℤ) : Box (grid (n+1) (k+1)
   rw [natDegree_le_iff_coeff_eq_zero]
   intro i hi
   unfold grid
-  simp only [finsetSum_coeff, coeff_monomial]
+  simp only [finsetSum_coeff, coeff_monomial_apply]
   refine Finset.sum_eq_zero fun a ha => ?_
   have ha' := Finset.mem_range.mp ha
   rw [ite_eq_right (by omega)]

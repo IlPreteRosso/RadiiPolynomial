@@ -121,7 +121,8 @@ private theorem gravity_zero_integrable : Integrable (angularSmoothed gravityMod
           change ContinuousAt
             (zerothStripSymbol gravityModel ∘ (fun t : ℝ => ((2*Real.pi*t:ℝ):ℂ))) x
           exact (gravity_localizationSymbols_analytic (z:=((2*Real.pi*x:ℝ):ℂ))
-            (by norm_num)).1.continuousAt.comp (x:=x) hc.continuousAt
+            (by norm_num)).1.continuousAt.comp
+              (f:=fun t : ℝ => ((2*Real.pi*t:ℝ):ℂ)) (x:=x) hc.continuousAt
         exact h.aestronglyMeasurable)
       (Filter.Eventually.of_forall fun x => by
         simpa [angularSmoothed, regularizedTerm, reciprocalEnvelope, div_eq_mul_inv]
@@ -138,7 +139,8 @@ private theorem capillary_zero_integrable : Integrable (angularSmoothed capillar
           change ContinuousAt
             (zerothStripSymbol capillaryModel ∘ (fun t : ℝ => ((2*Real.pi*t:ℝ):ℂ))) x
           exact (capillary_localizationSymbols_analytic (z:=((2*Real.pi*x:ℝ):ℂ))
-            (by norm_num)).1.continuousAt.comp (x:=x) hc.continuousAt
+            (by norm_num)).1.continuousAt.comp
+              (f:=fun t : ℝ => ((2*Real.pi*t:ℝ):ℂ)) (x:=x) hc.continuousAt
         exact h.aestronglyMeasurable)
       (Filter.Eventually.of_forall fun x => by
         simpa [angularSmoothed, regularizedTerm, reciprocalEnvelope, div_eq_mul_inv]

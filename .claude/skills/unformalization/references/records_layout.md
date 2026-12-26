@@ -59,7 +59,7 @@ Fixer dispositions have no file of their own (UNSETTLED; they lived in the fixer
 ### MANIFEST.json fields (`freeze.py`)
 `unit`; `frozen_at` (UTC ISO); `library_head` (full sha of the Lake root HEAD); `note` ("source hashes + existing oleans; not a
 fresh compilation or axiom audit"); `library_source_porcelain` (`git status --porcelain -- RadiiPolynomial/`; must be "" at a
-clean freeze); `lean_toolchain` (e.g. `leanprover/lean4:v4.34.1`); `dependencies` (name → rev from `lake-manifest.json`: LeanCert,
+clean freeze); `lean_toolchain` (e.g. `leanprover/lean4:v4.37.1`); `dependencies` (name → rev from `lake-manifest.json`: LeanCert,
 mathlib, checkdecls, plausible, LeanSearchClient, importGraph, proofwidgets, aesop, Qq, batteries, Cli); `contract_sha256`;
 `style_sha256`; `tools` (sha of build.py, gates.py, signatures.py, freeze.py, semdiff.py — NOT resolve_external.py/repin_finalize.py);
 `build_command`; `sidecar_extraction`; `registries` (sha of ALL_FQNS.txt, EXTERNAL_RESOLVED.txt); `checker_records` (sha of every

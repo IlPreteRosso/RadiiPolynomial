@@ -255,9 +255,9 @@ theorem coeff_toAddMonoidAlgebra [DecidableEq M] (a : FinCoeff M R) (n : M) :
   induction l with
   | nil => rfl
   | cons p l ih =>
-    rw [toAddMonoidAlgebra_cons, coeff_add, Finsupp.add_apply, ih, coeff_single,
+    rw [toAddMonoidAlgebra_cons, coeff_add, add_apply, ih, coeff_single,
       Finsupp.single_apply]
-    simp only [coeff, List.foldr_cons]
+    simp only [coeff, List.foldr_cons, eq_comm (a := n)]
     split_ifs <;> simp only [zero_add]
 
 end Semiring

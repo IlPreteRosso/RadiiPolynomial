@@ -57,7 +57,7 @@ theorem step_of_raw_secant (F : Coordinates→Coordinates) (x y : Coordinates)
     _ = _ := by
       rw [hE,Finset.sum_div,hDiag]
       simp only [exactStepEntry,Rat.cast_div,sub_mul,Finset.sum_sub_distrib]
-      congr 1
+      refine congrArg₂ HSub.hSub rfl ?_
       apply Finset.sum_congr rfl
       intro k hk
       ring

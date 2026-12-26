@@ -85,8 +85,9 @@ theorem physical_distance_positive (x : ClosedState)
   have hLow := distanceCentre_lower θ t
   have hObs : distanceLower (Real.cos θ)-(1/10^6:ℝ)≤
       (scalarRealization θ t (x.val 9)).re := by linarith
-  apply distance_lower_from_parameter_nodes distanceLower
-    (fun j h₁ h₂ => (distanceLower_grid j h₁ h₂).le) ?_
+  have hGrid (j : ℤ) (h₁ : -8≤j) (h₂ : j≤8) : (269/1000:ℝ)≤distanceLower ((j:ℝ)/8) := by
+    with_reducible exact le_of_lt (distanceLower_grid j h₁ h₂)
+  apply distance_lower_from_parameter_nodes distanceLower hGrid ?_
     (Real.cos θ) _ (Real.neg_one_le_cos _) (Real.cos_le_one _) hObs
   intro s r hs₁ hs₂ hr₁ hr₂
   exact distanceLower_lip s r (abs_le.mpr ⟨hs₁,hs₂⟩) (abs_le.mpr ⟨hr₁,hr₂⟩)

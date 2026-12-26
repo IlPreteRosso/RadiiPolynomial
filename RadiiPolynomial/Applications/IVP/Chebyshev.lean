@@ -5,7 +5,10 @@ import RadiiPolynomial.Applications.IVP.Chebyshev.Standard
 import RadiiPolynomial.Applications.IVP.Chebyshev.Lambda
 import RadiiPolynomial.Applications.IVP.Chebyshev.Polynomial
 import RadiiPolynomial.Applications.IVP.Chebyshev.Trajectory
-import Mathlib.Topology.Algebra.Module.Equiv
+import Mathlib.Topology.Algebra.Module.Equiv.Basic
+import Mathlib.Topology.Algebra.Module.Equiv.Pi
+import Mathlib.Topology.Algebra.Module.Equiv.Prod
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import Mathlib.Analysis.Normed.Module.Basic
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.SymmetricSubalgebra
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.EvaluationBounds

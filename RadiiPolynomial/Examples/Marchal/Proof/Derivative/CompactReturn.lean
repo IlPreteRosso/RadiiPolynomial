@@ -62,9 +62,8 @@ theorem compactReturn_readback (x : Ambient) :
       correctionMatrix.mulVec (compress x).ofLp i =
         compactMatrix.mulVec (compress x).ofLp i
     simp only [compactMatrix_add,Matrix.add_mulVec,Pi.add_apply]
-  change (expand (RadiiPolynomial.Examples.Marchal.Internal.HeadMatrix.headMulVec normalizedMatrix 29 normalizedMatrix_cols (compress x)) +
-      actualTail x) + expand (RadiiPolynomial.Examples.Marchal.Internal.HeadMatrix.headMulVec correctionMatrix inverseError
-        correctionMatrix_cols (compress x)) = _
+  unfold compactReturn roundedReturn roundedHead compactCorrection
+  simp only [add_apply,ContinuousLinearMap.comp_apply]
   rw [←h,map_add]
   abel
 

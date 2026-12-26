@@ -22,7 +22,7 @@ theorem endpoint_marks : hasFibreMarks exactEndpointFibre := by
     rw [exactEndpoint_coefficient,exactEndpoint_coefficient]
     apply Complex.ext <;> fin_cases j <;>
       simp [endpointAxes,reflectionSign,Fin.isValue,Int.natAbs_neg] at *
-    all_goals try split_ifs
+    all_goals split_ifs
     all_goals try omega
     all_goals ring
   · intro j k hk
@@ -30,7 +30,7 @@ theorem endpoint_marks : hasFibreMarks exactEndpointFibre := by
     rw [exactEndpoint_coefficient]
     apply Complex.ext <;> fin_cases j <;> norm_num [allowedMode,Fin.isValue] at hk <;>
       simp [endpointAxes]
-    all_goals try split_ifs
+    all_goals split_ifs
     all_goals try omega
     all_goals rfl
 

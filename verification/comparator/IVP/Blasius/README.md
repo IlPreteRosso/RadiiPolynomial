@@ -64,11 +64,11 @@ Each solution uses `propext`, `Classical.choice`, `Quot.sound` and one native ar
 [Lean types and axioms](solution-types-and-axioms.log)
 
 [config.json](config.json) permits only the three standard axioms, so it rejects both proofs on the
-axiom check. The [native opt-in config](config-v4.34.1-native-opt-in.json) also permits the native
+axiom check. The [native opt-in config](config-v4.37.1-native-opt-in.json) also permits the native
 axiom. [ChallengeNative.lean](ChallengeNative.lean) imports the certificate, so that this axiom is
 present in the challenge environment.
 
-The four reader modules were type-checked with Lean 4.34.1 against the built library, as copies in
+The four reader modules were type-checked with Lean 4.37.1 against the built library, as copies in
 which the import names of the reader modules differ and the readback commands are appended. Both
 targets have the same stored types in `Challenge`, `ChallengeNative` and `Solution`, and the native
 axiom has the same type in the last two. Comparator was not run.

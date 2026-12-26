@@ -548,6 +548,8 @@ variable {M : Type*} [AddCommGroup M] [DecidableEq M] {w : M → ℝ} [PosWeight
 variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n) {Kc : ℝ}
   (h : RowBound (FiberTrivialization.weight (E := WeightedScalar ℂ w)) 2 Kc)
 
+-- The norm of a bilinear map on `realSub × ℝ` needs two nested instance problems.
+set_option maxSynthPendingDepth 2 in
 /-- The four radii bounds at `A = id`, `A† = B₀` give a unique nondegenerate zero of
 `G` in the ball. -/
 theorem existsUnique_eigenpair (D : EigenData hw) {ybar : realSub (p := 2) hw × ℝ}
@@ -565,7 +567,7 @@ theorem existsUnique_eigenpair (D : EigenData hw) {ybar : realSub (p := 2) hw ×
   rw [eigenMap_eq_quadMap] at hY₀ ⊢
   exact quadratic_radii_theorem_nondegenerate_local (A := ContinuousLinearMap.id ℝ _)
     (A_dagger := B₀) hr₀ (by rwa [ContinuousLinearMap.id_apply])
-    (by rwa [ContinuousLinearMap.id_comp]) (by rwa [ContinuousLinearMap.id_comp]) hZ₂ hp
+    (by rw [ContinuousLinearMap.id_comp]; exact hZ₀) (by rwa [ContinuousLinearMap.id_comp]) hZ₂ hp
     fun _ _ hxy => hxy
 
 end Radii
@@ -1159,6 +1161,7 @@ local notation "X" => WeightedLp M (WeightedScalar ℂ w) 2
 
 variable (hw : ∀ n, w (-n) = w n) (h1 : ∀ n, 1 ≤ w n)
 
+set_option maxSynthPendingDepth 2 in
 /-- `‖Bil_G‖ ≤ max(max(sM, t) + sm, sψ + |c|)`, at `BilG`'s own type. -/
 theorem norm_BilG_le (D : EigenData hw) {sM t sm sψ : ℝ} (hMv : ‖D.Mv‖ ≤ sM)
     (ht : ∀ n, ‖tailSymbol (↑D.S : Set M) (fun n => D.μ n - (D.lbar : ℂ)) n‖ ≤ t)
@@ -1197,16 +1200,18 @@ theorem norm_BilG_le (D : EigenData hw) {sM t sm sψ : ℝ} (hMv : ‖D.Mv‖ �
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
       (norm_nonneg _)
 
+set_option maxSynthPendingDepth 2 in
 /-- `‖B + B.flip‖ ≤ 2 ‖Bil_G‖` for `B = quadComp id Bil_G`. -/
 theorem norm_quadComp_BilG_add_flip_le_two_mul (D : EigenData hw) :
     ‖quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D) +
       (quadComp (ContinuousLinearMap.id ℝ (realSub (p := 2) hw × ℝ)) (BilG hw h1 D)).flip‖ ≤
         2 * ‖BilG hw h1 D‖ := by
   refine (norm_quadComp_add_flip_le _ _).trans (mul_le_mul_of_nonneg_left ?_ zero_le_two)
-  refine ContinuousLinearMap.opNorm_le_bound₂ _ (norm_nonneg _) fun y y' => ?_
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (ContinuousLinearMap.opNorm_nonneg _) fun y y' => ?_
   rw [quadComp_apply, ContinuousLinearMap.id_apply]
   exact (BilG hw h1 D).le_opNorm₂ y y'
 
+set_option maxSynthPendingDepth 2 in
 /-- **The `Z₂` face.** `‖B + B.flip‖ ≤ 2 max(max(sM, t) + sm, sψ + |c|)`. -/
 theorem norm_quadComp_BilG_add_flip_le (D : EigenData hw) {sM t sm sψ : ℝ} (hMv : ‖D.Mv‖ ≤ sM)
     (ht : ∀ n, ‖tailSymbol (↑D.S : Set M) (fun n => D.μ n - (D.lbar : ℂ)) n‖ ≤ t)

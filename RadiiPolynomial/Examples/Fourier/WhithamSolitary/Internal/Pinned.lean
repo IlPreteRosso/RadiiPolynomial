@@ -26,12 +26,8 @@ theorem gravity_tail_lower_rational :
 
 theorem gravity_tail_positive :
     tailMass (fun i => (gravityTail i : ℝ)) < (gravityTail 0 : ℝ) := by
-  have h : (3/5 : ℝ) < (gravityTail 0 : ℝ) - tailMass (fun i => (gravityTail i : ℝ)) := by
-    rw [← ratTailMass_cast]
-    have hc := (Rat.cast_lt (K := ℝ)).2 gravity_tail_lower_rational
-    push_cast at hc
-    exact hc
-  linarith
+  rw [← ratTailMass_cast]
+  exact Rat.cast_lt.2 (sub_pos.1 (lt_trans (by norm_num) gravity_tail_lower_rational))
 
 theorem capillary_tail_positive :
     tailMass (fun i => (capillaryTail i : ℝ)) < (capillaryTail 0 : ℝ) := by

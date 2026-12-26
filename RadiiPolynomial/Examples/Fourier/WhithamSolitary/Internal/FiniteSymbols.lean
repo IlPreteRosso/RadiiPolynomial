@@ -64,7 +64,7 @@ theorem mem_expNegativeTwice {x : ℝ} {I : IntervalDyadic} (hx : x ∈ I) :
   have hc : (-1/64 : ℝ) ∈ point (-1/64) := by exact_mod_cast (mem_point (-1/64))
   have hh := mem_squareIter (mem_expSmall (mem_mulBox hc hx)) 7
   have he : Real.exp ((-1/64 : ℝ)*x) ^ (2^7 : ℕ) = Real.exp (-2*x) := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     norm_num; ring
   exact he ▸ hh

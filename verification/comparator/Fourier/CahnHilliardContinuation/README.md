@@ -10,9 +10,9 @@ The source is §4.1, equations (54)–(57) and Figures 6–7. The reconstructed 
 
 ## Comparator profiles
 
-The strict profile [config.json](config.json) permits the standard three axioms. The maintained solution uses named native finite-data checks as well. For a numerical comparison use [the numerical profile](config-v4.34.1-native-opt-in.json) with [ChallengeNative.lean](ChallengeNative.lean), which imports the checked numerical modules that declare those axioms. The Lean 4.34.1 replay resolved all 15 named native axioms in the numeric challenge environment. The challenge uses the independent target and the two checked witness modules. [Solution type and axiom audit](solution-types-and-axioms.log).
+The strict profile [config.json](config.json) permits the standard three axioms. The maintained solution uses named native finite-data checks as well. For a numerical comparison use [the numerical profile](config-v4.37.1-native-opt-in.json) with [ChallengeNative.lean](ChallengeNative.lean), which imports the checked numerical modules that declare those axioms. The Lean 4.37.1 replay resolved all 15 named native axioms in the numeric challenge environment. It type-checked copies of the four reader modules, with changed import names and appended readback commands, against the built library. The challenge uses the independent target and the two checked witness modules. [Solution type and axiom audit](solution-types-and-axioms.log).
 
-Prepare the comparison from a built Lean 4.34.1 checkout. From the repository root, run the four modules in separate Lean invocations:
+Prepare the comparison from a built Lean 4.37.1 checkout. From the repository root, run the four modules in separate Lean invocations:
 
 ~~~sh
 lake build RadiiPolynomial.Examples.Fourier.CahnHilliardContinuation.Face
@@ -29,6 +29,7 @@ Compare the elaborated goal and theorem type in separate challenge and solution 
 
 ~~~lean
 set_option pp.fullNames true
+set_option pp.privateNames true
 #check CahnHilliardContinuationComparator.neumann_branch_exists
 #print axioms CahnHilliardContinuationComparator.neumann_branch_exists
 ~~~

@@ -98,7 +98,7 @@ private theorem mode_mem (d : ℝ) (n : ℕ) : MemLp (mode d n) 2 volume := by
       rw [Real.norm_eq_abs]
       exact Real.abs_cos_le_one _
     exact (mul_le_mul_of_nonneg_left hcos (norm_nonneg _)).trans_eq (mul_one _)
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).2 hM
+  exact (memLp_indicator_iff_restrict nullMeasurableSet_Ioo).2 hM
 
 def modeL2 (d : ℝ) (n : ℕ) : GraphState :=
   ofEven (mode d n) (mode_mem d n) (Filter.Eventually.of_forall (mode_even d n))

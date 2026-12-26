@@ -15,7 +15,7 @@ private theorem exp_subdivision_slack : Real.exp (-25 : ℝ) ≤ 1/1000 := by
   rw [Real.exp_neg,← one_div]
   apply (div_le_iff₀ (Real.exp_pos _)).2
   have he : 1000 ≤ Real.exp (25 : ℝ) := by
-    rw [show (25 : ℝ) = (25 : ℕ)*(1 : ℝ) by norm_num, Real.exp_nat_mul]
+    rw [show (25 : ℝ) = (25 : ℕ)*(1 : ℝ) by norm_num, Real.exp_natCast_mul]
     refine (by norm_num : (1000 : ℝ) ≤ 2^25).trans (pow_le_pow_left₀ (by norm_num) ?_ _)
     linarith [Real.add_one_le_exp 1]
   linarith

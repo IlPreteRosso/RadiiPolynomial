@@ -96,7 +96,7 @@ theorem mem_signedTermMomentBox (k : CenterTerm) (p : WaveData) (a : ℚ) (h : M
   simp only [Array.getElem_ofFn]
   apply mem_mulBox (mem_mulBox (mem_termAmplitudeBox k p i) (mem_termAmplitudeBox k p j))
   rw [div_eq_mul_inv]
-  apply mem_mulBox
+  apply mem_mulBox (y := (2 : ℝ)⁻¹)
   · exact IntervalDyadic.mem_add (mem_momentWeightBox _ _ _ (h (momentDiffIndex i j)))
       (mem_mulBox (mem_point _) (mem_momentWeightBox _ _ _ (h (momentInnerIndex i j))))
   · simpa only [Rat.cast_div,Rat.cast_one,Rat.cast_ofNat,Rat.cast_inv,one_div,one_mul] using mem_point (1/2)

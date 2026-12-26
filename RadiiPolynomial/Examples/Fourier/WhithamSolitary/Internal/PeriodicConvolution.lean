@@ -22,11 +22,12 @@ def circleConv (f g : AddCircle T → ℂ) : AddCircle T → ℂ :=
 
 theorem fourierCoeff_circleConv {f g : AddCircle T → ℂ}
     (hF : Integrable f μT) (hG : Integrable g μT) (k : ℤ) :
-    fourierCoeff (circleConv f g) k = fourierCoeff f k*fourierCoeff g k := by
-  let χ : C(AddCircle T,ℂ) := fourier (-k)
+    AddCircle.fourierCoeff (circleConv f g) k =
+      AddCircle.fourierCoeff f k*AddCircle.fourierCoeff g k := by
+  let χ : C(AddCircle T,ℂ) := AddCircle.fourier (-k)
   let L := ContinuousLinearMap.mul ℂ ℂ
   have hχ (x y : AddCircle T) : χ (x+y) = χ x*χ y := by
-    simp only [χ, fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
+    simp only [χ, AddCircle.fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
   have hN (x : AddCircle T) : ‖χ x‖ = 1 := by simp [χ]
   let H := fun xy : AddCircle T × AddCircle T => χ xy.1 * (f xy.2*g (xy.1-xy.2))
   have hI := hF.convolution_integrand L hG
@@ -38,7 +39,7 @@ theorem fourierCoeff_circleConv {f g : AddCircle T → ℂ}
       rfl)
   calc
     _ = ∫ x, ∫ y, H (x,y) ∂μT ∂μT := by
-      unfold fourierCoeff circleConv H
+      unfold AddCircle.fourierCoeff circleConv H
       simp_rw [smul_eq_mul, convolution_def, ← integral_const_mul]
       rfl
     _ = ∫ y, ∫ x, H (x,y) ∂μT ∂μT := (integral_integral_swap h0)
@@ -90,7 +91,7 @@ theorem periodizedCircle_measurable (K : ℝ → ℂ) (hK : Measurable K) :
   rw [periodizedCircle_lift]
   have hM : Measurable (periodize d K) :=
     Measurable.tsum fun j => hK.comp (by fun_prop)
-  exact hM.comp (measurable_subtype_coe.comp (AddCircle.measurableEquivIoc (2*d) (-d)).measurable)
+  exact hM.comp (measurable_subtypeVal.comp (AddCircle.measurableEquivIoc (2*d) (-d)).measurable)
 
 theorem periodizedCircle_has_bound {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C)
     (K : ℝ → ℂ) (hE : ∀ x : ℝ, ‖K x‖ ≤ C*Real.exp (-a*|x|)) :
@@ -130,17 +131,17 @@ theorem periodizedCircle_has_bound {a C : ℝ} (ha : 0 < a) (hC : 0 ≤ C)
     have he : (-a)*|x+2*d*(j:ℝ)| ≤ a*d+(j.natAbs:ℝ)*(-a*(2*d)) := by nlinarith
     refine (hE _).trans ?_
     have h := mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 he) hC
-    rw [Real.exp_add,Real.exp_nat_mul,← mul_assoc] at h
+    rw [Real.exp_add,Real.exp_natCast_mul,← mul_assoc] at h
     exact h
   have hS'' := hS'.of_nonneg_of_le (fun _ => norm_nonneg _) hb
   exact (norm_tsum_le_tsum_norm hS'').trans (hS''.tsum_le_tsum hb hS')
 
 theorem scaledPeriodized_fourier (K : ℝ → ℂ) (hK : Integrable K) (k : ℤ) :
-    fourierCoeff (fun t => (2*(d:ℂ))*periodizedCircle d K t) k =
+    AddCircle.fourierCoeff (fun t => (2*(d:ℂ))*periodizedCircle d K t) k =
       (𝓕 K) ((k:ℝ)/(2*d)) := by
-  rw [fourierCoeff.const_mul, periodizedCircle_lift,fourierCoeff_liftIoc_eq]
+  rw [AddCircle.fourierCoeff_const_mul, periodizedCircle_lift,AddCircle.fourierCoeff_liftIoc_eq]
   have hper {r : ℝ} (hr : -d < r) (h : r = d) :
-      fourierCoeffOn hr (periodize d K) k = periodCoeff hd.out (periodize d K) k := by
+      AddCircle.fourierCoeffOn hr (periodize d K) k = periodCoeff hd.out (periodize d K) k := by
     subst r
     rfl
   rw [hper _ (by ring)]

@@ -240,7 +240,7 @@ theorem norm_tailProj_diagCLM_apply_le {𝕜 : Type*} [NormedField 𝕜] {J : Ty
   rw [norm_eq_tsum, norm_eq_tsum, ← tsum_mul_left]
   refine (summable_norm _).tsum_le_tsum (fun k => ?_) ((summable_norm w).mul_left _)
   rw [tailProj_eq_one_sub, sub_apply, one_apply_eq_self]
-  change ‖r k • w k - headSymbol H k • (r k • w k)‖ ≤ C' * ‖w k‖
+  change ‖r k • w k - (headSymbol H k : 𝕜) • (r k • w k)‖ ≤ C' * ‖w k‖
   rw [headSymbol]
   split_ifs with hk
   · rw [one_smul, sub_self, norm_zero]; exact mul_nonneg hC' (norm_nonneg _)

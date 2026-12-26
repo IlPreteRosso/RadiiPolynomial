@@ -54,7 +54,7 @@ theorem continuous_polyFun (weight : ℤ → ℂ) (i : ℕ) : Continuous (polyFu
 
 /-- The polynomial centers represented on the exact continuous trajectory space. -/
 def reconstructedCenter (i : ℕ) : Segment State :=
-  ⟨fun t => polyFun (fun _ => 1) i t, (continuous_polyFun _ _).comp continuous_subtype_val⟩
+  ⟨fun t => polyFun (fun _ => 1) i t, (continuous_polyFun _ _).comp continuous_subtypeVal⟩
 
 def slope (i : ℕ) (t : ℝ) : State :=
   ∑ j ∈ Finset.range 21, timeMonomialDeriv t j • spatialVector (fun _ => 1) i j
@@ -65,10 +65,10 @@ theorem continuous_slope (i : ℕ) : Continuous (slope i) := by
 
 /-- The residual, with the Laplacian applied directly to the finite spatial series. -/
 def reconstructedDefect (i : ℕ) : Segment State :=
-  (⟨fun t => slope i t, (continuous_slope i).comp continuous_subtype_val⟩ : Segment State) -
+  (⟨fun t => slope i t, (continuous_slope i).comp continuous_subtypeVal⟩ : Segment State) -
     replayIncrement i •
       (⟨fun t => polyFun (fun k => heatSymbol k) i t,
-        (continuous_polyFun _ _).comp continuous_subtype_val⟩ : Segment State) -
+        (continuous_polyFun _ _).comp continuous_subtypeVal⟩ : Segment State) -
     quadraticPath (heatBilinear (replayIncrement i)) (reconstructedCenter i)
 
 private theorem coeff_polyFun_weight (w : ℤ → ℂ) (i : ℕ) (t : ℝ) (k : ℤ) :
@@ -106,7 +106,7 @@ private theorem reconstructed_derivative
   apply (hpoly.congr_of_eventuallyEq heq.symm).congr_deriv
   have hmem : t ∈ Icc (0 : ℝ) 1 := ⟨ht.1.le, ht.2.le⟩
   simp only [segmentExtend, projIcc_of_mem zero_le_one hmem, reconstructedDefect,
-    ContinuousMap.sub_apply, ContinuousMap.smul_apply, coeff_sub, Pi.sub_apply,
+    sub_apply, smul_apply, coeff_sub, Pi.sub_apply,
     coeff_smul, Pi.smul_apply, smul_eq_mul, quadraticPath, ContinuousMap.coe_mk,
     reconstructedCenter]
   rw [coeff_polyFun_weight (fun k : ℤ => (heatSymbol k : ℂ)) i t k]

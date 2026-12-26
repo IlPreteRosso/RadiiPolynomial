@@ -53,18 +53,18 @@ theorem rawEval_eq_coeff_eval₂ (ι : ℚ →+* 𝕜) (P : CompPoly L) {c : Fin
   induction P with
   | C r =>
     rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_C, singleZero_comp_apply,
-      AddMonoidAlgebra.coeff_single, Finsupp.single_eq_pi_single,
+      AddMonoidAlgebra.coeff_single, Finsupp.coe_single,
       Subsingleton.elim ι ((algebraMap ℝ 𝕜).comp (Rat.castHom ℝ))]
     rfl
   | X i => rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_X]
   | add P Q ihP ihQ => rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_add,
-      AddMonoidAlgebra.coeff_add, Finsupp.coe_add, ihP, ihQ]
+      AddMonoidAlgebra.coeff_add, FunLike.coe_add, ihP, ihQ]
   | sub P Q ihP ihQ => rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_sub,
-      AddMonoidAlgebra.coeff_sub, Finsupp.coe_sub, ihP, ihQ]
+      AddMonoidAlgebra.coeff_sub, FunLike.coe_sub, ihP, ihQ]
   | mul P Q ihP ihQ => rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_mul, ihP, ihQ,
       DiscreteConvolution.addRingConvolution_coeff_eq_coeff_mul]
   | neg P ih => rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_neg,
-      AddMonoidAlgebra.coeff_neg, Finsupp.coe_neg, ih]
+      AddMonoidAlgebra.coeff_neg, FunLike.coe_neg, ih]
   | smul r P ih =>
     rw [rawEval, CompPoly.toMvPoly, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C, ih]
     funext n

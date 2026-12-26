@@ -33,9 +33,8 @@ theorem sourceReturn_readback (x : Ambient) :
     change normalizedMatrix.mulVec (compress x).ofLp i + normalizedError.mulVec (compress x).ofLp i =
       archivedMatrix.mulVec (compress x).ofLp i
     simp only [archivedMatrix_add,Matrix.add_mulVec,Pi.add_apply]
-  change (expand (RadiiPolynomial.Examples.Marchal.Internal.HeadMatrix.headMulVec normalizedMatrix 29 normalizedMatrix_cols (compress x))+
-      actualTail x)+
-      expand (RadiiPolynomial.Examples.Marchal.Internal.HeadMatrix.headMulVec normalizedError (2/10^17) normalizedError_cols (compress x)) = _
+  unfold sourceReturn roundedReturn roundedHead returnCorrection
+  simp only [add_apply,ContinuousLinearMap.comp_apply]
   rw [←h,map_add]
   abel
 

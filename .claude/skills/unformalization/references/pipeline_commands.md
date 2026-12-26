@@ -121,7 +121,7 @@ out of `$TMPDIR`. Smoke examples of the macros: `_tools/smoke/smoke.tex`,
 ```
 - Scratch file under a PRIVATE scratchpad subdirectory; contents e.g. `import RadiiPolynomial.<Module>`
   then the statement with `simp?` / `#check` / `set_option pp.explicit true` (§7.32) / `trace_state`.
-- §7.53 alternative accepted: the v4.34.1 `lean` binary directly with `LEAN_PATH` = `$LAKE/.lake/build/lib/lean`
+- §7.53 alternative accepted: the `lean` binary of the pinned toolchain (v4.37.1 since 2026-12-26) directly with `LEAN_PATH` = `$LAKE/.lake/build/lib/lean`
   plus every `$LAKE/.lake/packages/*/.lake/build/lib/lean` (the exact binary path is not recorded).
 - Keep probe files under `_records/<unit>/probes/` (§8 P2; on 2026-12-12 no launch-unit record has one, the drafting
   runs keep theirs in `_records/<run>_<unit>/probes/`; place of record UNSETTLED, SKILL.md).

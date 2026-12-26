@@ -29,13 +29,13 @@ theorem IsRealEvenSeries.sub {v w : SeriesL2} (hv : IsRealEvenSeries v) (hw : Is
 theorem even_extended_graphCellSeries (d : ℝ) [hd : Fact (0<d)] (x : SeriesL2)
     (hx : IsRealEvenSeries x) :
     letI : Fact (0<2*d) := ⟨by linarith [hd.out]⟩
-    let R := (@fourierBasis (2*d) _).repr
+    let R := (@AddCircle.fourierBasis (2*d) _).repr
     graphCellSeries d (realEvenProjection (extendCell d (R.symm x)))=x := by
   let : Fact (0<2*d) := ⟨by linarith [hd.out]⟩
-  let R := (@fourierBasis (2*d) _).repr
+  let R := (@AddCircle.fourierBasis (2*d) _).repr
   let u := R.symm x
-  have hC (i : ℤ) : fourierCoeff u i=x i := by
-    rw [← fourierBasis_repr]
+  have hC (i : ℤ) : AddCircle.fourierCoeff u i=x i := by
+    rw [← AddCircle.fourierBasis_repr]
     have h : R u = x := R.apply_symm_apply _
     exact congrArg (fun z : SeriesL2 => z i) h
   have he := extendCell_even_real d u (fun i => by rw [hC,hC,hx.1])
@@ -47,13 +47,13 @@ theorem even_extended_graphCellSeries (d : ℝ) [hd : Fact (0<d)] (x : SeriesL2)
 theorem even_extended_off_cell (d : ℝ) [hd : Fact (0<d)] (x : SeriesL2)
     (hx : IsRealEvenSeries x) :
     letI : Fact (0<2*d) := ⟨by linarith [hd.out]⟩
-    let R := (@fourierBasis (2*d) _).repr
+    let R := (@AddCircle.fourierBasis (2*d) _).repr
     ∀ᵐ t ∂volume, t ∉ Ioo (-d) d → (realEvenProjection (extendCell d (R.symm x))).1 t=0 := by
   let : Fact (0<2*d) := ⟨by linarith [hd.out]⟩
-  let R := (@fourierBasis (2*d) _).repr
+  let R := (@AddCircle.fourierBasis (2*d) _).repr
   let u := R.symm x
-  have hC (i : ℤ) : fourierCoeff u i=x i := by
-    rw [← fourierBasis_repr]
+  have hC (i : ℤ) : AddCircle.fourierCoeff u i=x i := by
+    rw [← AddCircle.fourierBasis_repr]
     have h : R u = x := R.apply_symm_apply _
     exact congrArg (fun z : SeriesL2 => z i) h
   have he := extendCell_even_real d u (fun i => by rw [hC,hC,hx.1])
@@ -87,7 +87,7 @@ theorem cellActionReal_coeff_and_support
   have hx : IsRealEvenSeries x := (hD v hv).sub hv
   have he := P.cellActionReal_series u
   change P.cellActionReal u = realEvenProjection
-    (extendCell d ((@fourierBasis (2*d) _).repr.symm x)) at he
+    (extendCell d ((@AddCircle.fourierBasis (2*d) _).repr.symm x)) at he
   change graphCellSeries d (P.cellActionReal u)=x ∧ _
   rw [he]
   exact ⟨even_extended_graphCellSeries d x hx,even_extended_off_cell d x hx⟩

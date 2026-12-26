@@ -172,7 +172,7 @@ theorem linearRow_from_columns (D : SecantData) (δ : Coordinates) (r : Fin 161)
         (∑ n : Fin 160, if r.val=n.val then δ (position n i) else 0) +
         (∑ n : Fin 160, if r.val=n.val+1 then stepSign n*(D.state n).mulVec (stateDelta δ n) i else 0) := by
     simp_rw [mul_add,Finset.sum_add_distrib]
-    congr 1
+    refine congrArg₂ HAdd.hAdd ?_ ?_
     · refine Finset.sum_congr rfl fun n _ => ?_
       by_cases h : r.val=n.val <;> simp [h,mul_ite,Finset.sum_ite_eq]
     · refine Finset.sum_congr rfl fun n _ => ?_

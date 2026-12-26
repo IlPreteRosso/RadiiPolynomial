@@ -33,7 +33,7 @@ def timePolynomial (i : ℕ) (k : ℤ) : ℂ[X] :=
 
 theorem coeff_timePolynomial (i : ℕ) (k : ℤ) (j : ℕ) :
     (timePolynomial i k).coeff j = reconstructedCoeff i j k := by
-  simp only [timePolynomial, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq']
+  simp only [timePolynomial, finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq]
   by_cases hj : j ∈ Finset.range 21
   · simp [hj]
   · have h := reconstructedCoeff_outside_degree i j k (by
@@ -133,8 +133,8 @@ theorem degree_residualPolynomial (l : ℤ → ℝ) (z : ℂ) (i : ℕ) (k : ℤ
 
 /-- Same polynomial defect evaluated on the trajectory, with selected spectral constants. -/
 def residualPath (l : ℤ → ℝ) (z : ℂ) (i : ℕ) : Segment State :=
-  (⟨fun t => slope i t, (continuous_slope i).comp continuous_subtype_val⟩ : Segment State) -
-    z • (⟨fun t => polyFun (fun k => l k) i t, (continuous_polyFun _ _).comp continuous_subtype_val⟩ : Segment State) -
+  (⟨fun t => slope i t, (continuous_slope i).comp continuous_subtypeVal⟩ : Segment State) -
+    z • (⟨fun t => polyFun (fun k => l k) i t, (continuous_polyFun _ _).comp continuous_subtypeVal⟩ : Segment State) -
     quadraticPath (heatBilinear z) (reconstructedCenter i)
 
 theorem coeff_residualPath (l : ℤ → ℝ) (z : ℂ) (i : ℕ) (t : I) (k : ℤ) :

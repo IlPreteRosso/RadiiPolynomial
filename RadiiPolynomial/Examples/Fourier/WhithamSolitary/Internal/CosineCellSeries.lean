@@ -15,13 +15,13 @@ variable (d : ℝ) [hd : Fact (0 < d)]
 local instance : Fact (0 < 2*d) := ⟨by linarith [hd.out]⟩
 
 def graphCellSeries : GraphState →L[ℝ] SeriesL2 :=
-  ((@fourierBasis (2*d) _).repr.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).comp
+  ((@AddCircle.fourierBasis (2*d) _).repr.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).comp
     (((restrictCellCLM d).restrictScalars ℝ).comp
       (embedL2.comp evenSpectralSubmodule.subtypeL))
 
 theorem graphCellSeries_coeff (u : GraphState) (i : ℤ) :
-    graphCellSeries d u i = fourierCoeff (restrictToCell d (embedL2 u.1)) i :=
-  fourierBasis_repr _ _
+    graphCellSeries d u i = AddCircle.fourierCoeff (restrictToCell d (embedL2 u.1)) i :=
+  AddCircle.fourierBasis_repr _ _
 
 theorem graphCellSeries_even (u : GraphState) (i : ℤ) : graphCellSeries d u (-i)=graphCellSeries d u i := by
   simp only [graphCellSeries_coeff]
@@ -45,10 +45,10 @@ theorem periodCoeff_congr_cell (f g : ℝ→ℂ)
   rw [hx]
 
 theorem restrictToCell_periodCoeff (f : ComplexL2) (i : ℤ) :
-    fourierCoeff (restrictToCell d f) i = periodCoeff hd.out f i := by
-  rw [congrFun (fourierCoeff_congr_ae (restrictToCell_ae d f)) i, fourierCoeff_liftIoc_eq]
+    AddCircle.fourierCoeff (restrictToCell d f) i = periodCoeff hd.out f i := by
+  rw [congrFun (AddCircle.fourierCoeff_congr_ae (restrictToCell_ae d f)) i, AddCircle.fourierCoeff_liftIoc_eq]
   have hper {r : ℝ} (hr : -d<r) (he : r=d) :
-      fourierCoeffOn hr (f:ℝ→ℂ) i = periodCoeff hd.out f i := by subst r; rfl
+      AddCircle.fourierCoeffOn hr (f:ℝ→ℂ) i = periodCoeff hd.out f i := by subst r; rfl
   exact hper _ (by ring)
 
 theorem graphCellSeries_periodCoeff (u : GraphState) (i : ℤ) :
@@ -96,7 +96,7 @@ theorem cellOperator_series_head {N : ℕ}
   simpa only [x,y,ofReal_re_eq_of_conj _ (graphCellSeries_real d _ _)] using hcomplex
 
 theorem circle_character_cosine (i : ℤ) (x : ℝ) :
-    fourier i (x : AddCircle (2*d)) + fourier (-i) (x : AddCircle (2*d)) =
+    AddCircle.fourier i (x : AddCircle (2*d)) + AddCircle.fourier (-i) (x : AddCircle (2*d)) =
       2*(cellCos d i x : ℂ) := by
   rw [cellFourierCharacter d hd.out,cellFourierCharacter d hd.out,cellCos,
     show cellFrequency d (-i)*x = -(cellFrequency d i*x) by unfold cellFrequency; push_cast; ring]
@@ -106,7 +106,7 @@ private theorem mode_series_high (n : ℕ) (k : ℤ) (hk : n<k.natAbs) :
     graphCellSeries d (modeL2 d n) k=0 := by
   let U := restrictToCell d (embedL2 (modeL2 d n).1)
   let F := fun t : AddCircle (2*d) =>
-    (cellScale d n:ℂ)/2 * (fourier n t+fourier (-(n:ℤ)) t)
+    (cellScale d n:ℂ)/2 * (AddCircle.fourier n t+AddCircle.fourier (-(n:ℤ)) t)
   have hF : Continuous F := by unfold F; fun_prop
   obtain ⟨B,hB⟩ := isCompact_univ.exists_bound_of_continuousOn hF.continuousOn
   have hP : MemLp F 2 AddCircle.haarAddCircle :=
@@ -126,20 +126,20 @@ private theorem mode_series_high (n : ℕ) (k : ℤ) (hk : n<k.natAbs) :
     rw [indicator_of_mem hx,circle_character_cosine d]
     push_cast
     ring
-  change fourierBasis.repr U k=0
-  rw [fourierBasis_repr,h,congrFun (fourierCoeff_congr_ae hP.coeFn_toLp) k]
-  have hI₁ : Integrable (fourier (T:=2*d) (n:ℤ)) AddCircle.haarAddCircle :=
-    (fourier (n:ℤ) : C(AddCircle (2*d),ℂ)).continuous.integrable_of_hasCompactSupport
+  change AddCircle.fourierBasis.repr U k=0
+  rw [AddCircle.fourierBasis_repr,h,congrFun (AddCircle.fourierCoeff_congr_ae hP.coeFn_toLp) k]
+  have hI₁ : Integrable (AddCircle.fourier (T:=2*d) (n:ℤ)) AddCircle.haarAddCircle :=
+    (AddCircle.fourier (n:ℤ) : C(AddCircle (2*d),ℂ)).continuous.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  have hI₂ : Integrable (fourier (T:=2*d) (-(n:ℤ))) AddCircle.haarAddCircle :=
-    (fourier (-(n:ℤ)) : C(AddCircle (2*d),ℂ)).continuous.integrable_of_hasCompactSupport
+  have hI₂ : Integrable (AddCircle.fourier (T:=2*d) (-(n:ℤ))) AddCircle.haarAddCircle :=
+    (AddCircle.fourier (-(n:ℤ)) : C(AddCircle (2*d),ℂ)).continuous.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   unfold F
-  rw [fourierCoeff.const_mul]
-  change _ * fourierCoeff (((fourier (T:=2*d) (n:ℤ)) : AddCircle (2*d)→ℂ)+
-    ((fourier (T:=2*d) (-(n:ℤ))) : AddCircle (2*d)→ℂ)) k = 0
-  rw [congrFun (fourierCoeff.add hI₁ hI₂) k,
-    Pi.add_apply,fourierCoeff_fourier,fourierCoeff_fourier]
+  rw [AddCircle.fourierCoeff_const_mul]
+  change _ * AddCircle.fourierCoeff (((AddCircle.fourier (T:=2*d) (n:ℤ)) : AddCircle (2*d)→ℂ)+
+    ((AddCircle.fourier (T:=2*d) (-(n:ℤ))) : AddCircle (2*d)→ℂ)) k = 0
+  rw [congrFun (AddCircle.fourierCoeff_add hI₁ hI₂) k,
+    Pi.add_apply,AddCircle.fourierCoeff_fourier,AddCircle.fourierCoeff_fourier]
   have hPos : k ≠ (n:ℤ) := by intro h; subst k; simp at hk
   have hNeg : k ≠ -(n:ℤ) := by intro h; subst k; simp at hk
   simp [Pi.single_eq_of_ne hPos, Pi.single_eq_of_ne hNeg]

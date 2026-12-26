@@ -416,7 +416,8 @@ theorem isInvertible_of_injective_of_norm_id_sub_comp_lt_one
     simpa using congrArg (fun L : E →L[ℝ] E => L x) hU₂
   have hR : Function.RightInverse (U.comp A) D := fun y => hA <| by
     simpa using congrArg (fun L : E →L[ℝ] E => L (A y)) hU₁
-  exact ⟨ContinuousLinearEquiv.equivOfInverse D (U.comp A) hL hR, rfl⟩
+  exact ⟨ContinuousLinearEquiv.ofContinuousLinearMap D (U.comp A)
+    (ContinuousLinearMap.ext hR) (ContinuousLinearMap.ext hL), rfl⟩
 
 /-- Solve on a complete invariant subset. A comparison fixed point in the closure of the
 Lipschitz domain needs continuity only from within that domain. -/

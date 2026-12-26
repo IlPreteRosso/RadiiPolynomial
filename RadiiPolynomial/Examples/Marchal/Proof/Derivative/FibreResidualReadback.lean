@@ -66,7 +66,7 @@ theorem partialEval_omega_value (θ : ℝ) :
   simp only [toRealSeq_sub,toRealSeq_smul,toRealSeq_add,toRealSeq_single,
     Pi.sub_apply,Pi.smul_apply,Pi.add_apply,smul_eq_mul]
   split_ifs <;> simp_all
-  all_goals ring
+  ring
 
 theorem partialEval_boundedRaw (θ : ℝ) (x : Ambient) (j : Fin 10) :
     partialEval θ (boundedRaw x j)=fibreBoundedRaw θ (fibrePoint θ x) j := by

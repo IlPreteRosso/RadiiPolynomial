@@ -528,7 +528,7 @@ theorem finsum_norm_le_of_cols {M' : Type*} {E' : M' → Type*}
     intro n m
     rw [single_smul, map_smul]
     show ‖((toRealSeq h m • W (single (E := E) m 1)).toLp : ∀ k, E' k) (g n)‖ = _
-    rw [toLp_smul, lp.coeFn_smul, Pi.smul_apply, norm_smul]
+    rw [toLp_smul, FunLike.coe_smul, Pi.smul_apply, norm_smul]
   have hmaj : Summable (fun m : M =>
       ‖toRealSeq h m‖ * (ε * FiberTrivialization.weight (E := E) m)) := by
     refine ((summable_norm h).mul_left ε).congr fun m => ?_

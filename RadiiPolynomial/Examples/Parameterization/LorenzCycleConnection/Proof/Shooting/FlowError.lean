@@ -27,7 +27,7 @@ theorem unit_error_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   have hExp : Real.exp (3*t) ≤ 27 := by
     calc
       _ ≤ Real.exp 3 := Real.exp_le_exp.mpr (by linarith [ht.2])
-      _ = Real.exp 1 ^ 3 := by simp [← Real.exp_nat_mul]
+      _ = Real.exp 1 ^ 3 := by simp [← Real.exp_natCast_mul]
       _ ≤ 27 := by
         have h := pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_three.le 3
         exact h.trans_eq (by norm_num)

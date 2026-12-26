@@ -55,7 +55,6 @@ theorem tailWeight_even (d : ℝ) (W : Fin (N+1) → ℝ) :
     simp only [mem_Ioo]
     constructor <;> (intro h; exact ⟨by linarith [h.2], by linarith [h.1]⟩)
   simp only [tailWeight, h]
-  congr 1
   simp only [cosineTable, mul_neg, Real.cos_neg]
 
 theorem tailWeight_measurable (d : ℝ) (W : Fin (N+1) → ℝ) :

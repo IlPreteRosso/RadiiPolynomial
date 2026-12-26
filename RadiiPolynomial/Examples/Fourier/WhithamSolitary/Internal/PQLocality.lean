@@ -87,7 +87,8 @@ theorem pq_norm_of_mass (w : WaveCase) (bound : ℝ) (hb : 0≤bound) (hmass : p
   let E:=waveDefect w y
   let a:=fun s : Fin N => x ((N+1+s.val:ℕ):ℤ)
   have hE (k : ℤ) (hk : k.natAbs≤N) : E (-k)=E k := by
-    change y (-k)-seriesB (caseMatrix w) _ (D w y) (-k)=y k-seriesB (caseMatrix w) _ (D w y) k
+    change y (-k)-B w (D w y) (-k)=y k-B w (D w y) k
+    unfold B
     have hk' : k.natAbs≤w.data.order := hk
     simp only [seriesB_coeff,Int.natAbs_neg,dite_eq_left hk']
     exact congrArg (fun a : ℂ => a - _) ((high_even he : SeriesEven y) k)

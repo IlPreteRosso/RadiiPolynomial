@@ -75,7 +75,7 @@ theorem split_derivative (s : Finset ℤ) (c : ℤ → ℂ) (a : ℝ) (ha : 0≤
   ext x i
   rw [seriesDerivative_coeff]
   simp only [add_apply,smul_apply,ContinuousLinearMap.id_apply,splitTerm,ContinuousLinearMap.comp_apply,
-    lp.coeFn_add,lp.coeFn_smul,Pi.add_apply,Pi.smul_apply,smul_eq_mul,multSeries_coeff,
+    smul_eq_mul,multSeries_coeff,
     factorOp,diagonalOperator_coeff,moment,one_mul]
   congr 1
   rw [←Finset.sum_add_distrib,←Finset.sum_add_distrib,Finset.mul_sum]

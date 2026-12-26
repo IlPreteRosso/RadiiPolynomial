@@ -8,9 +8,9 @@ Inside the proof, the zeros lie in graph-norm balls of radii $4/10^7$ and $3/250
 
 In the example namespace `RadiiPolynomial.Examples.Fourier.WhithamSolitary.WhithamCompact`, the declarations `matrix_entry` and `column_major_in_bounds` describe the compact storage. The reader checks `gravity_decode_shape` and `capillary_decode_shape` verify decoding and dimensions. The existence proof accepts any table satisfying its operator inequalities and has no dependency on those two checks.
 
-The default Comparator profile permits `propext`, `Classical.choice`, and `Quot.sound`. For the pinned numerical proof, `config-v4.34.1-native-opt-in.json` lists the additional finite checks and uses `ChallengeNative.lean` to load their declarations.
+The default Comparator profile permits `propext`, `Classical.choice`, and `Quot.sound`. For the pinned numerical proof, `config-v4.37.1-native-opt-in.json` lists the additional finite checks and uses `ChallengeNative.lean` to load their declarations.
 
-Lean 4.34.1 compiled the reader challenge and solution separately. The public theorem and solution have matching types and axiom lists. The external Comparator command was not run.
+Lean 4.37.1 compiled the reader challenge and solution separately, as copies in which the import names of the reader modules differ and the readback commands are appended. The public theorem and solution have matching types and axiom lists. The external Comparator command was not run.
 
 To reproduce the Lean module checks, run these commands from the repository root:
 

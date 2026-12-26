@@ -46,8 +46,7 @@ private theorem betaArray_to_nine (hrect : Rect rawBeta3 (0,4,4)) :
     change betaArray[rawSlot 0 n m]?.getD 0 = _
     rw [table_match ⟨n,by omega⟩ ⟨m,by omega⟩]
     interval_cases n <;> interval_cases m <;>
-      simp [betaExpected, betaNine3, AddMonoidAlgebra.coeff_add,
-        Finsupp.add_apply]
+      simp [betaExpected, betaNine3, AddMonoidAlgebra.coeff_add]
   · have hx : (k,n,m) ∉ rawBeta3.coeff.support := by
       intro ha
       have hb := hrect (k,n,m) ha

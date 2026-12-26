@@ -149,8 +149,8 @@ theorem crossing_tangent_determinant (y z dy dz : ℝ → ℝ)
   have hπ : -b + Real.pi = b := by unfold b; ring
   have hShift : HasDerivAt (fun t : ℝ => t + Real.pi) 1 (-b) :=
     (hasDerivAt_id (-b)).add_const _
-  have hY := (hy (-b + Real.pi)).comp (-b) hShift
-  have hZ := (hz (-b + Real.pi)).comp (-b) hShift
+  have hY := (hy (-b + Real.pi)).comp (h := fun t : ℝ => t + Real.pi) (-b) hShift
+  have hZ := (hz (-b + Real.pi)).comp (h := fun t : ℝ => t + Real.pi) (-b) hShift
   have hYf : (fun t : ℝ => y (t + Real.pi)) = y := funext hyPeriod
   have hZf : (fun t : ℝ => z (t + Real.pi)) = -z := funext hzPeriod
   simp only [Function.comp_def, hπ, mul_one, hYf] at hY

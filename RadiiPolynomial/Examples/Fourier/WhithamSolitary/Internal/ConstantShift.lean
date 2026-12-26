@@ -35,7 +35,7 @@ theorem periodicMultiplier_sub_const {T : ℝ} [Fact (0 < T)]
     (W : ℝ) (hW₀ : 0 ≤ W) (hW : ∀ x, ‖w x‖≤W)
     (A : ℝ) (hA₀ : 0 ≤ A) (hA : ∀ x, ‖w x-c‖≤A) (u : CircleL2 (T:=T)) :
     periodicMultiplier (fun x => w x-c) A hA₀ hA u = periodicMultiplier w W hW₀ hW u-c • u := by
-  let R := (@fourierBasis T _).repr
+  let R := (@AddCircle.fourierBasis T _).repr
   let U := R u
   let M := diagonalOperator w W hW₀ hW
   let N := diagonalOperator (fun x => w x-c) A hA₀ hA

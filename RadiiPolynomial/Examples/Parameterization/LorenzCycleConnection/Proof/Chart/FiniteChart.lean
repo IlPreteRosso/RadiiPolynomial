@@ -55,8 +55,7 @@ def approximateEuler (o : Label) (n : ℕ) : Stage chartNu :=
 
 theorem approximate_rows (o : Label) (n : ℕ) (i : Fin 3) (k : ℤ) :
     coeff (approximate o n) i k=((approx (chartData o) n i.val k:GI):ℂ)/(scale:ℂ) := by
-  change toRealSeq (asFourier _) k=_
-  rw [asFourier_coeff]
+  rw [coeff,approximate,PiLp.toLp_apply,asFourier_coeff]
   by_cases h : k.natAbs≤100
   · rw [ite_eq_left h]
   · simp [h,approx]
@@ -64,8 +63,7 @@ theorem approximate_rows (o : Label) (n : ℕ) (i : Fin 3) (k : ℤ) :
 theorem approximateEuler_rows (o : Label) (n : ℕ) :
     CoeffDerivative chartNu (approximate o n) (approximateEuler o n) := by
   intro i k
-  change toRealSeq (asFourier _) k=_
-  rw [asFourier_coeff,approximate_rows]
+  rw [approximate_rows,coeff,approximateEuler,PiLp.toLp_apply,asFourier_coeff]
   by_cases h : k.natAbs≤100
   · rw [ite_eq_left h]
   · simp [h,approx]

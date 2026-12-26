@@ -81,11 +81,10 @@ theorem chebSlice_embFst_mul_embSnd {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
         (embSnd (𝕜 := ℂ) u (fun k : ℤ => (μ : ℝ) ^ k.natAbs)).toContinuousLinearMap))
         (ψ₂ := (chebEvalAtCLM μ hs).smulRight (single m 1 : lpOneAlg M (WeightedScalar ℂ u)))
         fun n => by
-          show chebSlice u μ s (embFst u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single m 1)
-              * embSnd u (fun k : ℤ => (μ : ℝ) ^ k.natAbs) (single n 1))
-            = chebEvalAtCLM μ hs (single n 1) • single m 1
-          rw [embFst_single_mul_embSnd_single, chebSlice_single_of_mem u μ hs, chebEvalAtCLM_apply,
-            chebEval_single]) c
+          rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, mulLeftCLM_apply,
+            ContinuousAlgHom.coe_toContinuousLinearMap, embFst_single_mul_embSnd_single,
+            chebSlice_single_of_mem u μ hs, ContinuousLinearMap.smulRight_apply,
+            chebEvalAtCLM_apply, chebEval_single]) c
       rwa [ContinuousLinearMap.smulRight_apply, chebEvalAtCLM_apply] at h) b
 
 end ChebSliceTensor

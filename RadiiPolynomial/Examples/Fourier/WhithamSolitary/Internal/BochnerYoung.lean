@@ -72,7 +72,7 @@ theorem translationIntegral_eq_toLp (f : ℝ → ℂ) (hf : Integrable f) (g : C
   let test : 𝓢(ℝ, ℂ) := hC₁.toSchwartzMap hC₂
   let φ : ComplexL2 := test.toLp 2
   let P : ComplexL2 →L[ℂ] ℂ := (mul ℂ ℂ).lpPairing volume 2 2 φ
-  have hφ : (φ : ℝ → ℂ) =ᵐ[volume] fun x => (ψ x : ℂ) := test.coeFn_toLp 2
+  have hφ : (φ : ℝ → ℂ) =ᵐ[volume] fun x => (ψ x : ℂ) := test.coeFn_toLp two_ne_zero volume
   have hPair (u : ComplexL2) : P u = ∫ x, φ x * u x :=
     lpPairing_eq_integral (mul ℂ ℂ) φ u
   calc

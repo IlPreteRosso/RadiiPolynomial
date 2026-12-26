@@ -233,8 +233,7 @@ theorem center_high_zero : highInput regeneratedAmbient=0 := by
 
 theorem validatedStep_center : validatedStep regeneratedCenter=returnedLiteralResidual := by
   apply Subtype.ext
-  change highInput regeneratedAmbient+sourceReturn (boundedRaw regeneratedAmbient)=
-    sourceReturn literalAmbient
+  dsimp only [validatedStep,stepAmbient,regeneratedCenter,returnedLiteralResidual]
   rw [center_raw_eq,center_high_zero,zero_add]
 
 end

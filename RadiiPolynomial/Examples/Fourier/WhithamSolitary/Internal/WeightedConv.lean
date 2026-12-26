@@ -57,10 +57,10 @@ theorem mag_norm_eq {p : ℝ≥0∞} {f : ℝ → ℂ} (hf : AEStronglyMeasurabl
     lpNorm (mag f) p volume = lpNorm f p volume := by
   unfold lpNorm
   congr 1
-  apply eLpNorm_congr_enorm_ae
+  apply eLpNorm_congr_eNorm_ae
     (Complex.continuous_ofReal.comp_aestronglyMeasurable hf.norm) hf
   exact Filter.Eventually.of_forall fun x => by
-    simp only [enorm_eq_nnnorm]
+    simp only [eNorm_eq_nnNorm]
     congr 1
     apply NNReal.eq
     simp
@@ -144,7 +144,7 @@ theorem lifted_conv_bound {ν : ℝ} (hν : 0 ≤ ν) {f g : ℝ → ℂ}
     unfold M
     rw [show (fun x : ℝ => 2*(‖u x‖+‖v x‖)) =
       (2:ℝ) • ((fun x : ℝ => ‖u x‖)+(fun x : ℝ => ‖v x‖)) by rfl, lpNorm_const_smul]
-    simp only [coe_nnnorm, Real.norm_eq_abs, abs_of_pos (by norm_num : (0:ℝ)<2)]
+    simp only [coe_nnNorm, Real.norm_eq_abs, abs_of_pos (by norm_num : (0:ℝ)<2)]
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
     simpa only [lpNorm_norm hmemU.aestronglyMeasurable,
       lpNorm_norm hmemV.aestronglyMeasurable] using

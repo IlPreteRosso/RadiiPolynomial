@@ -261,8 +261,8 @@ theorem headProj_Bh (l j : Fin 2) (x : X) : headProj (𝕜 := ℂ) S (Bh l j x) 
     DFunLike.congr_fun cert.hPM y
   have hD : ∀ y, headProj (𝕜 := ℂ) S (Dh y) = Dh y := fun y =>
     DFunLike.congr_fun (headProj_comp_headDiag S _) y
-  have hP : ∀ y : X, headProj (𝕜 := ℂ) S (headProj (𝕜 := ℂ) S y) = headProj S y := fun y =>
-    DFunLike.congr_fun (headProj_comp_headProj S) y
+  have hP : ∀ y : X, headProj (𝕜 := ℂ) S (headProj (𝕜 := ℂ) S y) = headProj S y := fun y => by
+    rw [← ContinuousLinearMap.comp_apply, headProj_comp_headProj]
   revert l j
   refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩ <;>
     simp [Bh, hM, hD, hP]
@@ -444,8 +444,8 @@ theorem headBlock_apply (v : Fin 2 → X) :
 theorem Cd_headBlock (v : Fin 2 → X) :
     Cd (Pi.headBlock S μs Lc v 0) + Pi.headBlock S μs Lc v 1 =
       headBlock S μ Face.centreAction (v 0) := by
-  have hCP : Cd (headProj (𝕜 := ℂ) S (v 1)) = Cd (v 1) :=
-    DFunLike.congr_fun (headDiag_comp_headProj S _) (v 1)
+  have hCP : Cd (headProj (𝕜 := ℂ) S (v 1)) = Cd (v 1) := by
+    rw [← ContinuousLinearMap.comp_apply, Cd, headDiag_comp_headProj]
   rw [headBlock_apply, headBlock, sub_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, ← Cd_Dh_add]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_sub, map_smul, hCP]
@@ -455,12 +455,12 @@ theorem Cd_headBlock (v : Fin 2 → X) :
 (E u, D E u/λ)`. -/
 theorem Ds_apply (v : Fin 2 → X) :
     Ds v = ![Eu (v 0), (lam : ℂ)⁻¹ • Dh (Eu (v 0))] := by
-  have hDP : Dh (headProj (𝕜 := ℂ) S (v 0)) = Dh (v 0) :=
-    DFunLike.congr_fun (headDiag_comp_headProj S _) (v 0)
+  have hDP : Dh (headProj (𝕜 := ℂ) S (v 0)) = Dh (v 0) := by
+    rw [← ContinuousLinearMap.comp_apply, Dh, headDiag_comp_headProj]
   have hPD : headProj (𝕜 := ℂ) S (Dh (v 0)) = Dh (v 0) :=
     DFunLike.congr_fun (headProj_comp_headDiag S _) (v 0)
-  have hPP : headProj (𝕜 := ℂ) S (headProj (𝕜 := ℂ) S (v 1)) = headProj S (v 1) :=
-    DFunLike.congr_fun (headProj_comp_headProj S) (v 1)
+  have hPP : headProj (𝕜 := ℂ) S (headProj (𝕜 := ℂ) S (v 1)) = headProj (𝕜 := ℂ) S (v 1) := by
+    rw [← ContinuousLinearMap.comp_apply, headProj_comp_headProj]
   have hsum := Cd_headBlock v
   have hK0 := congrFun (headBlock_apply v) 0
   simp only [Matrix.cons_val_zero] at hK0
@@ -743,8 +743,8 @@ theorem norm_M_Cd_le : ‖cert.M ∘L Cd‖ ≤ ((System.Numbers.A00Q : ℚ) : �
   obtain ⟨hRC, -, hR0, hC0, -, -, hA, -⟩ := System.Numbers.checks
   have hM : ∀ y, headProj (𝕜 := ℂ) S (cert.M y) = cert.M y := fun y =>
     DFunLike.congr_fun cert.hPM y
-  have hCP : ∀ y, Cd (headProj (𝕜 := ℂ) S y) = Cd y := fun y =>
-    DFunLike.congr_fun (headDiag_comp_headProj S _) y
+  have hCP : ∀ y, Cd (headProj (𝕜 := ℂ) S y) = Cd y := fun y => by
+    rw [← ContinuousLinearMap.comp_apply, Cd, headDiag_comp_headProj]
   refine norm_le_of_schurQ (cert.M ∘L Cd) System.Numbers.b00Q
     (ContinuousLinearMap.ext fun x => by simp only [ContinuousLinearMap.comp_apply, hCP, hM])
     (fun i _ j hj => matrixOf_M_Cd i hj)

@@ -182,7 +182,7 @@ theorem diblockNorm_smul_πD_le (a : ℝ) (w : l1Chebyshev.symmetricSubalgebra �
     2 * ∑ k, |(a • πD (N := N) w) k| ≤ |a| * ‖w‖ := by
   rw [diblockNorm_eq, map_smul, norm_smul, Real.norm_eq_abs]
   refine mul_le_mul_of_nonneg_left ((norm_J_Tl_le (πN w)).trans ?_) (abs_nonneg a)
-  exact (ContinuousLinearMap.le_of_opNorm_le _ norm_πN_le w).trans_eq (one_mul _)
+  exact (ContinuousLinearMap.le_of_opNorm_le _ (norm_πN_le (ν := ν₁)) w).trans_eq (one_mul _)
 
 theorem norm_ιD1 (x : Fin N → ℝ) :
     ‖(ιD1 (ν := ν₁) x : Fin 1 → l1Chebyshev.symmetricSubalgebra ν₁)‖ = 2 * ∑ k, |x k| := by

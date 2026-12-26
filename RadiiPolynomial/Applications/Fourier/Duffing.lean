@@ -453,7 +453,7 @@ theorem duffing_ne_ofReal (hN : c₂ - l < ((N : ℝ) + 1) ^ 2) :
 theorem norm_tailSymbol_duffing_sub_le (hN : c₂ - l < ((N : ℝ) + 1) ^ 2) (k : ℤ) :
     ‖tailSymbol ↑(headF N) (fun n => duffing c₁ c₂ n - (l : ℂ)) k‖ ≤
       ‖duffing c₁ (c₂ - l) ((N : ℤ) + 1)‖⁻¹ :=
-  (congrArg (fun μ => ‖tailSymbol ↑(headF N) μ k‖)
+  (congrArg (fun μ => ‖tailSymbol (headF N : Set ℤ) μ k‖)
     (funext (duffing_sub_ofReal c₁ c₂ l))).trans_le (norm_tailSymbol_duffing_le hN k)
 
 /-- The tail inverse of the shifted symbol is bounded. -/

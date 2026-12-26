@@ -411,7 +411,8 @@ Specific — change these to point the skill at another library:
   `gateQ`; §7.24 LeanCert revision `7f91b6eb`; §7.43 `l1Weighted`).
 - The Codex peer on the agents bus (`/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/tmp/agents_bus`) and its sample
   set E1/B9/D2/E4 (2026-10-10; E4 retired since).
-- Toolchain Lean v4.34.1 + LeanCert 7f91b6eb (recorded per MANIFEST `dependencies`; unchanged at the 3dc787e freezes).
+- Toolchain at the last re-pin: Lean v4.34.1 + LeanCert 7f91b6eb (recorded per MANIFEST `dependencies`; unchanged at the 3dc787e freezes).
+  The library moved to Lean v4.37.1 + LeanCert 66fb266a on 2026-12-26; the next re-pin records that pair.
 Out of scope here, mention only: `_tools/gen_reading_order.py` + `_tools/READING_ORDER.src.md` render the
 navigation page `READING_ORDER.md` (fail-closed on missing `.lean`/`.pdf`); its format and ⊘ rules live in memory
 `project_unformalization.md`.

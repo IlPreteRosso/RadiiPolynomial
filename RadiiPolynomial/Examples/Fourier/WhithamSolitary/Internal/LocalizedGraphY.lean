@@ -95,7 +95,7 @@ theorem graph_residual_of_localized_data (m : GraphModel) (p : WaveData) (u : Gr
     abel
   have hP₂ : MemLp P 2 volume := hP ▸ hR2.sub hE2
   have hP_cell : MemLp (periodize d R) 2 ((volume : Measure ℝ).restrict (Ioo (-d) d)) :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).1 hP₂
+    (memLp_indicator_iff_restrict nullMeasurableSet_Ioo).1 hP₂
   have hP_norm : lpNorm P 2 volume ≤ Real.sqrt (2*d*M) := by
     apply periodized_residual_norm_le hd' (2*p.order) hR1 hP_cell (finiteResidual p)
       (fun i hi => finiteResidual_zero_beyond p hi) _ hMass

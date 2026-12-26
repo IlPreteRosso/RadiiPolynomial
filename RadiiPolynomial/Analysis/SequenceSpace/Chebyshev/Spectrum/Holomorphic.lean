@@ -103,7 +103,7 @@ theorem real_mem_openEllipse (hν : 1 < (ν : ℝ)) (t : ℝ) (ht : |t| ≤ 1) :
   have hsum : 2 < (ν : ℝ) + (ν : ℝ)⁻¹ := by
     nlinarith [ν.coe_pos]
   obtain ⟨htlo, hthi⟩ := abs_le.mp ht
-  change ‖(t : ℂ) - 1‖ + ‖(t : ℂ) + 1‖ < _
+  change ‖(t : ℂ) - 1‖ + ‖(t : ℂ) + 1‖ < (ν : ℝ) + (ν : ℝ)⁻¹
   rw [← Complex.ofReal_one, ← Complex.ofReal_sub, ← Complex.ofReal_add,
     Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
     abs_of_nonpos (by linarith : t - 1 ≤ 0),

@@ -168,7 +168,7 @@ theorem mul_norm_multiConvCoeff_le {n : ℤ} (hS : Summable (fibreRatioSq m d n)
   congr 2
   · exact tsum_congr fun k => by
       rw [Real.rpow_two, Real.norm_eq_abs, sq_abs]
-      simp only [WeightedLp.fibreRatio, fibreRatioSq, weight_eq]
+      simp only [lp.coe_mk, WeightedLp.fibreRatio, fibreRatioSq, weight_eq]
   · exact tsum_congr fun k => by
       show ‖WeightedLp.fibreProd x n k‖ ^ (2 : ℝ) = _
       rw [WeightedLp.fibreProd, Real.norm_of_nonneg (Finset.prod_nonneg fun _ _ => norm_nonneg _),
@@ -445,7 +445,7 @@ theorem multiConvCoeff_eq_coeff_prod :
       exact Fin.prod_univ_zero _
     · have : IsEmpty {k : Fin 0 → ℤ // ∑ i, k i = n} :=
         ⟨fun k => hn ((Fin.sum_univ_zero _).symm.trans k.2).symm⟩
-      rw [ite_eq_right (Ne.symm hn), tsum_empty]
+      rw [ite_eq_right hn, tsum_empty]
   | d + 1, x, y, hxy, n => by
     rw [← Fin.cons_self_tail x, multiConvCoeff_cons_eq_sum (x 0) (Fin.tail x)
         (F := (y 0).coeff.support) (fun k hk => by rw [hxy]; exact Finsupp.notMem_support_iff.1 hk)

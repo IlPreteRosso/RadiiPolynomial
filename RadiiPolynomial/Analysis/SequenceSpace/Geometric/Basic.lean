@@ -95,7 +95,7 @@ lemma toSeq_eq_toRealSeq (a : l1Weighted ν) : toSeq a = lpOneAlg.toRealSeq a :=
     toSeq (a - b) n = toSeq a n - toSeq b n := rfl
 @[simp] lemma smul_toSeq (c : ℝ) (a : l1Weighted ν) (n : ℕ) :
     toSeq (c • a) n = c * toSeq a n := by
-  show ScaledReal.toReal ((c • a).toLp.val n) = c * ScaledReal.toReal (a.toLp.val n)
+  show ScaledReal.toReal ((c • a).toLp n) = c * ScaledReal.toReal (a.toLp n)
   rw [lpOneAlg.toLp_smul]; rfl
 
 lemma mem_iff (a : ℕ → ℝ) :

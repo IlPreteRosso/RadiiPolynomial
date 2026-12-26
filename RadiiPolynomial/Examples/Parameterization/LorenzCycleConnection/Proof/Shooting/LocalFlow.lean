@@ -158,7 +158,8 @@ theorem forward_in_archived_tube (j : Fin 160) (x : Spatial)
     rw [mul_comm]
     exact le_sub_iff_add_le.mpr hq
   have hf : IsPicardLindelof f t₀ (nodeCenter j) a r L 160 := by
-    apply IsPicardLindelof.of_time_independent (fun _ hx' => lorenz_bound j hx') (lorenz_lipschitz_tube j)
+    apply IsPicardLindelof.of_time_independent (a := a) (L := L)
+      (fun _ hx' => lorenz_bound j hx') (lorenz_lipschitz_tube j)
     simpa [t₀,max_eq_left (by norm_num [timeCapQ] : (0:ℝ)≤timeCapQ)] using hscalar
   have hx' : x ∈ closedBall (nodeCenter j) (r:ℝ) := hx
   obtain ⟨u,hu⟩ := ODE.FunSpace.exists_isFixedPt_next hf hx'

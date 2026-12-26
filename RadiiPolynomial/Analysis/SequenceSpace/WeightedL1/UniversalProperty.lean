@@ -144,12 +144,14 @@ theorem liftCLM_one (hb0 : b 0 = 1) : liftCLM b C hb 1 = 1 := by
 determination principle (`continuousLinearMap_ext`) twice. -/
 theorem liftCLM_mul (hbmul : ∀ m n, b (m + n) = b m * b n) (f g : lpOneAlg M E) :
     liftCLM b C hb (f * g) = liftCLM b C hb f * liftCLM b C hb g := by
-  have h1 n : liftCLM b C hb (f * single n 1) = liftCLM b C hb f * b n :=
-    DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (liftCLM b C hb).comp (mulRightCLM _))
+  have h1 n : liftCLM b C hb (f * single n 1) = liftCLM b C hb f * b n := by
+    have h := DFunLike.congr_fun (continuousLinearMap_ext
+      (ψ₁ := (liftCLM b C hb).comp (mulRightCLM (single n 1)))
       (ψ₂ := ⟨LinearMap.mulRight 𝕜 (b n) ∘ₗ (liftCLM b C hb).toLinearMap,
         (continuous_mul_const _).comp (liftCLM b C hb).continuous⟩)
-      fun m => show liftCLM b C hb (single m 1 * single n 1) = liftCLM b C hb (single m 1) * b n
+      fun m => show _ = liftCLM b C hb (single m 1) * b n
         by simp [single_mul_single, liftCLM_single, hbmul]) f
+    rwa [ContinuousLinearMap.comp_apply, mulRightCLM_apply] at h
   exact DFunLike.congr_fun (continuousLinearMap_ext (ψ₁ := (liftCLM b C hb).comp (mulLeftCLM f))
     (ψ₂ := ⟨LinearMap.mulLeft 𝕜 (liftCLM b C hb f) ∘ₗ (liftCLM b C hb).toLinearMap,
       (continuous_const_mul _).comp (liftCLM b C hb).continuous⟩)

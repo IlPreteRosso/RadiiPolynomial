@@ -56,13 +56,14 @@ theorem root_of_return_bounds (F : Coordinates → Coordinates)
       ∀ y ∈ closedBall normalCenter shootingRadius,
       ‖step F x-step F y‖ ≤ (1/5:ℝ)*‖x-y‖) :
     ∃ u ∈ ball normalCenter shootingRadius, F u=0 := by
-  have hmargin :
-      ‖normalizedPreconditioner (F normalCenter)‖ + (1/5 : ℝ) * shootingRadius < shootingRadius := by
-    rw [← returnResidual_eq_preconditioner]
-    linarith [show (1/5 : ℝ) * shootingRadius + 3/500000 < shootingRadius by norm_num [shootingRadius]]
-  obtain ⟨u, hu, hz, _⟩ := RadiiPolynomial.exists_zero_of_return_secants
-    normalizedPreconditioner.toLinearMap F (q := 1/5) (by norm_num)
-    (by simpa using hmargin) (by simpa only [step, NewtonLikeMap, ContinuousLinearMap.coe_coe, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using hQ)
-  exact ⟨u, hu, hz⟩
+  have hmargin : ‖normalizedPreconditioner.toLinearMap (F normalCenter)‖ ≤ 3/500000 := by
+    rwa [ContinuousLinearMap.coe_coe, ← returnResidual_eq_preconditioner]
+  refine (RadiiPolynomial.exists_zero_of_return_secants (c := normalCenter) (r := shootingRadius)
+    normalizedPreconditioner.toLinearMap F (q := 1/5) (by norm_num) ?_
+    (by simpa only [step, NewtonLikeMap, ContinuousLinearMap.coe_coe, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using hQ)).imp
+    fun _ => And.imp_right And.left
+  generalize ‖normalizedPreconditioner.toLinearMap (F normalCenter)‖ = a at hmargin ⊢
+  norm_num [shootingRadius] at hmargin ⊢
+  linarith
 
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting

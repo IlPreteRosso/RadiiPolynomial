@@ -353,7 +353,8 @@ theorem existsUnique_G {ā : X[m]} (hā : ∀ k ∉ F, coeff ā k = 0) {Y₀ Z�
     (A_dagger := blockMap F μ
       (symbolAction₀ (p := 2) (Moderate.weightedScalar_iff.mpr hm) (centreSymbol F ā hā e)) M)
     hr₀ hY₀ ?_ ?_ hK hρ hrad fun _ _ h => h
-  · rwa [ContinuousLinearMap.id_comp, id_sub_blockMap]
+  · rw [ContinuousLinearMap.id_comp, id_sub_blockMap]
+    exact hZ₀
   · rwa [ContinuousLinearMap.id_comp, ← DG_eq, norm_sub_rev]
 
 /-- **A unique raw zero of the Fourier map in the ball** (generic `F`, `μ`, `m`, degree `e + 1`):
@@ -418,7 +419,6 @@ theorem multiConvCoeff_eq_rawEval_X_pow {a : X[m]} (ha : Summable fun n => ‖co
     rw [multiConvCoeff_eq_coeff_prod _ (fun i => i.elim0) (fun i => i.elim0) n,
       Fin.prod_univ_zero, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single,
       Finsupp.single_apply, Pi.single_apply]
-    exact if_congr eq_comm rfl rfl
   intro d
   induction d with
   | zero =>

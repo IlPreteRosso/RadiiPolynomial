@@ -79,7 +79,7 @@ private theorem gravity_exp_height : Real.exp (-(1/2:ℝ)*gravity.halfWidth) ≤
   rw [show -(1/2:ℝ)*(gravity.halfWidth:ℝ) = -25 by change -(1/2:ℝ)*50 = _; norm_num]
   have h₁ := Real.add_one_le_exp (5:ℝ)
   have h₂ := pow_le_pow_left₀ (show 0 ≤ (6:ℝ) by norm_num) (show (6:ℝ)≤Real.exp 5 by linarith) 5
-  rw [← Real.exp_nat_mul] at h₂
+  rw [← Real.exp_natCast_mul] at h₂
   rw [Real.exp_neg,← one_div]
   apply one_div_le_one_div_of_le (by norm_num)
   norm_num at h₂ ⊢

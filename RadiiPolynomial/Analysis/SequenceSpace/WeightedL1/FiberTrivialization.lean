@@ -1,7 +1,10 @@
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Algebra.Module.Equiv.Basic
 import Mathlib.Analysis.Normed.Group.Uniform
-import Mathlib.Topology.Algebra.Module.Equiv
+import Mathlib.Topology.Algebra.Module.Equiv.Basic
+import Mathlib.Topology.Algebra.Module.Equiv.Pi
+import Mathlib.Topology.Algebra.Module.Equiv.Prod
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 
 /-!
 # Fiber Trivializations

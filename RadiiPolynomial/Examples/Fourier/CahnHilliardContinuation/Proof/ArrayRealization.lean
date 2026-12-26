@@ -17,7 +17,7 @@ private instance (w : ℕ) (p : Index) : Decidable (p ∈ carryBox w) :=
 theorem arrayPoly_coeff_at {w : ℕ} (hw : 0 < w) (a : Array ℤ) (p : Index) :
     (arrayPoly w a).coeff p =
       if p ∈ carryBox w then a[address w p]?.getD 0 else 0 := by
-  rw [arrayPoly, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+  rw [arrayPoly, AddMonoidAlgebra.coeff_sum, _root_.sum_apply]
   simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
   by_cases hc : p ∈ carryBox w
   · rw [ite_eq_left hc]
@@ -27,7 +27,7 @@ theorem arrayPoly_coeff_at {w : ℕ} (hw : 0 < w) (a : Array ℤ) (p : Index) :
       apply ite_eq_right
       intro h
       apply hne
-      rw [← h, address_unaddress]
+      rw [h, address_unaddress]
     · intro he
       have hq : ¬address w p < a.size := by simpa using he
       simp [hq]
@@ -37,7 +37,7 @@ theorem arrayPoly_coeff_at {w : ℕ} (hw : 0 < w) (a : Array ℤ) (p : Index) :
     apply ite_eq_right
     intro h
     apply hc
-    rw [← h]
+    rw [h]
     exact ⟨Nat.mod_lt _ hw, Nat.mod_lt _ hw⟩
 
 def Rect (a : Poly3) (b : Index) : Prop :=
@@ -52,7 +52,7 @@ theorem Rect.add {a b : Poly3} {r : Index} (ha : Rect a r) (hb : Rect b r) :
   by_cases h : i ∈ a.coeff.support
   · exact ha i h
   · have hb' : i ∈ b.coeff.support := by
-      rw [Finsupp.mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
+      rw [Finsupp.mem_support_iff, AddMonoidAlgebra.coeff_add, add_apply,
         Finsupp.notMem_support_iff.mp h, zero_add] at hi
       exact Finsupp.mem_support_iff.mpr hi
     exact hb i hb'

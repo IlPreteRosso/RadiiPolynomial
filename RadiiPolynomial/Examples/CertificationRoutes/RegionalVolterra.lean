@@ -114,7 +114,7 @@ def step (u : State) : State := by
     (show Differentiable ℝ (primitive u) from
       fun t => (hasDerivAt_primitive hu t).differentiableAt).continuous
   exact if hu : u ∈ U then
-    ⟨fun t => primitive u t, (continuousPrimitive hu).comp continuous_subtype_val⟩
+    ⟨fun t => primitive u t, (continuousPrimitive hu).comp continuous_subtypeVal⟩
   else 0
 
 theorem step_apply {u : State} (hu : u ∈ U) (t : Time) :

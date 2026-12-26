@@ -38,7 +38,7 @@ theorem unaddress_address {w : ℕ} (hw : 0 < w) (i : Index)
     Nat.mod_eq_of_lt h₂, Nat.mul_comm w]
 
 def flatten (w : ℕ) : Poly3 →+* ℤ[X] where
-  toFun x := ⟨mapDomain (address w) x⟩
+  toFun x := mapDomain (address w) x
   map_zero' := by simp
   map_one' := by simp [mapDomain_one]
   map_add' a b := by simp [mapDomain_add]
@@ -46,7 +46,7 @@ def flatten (w : ℕ) : Poly3 →+* ℤ[X] where
 
 theorem flatten_single (w : ℕ) (i : Index) (z : ℤ) :
     flatten w (single i z) = monomial (address w i) z := by
-  simp [flatten, mapDomain_single, ofFinsupp_single]
+  simp [flatten, mapDomain_single, single_eq_monomial]
 
 def carryBox (w : ℕ) : Set Index := {i | i.2.1 < w ∧ i.2.2 < w}
 
@@ -58,7 +58,7 @@ theorem flatten_injOn (w : ℕ) (hw : 0 < w) :
       ((congrArg (unaddress w) h).trans (unaddress_address hw j hj.1 hj.2))
   intro a ha' b hb' h
   have hf : (a.coeff.mapDomain (address w)) = b.coeff.mapDomain (address w) := by
-    exact congrArg (fun q : ℤ[X] => q.toFinsupp.coeff) h
+    exact congrArg (fun q : ℤ[X] => q.coeff) h
   exact AddMonoidAlgebra.coeff_injective (Finsupp.mapDomain_injOn _ ha ha' hb' hf)
 
 def arrayPoly (w : ℕ) (a : Array ℤ) : Poly3 :=
@@ -68,7 +68,7 @@ theorem arrayPoly_flattens (w : ℕ) (a : Array ℤ) (d : ℕ) (hd : a.size ≤ 
     flatten w (arrayPoly w a) = (table a 0 d).poly := by
   ext n
   rw [arrayPoly, map_sum, finsetSum_coeff, table_coeff]
-  simp only [flatten_single, address_unaddress, coeff_monomial, zero_add, Finset.sum_ite_eq']
+  simp only [flatten_single, address_unaddress, coeff_monomial_apply, zero_add, Finset.sum_ite_eq]
   by_cases hn : n < a.size
   · simp [Finset.mem_range, hn, hn.trans_le hd]
   · simp [Finset.mem_range, hn]

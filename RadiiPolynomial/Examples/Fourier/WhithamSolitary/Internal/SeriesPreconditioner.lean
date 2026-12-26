@@ -38,7 +38,7 @@ def headColumn {N : ℕ} (B : Matrix (Fin (N+1)) (Fin (N+1)) ℚ) (j : Fin (N+1)
 theorem headColumn_coeff {N : ℕ} (B : Matrix (Fin (N+1)) (Fin (N+1)) ℚ) (j : Fin (N+1)) (k : ℤ) :
     headColumn B j k=if h : k.natAbs≤N then (B ⟨k.natAbs,by omega⟩ j:ℂ) else 0 := by
   unfold headColumn;rw [sum_read]
-  simp only [lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,pairedMode_coeff,mul_ite,mul_one,mul_zero]
+  simp only [FunLike.coe_smul,Pi.smul_apply,smul_eq_mul,pairedMode_coeff,mul_ite,mul_one,mul_zero]
   split
   next h =>
     let i : Fin (N+1):=⟨k.natAbs,by omega⟩
@@ -53,7 +53,7 @@ def finiteB {N : ℕ} (B : Matrix (Fin (N+1)) (Fin (N+1)) ℚ) : SeriesL2 →L[�
 
 theorem finiteB_coeff {N : ℕ} (B : Matrix (Fin (N+1)) (Fin (N+1)) ℚ) (x : SeriesL2) (k : ℤ) :
     finiteB B x k = if h : k.natAbs≤N then ∑ j, (B ⟨k.natAbs,by omega⟩ j:ℂ)*x (j.val:ℤ) else 0 := by
-  simp only [finiteB,sum_apply,sum_read,ContinuousLinearMap.smulRight_apply,lp.coeFn_smul,Pi.smul_apply,
+  simp only [finiteB,sum_apply,ContinuousLinearMap.smulRight_apply,FunLike.coe_smul,Pi.smul_apply,
     smul_eq_mul,headColumn_coeff]
   have read (i : ℤ) (v : SeriesL2) : readMode i v = v i := rfl
   split_ifs <;> simp [read,mul_comm]

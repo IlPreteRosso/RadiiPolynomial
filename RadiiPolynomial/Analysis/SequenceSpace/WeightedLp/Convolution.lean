@@ -133,7 +133,7 @@ theorem RowBound.of_tsum_rpow_le {q : ℝ≥0∞} (hq : 0 < q.toReal) (hw : ∀ 
     Real.norm_of_nonneg (div_nonneg (hw n).le (mul_pos (hw _) (hw _)).le)
   exact ⟨fun n => memℓp_gen ((hs n).congr fun ab => by rw [hnorm]), fun n =>
     lp.norm_le_of_tsum_le hq hK ((tsum_congr fun ab => by
-      rw [hnorm]).trans_le (hle n))⟩
+      rw [lp.coe_mk, hnorm]).trans_le (hle n))⟩
 
 /-- The ratio-row comparison: a row bound of `v` is a row bound of a positive weight `w` whose
 every ratio row is dominated by the ratio row of `v` (`q ≠ 0`). -/
@@ -354,8 +354,8 @@ private theorem conv_bound (h : RowBound (FiberTrivialization.weight (E := E)) q
   have hK0 := h.nonneg
   refine ⟨hsum, (hN.const_mul K).mono hout, ?_⟩
   refine (lp.norm_mono exponent_ne_zero (y := K • N) fun n => (hout n).trans_eq ?_).trans ?_
-  · rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, Real.norm_of_nonneg
-      (mul_nonneg hK0 (lp.norm_nonneg' _))]
+  · rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+    exact (Real.norm_of_nonneg (mul_nonneg hK0 (lp.norm_nonneg' _))).symm
   · rw [lp.norm_const_smul exponent_ne_zero, Real.norm_of_nonneg hK0, mul_assoc]
     exact mul_le_mul_of_nonneg_left hNle hK0
 

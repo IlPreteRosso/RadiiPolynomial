@@ -17,7 +17,7 @@ private theorem diag_mem (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
     Memℓp (fun i => w i*u i) 2 := by
   apply (lp.memℓp (C • u)).mono'
   intro i
-  rw [norm_mul,lp.coeFn_smul,Pi.smul_apply,norm_smul,Real.norm_eq_abs,abs_of_nonneg hC₀]
+  rw [norm_mul,FunLike.coe_smul,Pi.smul_apply,norm_smul,Real.norm_eq_abs,abs_of_nonneg hC₀]
   exact mul_le_mul_of_nonneg_right (hC i) (norm_nonneg _)
 
 def diagonalLp (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
@@ -31,7 +31,7 @@ theorem diagonalLp_norm_le (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
     _ ≤ ‖C • u‖ := by
       apply lp.norm_mono (by norm_num)
       intro i
-      rw [lp.coeFn_smul, Pi.smul_apply, norm_smul, Real.norm_eq_abs, abs_of_nonneg hC₀]
+      rw [FunLike.coe_smul, Pi.smul_apply, norm_smul, Real.norm_eq_abs, abs_of_nonneg hC₀]
       exact (norm_mul _ _).trans_le (mul_le_mul_of_nonneg_right (hC i) (norm_nonneg _))
     _ = _ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hC₀]
 
@@ -66,15 +66,16 @@ abbrev CircleL2 := Lp ℂ 2 (@AddCircle.haarAddCircle T _)
 
 def periodicMultiplier (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
     (hC : ∀ i, ‖w i‖ ≤ C) : CircleL2 (T:=T) →L[ℂ] CircleL2 (T:=T) :=
-  let R := (@fourierBasis T _).repr
+  let R := (@AddCircle.fourierBasis T _).repr
   R.symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
     ((diagonalOperator w C hC₀ hC).comp R.toContinuousLinearEquiv.toContinuousLinearMap)
 
 theorem periodicMultiplier_coeff (w : ℤ → ℂ) (C : ℝ) (hC₀ : 0 ≤ C)
     (hC : ∀ i, ‖w i‖ ≤ C) (u : CircleL2 (T:=T)) (i : ℤ) :
-    fourierCoeff (periodicMultiplier w C hC₀ hC u) i = w i*fourierCoeff u i := by
-  let R := (@fourierBasis T _).repr
-  rw [← fourierBasis_repr, ← fourierBasis_repr]
+    AddCircle.fourierCoeff (periodicMultiplier w C hC₀ hC u) i =
+      w i*AddCircle.fourierCoeff u i := by
+  let R := (@AddCircle.fourierBasis T _).repr
+  rw [← AddCircle.fourierBasis_repr, ← AddCircle.fourierBasis_repr]
   change R (R.symm (diagonalOperator w C hC₀ hC (R u))) i = w i*R u i
   rw [R.apply_symm_apply,diagonalOperator_coeff]
 
@@ -84,7 +85,7 @@ theorem periodicMultiplier_diff_le (w v : ℤ → ℂ) (C D : ℝ) (hC₀ : 0 �
     ‖(periodicMultiplier (T:=T) w C hC₀ hC)-(periodicMultiplier v D hD₀ hD)‖ ≤ δ := by
   apply ContinuousLinearMap.opNorm_le_bound _ hδ₀
   intro u
-  let R := (@fourierBasis T _).repr
+  let R := (@AddCircle.fourierBasis T _).repr
   change ‖R.symm (diagonalOperator w C hC₀ hC (R u))-
     R.symm (diagonalOperator v D hD₀ hD (R u))‖ ≤ δ*‖u‖
   rw [← map_sub,R.symm.norm_map,← R.norm_map u]

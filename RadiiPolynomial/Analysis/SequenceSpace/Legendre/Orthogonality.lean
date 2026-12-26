@@ -322,13 +322,13 @@ private theorem read_top (p : ℝ[X]) {d : ℕ} (hp : p.degree ≤ d) :
     p.coeff d = (∑ i ∈ (B.repr p).support, B.repr p i • B i).coeff d :=
       congrArg (fun q : ℝ[X] => q.coeff d) hs.symm
     _ = ∑ i ∈ (B.repr p).support, B.repr p i * (B i).coeff d := by
-      simp only [finsetSum_coeff, coeff_smul, smul_eq_mul]
+      simp only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     _ = _ := by
       rw [Finset.sum_eq_single d]
       · rw [B_eq, ← coeff_natDegree, S.natDegree_eq]
       · intro i hi hne
         have hil : i < d := lt_of_le_of_ne (hsp hi) hne
-        rw [B_eq, coeff_eq_zero_of_natDegree_lt (by simpa using hil), mul_zero]
+        rw [B_eq, coeff_eq_zero_of_natDegree_lt (p := S i) (by simpa using hil), mul_zero]
       · intro hn
         rw [Finsupp.notMem_support_iff.mp hn, zero_mul]
 
@@ -371,9 +371,7 @@ private theorem upper (n : ℕ) : B.repr (X * S n) (n+1) = ((n : ℝ)+1)/(2*n+1)
 private theorem symmetric_X (n j : ℕ) :
     B.repr (X * S n) j * (1 / (2 * (j : ℝ) + 1)) =
       B.repr (X * S j) n * (1 / (2 * (n : ℝ) + 1)) := by
-  rw [← coupling, ← coupling]
-  congr 1
-  ring
+  rw [← coupling, ← coupling, mul_right_comm]
 
 private theorem off_band (n j : ℕ) (hup : n+1 < j ∨ j+1 < n) :
     B.repr (X * S n) j = 0 := by
@@ -405,7 +403,7 @@ private theorem shifted_bonnet (n : ℕ) :
   have h : X * S (n+1) = a • S (n+2) + b • S (n+1) + c • S n := by
     apply B.repr.injective
     ext j
-    simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+    simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul]
     simp only [← B_eq, B.repr_self_apply]
     by_cases h₂ : j = n+2
     · subst j

@@ -172,8 +172,8 @@ theorem autSnd_comp_embSnd :
 /-- Pointwise form of `autSnd_comp_embSnd`: `autSnd (ι₂ c) = ι₂ (autMap τ _ c)`. -/
 theorem autSnd_embSnd (c : lpOneAlg N (WeightedScalar 𝕜 v)) :
     autSnd u v τ hτ (embSnd u v c)
-      = embSnd u v (autMap τ (WeightedScalar.weight_map_le_of_eq hτ) c) :=
-  DFunLike.congr_fun (autSnd_comp_embSnd u v τ hτ) c
+      = embSnd u v (autMap τ (WeightedScalar.weight_map_le_of_eq hτ) c) := by
+  rw [← ContinuousAlgHom.comp_apply, autSnd_comp_embSnd, ContinuousAlgHom.comp_apply]
 
 end AutSnd
 

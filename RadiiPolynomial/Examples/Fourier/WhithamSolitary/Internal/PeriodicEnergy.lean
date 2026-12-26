@@ -82,7 +82,7 @@ theorem periodized_residual_norm_le {d : ℝ} (hd : 0 < d) (N : ℕ)
     {M : ℝ} (hM : (∑ i : Fin (N+1), (WaveData.cosineMultiplicity i.val : ℝ)*(r i.val)^2) ≤ M) :
     lpNorm ((Ioo (-d) d).indicator (periodize d R)) 2 volume ≤ Real.sqrt (2*d*M) := by
   have hp : MemLp ((Ioo (-d) d).indicator (periodize d R)) 2 volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).2 hP
+    (memLp_indicator_iff_restrict nullMeasurableSet_Ioo).2 hP
   have heq : (∫ x, ‖((Ioo (-d) d).indicator (periodize d R)) x‖^2) =
       ∫ x in Ioo (-d) d, ‖periodize d R x‖^2 := by
     rw [← integral_indicator measurableSet_Ioo]

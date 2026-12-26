@@ -266,7 +266,7 @@ theorem existsUnique_at {r : ℚ} (h : d.Accepts r) {ν : PosReal}
   have hpos : (0 : ℝ) < r := by exact_mod_cast hr.1
   refine general_radii_polynomial_theorem hpos (Y₀_le hν hx hc hs le_rfl)
     (Z₀_le hν ht le_rfl) (Z₁_le hν hx hs le_rfl) (Z₂_le hν hx hs le_rfl)
-    (CompPoly.differentiable_polyMap _ _) (NewtonBoundsQ.negative_real hr) ?_
+    (CompPoly.differentiable_polyMap _ _) (NewtonBoundsQ.negative_real (b := d.boundsAt r) hr) ?_
   refine ScalarBlockDiagData.injective_toScalarCLM_of_finBlock_mul_close_to_one d.toReal.A
     d.toReal.Adag.finBlock0 ((defect_le hν).trans_lt (by exact_mod_cast hd)) ?_
   intro n _

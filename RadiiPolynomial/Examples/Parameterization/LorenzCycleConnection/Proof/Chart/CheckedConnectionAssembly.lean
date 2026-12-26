@@ -68,17 +68,19 @@ theorem global_connection_of_checked_boundaries
   obtain ⟨y,hy,hz',hm',_,signB,hTy,hPy,hNCy,hDy,_⟩ := real_periodic_orbit_floquet_solution .aab
   obtain ⟨A⟩ := build .ab x hx hz hm
   obtain ⟨B⟩ := build .aab y hy hz' hm'
-  obtain ⟨u,hu,C,hC,hentry,hexit,hA,hB⟩ :=
+  obtain ⟨u,h⟩ :=
     physical_connection_from_charts chartNu A.coefficients B.coefficients
       (omega x) (omega y) (exponentReal x) (exponentReal y)
       A.equation B.equation A.reality B.reality signA signB A.trace B.trace
   refine ⟨x,y,hx,hy,actual_motion_periodic x hTx (hPx 0) (hNCx 0) hDx,
     actual_motion_periodic y hTy (hPy 0) (hNCy 0) hDy,cycles_not_translates x y (ball_subset_closedBall hx) (ball_subset_closedBall hy) hm',
-    u,hu,C,hC,?_,?_,?_,?_⟩
+    u,And.imp_right ?_ h⟩
+  rintro ⟨C,hC,hentry,hexit,hA,hB⟩
+  refine ⟨C,hC,?_,?_,?_,?_⟩
   · rw [hentry]
-    exact physical_trace_window 0 A.trace (ball_subset_closedBall hu)
+    exact physical_trace_window 0 A.trace (u:=u) (ball_subset_closedBall (by simp only [h]))
   · rw [hexit]
-    exact physical_trace_window 1 B.trace (ball_subset_closedBall hu)
+    exact physical_trace_window 1 B.trace (u:=u) (ball_subset_closedBall (by simp only [h]))
   · simpa only [zero_section_motion A.coefficients x (A.lead 0)] using hA
   · simpa only [zero_section_motion B.coefficients y (B.lead 0)] using hB
 

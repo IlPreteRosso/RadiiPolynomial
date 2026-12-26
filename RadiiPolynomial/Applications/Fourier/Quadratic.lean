@@ -119,7 +119,7 @@ theorem DG_eq (a : X[m]) : DG hm F μ hs M a =
     quadDeriv (M ∘L headDiag F μ + tailProj (𝕜 := ℂ) F)
       (-quadCLM hm (AY F M (F : Set ℤ) μ hs)) a := by
   ext h
-  simp only [DG, quadDeriv, sub_apply, smul_apply, two_smul, add_apply,
+  simp only [DG, quadDeriv, sub_apply, two_smul, add_apply,
     neg_apply, ContinuousLinearMap.flip_apply]
   rw [quadCLM_comm _ _ h a]
   abel_nf

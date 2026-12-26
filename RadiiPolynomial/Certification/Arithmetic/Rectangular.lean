@@ -53,7 +53,7 @@ noncomputable def grid (T S : ℕ) (f : ℕ → ℕ → R) : (R[X])[X] :=
 theorem grid_coeff (T S i j : ℕ) (f : ℕ → ℕ → R) :
     ((grid T S f).coeff i).coeff j = if i<T ∧ j<S then f i j else 0 := by
   classical
-  by_cases hi : i<T <;> by_cases hj : j<S <;> simp [grid,finsetSum_coeff,coeff_monomial,Finset.sum_ite_eq',hi,hj]
+  by_cases hi : i<T <;> by_cases hj : j<S <;> simp [grid,-map_sum,Finsupp.single_apply,hi,hj]
 
 theorem grid_row_degree (T s i : ℕ) (f : ℕ → ℕ → R) :
     ((grid T (s+1) f).coeff i).natDegree ≤ s := by

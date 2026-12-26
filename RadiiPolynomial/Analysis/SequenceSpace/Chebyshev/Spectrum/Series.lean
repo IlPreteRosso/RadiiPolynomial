@@ -42,7 +42,7 @@ theorem norm_chebyshev_le (w : Ellipse ν) (n : ℕ) :
     ‖(Chebyshev.T ℂ n).eval w.val‖ ≤ (ν : ℝ) ^ n := by
   have hc := norm_character_apply_le ν (ellipseCharacter ν w) (mode ν n)
   rw [character_mode_eq_chebyshev, ellipseCharacter_gen, norm_mul] at hc
-  norm_num at hc
+  rw [Complex.norm_two] at hc
   linarith [norm_mode_le ν n]
 
 

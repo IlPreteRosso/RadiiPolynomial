@@ -92,7 +92,7 @@ theorem norm_add_sq_of_disjoint {x y : WeightedLp M E 2}
   have hpt : (2 : ℝ≥0∞).toReal = 2 := by norm_num
   have hpw : ∀ k, ‖(x + y) k‖ ^ (2 : ℝ≥0∞).toReal =
       ‖x k‖ ^ (2 : ℝ≥0∞).toReal + ‖y k‖ ^ (2 : ℝ≥0∞).toReal := fun k => by
-    rw [lp.coeFn_add, Pi.add_apply, hpt]
+    rw [FunLike.coe_add, Pi.add_apply, hpt]
     rcases h k with hk | hk
     · rw [show x k = 0 by rw [← equiv_coeff x k, hk, map_zero], zero_add, norm_zero,
         Real.zero_rpow two_ne_zero, zero_add]
@@ -140,10 +140,10 @@ def tailDiagInfₗ (hs : Summable fun k => ‖tailSymbol S μ k‖ ^ 2) :
   toFun y := ⟨fun k => tailSymbol S μ k • y k, memℓp_tailSymbol_smul hs y⟩
   map_add' x y := lp.ext <| funext fun k => by
     show tailSymbol S μ k • (x + y) k = tailSymbol S μ k • x k + tailSymbol S μ k • y k
-    rw [lp.coeFn_add, Pi.add_apply, smul_add]
+    rw [FunLike.coe_add, Pi.add_apply, smul_add]
   map_smul' c x := lp.ext <| funext fun k => by
     show tailSymbol S μ k • (c • x) k = c • (tailSymbol S μ k • x k)
-    rw [lp.coeFn_smul, Pi.smul_apply, smul_comm]
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_comm]
 
 end CrossLinear
 

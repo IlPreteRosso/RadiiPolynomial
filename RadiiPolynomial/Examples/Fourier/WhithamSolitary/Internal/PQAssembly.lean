@@ -31,8 +31,10 @@ private theorem pqBudgetTotal_eq_sum (w : WaveCase) :
 theorem pqBudgetCheck_sound (w : WaveCase) (h : pqBudgetCheck w = true) :
     (∑ i : Fin (w.data.order+1), ((pqRowBudgets w)[i.val]! : ℝ)/(pqMassScale : ℝ)) ≤
       (pqCertifiedCap w)^2 := by
+  have hDef : pqBudgetCheck = fun w => decide
+      ((pqBudgetTotal w : ℤ) * 10000^2 ≤ (pqCapNumerator w : ℤ)^2 * pqMassScale) := rfl
   have hInt : (pqBudgetTotal w : ℤ) * 10000^2 ≤ (pqCapNumerator w : ℤ)^2 * pqMassScale :=
-    of_decide_eq_true h
+    of_decide_eq_true ((congrFun hDef w).symm.trans h)
   have hReal : (pqBudgetTotal w : ℝ) * 10000^2 ≤
       (pqCapNumerator w : ℝ)^2 * (pqMassScale : ℝ) := by exact_mod_cast hInt
   have hs : (0 : ℝ) < (pqMassScale : ℝ) := by norm_num [pqMassScale]

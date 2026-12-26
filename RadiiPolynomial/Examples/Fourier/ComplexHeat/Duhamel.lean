@@ -30,8 +30,8 @@ theorem coeff_heatVolterra (z : ℂ) (hz : 0 ≤ z.re) (w : Segment State) (t : 
         ∫ s in 0..(t : ℝ), Complex.exp (-(z * heatSymbol k) * s) * coeff (segmentExtend w s) k := by
   let f := fun s : ℝ => heatSemigroup z hz ((t : ℝ) - s) (segmentExtend w s)
   have hf : Continuous f :=
-    (continuous_heatSemigroup z hz).comp ((continuous_const.sub continuous_id).prodMk
-      (continuous_segmentExtend w))
+    (continuous_heatSemigroup z hz).comp (f := fun s : ℝ => ((t : ℝ) - s, segmentExtend w s))
+      ((continuous_const.sub continuous_id).prodMk (continuous_segmentExtend w))
   change (coeffCLM (𝕜 := ℂ) k : State →L[ℂ] ℂ) (∫ s in 0..(t : ℝ), f s) = _
   rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ (hf.intervalIntegrable _ _),
     ← intervalIntegral.integral_const_mul]

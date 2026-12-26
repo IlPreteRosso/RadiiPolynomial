@@ -117,7 +117,7 @@ wave's briefs, never applied under a running drafter."
 50. Foreign congr_simp; shared privates [B8]: one "Private steps" Remark per section is acceptable "provided every private helper also appears in at least one `\leanline`"; probes need `Environment.contains n (skipRealize := false)`.
 51. Header fields [C3]: §7.47 governs Imports and Imported-by; Role may stay nested `tabular[t]`; "A file wired only at the root is 'imported by the root module `RadiiPolynomial`'".
 52. Heads of Who-is-who expressions [C3]: head-first "whatever the head's origin"; "library head in `\leanx` = EVIDENCE; Mathlib/core head = MINOR".
-53. Probe recipe without `cd` [C3]: the v4.34.1 `lean` binary with `LEAN_PATH` = root and package build libs "is accepted as equivalent to `lake env lean`".
+53. Probe recipe without `cd` [C3]: the `lean` binary of the pinned toolchain (v4.34.1 when this clause was agreed; v4.37.1 since 2026-12-26) with `LEAN_PATH` = root and package build libs "is accepted as equivalent to `lake env lean`".
 54. Private declarations used by nothing [C6]: "recorded in a Remark with its own `\leanline`, stating that it is unused."
 55. Which `simp` calls need a probe [C6]: "A non-`only` `simp`/`simp_all`/`field_simp` call that discharges or materially transforms the goal is substantive and is probed"; pure unfolds/elementary identities described in words, saying so.
 56. Notation-form Who-is-who rows [E3]: infix/arrow-type objects "may stay in `\leanx`".

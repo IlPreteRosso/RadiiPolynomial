@@ -51,7 +51,7 @@ theorem ratio_sq (n : ℤ) : (geoW n / combWeight n) ^ 2 =
   simp only [← inv_pow, ← pow_mul, one_div]
 
 theorem geoW_eq_exp (n : ℤ) : geoW n = Real.exp (stripRadius * |(n : ℝ)|) := by
-  have h := Real.exp_nat_mul (Real.log (6 / 5 : ℝ)) n.natAbs
+  have h := Real.exp_natCast_mul n.natAbs (Real.log (6 / 5 : ℝ))
   rw [Real.exp_log (by norm_num : (0 : ℝ) < 6 / 5)] at h
   simpa only [Nat.cast_natAbs, Int.cast_abs, mul_comm, stripRadius, geoW] using h.symm
 

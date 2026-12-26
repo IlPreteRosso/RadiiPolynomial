@@ -71,13 +71,13 @@ theorem gravity_detects_of_global_defect (D : GraphState →L[ℝ] GraphState)
     Function.Injective gravityPreconditioner :=
   graphPreconditioner_injective_of_global_defect (by norm_num)
     (by change (0 : ℝ) < 50; norm_num) gravityMatrix (fun i => (gravityTail i : ℝ))
-    gravity_tail_positive D h
+    (by simp only [gravity_tail_positive]) D h
 
 theorem capillary_detects_of_global_defect (D : GraphState →L[ℝ] GraphState)
     (h : ‖ContinuousLinearMap.id ℝ GraphState - capillaryPreconditioner.comp D‖ < 1) :
     Function.Injective capillaryPreconditioner :=
   graphPreconditioner_injective_of_global_defect (by norm_num)
     (by change (0 : ℝ) < 100; norm_num) capillaryMatrix (fun i => (capillaryTail i : ℝ))
-    capillary_tail_positive D h
+    (by simp only [capillary_tail_positive]) D h
 
 end RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Cell

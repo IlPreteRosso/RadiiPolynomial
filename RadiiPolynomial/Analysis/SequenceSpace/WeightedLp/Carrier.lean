@@ -191,7 +191,7 @@ variable {𝕜 : Type*} [NormedField 𝕜] {J : Type*} {E : J → Type*}
 /-- The coordinates of a finite sum are the finite sums of the coordinates. -/
 theorem coeff_sum {ι : Type*} (s : Finset ι) (f : ι → WeightedLp J E p) (j : J) :
     coeff (∑ k ∈ s, f k) j = ∑ k ∈ s, coeff (f k) j := by
-  rw [coeff_apply, lp.coeFn_sum, Finset.sum_apply, map_sum]
+  rw [coeff_apply, FunLike.coe_sum, Finset.sum_apply, map_sum]
   rfl
 
 variable [DecidableEq J]

@@ -41,7 +41,7 @@ theorem fixedPt_eq_of_semiconj {A B : Type*} [MetricSpace A] [Nonempty A] [Compl
 theorem contractingWith_affine {𝕜 A : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup A]
     [NormedSpace 𝕜 A] (c : A) {T : A →L[𝕜] A} (hT : ‖T‖ < 1) :
     ContractingWith ‖T‖₊ fun x => c + T x :=
-  ⟨by rwa [← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_one],
+  ⟨by rwa [← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_one],
     LipschitzWith.of_dist_le_mul fun x y => by
       rw [dist_add_left]; exact T.lipschitzWith.dist_le_mul x y⟩
 

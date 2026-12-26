@@ -14,7 +14,7 @@ private theorem spatial_coeff_summable (v : Spatial) : Summable (fun k => ‖toR
 
 private def spatialEval (t : ℝ) : Spatial →A[ℂ] ℂ :=
   liftAlgHom (fun k : ℤ => Complex.exp (k*t*I)) 1
-    (fun n => by rw [norm_exp_mul_I,WeightedScalar.fiberTrivialization_weight,unitWeight,mul_one])
+    (fun n => by rw [RadiiPolynomial.Fourier.norm_exp_mul_I,WeightedScalar.fiberTrivialization_weight,unitWeight,mul_one])
     (by simp)
     (fun m n => by push_cast; rw [← Complex.exp_add]; congr 1; ring)
 

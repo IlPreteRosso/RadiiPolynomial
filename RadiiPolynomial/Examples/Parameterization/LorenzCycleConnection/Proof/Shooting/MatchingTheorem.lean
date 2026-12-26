@@ -179,7 +179,7 @@ theorem finite_matching_exists {P E Q F : ℝ→Spatial}
         γ 159 (flightStep u)=Q (physicalCoordinates u stablePhase) := by
   have hQ' := contraction_of_secant_enclosures (shooting P Q)
     (fun x hx y hy => actual_shooting_secants hP hQ hx hy)
-  obtain ⟨u,hu,hz⟩ := root_of_return_bounds _ (actual_shooting_Y hP hQ) hQ'
-  exact ⟨u,hu,matching_of_shooting_zero P Q (ball_subset_closedBall hu) hz⟩
+  exact (root_of_return_bounds _ (actual_shooting_Y hP hQ) hQ').imp fun _ h =>
+    And.imp_right (matching_of_shooting_zero P Q (And.imp_left mem_ball.1 h).1.le) h
 
 end RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Shooting

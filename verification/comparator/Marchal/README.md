@@ -24,7 +24,7 @@ The [physical-path corollary](../../../RadiiPolynomial/Examples/Marchal/Physical
 
 ## Reader replay
 
-Build the example at the pinned Lean 4.34.1 toolchain from the library root.
+Build the example at the pinned Lean 4.37.1 toolchain from the library root.
 
 ~~~sh
 lake build RadiiPolynomial.Examples.Marchal.Face RadiiPolynomial.Examples.Marchal.NativeInputs RadiiPolynomial.Examples.Marchal.PhysicalPath
@@ -37,4 +37,4 @@ lake env sh -ec '
 ' sh "$objects" "$reader"
 ~~~
 
-The [ordinary profile](config.json) permits the three standard axioms. The maintained endpoint and physical-path corollary also depend on 231 named axioms from finite checks discharged with Lean's `native_decide`. The [type and axiom audit](solution-types-and-axioms.log) lists them, and the [opt-in numerical profile](config-v4.34.1-native-opt-in.json) permits those names for the same challenge. Lean replay checked the endpoint and physical-path proofs, the four reader modules, and the visibility of the named numerical axioms. The standalone Comparator program was not run.
+The [ordinary profile](config.json) permits the three standard axioms. The maintained endpoint and physical-path corollary also depend on 231 named axioms from finite checks discharged with Lean's `native_decide`. The [type and axiom audit](solution-types-and-axioms.log) lists them, and the [opt-in numerical profile](config-v4.37.1-native-opt-in.json) permits those names for the same challenge. The Lean 4.37.1 library build checked the endpoint and physical-path proofs. A separate Lean replay against that library checked the four reader modules, as copies in which the import names differ and the readback commands are appended, and the visibility of the named numerical axioms. The standalone Comparator program was not run.

@@ -58,7 +58,7 @@ theorem exactEndpoint_coefficient (j : Fin 10) (k : ℤ) :
     simp only [endpointAxes,
       show ∀ n : ℤ, n.natAbs=2 ↔ n=2 ∨ n= -2 by omega,
       show ∀ n : ℤ, n.natAbs=1 ↔ n=1 ∨ n= -1 by omega]
-  all_goals try split_ifs
+  all_goals split_ifs
   all_goals try omega
   all_goals apply Complex.ext <;> norm_num [Complex.mul_re,Complex.mul_im,pow_two]
   all_goals ring

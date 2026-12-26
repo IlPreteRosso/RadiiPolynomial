@@ -311,7 +311,7 @@ private lemma hasDerivWithinAt_primitive {g : ℝ → ℝ} (hg : ContinuousOn g 
   have h01 : (-1 : ℝ) ≤ 1 := by norm_num
   set G : ℝ → ℝ := IccExtend h01 (fun x : Icc (-1 : ℝ) 1 => g x) with hG
   have hGc : Continuous G :=
-    Continuous.Icc_extend' (hg.comp_continuous continuous_subtype_val (fun x => x.2))
+    Continuous.Icc_extend' (hg.comp_continuous continuous_subtypeVal (fun x => x.2))
   have hGg : ∀ x ∈ Icc (-1 : ℝ) 1, G x = g x := fun x hx => IccExtend_of_mem h01 _ hx
   have hd : HasDerivAt (fun u => ∫ s in (-1 : ℝ)..u, G s) (G t) t :=
     intervalIntegral.integral_hasDerivAt_right (hGc.intervalIntegrable _ _)
@@ -378,7 +378,7 @@ lemma eval_traj_in_closedBall_of_evalBound (C : NNReal)
     ‖l1Chebyshev.eval (a l) t‖ =
         ‖l1Chebyshev.evalAtCLM t (abs_le.mpr ht) (a l)‖ := rfl
     _ ≤ ‖(l1Chebyshev.evalAtCLM t (abs_le.mpr ht) : l1Chebyshev ν →L[ℝ] ℝ)‖ * ‖a l‖ :=
-      (l1Chebyshev.evalAtCLM t (abs_le.mpr ht)).le_opNorm (a l)
+      (l1Chebyshev.evalAtCLM (ν := ν) t (abs_le.mpr ht)).le_opNorm (a l)
     _ ≤ (C : ℝ) * ‖a l‖ :=
       mul_le_mul_of_nonneg_right (h_eval t (abs_le.mpr ht)) (norm_nonneg _)
     _ ≤ (C : ℝ) * ‖a‖ := mul_le_mul_of_nonneg_left (norm_le_pi_norm a l) C.coe_nonneg

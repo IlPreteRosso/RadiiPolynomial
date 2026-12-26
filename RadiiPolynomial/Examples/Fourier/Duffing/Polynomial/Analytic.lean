@@ -43,7 +43,7 @@ open FourierDuffing.Certificate (ν₆₅ coe_ν₆₅ aTilde duffing_analytic_s
 private theorem polynomial_le_geometric_nat (n : ℕ) :
     (1 + (n : ℝ)) ^ 2 ≤ 20 * (6 / 5 : ℝ) ^ n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n ≤ 10
     · interval_cases n <;> norm_num
     · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)

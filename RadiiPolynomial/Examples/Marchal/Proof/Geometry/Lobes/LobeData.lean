@@ -9,9 +9,9 @@ def planarCurve (y z : ℝ → ℝ) (t : ℝ) : ℝ × ℝ := (y t, z t)
 
 def reflectHeight (p : ℝ × ℝ) : ℝ × ℝ := (p.1, -p.2)
 
-def firstLobe : Set ℝ := Icc (-(Real.pi / 2)) (Real.pi / 2)
+noncomputable def firstLobe : Set ℝ := Icc (-(Real.pi / 2)) (Real.pi / 2)
 
-def secondLobe : Set ℝ := Icc (Real.pi / 2) (Real.pi / 2 + Real.pi)
+noncomputable def secondLobe : Set ℝ := Icc (Real.pi / 2) (Real.pi / 2 + Real.pi)
 
 /-- The two closed loop images each have one traversal before returning
 to the origin. Their intersection is exactly the origin. -/

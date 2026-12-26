@@ -143,7 +143,7 @@ private theorem sum_finset_eq_add_sum_singleton_add {M : Type*} [AddCommMonoid M
       · simp
       · simp
   rw [h, sum_insert (by simp only [mem_map, mem_univ, true_and, Embedding.coeFn_mk,
-    singleton_ne_empty, exists_false, not_false_eq_true]), sum_map]
+    (singleton_nonempty _).ne_empty, exists_false, not_false_eq_true]), sum_map]
   rfl
 
 /-- The expansion of `∏ (ρ + r)` without its terms of degree at most one in `r`. -/
@@ -456,7 +456,8 @@ theorem norm_blk_comp_blockPolyDeriv_sub_le {A : (∀ i, Y i) →L[ℝ] ∀ i, X
   by_cases hd : 2 ≤ (ts k).d
   · exact (ts k).norm_comp_deriv_sub_comp_single_le _ (hℓ k hd) ha hx j
   · have h := (ts k).norm_comp_deriv_sub_comp_single_le (blk A i (ts k).target) le_rfl ha hx j
-    rwa [(ts k).dmaj_eq_of_d_le_one (by omega) (ρ + r) ρ, sub_self, mul_zero] at h ⊢
+    rw [(ts k).dmaj_eq_of_d_le_one (by omega) (ρ + r) ρ, sub_self, mul_zero] at h ⊢
+    exact h
 
 /-- **The matrix of a polynomial map from term labels.** -/
 theorem norm_blk_id_sub_comp_blockPolyDeriv_le [Fintype ι] {A : (∀ i, Y i) →L[ℝ] ∀ i, X i}
@@ -525,7 +526,8 @@ theorem mapsTo_newtonLikeMap_blockPoly [Fintype ι] {c : ∀ i, Y i}
   by_cases hd : 2 ≤ (ts k).d
   · exact (ts k).norm_comp_eval_add_sub_sub_deriv_le _ (hℓ i k hd) ha hh
   · have h0 := (ts k).norm_comp_eval_add_sub_sub_deriv_le (blk A i (ts k).target) le_rfl ha hh
-    rwa [(ts k).maj_add_sub_sub_eq_zero_of_d_le_one (by omega), mul_zero] at h0 ⊢
+    rw [(ts k).maj_add_sub_sub_eq_zero_of_d_le_one (by omega), mul_zero] at h0 ⊢
+    exact h0
 
 /-! ## The zero of a polynomial map in a box -/
 

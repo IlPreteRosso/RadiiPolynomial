@@ -103,7 +103,7 @@ theorem derivativeErrorKernel_sq_bound {a d C : ℝ} (ha : 0 < a) (hd : 0 < d) (
     apply hB.mono' (hm.norm.pow 2).integral_prod_right'
     apply Filter.Eventually.of_forall
     intro x
-    change ‖(∫ y, ‖e (x,y)‖^2 ∂μ)‖ ≤ B x
+    change ‖(∫ y, ‖e (x,y)‖^(2 : ℕ) ∂μ)‖ ≤ B x
     rw [Real.norm_of_nonneg (integral_nonneg fun _ => sq_nonneg _)]
     exact (hRows x).2
   refine ⟨(memLp_two_iff_integrable_sq_norm hm).2 hh,?_⟩

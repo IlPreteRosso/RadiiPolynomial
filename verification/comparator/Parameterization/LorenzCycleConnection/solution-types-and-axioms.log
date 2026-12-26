@@ -466,40 +466,6 @@ CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Da
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_2
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_3
 CHECKED-AXIOM RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Data.Cycle.Residual.actual_gauge_indices._native.native_decide.ax_1_4
-QUALIFIED-SOURCE 2004 424
-CANDIDATE-MODULES 33 [RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Scalar,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.FiberTrivialization,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Carrier,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ScalarInstances,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Carrier,
- RadiiPolynomial.Analysis.SequenceSpace.Geometric.Scalar,
- RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Scalar,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.LinearLift,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.SymbolAction,
- RadiiPolynomial.Algebra.Convolution.Basic,
- RadiiPolynomial.Algebra.Convolution.Finite,
- RadiiPolynomial.Algebra.Convolution.CauchyProduct,
- RadiiPolynomial.Algebra.Convolution.Ring,
- RadiiPolynomial.Analysis.Norm.InfiniteSum,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Bilateral.Carrier,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Algebra,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.UniversalProperty,
- RadiiPolynomial.Analysis.Norm.Exponential,
- RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization,
- RadiiPolynomial.Operators.Matrix.SupNorm,
- RadiiPolynomial.Core.FixedPoint,
- RadiiPolynomial.Core.Theorem,
- RadiiPolynomial.Core.FiniteSecant,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal,
- RadiiPolynomial.Applications.Parameterization.HomologicalInverse,
- RadiiPolynomial.Core.Quadratic,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.Schur,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDiagonal,
- RadiiPolynomial.Analysis.Norm.FiniteSum,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.HeadProj,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.TailDefect,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Operators.FiniteBlock,
- RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.ProductCarrier]
 
 Neutral specification axioms: [propext, Classical.choice, Quot.sound]
 RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.PeriodicSolution : (ℝ →

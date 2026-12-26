@@ -74,10 +74,13 @@ theorem head_defect_operator (o : Label) (n : ℕ) (a : Array (Array GI))
   have hh : (x[j.val]!:ℝ)/((massGrid*D:ℕ):ℝ) =
     (finiteHeadMassRatio x j:ℝ)*((down (mode j.val):ℝ)/massGrid) := by
     unfold finiteHeadMassRatio
+    have key (a d q s g : ℝ) (h : d≠0) : a/(g*(q*(3*s))) = a/(d*3*s*q)*(d/g) := by
+      rw [div_mul_div_comm,←mul_div_mul_right a (g*(q*(3*s))) h]
+      congr 1
+      ring
+    simp only [D]
     push_cast
-    field_simp [ne_of_gt hd,show (qDen:ℝ)≠0 by norm_num [qDen],show (scale:ℝ)≠0 by norm_num [scale],
-      show (massGrid:ℝ)≠0 by norm_num [massGrid],D];
-      simp only [D,Nat.cast_mul,Nat.cast_ofNat]; ring
+    exact key _ _ _ _ _ (ne_of_gt hd)
   rw [hh,head_weight_agrees]
   apply mul_le_mul hratio (down_sound (head_weight_region j))
     (by exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))

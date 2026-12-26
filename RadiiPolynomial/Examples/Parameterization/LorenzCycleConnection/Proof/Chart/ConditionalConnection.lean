@@ -24,14 +24,16 @@ theorem physical_connection_from_charts (ν : PosReal) [Fact (1≤(ν:ℝ))]
         atBot (𝓝 0) ∧
       Tendsto (fun t => γ t-realTrajectory ν B ωB ellB 0 (physicalCoordinates u stablePhase)
         (t-(160:ℝ)*flightStep u)) atTop (𝓝 0) := by
-  obtain ⟨u,hu,γ,hγ,hA,hAB,hB⟩:=finite_matching_exists traceA traceB
+  obtain ⟨u,h⟩:=finite_matching_exists traceA traceB
+  refine ⟨u,And.imp_right ?_ h⟩
+  rintro ⟨γ,hγ,hA,hAB,hB⟩
   let d := (160:ℝ)*flightStep u
   let θA := physicalCoordinates u unstablePhase
   let θB := physicalCoordinates u stablePhase
   let l := realTrajectory ν A ωA ellA (-1) θA
   let r₀ := realTrajectory ν B ωB ellB 1 θB
   let r := fun t => r₀ (t-d)
-  have hstep := (valid_step (ball_subset_closedBall hu)).1
+  have hstep := (valid_step (u:=u) (ball_subset_closedBall (by simp only [h]))).1
   have hd : 0<d := by dsimp [d]; positivity
   obtain ⟨g,hg,hgA,hgB⟩ := join_finite_arcs (by decide : (0:ℕ)<160) hstep γ
     (fun i t ht => (hγ i).2 t ht) hAB
@@ -72,7 +74,7 @@ theorem physical_connection_from_charts (ν : PosReal) [Fact (1≤(ν:ℝ))]
       _ = g d := joinAt_right l g hd.le heA
       _ = γ 159 (flightStep u) := hgB'
       _ = _ := hB
-  refine ⟨u,hu,C,fun t => (hC t (mem_univ _)).hasDerivAt ?_,hentry,hexit,?_,?_⟩
+  refine ⟨C,fun t => (hC t (mem_univ _)).hasDerivAt ?_,hentry,hexit,?_,?_⟩
   · simp
   · have hA := chart_asymptotic ν A ωA ellA (-1) θA (by norm_num)
       (tendsto_id.const_mul_atBot signA)

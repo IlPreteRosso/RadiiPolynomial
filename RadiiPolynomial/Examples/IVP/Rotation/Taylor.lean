@@ -121,7 +121,7 @@ theorem field_lipschitz : LipschitzWith 1 (IVP.vectorField field) := by
     exact h 1
   · exact h 0
 
-def domain : Set ℝ := Ioo (-(1 / 4 : ℝ)) (1 / 4)
+noncomputable def domain : Set ℝ := Ioo (-(1 / 4 : ℝ)) (1 / 4)
 
 noncomputable def reference (t : ℝ) : Fin 2 → ℝ := ![Real.cos t, Real.sin t]
 

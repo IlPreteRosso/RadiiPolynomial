@@ -15,7 +15,7 @@ def evenWeightCoeff {N : ℕ} (W : Fin (N+1)→ℝ) (r : ℤ) : ℂ :=
   if h : r.natAbs<N+1 then (W ⟨r.natAbs,h⟩:ℂ) else 0
 
 def evenWeightOnCircle {N : ℕ} (W : Fin (N+1)→ℝ) (t : AddCircle (2*d)) : ℂ :=
-  ∑ r ∈ Finset.Icc (-(N:ℤ)) (N:ℤ), evenWeightCoeff W r*fourier r t
+  ∑ r ∈ Finset.Icc (-(N:ℤ)) (N:ℤ), evenWeightCoeff W r*AddCircle.fourier r t
 
 theorem evenWeightOnCircle_coe {N : ℕ} (W : Fin (N+1)→ℝ) (x : ℝ) :
     evenWeightOnCircle d W (x : AddCircle (2*d)) = (cosineTable d W x:ℂ) := by
@@ -64,8 +64,8 @@ theorem tailMultiplier_series {N : ℕ} (W : Fin (N+1)→ℝ) (u : GraphState) (
     unfold g
     rw [evenWeightOnCircle_coe d W,Complex.ofReal_mul]
   simp only [graphCellSeries_coeff]
-  change fourierCoeff w i = ∑ r∈_, evenWeightCoeff W r*fourierCoeff v (i-r)
-  rw [hR,congrFun (fourierCoeff_congr_ae (mulOperator_coeff g hc.measurable C hC₀ hCv v)) i]
+  change AddCircle.fourierCoeff w i = ∑ r∈_, evenWeightCoeff W r*AddCircle.fourierCoeff v (i-r)
+  rw [hR,congrFun (AddCircle.fourierCoeff_congr_ae (mulOperator_coeff g hc.measurable C hC₀ hCv v)) i]
   exact finite_modes_fourierCoeff _ (evenWeightCoeff W) id ((Lp.memLp v).integrable (by norm_num)) i
 
 theorem cellOperator_series_high {N : ℕ} (U : Matrix (Fin (N+1)) (Fin (N+1)) ℚ)
@@ -110,8 +110,8 @@ theorem graphCellSeries_norm_sq_eq_of_supported (u : GraphState)
   have hN := norm_extendCell_sq d v
   rw [he] at hN
   rw [norm_embedL2] at hN
-  change ‖u.1‖^2 = (2*d)*‖(@fourierBasis (2*d) _).repr v‖^2
-  rw [fourierBasis.repr.norm_map]
+  change ‖u.1‖^2 = (2*d)*‖(@AddCircle.fourierBasis (2*d) _).repr v‖^2
+  rw [AddCircle.fourierBasis.repr.norm_map]
   exact hN
 
 end RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Derivative

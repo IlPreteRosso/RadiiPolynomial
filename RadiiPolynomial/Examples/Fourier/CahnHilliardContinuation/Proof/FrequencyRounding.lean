@@ -125,9 +125,8 @@ theorem preconditionedG_at_actual_center :
       regeneratedInverse (boundedLaplacian (Real.pi^2) approximation + cubicPart approximation) := by
   rw [preconditionedG, cubicPart, map_add]
   congr 1
-  change preconditionedLinear approximation =
-    (regeneratedInverse.comp (boundedLaplacian (Real.pi^2))) approximation
-  rw [← (hasSum_single_mapCLM preconditionedLinear approximation).tsum_eq,
+  rw [← ContinuousLinearMap.comp_apply regeneratedInverse (boundedLaplacian (Real.pi^2)) approximation,
+    ← (hasSum_single_mapCLM preconditionedLinear approximation).tsum_eq,
     ← (hasSum_single_mapCLM (regeneratedInverse.comp (boundedLaplacian (Real.pi^2))) approximation).tsum_eq]
   apply tsum_congr
   intro n

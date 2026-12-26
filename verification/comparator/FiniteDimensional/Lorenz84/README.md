@@ -30,6 +30,6 @@ The solution uses `propext`, `Classical.choice` and `Quot.sound`. It uses no nat
 package has one configuration, [config.json](config.json), which permits these three.
 [Lean types and axioms](solution-types-and-axioms.log)
 
-The three reader modules were type-checked with Lean 4.34.1 against the built library, as copies in
+The three reader modules were type-checked with Lean 4.37.1 against the built library, as copies in
 which the import name of `Paper` differs and the readback commands are appended. The target has the same stored type in the challenge
 and in the solution. Comparator was not run. The proof placeholder of the challenge emits a warning.

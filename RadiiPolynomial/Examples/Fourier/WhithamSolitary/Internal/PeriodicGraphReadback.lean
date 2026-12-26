@@ -89,12 +89,12 @@ private theorem circleTerm_coeff {k : CenterTerm} :
     letI : Fact (0 < (p.halfWidth:ℝ)) := ⟨Nat.cast_pos.2 P.width_pos⟩
     letI : Fact (0 < 2*(p.halfWidth:ℝ)) := ⟨by have h : (0:ℝ)<p.halfWidth := Nat.cast_pos.2 P.width_pos; positivity⟩
     ∀ (v : CellL2 (p.halfWidth:ℝ)) (i : ℤ),
-    fourierCoeff (P.circleWindowTerm k v) i =
+    AddCircle.fourierCoeff (P.circleWindowTerm k v) i =
       ∑ n : Fin (p.order+1), centreHalfMode p n *
         (profileModeFactor m p.halfWidth k n.val *
-            (fullAngularTerm m k ((((i-(n.val:ℤ)):ℤ):ℝ)/(2*p.halfWidth)) * fourierCoeff v (i-(n.val:ℤ))) +
+            (fullAngularTerm m k ((((i-(n.val:ℤ)):ℤ):ℝ)/(2*p.halfWidth)) * AddCircle.fourierCoeff v (i-(n.val:ℤ))) +
           profileModeFactor m p.halfWidth k (-(n.val:ℤ)) *
-            (fullAngularTerm m k ((((i+(n.val:ℤ)):ℤ):ℝ)/(2*p.halfWidth)) * fourierCoeff v (i+(n.val:ℤ)))) := by
+            (fullAngularTerm m k ((((i+(n.val:ℤ)):ℤ):ℝ)/(2*p.halfWidth)) * AddCircle.fourierCoeff v (i+(n.val:ℤ)))) := by
   let d : ℝ := p.halfWidth
   let : Fact (0 < d) := ⟨Nat.cast_pos.2 P.width_pos⟩
   let : Fact (0 < 2*d) := ⟨by have := (show Fact (0<d) from inferInstance).out; positivity⟩
@@ -105,13 +105,13 @@ private theorem circleTerm_coeff {k : CenterTerm} :
     (Lp.memLp w).integrable (by norm_num)
   have hM := mulOperator_coeff (circleProfile m p k) (circleProfile_continuous m p k).measurable
     (P.amplitudeBound k) (P.amplitude_nonneg k) (P.circleProfile_bound k) w
-  change fourierCoeff (P.circleProfileMult k w) i = _
-  rw [show fourierCoeff (P.circleProfileMult k w) i =
-    fourierCoeff (fun x => circleProfile m p k x*w x) i from congrFun (fourierCoeff_congr_ae hM) i]
+  change AddCircle.fourierCoeff (P.circleProfileMult k w) i = _
+  rw [show AddCircle.fourierCoeff (P.circleProfileMult k w) i =
+    AddCircle.fourierCoeff (fun x => circleProfile m p k x*w x) i from congrFun (AddCircle.fourierCoeff_congr_ae hM) i]
   let c := centreHalfMode p
   let a := profileModeFactor m d k
-  let f := fun x : AddCircle (2*d) => (∑ n : Fin (p.order+1), (c n*a n.val)*fourier n.val x)
-  let g := fun x : AddCircle (2*d) => (∑ n : Fin (p.order+1), (c n*a (-(n.val:ℤ)))*fourier (-(n.val:ℤ)) x)
+  let f := fun x : AddCircle (2*d) => (∑ n : Fin (p.order+1), (c n*a n.val)*AddCircle.fourier n.val x)
+  let g := fun x : AddCircle (2*d) => (∑ n : Fin (p.order+1), (c n*a (-(n.val:ℤ)))*AddCircle.fourier (-(n.val:ℤ)) x)
   have he : (fun x => circleProfile m p k x*w x) = (fun x => f x*w x)+(fun x => g x*w x) := by
     funext x
     unfold circleProfile f g c a d
@@ -128,8 +128,8 @@ private theorem circleTerm_coeff {k : CenterTerm} :
     have hc : Continuous g := by unfold g; fun_prop
     obtain ⟨C,hC⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuousOn
     exact hI.bdd_mul hc.aestronglyMeasurable (Filter.Eventually.of_forall fun x => hC x (mem_univ _))
-  rw [he,congrFun (fourierCoeff.add hFI hGI) i]
-  change fourierCoeff (fun x => f x*w x) i + fourierCoeff (fun x => g x*w x) i = _
+  rw [he,congrFun (AddCircle.fourierCoeff_add hFI hGI) i]
+  change AddCircle.fourierCoeff (fun x => f x*w x) i + AddCircle.fourierCoeff (fun x => g x*w x) i = _
   unfold f g
   rw [finite_modes_fourierCoeff _ _ _ hI, finite_modes_fourierCoeff _ _ _ hI,← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -213,17 +213,17 @@ theorem centerCoeff_neg (p : WaveData) (r : ℤ) : centerCoeff p (-r)=centerCoef
 
 omit P in
 private theorem fourierCoeff_l2_add {T : ℝ} [Fact (0<T)] (u v : CircleL2 (T:=T)) (i : ℤ) :
-    fourierCoeff (u+v) i = fourierCoeff u i + fourierCoeff v i := by
-  simp only [← fourierBasis_repr,map_add]
+    AddCircle.fourierCoeff (u+v) i = AddCircle.fourierCoeff u i + AddCircle.fourierCoeff v i := by
+  simp only [← AddCircle.fourierBasis_repr,map_add]
   rfl
 
 theorem circleWindowSum_coeff :
     letI : Fact (0 < (p.halfWidth:ℝ)) := ⟨Nat.cast_pos.2 P.width_pos⟩
     letI : Fact (0 < 2*(p.halfWidth:ℝ)) := ⟨by have h : (0:ℝ)<p.halfWidth := Nat.cast_pos.2 P.width_pos; positivity⟩
     ∀ (v : CellL2 (p.halfWidth:ℝ)) (i : ℤ),
-      fourierCoeff (P.circleWindowSum v) i =
+      AddCircle.fourierCoeff (P.circleWindowSum v) i =
         cellDerivative m p (by linarith [P.lift_lower]) P.symbol_gap
-          (fourierBasis.repr v) i - fourierCoeff v i := by
+          (AddCircle.fourierBasis.repr v) i - AddCircle.fourierCoeff v i := by
   let d : ℝ := p.halfWidth
   let : Fact (0 < d) := ⟨Nat.cast_pos.2 P.width_pos⟩
   let : Fact (0 < 2*d) := ⟨by have := (show Fact (0<d) from inferInstance).out; positivity⟩
@@ -231,17 +231,17 @@ theorem circleWindowSum_coeff :
   let C := cellDerivative m p (by linarith [P.lift_lower]) P.symbol_gap
   let f := fun r : ℤ => 2 * centerCoeff p r *
     ((lambdaAt (alpha m p) i/(cellEll m p (i-r)*lambdaAt (alpha m p) (i-r)):ℝ):ℂ) *
-    fourierCoeff v (i-r)
-  have hC : C (fourierBasis.repr v) i - fourierCoeff v i = ∑ r∈band p, f r := by
+    AddCircle.fourierCoeff v (i-r)
+  have hC : C (AddCircle.fourierBasis.repr v) i - AddCircle.fourierCoeff v i = ∑ r∈band p, f r := by
     unfold C
     rw [cellDerivative_coeff]
-    simp only [fourierBasis_repr]
-    change fourierCoeff v i+(∑ r∈band p, f r)-fourierCoeff v i=_
+    simp only [AddCircle.fourierBasis_repr]
+    change AddCircle.fourierCoeff v i+(∑ r∈band p, f r)-AddCircle.fourierCoeff v i=_
     ring
   rw [hC]
   unfold band
   rw [sum_bilateral_split]
-  change fourierCoeff (P.circleWindowTerm .zero v+P.circleWindowTerm .first v+P.circleWindowTerm .second v) i = _
+  change AddCircle.fourierCoeff (P.circleWindowTerm .zero v+P.circleWindowTerm .first v+P.circleWindowTerm .second v) i = _
   simp only [fourierCoeff_l2_add,P.circleTerm_coeff]
   rw [← Finset.sum_add_distrib,← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
@@ -255,20 +255,20 @@ theorem circleWindowSum_coeff :
   simp only [Int.cast_add,Int.cast_sub,Int.cast_natCast,r] at hp hn ⊢
   linear_combination
     ((if n.val=0 then (1/2:ℂ) else 1)*centerCoeff p r)*
-      (hp*fourierCoeff v (i-r) + hn*fourierCoeff v (i+r))
+      (hp*AddCircle.fourierCoeff v (i-r) + hn*AddCircle.fourierCoeff v (i+r))
 
 theorem cellActionReal_series (u : GraphState) :
     letI : Fact (0 < (p.halfWidth:ℝ)) := ⟨Nat.cast_pos.2 P.width_pos⟩
     letI : Fact (0 < 2*(p.halfWidth:ℝ)) := ⟨by have h : (0:ℝ)<p.halfWidth := Nat.cast_pos.2 P.width_pos; positivity⟩
     let v := restrictToCell p.halfWidth (embedL2 u.1)
-    let R := (@fourierBasis (2*(p.halfWidth:ℝ)) _).repr
+    let R := (@AddCircle.fourierBasis (2*(p.halfWidth:ℝ)) _).repr
     let D := cellDerivative m p (by linarith [P.lift_lower]) P.symbol_gap
     P.cellActionReal u = realEvenProjection (extendCell p.halfWidth (R.symm (D (R v)-R v))) := by
   let d : ℝ := p.halfWidth
   let : Fact (0 < d) := ⟨Nat.cast_pos.2 P.width_pos⟩
   let : Fact (0 < 2*d) := ⟨by have := (show Fact (0<d) from inferInstance).out; positivity⟩
   let v := restrictToCell d (embedL2 u.1)
-  let R := (@fourierBasis (2*d) _).repr
+  let R := (@AddCircle.fourierBasis (2*d) _).repr
   let D := cellDerivative m p (by linarith [P.lift_lower]) P.symbol_gap
   change realEvenProjection (P.cellSum (embedL2 u.1)) =
     realEvenProjection (extendCell d (R.symm (D (R v)-R v)))
@@ -278,8 +278,8 @@ theorem cellActionReal_series (u : GraphState) :
   rw [R.apply_symm_apply]
   ext i
   change R (P.circleWindowSum v) i = D (R v) i - R v i
-  rw [show R (P.circleWindowSum v) i = fourierCoeff (P.circleWindowSum v) i from fourierBasis_repr _ _,
-    show R v i = fourierCoeff v i from fourierBasis_repr _ _]
+  rw [show R (P.circleWindowSum v) i = AddCircle.fourierCoeff (P.circleWindowSum v) i from AddCircle.fourierBasis_repr _ _,
+    show R v i = AddCircle.fourierCoeff v i from AddCircle.fourierBasis_repr _ _]
   exact P.circleWindowSum_coeff v i
 
 end WaveTerms

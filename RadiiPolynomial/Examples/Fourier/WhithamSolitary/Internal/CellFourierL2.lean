@@ -90,7 +90,7 @@ theorem norm_restrictToCell_sq (u : ComplexL2) :
 
 private theorem extendCell_mem (v : CellL2 d) :
     MemLp ((Ioo (-d) d).indicator (fun x : ℝ => v (x : AddCircle (2*d)))) 2 volume := by
-  rw [memLp_indicator_iff_restrict measurableSet_Ioo,Measure.restrict_congr_set Ioo_ae_eq_Ioc,
+  rw [memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet,Measure.restrict_congr_set Ioo_ae_eq_Ioc,
     show Ioc (-d) d = Ioc (-d) (-d+2*d) by (rw [circleCell_ends])]
   exact (Lp.memLp v).of_haarAddCircle.comp_measurePreserving (AddCircle.measurePreserving_mk (2*d) (-d))
 

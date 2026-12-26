@@ -29,7 +29,7 @@ theorem actualTermProfile_norm_even (k : CenterTerm) (p : WaveData) :
   · have hs : actualTermProfile k p (-x) = -actualTermProfile k p x := by
       simp only [actualTermProfile,cellTrig,hk,↓reduceIte,mul_neg,Real.sin_neg,Finset.sum_neg_distrib]
     rw [hs,abs_neg]
-  · congr 1
+  · refine congrArg abs ?_
     simp [actualTermProfile,cellTrig,hk,cellCos,Real.cos_neg,mul_neg]
 
 theorem actualTermProfile_norm_le (k : CenterTerm) (p : WaveData) (x : ℝ) :

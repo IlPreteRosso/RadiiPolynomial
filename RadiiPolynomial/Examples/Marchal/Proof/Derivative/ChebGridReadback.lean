@@ -42,7 +42,7 @@ theorem chebPair_coeff (n : ℕ) (m : Fin 21) :
       · subst m
         decide
       · have hv : m.val≠1 := fun he => hm (Fin.ext he)
-        simp [hm,Ne.symm hv]
+        simp [hm,hv]
     · by_cases hm : m=0
       · subst m
         decide

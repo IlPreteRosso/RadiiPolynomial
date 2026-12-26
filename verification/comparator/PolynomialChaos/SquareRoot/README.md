@@ -19,7 +19,9 @@ Mathlib's shifted family. [Challenge.lean](Challenge.lean) states three targets.
 
 ## Verification and trust
 
-The four reader modules compiled with Lean 4.34.1 against the built library.
+The four reader modules compiled with Lean 4.37.1 against the built library,
+as copies in which the import names of the reader modules
+differ and the readback commands are appended.
 Separate imports of `Challenge`, `ChallengeNative`, and `Solution` gave identical
 stored types for all three targets. The pointwise and mean types also matched the
 prior challenge. Each solution uses `propext`, `Classical.choice`, and `Quot.sound`,
@@ -30,14 +32,14 @@ The other two use `ChaosSquareRoot.exact_table_checks._native.native_decide.ax_1
 
 [config.json](config.json) permits only the three standard axioms, so it rejects
 each supplied proof on the axiom check. The
-[native opt-in config](config-v4.34.1-native-opt-in.json) also permits the two
+[native opt-in config](config-v4.37.1-native-opt-in.json) also permits the two
 numerical axioms. [ChallengeNative.lean](ChallengeNative.lean) imports both
 arithmetic leaves. The Lean readback verified that the imported axiom
 declarations have the same types in the challenge and solution environments
 and that each proof uses its own leaf.
 
-The local Lean 4.34.1 Lake has no Comparator command. The standalone comparator,
-exporter and Linux sandbox were unavailable on this host. Verification here
+Lake of Lean 4.37.1 has the command `lake comparator`. It needs the Linux sandbox
+`bwrap`, which was unavailable on this host, so Comparator was not run. Verification here
 consists of Lean elaboration and the separate type and axiom readbacks.
 
 To compile the reader modules from the repository root, use the pinned build.

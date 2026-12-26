@@ -98,7 +98,7 @@ theorem lifted_graphSpectrum (m : GraphModel) (hm : HasSymbolGap m)
     simpa [Real.norm_eq_abs] using ho
   have hBm : lpNorm B 2 volume = ‖u‖ / m.gap := by
     rw [show B = m.gap⁻¹ • (fun ξ => ‖(u.1 : ℝ → ℝ) ξ‖) by rfl, lpNorm_const_smul]
-    simp only [coe_nnnorm, Real.norm_eq_abs (m.gap⁻¹), abs_of_pos (inv_pos.2 m.gap_pos),
+    simp only [coe_nnNorm, Real.norm_eq_abs (m.gap⁻¹), abs_of_pos (inv_pos.2 m.gap_pos),
       lpNorm_norm (Lp.memLp u.1).aestronglyMeasurable]
     rw [show lpNorm (u.1 : ℝ → ℝ) 2 volume = ‖u‖ from (Lp.norm_def u.1).symm,
       div_eq_inv_mul]

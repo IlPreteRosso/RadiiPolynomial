@@ -29,11 +29,11 @@ private theorem circleConv_memLp {f g : AddCircle (2*d) → ℂ}
         rw [norm_mul]
         exact mul_le_mul_of_nonneg_left (h _) (norm_nonneg _)
 
-private theorem FourierCoeff_inj {u v : CellL2 d} (h : ∀ i, fourierCoeff u i = fourierCoeff v i) : u = v := by
-  let B := @fourierBasis (2*d) _
+private theorem FourierCoeff_inj {u v : CellL2 d} (h : ∀ i, AddCircle.fourierCoeff u i = AddCircle.fourierCoeff v i) : u = v := by
+  let B := @AddCircle.fourierBasis (2*d) _
   apply B.repr.injective
   ext i
-  simpa only [B, fourierBasis_repr] using h i
+  simpa only [B, AddCircle.fourierBasis_repr] using h i
 
 theorem periodicMultiplier_kernel_readback (K : ℝ → ℂ) (hK : Integrable K) {a C : ℝ}
     (ha : 0 < a) (hC : 0 ≤ C) (hD : ∀ t, ‖K t‖ ≤ C*Real.exp (-a*|t|)) (hM : Measurable K)
@@ -57,8 +57,8 @@ theorem periodicMultiplier_kernel_readback (K : ℝ → ℂ) (hK : Integrable K)
       hLp.toLp (circleConv v G) := by
     apply FourierCoeff_inj d
     intro k
-    rw [periodicMultiplier_coeff, fourierCoeff_congr_ae hLp.coeFn_toLp, fourierCoeff_circleConv hF hGI,
-      show fourierCoeff G k = (𝓕 K) ((k:ℝ)/(2*d)) from scaledPeriodized_fourier d K hK k,
+    rw [periodicMultiplier_coeff, AddCircle.fourierCoeff_congr_ae hLp.coeFn_toLp, fourierCoeff_circleConv hF hGI,
+      show AddCircle.fourierCoeff G k = (𝓕 K) ((k:ℝ)/(2*d)) from scaledPeriodized_fourier d K hK k,
       hFourier, mul_comm]
   rw [he]
   exact hLp.coeFn_toLp

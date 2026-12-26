@@ -116,9 +116,9 @@ private theorem reflect_fourierL2 (z : ComplexL2) :
   rw [SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourierInv_eq]
   apply Lp.ext
   have h := (Measure.measurePreserving_neg (volume : Measure ℝ)).quasiMeasurePreserving.ae_eq_comp
-    ((𝓕 f).coeFn_toLp (p := 2) (μ := (volume : Measure ℝ)))
+    ((𝓕 f).coeFn_toLp (p := 2) two_ne_zero (μ := (volume : Measure ℝ)))
   filter_upwards [complexReflect_ae ((𝓕 f).toLp 2), h,
-    (𝓕⁻ f).coeFn_toLp (p := 2) (μ := (volume : Measure ℝ))] with x h₁ h₂ h₃
+    (𝓕⁻ f).coeFn_toLp (p := 2) two_ne_zero (μ := (volume : Measure ℝ))] with x h₁ h₂ h₃
   rw [h₁, h₃]
   change ((𝓕 f).toLp 2 (volume : Measure ℝ) : ComplexL2) (-x) = (𝓕⁻ f) x
   change ((𝓕 f).toLp 2 (volume : Measure ℝ) : ComplexL2) (-x) = (𝓕 f) (-x) at h₂
@@ -159,15 +159,16 @@ private theorem conj_fourierL2 (z : ComplexL2) : conjugateL2 (𝓕 z) = 𝓕⁻ 
   have h (x : ℝ) : g x = conj (f x) := rfl
   have he : conjugateL2 (f.toLp 2 : ComplexL2) = g.toLp 2 := by
     apply Lp.ext
-    filter_upwards [conjugateL2_ae (f.toLp 2), f.coeFn_toLp (p := 2) (μ := (volume : Measure ℝ)),
-      g.coeFn_toLp (p := 2) (μ := (volume : Measure ℝ))] with x h₁ h₂ h₃
+    filter_upwards [conjugateL2_ae (f.toLp 2),
+      f.coeFn_toLp (p := 2) two_ne_zero (μ := (volume : Measure ℝ)),
+      g.coeFn_toLp (p := 2) two_ne_zero (μ := (volume : Measure ℝ))] with x h₁ h₂ h₃
     rw [h₁, h₃, h, h₂]
   change conjugateL2 (𝓕 (f.toLp 2)) = 𝓕⁻ (conjugateL2 (f.toLp 2))
   rw [he, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourierInv_eq]
   apply Lp.ext
   filter_upwards [conjugateL2_ae ((𝓕 f).toLp 2),
-    (𝓕 f).coeFn_toLp (p := 2) (μ := (volume : Measure ℝ)),
-    (𝓕⁻ g).coeFn_toLp (p := 2) (μ := (volume : Measure ℝ))] with x h₁ h₂ h₃
+    (𝓕 f).coeFn_toLp (p := 2) two_ne_zero (μ := (volume : Measure ℝ)),
+    (𝓕⁻ g).coeFn_toLp (p := 2) two_ne_zero (μ := (volume : Measure ℝ))] with x h₁ h₂ h₃
   rw [h₁, h₂, h₃, SchwartzMap.fourier_coe, SchwartzMap.fourierInv_coe, inverse_conj]
   exact congrArg (fun q : ℝ → ℂ => 𝓕⁻ q x) (funext h).symm
 

@@ -526,9 +526,7 @@ theorem psiEX_eq : psiEX = finMatrixCLM (headF 10) (fun i j => starRingEnd ℂ (
   · rw [psiEX, coeff_head_of_mem _ hn, ite_eq_left hn, psiEQ, toC_cadd, toC_csum,
       ← (sum_headF_eq_list 10), toC_cscale, coeff_vbarX]
     congr 1
-    · exact Finset.sum_congr rfl fun k _ => by rw [toC_cmul, toC_cconj, coeff_psiX]
-    · push_cast
-      ring
+    exact Finset.sum_congr rfl fun k _ => by rw [toC_cmul, toC_cconj, coeff_psiX]
   · rw [psiEX, coeff_head_eq_zero _ hn, ite_eq_right hn, coeff_vbarX, vbarQ_eq_zero hn, toC_zero,
       mul_zero, add_zero]
 
@@ -883,8 +881,7 @@ theorem defect_eq (x : X) (hx : x ∈ realSub polyWeight_neg) :
         rw [coeff_finMatrixCLM, ite_eq_left hk, Finset.mul_sum]).trans Finset.sum_comm
     rw [Finset.sum_congr rfl fun j _ => hD j, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
       Finset.sum_ite_eq, ite_eq_left hi, hJ, Finset.mul_sum, Finset.sum_mul]
-    congr 1
-    exact Finset.sum_congr rfl fun j _ => by ring
+    exact congrArg₂ HSub.hSub rfl (Finset.sum_congr rfl fun j _ => by ring)
   · rw [ite_eq_right hi, ite_eq_right hi, ite_eq_right hi, mvQ_eq_zero hi, toC_zero, mul_zero,
       sub_zero, sub_zero]
 
@@ -994,6 +991,7 @@ end Z1
 
 section Z2
 
+set_option maxSynthPendingDepth 2 in
 theorem duff_Z2_le :
     ‖quadComp (ContinuousLinearMap.id ℝ (↥(realSub (p := 2) polyWeight_neg) × ℝ))
         (BilG polyWeight_neg one_le_polyWeight duffEigen) +

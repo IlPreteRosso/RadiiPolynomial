@@ -239,7 +239,7 @@ theorem norm_Pi'_le : ‖(Pi' : (Fin L → l1Chebyshev.symmetricSubalgebra ν) �
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun a =>
     (pi_norm_le_iff_of_nonneg (by positivity)).2 fun l => by
       rw [Pi'_apply, one_mul]
-      exact (ContinuousLinearMap.le_of_opNorm_le _ norm_πN_le (a l)).trans
+      exact (ContinuousLinearMap.le_of_opNorm_le _ (norm_πN_le (ν := ν)) (a l)).trans
         ((one_mul _).le.trans (norm_le_pi_norm a l))
 
 

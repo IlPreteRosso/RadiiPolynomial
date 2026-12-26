@@ -39,7 +39,6 @@ theorem solves_joinAt {a : ℝ} {u v : ℝ→Spatial} {s t : Set ℝ}
     have hh' : s∪t =ᶠ[𝓝 r] s := by
       filter_upwards [Iio_mem_nhds hlt] with x hx
       change x<a at hx
-      apply propext
       change (x∈s ∨ x∈t) ↔ x∈s
       exact ⟨fun h => h.elim id (fun ht' => False.elim (hx.not_ge (mem_Ici.mp (ht ht')))),
         Or.inl⟩
@@ -51,7 +50,6 @@ theorem solves_joinAt {a : ℝ} {u v : ℝ→Spatial} {s t : Set ℝ}
     have hh' : s∪t =ᶠ[𝓝 r] t := by
       filter_upwards [Ioi_mem_nhds hgt] with x hx
       change a<x at hx
-      apply propext
       change (x∈s ∨ x∈t) ↔ x∈t
       exact ⟨fun h => h.elim (fun hs' => False.elim (hx.not_ge (mem_Iic.mp (hs hs')))) id,
         Or.inr⟩
@@ -68,7 +66,7 @@ theorem solves_joinAt {a : ℝ} {u v : ℝ→Spatial} {s t : Set ℝ}
 theorem translates_solution {u : ℝ→Spatial} {s : Set ℝ} (hu : SolvesOn u s) (d : ℝ) :
     SolvesOn (fun t => u (t-d)) {t | t-d∈s} := by
   intro t ht
-  have h := (hu (t-d) ht).scomp t
+  have h := (hu (t-d) ht).scomp (h:=fun r => r-d) (s:={r | r-d∈s}) t
     ((hasDerivAt_id t).sub_const d).hasDerivWithinAt (fun _ hx => hx)
   simp only [one_smul] at h
   exact h

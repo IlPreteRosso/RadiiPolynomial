@@ -149,7 +149,7 @@ theorem main_theorem :
   validated.1
 
 /-- The same checks certify the detector for the raw recurrence. -/
-theorem finite_defect_lt_one : finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 :=
-  validated.2
+theorem finite_defect_lt_one : finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 := by
+  with_reducible exact validated.2
 
 end Example1421.Cert

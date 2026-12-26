@@ -176,7 +176,7 @@ theorem smoothSymbol_envelope (g : ℂ → ℂ) {z : ℂ} (hz : |z.im| ≤ 1/2)
         apply one_div_le_one_div_of_le (div_pos hpos hr₀)
         have hR := Real.add_one_le_exp ((1/10^22:ℝ)*x^2)
         have hxx : (1/10^22:ℝ)*x^2 ≥ x/radius := by
-          have h' := mul_nonneg hpos.le (sub_nonneg.2 h3.le)
+          have h' := mul_nonneg hpos.le (sub_nonneg.2 (mem_Ioi.1 h3).le)
           unfold radius at h' ⊢
           nlinarith
         linarith

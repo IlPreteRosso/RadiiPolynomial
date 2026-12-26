@@ -141,7 +141,7 @@ theorem hasFDerivAt_Ftil (u : X ν) : HasFDerivAt (Ftil ν a) (DFtil ν a u) u :
       ((NormedSpace.exp (Pe ν u) • (1 : X ν →L[ℂ] X ν)).comp (Pe ν)) u :=
     (hasFDerivAt_exp (𝕂 := ℂ)).comp u (Pe ν).hasFDerivAt
   have h1 := (Pe ν).hasFDerivAt.add ((hexp.sub_const 1).const_smul a)
-  have h2 := ((Lam ν).hasFDerivAt (x := Pe ν u + a • (NormedSpace.exp (Pe ν u) - 1))).comp u h1
+  have h2 := (Lam ν).hasFDerivAt.comp u h1
   have h3 := (hasFDerivAt_id u).neg.add h2
   refine h3.congr_fderiv ?_
   ext1 h

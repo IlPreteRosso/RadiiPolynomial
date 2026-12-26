@@ -49,8 +49,9 @@ theorem denseEvenSchwartz_integrable (f : 𝓢(ℝ,ℝ)) :
   let F : SpectralL2 := f.toLp 2
   have hA : (fun x => F x + reflectSpectral F x) =ᵐ[volume] fun x => f x+f (-x) := by
     have hneg := (Measure.measurePreserving_neg (volume : Measure ℝ)).quasiMeasurePreserving.ae_eq_comp
-      (f.coeFn_toLp (2 : ℝ≥0∞))
-    filter_upwards [f.coeFn_toLp (2 : ℝ≥0∞),reflectSpectral_coeff F,hneg] with x h₁ h₂ h₃
+      (f.coeFn_toLp (two_ne_zero : (2 : ℝ≥0∞) ≠ 0))
+    filter_upwards [f.coeFn_toLp (two_ne_zero : (2 : ℝ≥0∞) ≠ 0),
+      reflectSpectral_coeff F,hneg] with x h₁ h₂ h₃
     change F x = f x at h₁
     change F (-x) = f (-x) at h₃
     rw [h₁,h₂,h₃]

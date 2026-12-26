@@ -175,12 +175,9 @@ theorem norm_expand_le : ‖expand‖ ≤ 1 := by
   intro v
   change ‖(∑ i : Fin activeRows, (expandCol i).comp
     (PiLp.proj (𝕜 := ℂ) 1 (fun _ : Fin activeRows => Parameters) i)) v‖ ≤ 1 * ‖v‖
-  rw [sum_apply, one_mul]
-  change ‖∑ i : Fin activeRows, expandCol i (v i)‖ ≤ ‖v‖
-  calc
-    _ ≤ ∑ i : Fin activeRows, ‖expandCol i (v i)‖ := norm_sum_le _ _
-    _ ≤ ∑ i : Fin activeRows, ‖v i‖ := Finset.sum_le_sum (fun i _ => norm_expandCol_apply i _)
-    _ = ‖v‖ := (sumNorm v).symm
+  rw [sum_apply, one_mul, sumNorm v]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  exact norm_expandCol_apply i (v i)
 
 end
 end RadiiPolynomial.Examples.Marchal.Internal.Center

@@ -71,7 +71,7 @@ private theorem plane_rect (r : ℕ) (hr : r<149) (f : ℕ → ℕ → ℤ)
 private theorem rect_neg (a : Poly3) (r : Index) (h : Rect a r) : Rect (-a) r := by
   intro p hp
   apply h p
-  simpa only [Finsupp.mem_support_iff,AddMonoidAlgebra.coeff_neg,Finsupp.neg_apply,neg_ne_zero] using hp
+  simpa only [Finsupp.mem_support_iff,AddMonoidAlgebra.coeff_neg,neg_apply,neg_ne_zero] using hp
 
 private theorem eq_rect (i j : ℕ) : Rect (excEq i j) (0,148,148) := by
   unfold excEq

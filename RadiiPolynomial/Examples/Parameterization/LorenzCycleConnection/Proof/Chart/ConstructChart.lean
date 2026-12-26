@@ -101,7 +101,7 @@ theorem invariant_series_from_caps (a b : Stage ν) (ω ell : ℝ)
   let p := chartCoeffs ν a b R
   have hL0 : p 0=a := chart_zero ν a b R
   have hL1 : p 1=b := chart_one ν a b R
-  have hE := finite_error_propagation ν p c N m e res G (by rwa [hL0]) (by rwa [hL1]) hL hG hER hERgate
+  have hE := finite_error_propagation ν p c N m e res G (by rw [hL0]; exact hE0) (by rwa [hL1]) hL hG hER hERgate
   let z := positiveMass ν p
   let v := cappedLead N m e
   have hDom (n : ℕ) : low N z n≤v n := by

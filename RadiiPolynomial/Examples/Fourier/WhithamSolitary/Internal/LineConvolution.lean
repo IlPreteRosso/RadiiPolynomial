@@ -53,8 +53,12 @@ theorem lineMultiplier_eq_convolve (K w : ℝ → ℂ) (hK : Integrable K)
   have h : S ∘ P = T ∘ P := by
     funext v
     let V := P v
-    have hV : (V : ℝ → ℂ) =ᵐ[volume] fun x => v x := v.coeFn_toLp 2
-    have hconv := (young K (fun x => v x) hK (v.memLp 2)).1
+    have hVL : V = (v.memLp 2 two_ne_zero).toLp _ :=
+      (SchwartzMap.toLpCLM_apply (𝕜 := ℂ) (f := v)).trans (v.toLp_of_ne_zero two_ne_zero)
+    have hV : (V : ℝ → ℂ) =ᵐ[volume] fun x => v x := by
+      rw [hVL]
+      exact (v.memLp 2 two_ne_zero).coeFn_toLp
+    have hconv := (young K (fun x => v x) hK (v.memLp 2 two_ne_zero)).1
     have hI : Integrable (conv K (fun x => v x)) :=
       hK.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) v.integrable
     have hT : T V = hconv.toLp _ := by
@@ -64,8 +68,9 @@ theorem lineMultiplier_eq_convolve (K w : ℝ → ℂ) (hK : Integrable K)
       have hAE : conv K V =ᵐ[volume] conv K (fun x => v x) :=
         Filter.Eventually.of_forall (congrFun he)
       exact (convolveOperator_ae K hK V).trans (hAE.trans hconv.coeFn_toLp.symm)
-    have hVFourier : (fun x => F V x) =ᵐ[volume] 𝓕 (fun x => v x) :=
-      (forward_fourier_ae_L2 v.integrable (v.memLp 2)).symm
+    have hVFourier : (fun x => F V x) =ᵐ[volume] 𝓕 (fun x => v x) := by
+      rw [hVL]
+      exact (forward_fourier_ae_L2 v.integrable (v.memLp 2 two_ne_zero)).symm
     change S V = T V
     apply F.injective
     change F (F.symm (A (F V))) = F (T V)

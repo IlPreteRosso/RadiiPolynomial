@@ -1,4 +1,4 @@
-Lean 4.34.1. Separate imports of the challenge and of the solution, each with the
+Lean 4.37.1. Separate imports of the challenge and of the solution, each with the
 definitions of Paper. The stored target types match (equal printed form and equal
 expression hash). The solution uses the three standard axioms and no native axiom.
 The modules were checked as copies in which the import name of Paper differs and

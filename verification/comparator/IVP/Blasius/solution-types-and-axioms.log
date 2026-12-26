@@ -1,4 +1,4 @@
-Lean 4.34.1. Three separate imports of Challenge, ChallengeNative and Solution.
+Lean 4.37.1. Three separate imports of Challenge, ChallengeNative and Solution.
 The stored types of the two targets have the same hashes in all three environments. The native axiom
 has the same type hash in ChallengeNative and Solution. The strict policy rejects both supplied
 proofs. This records Lean readback and transitive axiom checks. Comparator was not run.
@@ -23,6 +23,6 @@ CostinTanveerBlasius.blasius_approximation : ∃ F dF ddF dddF,
  Classical.choice,
  Quot.sound,
  RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.checks._native.native_decide.ax_1_1]
-CostinTanveerBlasius.blasius_approximation type hash 3326772685
-CostinTanveerBlasius.blasius_every_solution type hash 1704657038
-RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.checks._native.native_decide.ax_1_1 type hash 1333074323
+CostinTanveerBlasius.blasius_approximation type hash 2019122043
+CostinTanveerBlasius.blasius_every_solution type hash 625983523
+RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.checks._native.native_decide.ax_1_1 type hash 1313533245

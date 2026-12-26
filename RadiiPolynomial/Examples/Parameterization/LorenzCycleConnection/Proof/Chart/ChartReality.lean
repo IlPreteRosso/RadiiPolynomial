@@ -177,7 +177,7 @@ theorem chart_coeffs_real (a b : Stage ν) (R : ℕ→Stage ν→L[ℂ]Stage ν)
     ∀ n, realStage ν (chartCoeffs ν a b R n) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : 2≤n
     · apply real_homological_return ν ω ell n a (forcing ν (chartCoeffs ν a b R) n) _ ha
         (realStage_forcing ν _ n ih) (R n) (fun x=>hR n hn x _)

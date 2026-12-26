@@ -257,8 +257,8 @@ private theorem multiConv_bound (h : FibreBound (FiberTrivialization.weight (E :
       ((mul_le_mul_of_nonneg_left (h.le n) (norm_nonneg _)).trans (hB n)) (lp.norm_nonneg' _)
   refine ⟨(hN.const_mul B).mono hout, ?_⟩
   refine (lp.norm_mono exponent_ne_zero (y := B • N) fun n => (hout n).trans_eq ?_).trans ?_
-  · rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-      Real.norm_of_nonneg (mul_nonneg hB0 (lp.norm_nonneg' _))]
+  · rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+    exact (Real.norm_of_nonneg (mul_nonneg hB0 (lp.norm_nonneg' _))).symm
   · rw [lp.norm_const_smul exponent_ne_zero, Real.norm_of_nonneg hB0]
     exact mul_le_mul_of_nonneg_left hNle hB0
 
@@ -317,7 +317,7 @@ def multiConv (h : FibreBound (FiberTrivialization.weight (E := E)) d q S) (τ :
         exact congrArg _ (tsum_congr fun k => by
           simp only [prod_coeff_update, coeff_add, Pi.add_apply, add_mul])
       map_update_smul' x j c a := ext_coeff <| funext fun n => by
-        simp only [coeff_smul, Pi.smul_apply, smul_eq_mul, coeff_mk_equiv]
+        simp only [coeff_smul, Pi.smul_apply, smul_eq_mul, coeff_mk_equiv, RingHom.id_apply]
         rw [mul_left_comm c]
         refine congrArg (τ n * ·) ?_
         rw [← tsum_mul_left]

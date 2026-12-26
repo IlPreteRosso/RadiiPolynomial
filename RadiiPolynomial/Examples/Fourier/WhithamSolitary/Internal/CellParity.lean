@@ -28,33 +28,33 @@ private theorem circleConjugate_ae (u : CircleL2 (T:=T)) :
   (Complex.conjCLE : ℂ →L[ℝ] ℂ).coeFn_compLpL u
 
 theorem fourierCoeff_reflect (u : CircleL2 (T:=T)) (k : ℤ) :
-    fourierCoeff (circleReflect u) k = fourierCoeff u (-k) := by
-  rw [congrFun (fourierCoeff_congr_ae (circleReflect_ae u)) k]
-  unfold fourierCoeff
+    AddCircle.fourierCoeff (circleReflect u) k = AddCircle.fourierCoeff u (-k) := by
+  rw [congrFun (AddCircle.fourierCoeff_congr_ae (circleReflect_ae u)) k]
+  unfold AddCircle.fourierCoeff
   rw [← (Measure.measurePreserving_neg (@AddCircle.haarAddCircle T _)).integral_comp
     (Homeomorph.neg (AddCircle T)).measurableEmbedding]
   apply integral_congr_ae
   filter_upwards with x
-  simp only [neg_neg,fourier_apply,smul_neg,neg_smul]
+  simp only [neg_neg,AddCircle.fourier_apply,smul_neg,neg_smul]
 
 theorem fourierCoeff_conjugate (u : CircleL2 (T:=T)) (k : ℤ) :
-    fourierCoeff (circleConjugate u) k = conj (fourierCoeff u (-k)) := by
-  rw [congrFun (fourierCoeff_congr_ae (circleConjugate_ae u)) k]
-  unfold fourierCoeff
+    AddCircle.fourierCoeff (circleConjugate u) k = conj (AddCircle.fourierCoeff u (-k)) := by
+  rw [congrFun (AddCircle.fourierCoeff_congr_ae (circleConjugate_ae u)) k]
+  unfold AddCircle.fourierCoeff
   rw [← integral_conj]
   apply integral_congr_ae
   filter_upwards with x
-  simp only [neg_neg,smul_eq_mul,map_mul,← fourier_neg]
+  simp only [neg_neg,smul_eq_mul,map_mul,← AddCircle.fourier_neg]
 
 private theorem circle_eq_of_coeff_eq {u v : CircleL2 (T:=T)}
-    (h : ∀ k, fourierCoeff u k=fourierCoeff v k) : u=v := by
-  apply fourierBasis.repr.injective
+    (h : ∀ k, AddCircle.fourierCoeff u k=AddCircle.fourierCoeff v k) : u=v := by
+  apply AddCircle.fourierBasis.repr.injective
   ext k
-  exact (fourierBasis_repr _ _).trans ((h k).trans (fourierBasis_repr _ _).symm)
+  exact (AddCircle.fourierBasis_repr _ _).trans ((h k).trans (AddCircle.fourierBasis_repr _ _).symm)
 
 theorem real_even_ae_of_coeff (u : CircleL2 (T:=T))
-    (he : ∀ k, fourierCoeff u (-k) = fourierCoeff u k)
-    (hr : ∀ k, conj (fourierCoeff u k) = fourierCoeff u k) :
+    (he : ∀ k, AddCircle.fourierCoeff u (-k) = AddCircle.fourierCoeff u k)
+    (hr : ∀ k, conj (AddCircle.fourierCoeff u k) = AddCircle.fourierCoeff u k) :
     (fun x => u (-x)) =ᵐ[AddCircle.haarAddCircle] (u : AddCircle T → ℂ) ∧
     (fun x => conj (u x)) =ᵐ[AddCircle.haarAddCircle] (u : AddCircle T → ℂ) := by
   have h₁ : circleReflect u = u :=
@@ -72,15 +72,15 @@ local instance : Fact (0 < 2*d) := ⟨by linarith [hd.out]⟩
 
 omit hd in
 private theorem neg_preserves_cell :
-    Measure.QuasiMeasurePreserving (fun x : ℝ => -x) (volume.restrict (Ioo (-d) d)) (volume.restrict (Ioo (-d) d)) := by
+    QuasiMeasurePreserving (fun x : ℝ => -x) (volume.restrict (Ioo (-d) d)) (volume.restrict (Ioo (-d) d)) := by
   apply (Measure.measurePreserving_neg (volume : Measure ℝ)).quasiMeasurePreserving.restrict
   intro x hx
   constructor <;> linarith [hx.1,hx.2]
 
 theorem restrictToCell_even_real (u : GraphState) :
     let U := restrictToCell d (embedL2 u.1)
-    (∀ k, fourierCoeff U (-k) = fourierCoeff U k) ∧
-    (∀ k, conj (fourierCoeff U k) = fourierCoeff U k) := by
+    (∀ k, AddCircle.fourierCoeff U (-k) = AddCircle.fourierCoeff U k) ∧
+    (∀ k, conj (AddCircle.fourierCoeff U k) = AddCircle.fourierCoeff U k) := by
   let v := embedL2 u.1
   let U := restrictToCell d v
   have hU := restrictToCell_pullback d v
@@ -115,8 +115,8 @@ theorem restrictToCell_even_real (u : GraphState) :
     exact h.symm.trans (by rw [← fourierCoeff_reflect,hRp])
 
 theorem extendCell_even_real (u : CellL2 d)
-    (he : ∀ k, fourierCoeff u (-k) = fourierCoeff u k)
-    (hr : ∀ k, conj (fourierCoeff u k) = fourierCoeff u k) :
+    (he : ∀ k, AddCircle.fourierCoeff u (-k) = AddCircle.fourierCoeff u k)
+    (hr : ∀ k, conj (AddCircle.fourierCoeff u k) = AddCircle.fourierCoeff u k) :
     embedL2 (realEvenProjection (extendCell d u)).1 = extendCell d u := by
   let v := extendCell d u
   obtain ⟨hE,hR⟩ := real_even_ae_of_coeff u he hr
@@ -171,8 +171,8 @@ theorem restrictToCell_extendCell (u : CellL2 d) :
   rw [h₁,h₂,indicator_of_mem hx]
 
 theorem restrictToCell_series_norm_sq (u : GraphState) :
-    (2*d)*‖fourierBasis.repr (restrictToCell d (embedL2 u.1))‖^2 ≤ ‖u‖^2 := by
-  rw [fourierBasis.repr.norm_map]
+    (2*d)*‖AddCircle.fourierBasis.repr (restrictToCell d (embedL2 u.1))‖^2 ≤ ‖u‖^2 := by
+  rw [AddCircle.fourierBasis.repr.norm_map]
   exact (norm_restrictToCell_sq d (embedL2 u.1)).trans_eq (by rw [norm_embedL2]; rfl)
 
 end RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Derivative

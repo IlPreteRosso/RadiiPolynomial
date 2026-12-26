@@ -304,8 +304,8 @@ theorem schur_bound_of (q : ℝ≥0∞) [p.HolderConjugate q]
   refine ⟨hsum, (hN.const_mul _).mono hout, ?_⟩
   refine (lp.norm_mono exponent_ne_zero (y := R ^ (1 / q.toReal) • N)
     fun i => (hout i).trans_eq ?_).trans ?_
-  · rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-      Real.norm_of_nonneg (mul_nonneg hA0 (lp.norm_nonneg' _))]
+  · rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+    exact (Real.norm_of_nonneg (mul_nonneg hA0 (lp.norm_nonneg' (y i)))).symm
   · rw [lp.norm_const_smul exponent_ne_zero, Real.norm_of_nonneg hA0, mul_assoc]
     exact mul_le_mul_of_nonneg_left hNle hA0
 
@@ -429,10 +429,10 @@ def diagCLM : WeightedLp M E p →L[𝕜] WeightedLp M E p :=
     { toFun x := ⟨_, (bound x).1⟩
       map_add' x y := lp.ext <| funext fun n => by
         change d n • (x + y) n = d n • x n + d n • y n
-        rw [lp.coeFn_add, Pi.add_apply, smul_add]
+        rw [FunLike.coe_add, Pi.add_apply, smul_add]
       map_smul' c x := lp.ext <| funext fun n => by
         change d n • (c • x) n = c • (d n • x n)
-        rw [lp.coeFn_smul, Pi.smul_apply, smul_comm] }
+        rw [FunLike.coe_smul, Pi.smul_apply, smul_comm] }
     D fun x => (bound x).2
 
 /-- The diagonal acts in the scalar coordinates of the chosen frame. -/

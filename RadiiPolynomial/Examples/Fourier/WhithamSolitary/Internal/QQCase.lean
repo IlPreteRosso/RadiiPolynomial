@@ -35,7 +35,7 @@ def betaFor (w : WaveCase) : ℝ := (bNumerator w:ℝ)/bDenominator w
 
 private theorem one_coeff (i : ℤ) : (1:Kernel).coeff i = if i=0 then 1 else 0 := by
   change (Finsupp.single 0 (1:ℂ)) i = _
-  simp [Finsupp.single_apply,eq_comm]
+  simp [Finsupp.single_apply]
 
 private theorem leading_scalar (q : Prop) [Decidable q] (bn bd dw du x y : ℂ)
     (hb:bd≠0) (hw:dw≠0) (hu:du≠0) :
@@ -58,7 +58,7 @@ theorem leading_read (w : WaveCase) (i : ℤ) :
   have hI : ((if i=0 then bDenominator w*((tailPacket w).den:ℤ) else 0 : ℤ):ℂ) =
       if i=0 then (bDenominator w:ℂ)*((tailPacket w).den:ℂ) else 0 := by split_ifs <;> push_cast <;> rfl
   simp only [leadingDefect,AddMonoidAlgebra.coeff_add,AddMonoidAlgebra.coeff_sub,
-    AddMonoidAlgebra.coeff_smul_apply,Finsupp.add_apply,Finsupp.sub_apply,archiveW_at,moment_read,
+    AddMonoidAlgebra.coeff_smul_apply,add_apply,sub_apply,archiveW_at,moment_read,
     one_coeff,smul_eq_mul,betaFor,Complex.ofReal_div,Complex.ofReal_intCast,packetMoment,
     TailPacket.leadNum,Int.cast_add,Int.cast_sub,Int.cast_mul,Int.cast_natCast,Int.cast_ofNat,
     hI,hN,hW,hU,hD]

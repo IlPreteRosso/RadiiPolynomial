@@ -18,7 +18,7 @@ theorem cosineHeadVec_sub (N : ℕ) (x z : SeriesL2) :
     cosineHeadVec N (x-z)=cosineHeadVec N x-cosineHeadVec N z := by
   ext j
   change cosineHeadVec N (x-z) j=cosineHeadVec N x j-cosineHeadVec N z j
-  simp only [cosineHeadVec_apply,lp.coeFn_sub,Pi.sub_apply,Complex.sub_re,mul_sub]
+  simp only [cosineHeadVec_apply,FunLike.coe_sub,Pi.sub_apply,Complex.sub_re,mul_sub]
 
 theorem cosineHeadVec_low (N : ℕ) (x : SeriesL2) :
     cosineHeadVec N (lowCut N x)=cosineHeadVec N x := by

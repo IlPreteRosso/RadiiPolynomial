@@ -37,6 +37,6 @@ theorem represent_norm (p : Kernel) : ‖represent p‖ ≤ kernelMass p := by
 theorem coeff_kernel (s : Finset ℤ) (c : ℤ → ℂ) (i : ℤ) :
     (kernel s c).coeff i=if i∈s then c i else 0 := by
   classical
-  simp [kernel,AddMonoidAlgebra.coeff_single,Finset.sum_apply,-LaurentPolynomial.single_eq_C_mul_T,Finsupp.single_apply]
+  simp [kernel,AddMonoidAlgebra.coeff_single,-LaurentPolynomial.single_eq_C_mul_T,Finsupp.single_apply]
 
 end RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Periodic

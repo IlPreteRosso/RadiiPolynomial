@@ -126,7 +126,7 @@ theorem inverse_fourier_ae_L2 {f : ℝ → ℂ} (hf : Integrable f)
       change (v x : ℂ) * (𝓕⁻ f x) = _
       exact mul_comm _ _
     _ = ∫ y, f y * 𝓕⁻ (V : ℝ → ℂ) y := hflip
-    _ = ∫ y, (𝓕⁻ V) y * F y := by
+    _ = ∫ y, (𝓕⁻ V : 𝓢(ℝ, ℂ)) y * F y := by
       apply integral_congr_ae
       filter_upwards [hf₂.coeFn_toLp] with y hy
       rw [show F y = f y from hy, mul_comm]

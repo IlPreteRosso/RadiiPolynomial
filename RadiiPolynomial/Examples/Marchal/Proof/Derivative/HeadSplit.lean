@@ -126,12 +126,8 @@ theorem compress_expand_column (i q : Fin activeRows) (z : Parameters) :
 theorem compress_expand (z : Head) : compress (expand z)=z := by
   ext i
   unfold expand
-  rw [sum_apply,map_sum]
-  let P := PiLp.proj (𝕜 := ℂ) 1 (fun _ : Fin activeRows => Parameters) i
-  change P (∑ j, compress (expandCol j (z j)))=z i
-  rw [map_sum]
-  change (∑ j, compress (expandCol j (z j)) i)=z i
-  simp only [compress_expand_column]
+  rw [sum_apply,map_sum,WithLp.ofLp_sum,Finset.sum_apply]
+  refine (Finset.sum_congr rfl fun j _ => compress_expand_column i j (z j)).trans ?_
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ h

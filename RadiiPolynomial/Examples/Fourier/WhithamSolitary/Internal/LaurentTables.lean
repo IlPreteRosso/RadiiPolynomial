@@ -40,7 +40,7 @@ theorem placed_product (p q : ℤ[X]) (i j a b : ℕ) :
   unfold placed
   rw [smul_mul_smul_comm,map_mul,Nat.cast_add,neg_add, LaurentPolynomial.T_add,Nat.cast_mul,mul_inv_rev]
   rw [mul_comm ((b:ℂ)⁻¹) ((a:ℂ)⁻¹)]
-  congr 1;ac_rfl
+  rw [mul_mul_mul_comm]
 
 def placedTable (a : Array ℤ) (off den : ℕ) : Kernel := placed (table a 0 12).poly off den
 

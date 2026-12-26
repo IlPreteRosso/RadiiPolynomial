@@ -37,7 +37,7 @@ theorem highCut_defect {N : ℕ} (B : Matrix (Fin (N+1)) (Fin (N+1)) ℚ) (W : F
     highCut N (x-seriesB B W z) = highCut N (x-multSeries (Finset.Icc (-(N:ℤ)) N) (signedWeight W) z) := by
   ext i
   by_cases h:N < i.natAbs <;>
-    simp only [highCut_coeff,h,ite_true,ite_false,lp.coeFn_sub,Pi.sub_apply,seriesB_coeff]
+    simp only [highCut_coeff,h,ite_true,ite_false,FunLike.coe_sub,Pi.sub_apply,seriesB_coeff]
   simp only [dite_eq_right (not_le_of_gt h),multSeries_coeff]
 
 end RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Periodic

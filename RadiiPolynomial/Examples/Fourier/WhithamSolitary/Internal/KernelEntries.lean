@@ -27,7 +27,7 @@ theorem weighted_single_column (W : Kernel) (s : Finset ℤ) (u : ℤ → ℂ) (
         (factor .one a e j:ℂ)*(composedMoment W s u .one).coeff (i-j)+
         (factor .two a e j:ℂ)*(composedMoment W s u .two).coeff (i-j)) := by
   simp only [split_derivative,add_apply,smul_apply,ContinuousLinearMap.id_apply,map_add,map_smul,
-    represented_moment,factor_basis,lp.coeFn_add,lp.coeFn_smul,Pi.add_apply,Pi.smul_apply,
+    represented_moment,factor_basis,
     smul_eq_mul,represented_basis]
 
 end RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Periodic

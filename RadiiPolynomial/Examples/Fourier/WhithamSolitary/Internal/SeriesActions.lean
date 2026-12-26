@@ -42,7 +42,7 @@ private theorem sum_coeff (s : Finset ℤ) (f : ℤ → SeriesL2) (i : ℤ) :
 
 theorem multSeries_coeff (s : Finset ℤ) (c : ℤ → ℂ) (x : SeriesL2) (i : ℤ) :
     multSeries s c x i=∑ r∈s, c r*x (i-r) := by
-  simp only [multSeries,sum_apply,sum_coeff]
+  simp only [multSeries,sum_apply]
   exact Finset.sum_congr rfl (fun _ _ => rfl)
 
 theorem multSeries_norm (s : Finset ℤ) (c : ℤ → ℂ) : ‖multSeries s c‖≤ ∑ r∈s, ‖c r‖ := by
@@ -82,8 +82,6 @@ theorem seriesDerivative_coeff (s : Finset ℤ) (u : ℤ → ℂ) (a : ℝ) (ha 
     seriesDerivative s u a ha ell L hL hg x i=x i +
       ∑ r∈s, 2*u r * (ratioAt a ell r (i-r):ℂ) * x (i-r) := by
   simp only [seriesDerivative,add_apply,ContinuousLinearMap.id_apply,sum_apply]
-  change x i + (∑ r∈s, ((2*u r) • (translate r).comp (ratioDiag a ha ell L hL hg r)) x) i = _
-  rw [sum_coeff]
   congr 1
   apply Finset.sum_congr rfl;intro r _
   change (2*u r)*((ratioAt a ell r (i-r):ℂ)*x (i-r)) = _

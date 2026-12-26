@@ -22,7 +22,7 @@ private theorem two_modes (p : WaveData) (k j : ℕ) :
 
 theorem pq_paired_entry (w : WaveCase) (i : Fin (w.data.order+1)) (j : ℕ) (hj : w.data.order<j) :
     waveDefect w (pairedMode j) i.val=(pqValue w i j:ℂ) := by
-  change pairedMode j (i.val:ℤ) - seriesB (caseMatrix w) _ (D w (pairedMode j)) i.val=_
+  change pairedMode j (i.val:ℤ) - seriesB (caseMatrix w) (fun i => (wCaseFn w i:ℝ)) (D w (pairedMode j)) i.val=_
   simp only [seriesB_coeff,pairedMode_coeff,Int.natAbs_natCast,dite_eq_left (show i.val≤w.data.order by omega),ite_eq_right (by omega : ¬ i.val=j)]
   let a:=alpha (caseModel w) w.data
   let s:=cellLinearSymbol (caseModel w) w.data.halfWidth j

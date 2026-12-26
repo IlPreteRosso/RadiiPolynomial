@@ -144,7 +144,7 @@ theorem stepNewton_lip (x y : ClosedState)
           (by simpa only [mem_closedBall, dist_eq_norm] using ball_subset_closedBall hz)
           (by norm_num))
         hx hy
-    _ = _ := by norm_num
+    _ = _ := congrArg (· * ‖x-y‖) (by norm_num)
 
 theorem fibre_point_contraction (θ : ℝ) (y z : Fibre)
     (hy : hasFibreMarks y) (hz : hasFibreMarks z)

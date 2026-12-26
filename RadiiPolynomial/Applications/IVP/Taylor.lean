@@ -4,7 +4,10 @@ import RadiiPolynomial.Applications.IVP.Taylor.Theorem
 import RadiiPolynomial.Applications.IVP.Taylor.Jacobian
 import RadiiPolynomial.Applications.IVP.Taylor.Standard
 import RadiiPolynomial.Applications.IVP.Taylor.Polynomial
-import Mathlib.Topology.Algebra.Module.Equiv
+import Mathlib.Topology.Algebra.Module.Equiv.Basic
+import Mathlib.Topology.Algebra.Module.Equiv.Pi
+import Mathlib.Topology.Algebra.Module.Equiv.Prod
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import Mathlib.Analysis.Normed.Module.Basic
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Omega
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric.Aeval

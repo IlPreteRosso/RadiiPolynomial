@@ -1,9 +1,9 @@
-Lean 4.34.1. Three independent imports of Challenge, ChallengeNative, and Solution.
+Lean 4.37.1. Three independent imports of Challenge, ChallengeNative, and Solution.
 Exact stored target types match in all three environments. The two old types
 also match the independent challenge at 236bbae. Both native axiom declarations
 have identical types in ChallengeNative and Solution. Each solution uses only
 its own numerical leaf. Strict policy rejects all three supplied proofs.
-This records Lean readback and transitive axiom checks. Comparator was unavailable.
+This records Lean readback and transitive axiom checks. Comparator was not run.
 
 BredenTable1.legendre_coefficient_enclosure : ExistsUnique.{1} fun a =>
   LE.le.{0} (∑' (n : ℕ), abs.{0} (HSub.hSub.{0, 0, 0} (↑a n) (BredenTable1.centerCoeff n))) 74e-3 ∧

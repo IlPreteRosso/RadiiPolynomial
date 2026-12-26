@@ -129,7 +129,7 @@ def jetPoly (u : Array Spatial) (i : Fin 3) : ℝ[X] :=
 
 @[simp] theorem jetPoly_coeff (u : Array Spatial) (i : Fin 3) (n : ℕ) :
     (jetPoly u i).coeff n = realArithmetic.coeff u n i := by
-  simp only [jetPoly,finsetSum_coeff,coeff_monomial,sum_ite_eq',mem_range]
+  simp only [jetPoly,finsetSum_coeff,coeff_monomial_apply,sum_ite_eq,mem_range]
   by_cases h : n<u.size
   · rw [ite_eq_left h]
   · rw [ite_eq_right h,coeff_at_ge_size _ _ _ (by omega)]

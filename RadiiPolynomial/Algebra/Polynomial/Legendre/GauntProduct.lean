@@ -114,7 +114,7 @@ private theorem polynomial_reconstruction (n : ℕ) (g u : ℕ → ℕ → ℚ)
     (∑ k ∈ Finset.range (m+n+1), g m k • P k) = P m * P n := by
   change rowPolynomial n g m = P m * P n
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     cases m with
     | zero =>
       simp [rowPolynomial, hbase, Finset.mem_range, P, atomPolynomial,
@@ -129,7 +129,7 @@ private theorem polynomial_reconstruction (n : ℕ) (g u : ℕ → ℕ → ℚ)
 
 private theorem atomPolynomial_eval_one (j : ℕ) : (P j).eval 1 = 1 := by
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     cases j with
     | zero => simp [P, atomPolynomial, evalRecurrence]
     | succ j =>

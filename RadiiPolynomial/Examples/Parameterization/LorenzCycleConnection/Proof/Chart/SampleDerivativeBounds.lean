@@ -57,9 +57,12 @@ private theorem head_norm_with_factor (o : Label) (n : ℕ) (p : Fin 3×ℤ) (j 
   have he :
       (s j:ℝ) * (cs[j.val]!:ℝ)/((massGrid*qDen:ℕ):ℝ) =
       (z:ℝ)*((down (mode j.val):ℝ)/massGrid) := by
+    have key : ∀ a c q d m : ℝ, q≠0 → d≠0 → m≠0 → a*c/(m*q)=c*a/(q*d)*(d/m) := by
+      intro a c q d m hq hd hm
+      field_simp
     dsimp [z]
     push_cast
-    field_simp [hn.ne',show (qDen:ℝ)≠0 by norm_num [qDen],show (massGrid:ℝ)≠0 by norm_num [massGrid]]
+    exact key _ _ _ _ _ (by norm_num [qDen]) hn.ne' (by norm_num [massGrid])
   rw [←mul_div_assoc,he] at hr
   refine hr.trans (mul_le_mul hQ ?_ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (hQ0.trans hQ))
   change (down (mode j.val):ℝ)/massGrid≤nu p.2

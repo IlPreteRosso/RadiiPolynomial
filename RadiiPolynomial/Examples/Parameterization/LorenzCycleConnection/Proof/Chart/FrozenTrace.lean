@@ -42,7 +42,7 @@ private theorem term_trace (s : Boundary) (i : Fin 3) (k : Mode) (t : ℝ) :
   by_cases hk : k.val=0
   · rw [ite_eq_left hk,circleLift_apply_coe]
     simp [toRealSeq_single_eq_piSingle,realization_single,countMode,hk,frequency,scaleQ]
-  · rw [ite_eq_right hk,map_add,ContinuousMap.add_apply,Complex.add_re,circleLift_apply_coe,circleLift_apply_coe]
+  · rw [ite_eq_right hk,map_add,add_apply,Complex.add_re,circleLift_apply_coe,circleLift_apply_coe]
     simp only [toRealSeq_single_eq_piSingle,realization_single,Int.cast_natCast,Int.cast_neg]
     have hangle :
       ((k.val:ℂ)*(referenceOmega s*t:ℝ)*Complex.I)=
@@ -65,7 +65,7 @@ private theorem term_trace (s : Boundary) (i : Fin 3) (k : Mode) (t : ℝ) :
 theorem frozen_trace_exact (s : Boundary) (i : Fin 3) (t : ℝ) :
     trace (referenceCoeff s i) (referenceOmega s) t=finiteTrace s t i := by
   change (realization (toRealSeq (referenceLayer s i)) (referenceOmega s*t)).re=_
-  rw [←circleLift_apply_coe,referenceLayer,map_sum,ContinuousMap.sum_apply]
+  rw [←circleLift_apply_coe,referenceLayer,map_sum,sum_apply]
   rw [Complex.re_sum]
   exact Finset.sum_congr rfl (fun k _=>term_trace s i k t)
 

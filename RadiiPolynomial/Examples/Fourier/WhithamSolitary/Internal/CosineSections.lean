@@ -53,7 +53,7 @@ theorem head_paired (N : ℕ) (x : SeriesL2) (hx : SeriesEven x) :
     lowCut N x = ∑ j : Fin (N+1), x (j.val:ℤ) • pairedMode j.val := by
   ext k
   rw [lowCut_coeff,sum_read]
-  simp only [lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,pairedMode_coeff,mul_ite,mul_one,mul_zero]
+  simp only [FunLike.coe_smul,Pi.smul_apply,smul_eq_mul,pairedMode_coeff,mul_ite,mul_one,mul_zero]
   by_cases h:k.natAbs≤N
   · let i:Fin (N+1):=⟨k.natAbs,by omega⟩
     have he (j:Fin (N+1)) : k.natAbs=j.val ↔ i=j := by change i.val=j.val ↔ _;exact Fin.ext_iff.symm

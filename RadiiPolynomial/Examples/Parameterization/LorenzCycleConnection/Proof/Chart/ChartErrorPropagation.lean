@@ -62,7 +62,7 @@ theorem finite_error_propagation (p c : ℕ→Stage ν) (N : ℕ) (m e r G : ℕ
     ∀ n≤N, ‖p n-c n‖≤e n := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn
     by_cases hh : 2≤n
     · refine (hres n hh hn).trans ((mul_le_mul_of_nonneg_left (add_le_add_right ?_ (r n)) (hG n)).trans

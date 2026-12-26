@@ -124,7 +124,7 @@ private theorem tailColumn_const (F : Finset M) (μ : M → Matrix (Fin L) (Fin 
   change (∑ j, Pi.tailSymbol (F : Set M) μ n i j * Eout j t) • x n =
     ((∑ j, WeightedLp.diagCLM (fun n => Pi.tailSymbol (F : Set M) μ n i j) (hd i j)
       (Eout j t • x)) : X) n
-  rw [lp.coeFn_sum, Finset.sum_apply, Finset.sum_smul]
+  rw [FunLike.coe_sum, Finset.sum_apply, Finset.sum_smul]
   apply Finset.sum_congr rfl
   intro j _
   change (Pi.tailSymbol (F : Set M) μ n i j * Eout j t) • x n =

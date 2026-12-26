@@ -20,30 +20,33 @@ set_option maxHeartbeats 1100000
 theorem norm_checkedNearTail (q : Fin nearColumnCount) :
     ‖actualTail (roundedRawDerivative (nearDirection q))‖ ≤
       (89/200:ℝ)*nearWeight q := by
-  change ‖actualTail (roundedRawDerivative
-    (columnDirection (nearLayout[q.val]!).1 (nearLayout[q.val]!).2 0))‖ ≤ _
+  have h (s count c : ℕ) (hc : c<count) (hcheck : nearWindowTailCheck s count=true)
+      (hq : q.val=s+c) : ‖actualTail (roundedRawDerivative (nearDirection q))‖ ≤
+        (89/200:ℝ)*nearWeight q := by
+    have ht := nearTail_checkAt s count c hc hcheck q hq 0
+    unfold nearDirection
+    with_reducible exact ht
   by_cases h0 : q.val<142
-  · exact nearTail_checkAt 0 142 q.val h0 tail0Bound q (Nat.zero_add _).symm 0
+  · exact h 0 142 q.val h0 tail0Bound (Nat.zero_add _).symm
   by_cases h1 : q.val<284
-  · exact nearTail_checkAt 142 142 (q.val-142) (by omega)
-      tailBound142 q (by omega) 0
+  · exact h 142 142 (q.val-142) (by omega)
+      tailBound142 (by omega)
   by_cases h2 : q.val<426
-  · exact nearTail_checkAt 284 142 (q.val-284) (by omega)
-      tailBound284 q (by omega) 0
+  · exact h 284 142 (q.val-284) (by omega)
+      tailBound284 (by omega)
   have hq := q.isLt
   change q.val<566 at hq
-  exact nearTail_checkAt 426 140 (q.val-426) (by omega)
-    tailBound426 q (by omega) 0
+  exact h 426 140 (q.val-426) (by omega)
+    tailBound426 (by omega)
 
 theorem roundedDefect_split (x : Ambient) (u : Head)
     (h : x-highCLM x=expand u) :
     roundedDefect x =
       expand (u-archivedHeadApply (compress (roundedRawDerivative x)))-
         actualTail (roundedRawDerivative x) := by
-  let d := roundedRawDerivative x
   unfold roundedDefect roundedStepDerivative
   rw [sub_apply,ContinuousLinearMap.id_apply,add_apply,ContinuousLinearMap.comp_apply]
-  change x-(highCLM x+sourceReturn d)=_
+  generalize roundedRawDerivative x = d
   rw [sourceReturn_readback]
   have ht : WithLp.toLp 1 (archivedMatrix.mulVec (compress d).ofLp) =
     archivedHeadApply (compress d) := rfl

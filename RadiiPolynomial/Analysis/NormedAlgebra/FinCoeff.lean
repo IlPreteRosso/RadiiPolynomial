@@ -80,7 +80,7 @@ theorem decode_eq_eval [DecidableEq I] (atom : Multiplicative I →* A) (a : Fin
     decode atom a = FiniteSynthesis.eval (fun i => atom (Multiplicative.ofAdd i)) s a.coeff := by
   have hsub : a.toAddMonoidAlgebra.coeff.support ⊆ s := by
     intro i hi
-    by_contra! h
+    by_contra h
     exact (Finsupp.mem_support_iff.mp hi) (by rw [coeff_toAddMonoidAlgebra, hs i h])
   change lift atom a.toAddMonoidAlgebra = _
   rw [lift, AddMonoidAlgebra.lift_apply,

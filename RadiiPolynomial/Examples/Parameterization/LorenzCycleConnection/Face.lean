@@ -6,12 +6,14 @@ namespace RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection
 open Metric Filter Shooting Data.Cycle
 open scoped Topology
 
+attribute [local irreducible] Metric.ball
+
 private theorem physical_error_of_mem_ball {u : Coordinates}
     (hu : u ∈ ball normalCenter shootingRadius) (i : Index) (hi : 480 ≤ i.val) :
     |physicalCoordinates u i - (physicalCenterQ i : ℝ)| < 1/10^7 := by
-  have hn : ‖u - normalCenter‖ < shootingRadius := by
-    simpa only [mem_ball, dist_eq_norm] using hu
-  have h := lt_of_le_of_lt (norm_le_pi_norm (u - normalCenter) i) hn
+  have h : ‖(u - normalCenter) i‖ < shootingRadius :=
+    lt_of_le_of_lt (norm_le_pi_norm (u - normalCenter) i)
+      (by simp only [← mem_ball_iff_norm, hu])
   change |u i - normalCenter i| < shootingRadius at h
   rw [← physical_center i, physicalCoordinates, physicalCoordinates, ← mul_sub, abs_mul,
     abs_of_pos (rowWeight_pos i)]

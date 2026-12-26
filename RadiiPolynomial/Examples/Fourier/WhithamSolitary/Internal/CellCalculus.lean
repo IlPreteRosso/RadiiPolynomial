@@ -10,20 +10,20 @@ namespace RadiiPolynomial.Examples.Fourier.WhithamSolitary.Internal.Cell
 open RadiiPolynomial.Examples.Fourier.WhithamSolitary
 
 def periodCoeff {d : ℝ} (hd : 0 < d) (f : ℝ → ℂ) (k : ℤ) : ℂ :=
-  fourierCoeffOn (show -d < d by linarith) f k
+  AddCircle.fourierCoeffOn (show -d < d by linarith) f k
 
 theorem periodCoeff_eq_integral {d : ℝ} (hd : 0 < d) (f : ℝ → ℂ) (k : ℤ) :
     periodCoeff hd f k = ((2*d : ℝ)⁻¹ : ℂ) *
       ∫ x in Ioo (-d) d, Complex.exp (-Complex.I * ((cellFrequency d k*x : ℝ) : ℂ)) * f x := by
-  rw [periodCoeff, fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le (by linarith),
+  rw [periodCoeff, AddCircle.fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le (by linarith),
     ← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
   have he : (d - -d : ℝ) = 2*d := by ring
   simp only [smul_eq_mul, Complex.real_smul, he, one_div, Complex.ofReal_inv]
-  congr 1
+  refine congrArg (HMul.hMul _) ?_
   apply integral_congr_ae
   filter_upwards with x
   congr 1
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   simp only [cellFrequency, Int.cast_neg, Complex.ofReal_mul, Complex.ofReal_div,
     Complex.ofReal_intCast]
@@ -62,7 +62,7 @@ theorem periodCoeff_abs_square_sum {d : ℝ} (hd : 0 < d) {f : ℝ → ℂ}
   have h' : MemLp f 2 ((volume : Measure ℝ).restrict (Ioc (-d) d)) := by
     rw [← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
     exact h
-  have hsum := tsum_sq_fourierCoeffOn (f := f) (show -d < d by linarith) h'
+  have hsum := AddCircle.tsum_sq_fourierCoeffOn (f := f) (show -d < d by linarith) h'
   rw [intervalIntegral.integral_of_le hle, ← Measure.restrict_congr_set Ioo_ae_eq_Ioc] at hsum
   have he : (d - -d : ℝ) = 2*d := by ring
   simpa only [periodCoeff, he, smul_eq_mul] using hsum

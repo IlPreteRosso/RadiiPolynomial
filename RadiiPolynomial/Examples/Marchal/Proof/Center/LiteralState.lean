@@ -114,7 +114,7 @@ private theorem residualHalf (j : Fin 10) :
     norm_num [markedRows,Matrix.cons_val_zero',firstM_value,meanM_value,gammaM_value,
       halfObservation,halfShift_timeMean,halfDelta,halfDeriv,halfShift_timeReflect,
       centreHalf,omegaHalf,parityMark]
-  all_goals ring
+  ring
 
 private theorem residualTime (j : Fin 10) (hj : j≠9) :
     timeReflect (markedRows exactDelta j)=reflectionSign j • markedRows exactDelta j := by
@@ -123,7 +123,7 @@ private theorem residualTime (j : Fin 10) (hj : j≠9) :
     norm_num [markedRows,Matrix.cons_val_zero',firstM_value,meanM_value,gammaM_value,
       timeObservation,timeReflect_timeMean,timeReflect_sq,timeDelta1,timeDelta2,
       timeReflect_finiteDeriv,centreTime,omegaTime,reflectionSign]
-    <;> ring
+  all_goals ring
 
 private theorem atTimeZero_timeSupport (f : Family) (p : ℤ×ℤ) (hp : p.1≠0) :
     toRealSeq (atTimeZero f) p=0 := by
@@ -148,7 +148,7 @@ private theorem anchorTimeSupport (j : Fin 10) (hj : j.val<3) (p : ℤ×ℤ) (hp
     simp only [markedRows,Matrix.cons_val_zero',Matrix.cons_val_succ',
       firstM_value,meanM_value,gammaM_value,toRealSeq_sub,Pi.sub_apply,
       atTimeZero_timeSupport _ _ hp,hz,sub_zero]
-    <;> simp [timeMean,toRealSeq_diagCLM,hp]
+  simp [timeMean,toRealSeq_diagCLM,hp]
 
 theorem literalAmbient_mem : literalAmbient∈stateSubmodule := by
   rw [mem_iff_marks]

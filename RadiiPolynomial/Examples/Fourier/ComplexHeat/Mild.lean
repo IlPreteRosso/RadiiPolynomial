@@ -39,8 +39,8 @@ def volterraMap (S : ℝ → E →L[𝕜] E)
     (hS : Continuous (fun z : ℝ × E => S z.1 z.2)) (u : Segment E) : Segment E :=
   ⟨fun t => ∫ s in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - s) (segmentExtend u s), by
     refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous ?_
-      continuous_subtype_val
-    exact hS.comp ((continuous_subtype_val.comp continuous_fst |>.sub continuous_snd).prodMk
+      continuous_subtypeVal
+    exact hS.comp ((continuous_subtypeVal.comp continuous_fst |>.sub continuous_snd).prodMk
       ((continuous_segmentExtend u).comp continuous_snd))⟩
 
 omit [CompleteSpace E] in
@@ -116,7 +116,7 @@ theorem norm_quadraticPath_sub_le (B : E →L[𝕜] E →L[𝕜] E)
 def mildMap (S : ℝ → E →L[𝕜] E)
     (hS : Continuous (fun z : ℝ × E => S z.1 z.2))
     (B : E →L[𝕜] E →L[𝕜] E) (a : E) (u : Segment E) : Segment E :=
-  (⟨fun t => S (t : ℝ) a, hS.comp (continuous_subtype_val.prodMk continuous_const)⟩ : Segment E) +
+  (⟨fun t => S (t : ℝ) a, hS.comp (continuous_subtypeVal.prodMk continuous_const)⟩ : Segment E) +
     volterraMap S hS (quadraticPath B u)
 
 omit [CompleteSpace E] in

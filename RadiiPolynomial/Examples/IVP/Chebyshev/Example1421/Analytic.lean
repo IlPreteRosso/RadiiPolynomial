@@ -42,8 +42,8 @@ abbrev R_traj_contractive : ℝ := ‖ābar‖ + ((r_minus : ℚ) : ℝ)
 
 private theorem certificate :
     (∃! a ∈ closedBall ābar (r_minus : ℝ), data.G (banachField f_cpoly) p₀ a = 0) ∧
-      finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 :=
-  ⟨main_theorem, finite_defect_lt_one⟩
+      finiteBlockMatrixNorm ν_val data.defect.finBlock < 1 := by
+  with_reducible exact ⟨main_theorem, finite_defect_lt_one⟩
 
 /-- The selected root in one-sided coefficient storage. Its zero extension
 satisfies the original ball bound and all the raw Chebyshev rows. -/

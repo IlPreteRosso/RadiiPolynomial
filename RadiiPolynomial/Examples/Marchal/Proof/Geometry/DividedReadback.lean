@@ -63,7 +63,8 @@ theorem dividedValue_hasDerivAt (f:FourierL1 sourceWeight) (s:ℝ) (hs:s∈Set.I
       _ = _ := by ring
   have base : Summable (fun k => toRealSeq f k * dividedAtom 0 k) :=
     liftCLM_summable (dividedAtom 0) (divided_budget 0 (by norm_num)) f
-  exact hasDerivAt_tsum_of_isPreconnected ((summable_norm f).mul_left 10000) isOpen_Ioo
+  exact hasDerivAt_tsum_of_isPreconnected (g':=fun k z => toRealSeq f k*slopeAtom z k) (y:=s)
+    ((summable_norm f).mul_left 10000) isOpen_Ioo
     (convex_Ioo (-1:ℝ) 1).isPreconnected (fun k z _ => deriv k z) budget
     (by change (-1:ℝ)<0 ∧ (0:ℝ)<1;norm_num) base hs
 

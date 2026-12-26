@@ -210,37 +210,38 @@ variable (ν : PosReal) [Fact (1 ≤ (ν : ℝ))]
 
 /-- The exponential monomials are dominated by the bilateral weight at `C = 1` (`ν ≥ 1`). -/
 theorem norm_fourier_le_weight (n : ℤ) :
-    ‖(fourier n : C(AddCircle (2 * Real.pi), ℂ))‖ ≤
+    ‖(AddCircle.fourier n : C(AddCircle (2 * Real.pi), ℂ))‖ ≤
       1 * FiberTrivialization.weight (E := geomFiberZ ℂ ν) n := by
-  rw [fourier_norm, one_mul, geomFiberZ_weight]
+  rw [AddCircle.fourier_norm, one_mul, geomFiberZ_weight]
   exact one_le_pow₀ Fact.out
 
 /-- **The Fourier realization as the algebra lift** (`ν ≥ 1`): the continuous algebra homomorphism
 `a ↦ ∑' n, aₙ • fourier n` from `ℓ¹_ν` into the continuous functions on the circle
 `AddCircle (2π)`, the lift of the unital multiplicative family `n ↦ fourier n`. -/
 def circleLift : lpOneAlg ℤ (geomFiberZ ℂ ν) →A[ℂ] C(AddCircle (2 * Real.pi), ℂ) :=
-  liftAlgHom (fun n => fourier n) 1 (norm_fourier_le_weight ν)
-    (ContinuousMap.ext fun _ => fourier_zero) (fun _ _ => ContinuousMap.ext fun _ => fourier_add)
+  liftAlgHom (fun n => AddCircle.fourier n) 1 (norm_fourier_le_weight ν)
+    (ContinuousMap.ext fun _ => AddCircle.fourier_zero)
+    (fun _ _ => ContinuousMap.ext fun _ => AddCircle.fourier_add)
 
 theorem circleLift_apply (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) :
-    circleLift ν a = ∑' n, toRealSeq a n • fourier n := rfl
+    circleLift ν a = ∑' n, toRealSeq a n • AddCircle.fourier n := rfl
 
 /-- Computation face: the unit single at `n` goes to `fourier n`. -/
-@[simp] theorem circleLift_single (n : ℤ) : circleLift ν (single n 1) = fourier n :=
+@[simp] theorem circleLift_single (n : ℤ) : circleLift ν (single n 1) = AddCircle.fourier n :=
   liftAlgHom_single _ _ _ _ _ n
 
 /-- **Uniform convergence**: the realization series converges in the sup norm of
 `C(AddCircle (2π), ℂ)`. -/
 theorem hasSum_circleLift (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) :
-    HasSum (fun n => toRealSeq a n • (fourier n : C(AddCircle (2 * Real.pi), ℂ)))
+    HasSum (fun n => toRealSeq a n • (AddCircle.fourier n : C(AddCircle (2 * Real.pi), ℂ)))
       (circleLift ν a) :=
   (liftCLM_summable _ (norm_fourier_le_weight ν) a).hasSum
 
 /-- `fourier n` at the point `t` of the circle `AddCircle (2π)` is `e^{int}`. -/
 private theorem fourier_coe_two_pi (n : ℤ) (t : ℝ) :
-    fourier n (t : AddCircle (2 * Real.pi)) = Complex.exp (n * t * I) := by
+    AddCircle.fourier n (t : AddCircle (2 * Real.pi)) = Complex.exp (n * t * I) := by
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   push_cast
   field_simp
@@ -249,15 +250,15 @@ private theorem fourier_coe_two_pi (n : ℤ) (t : ℝ) :
 theorem circleLift_apply_coe (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) (t : ℝ) :
     circleLift ν a t = realization (toRealSeq a) t := by
   rw [circleLift_apply,
-    ← ContinuousMap.tsum_apply (liftCLM_summable _ (norm_fourier_le_weight ν) a)]
-  exact tsum_congr fun n => by rw [ContinuousMap.smul_apply, smul_eq_mul, fourier_coe_two_pi]
+    tsum_apply (liftCLM_summable _ (norm_fourier_le_weight ν) a)]
+  exact tsum_congr fun n => by rw [smul_apply, smul_eq_mul, fourier_coe_two_pi]
 
 /-- **Multiplicativity** (`map_mul` of the lift): `u_{a ⋆ b} = u_a u_b`. -/
 theorem realization_mul (a b : lpOneAlg ℤ (geomFiberZ ℂ ν)) (t : ℝ) :
     realization (toRealSeq (a * b)) t =
       realization (toRealSeq a) t * realization (toRealSeq b) t := by
   rw [← circleLift_apply_coe, ← circleLift_apply_coe, ← circleLift_apply_coe, map_mul,
-    ContinuousMap.mul_apply]
+    mul_apply]
 
 /-- **The realization of `e^a` is the pointwise exponential**: `u_(e^a)(t) = exp (u_a(t))` at every
 `t : ℝ` (no evenness or reality hypothesis; the lift `circleLift ν` and the evaluation at `t` are
@@ -411,7 +412,7 @@ theorem analyticOnNhd_complexRealization (a : Y ℂ ν) :
       (coeff a n)).differentiableOn) hU fun n w hw => ?_
   · simpa only [pow_zero, one_mul] using
       summable_moment_Y a (Real.exp_pos s).le ((Real.lt_log_iff_exp_lt ν.coe_pos).1 hsν) 0
-  · rw [norm_mul, Complex.norm_exp, ← Real.exp_nat_mul]
+  · rw [norm_mul, Complex.norm_exp, ← Real.exp_natCast_mul]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (norm_nonneg _)
     have hre : ((n : ℂ) * w * I).re = -((n : ℝ) * w.im) := by
       simp only [Complex.mul_re, Complex.mul_im, Complex.intCast_re, Complex.intCast_im,
@@ -562,17 +563,20 @@ theorem realization_addRingConvolution {p v : ℤ → ℂ} (hp : Summable fun n 
 `fourierCoeff (circleLift ν a) n = a.toRealSeq n`. -/
 theorem fourierCoeff_circleLift (ν : PosReal) [Fact (1 ≤ (ν : ℝ))]
     (a : lpOneAlg ℤ (geomFiberZ ℂ ν)) (n : ℤ) :
-    fourierCoeff (circleLift ν a) n = a.toRealSeq n := by
+    AddCircle.fourierCoeff (circleLift ν a) n = a.toRealSeq n := by
   have h := ((hasSum_circleLift ν a).mapL (ContinuousMap.toLp (E := ℂ) 2
     (AddCircle.haarAddCircle (T := 2 * Real.pi)) ℂ)).mapL
-      (innerSL ℂ (fourierBasis (T := 2 * Real.pi) n))
-  rw [← fourierCoeff_toLp, ← fourierBasis_repr, HilbertBasis.repr_apply_apply]
+      (innerSL ℂ (AddCircle.fourierBasis (T := 2 * Real.pi) n))
+  rw [← AddCircle.fourierCoeff_toLp, ← AddCircle.fourierBasis_repr,
+    HilbertBasis.repr_apply_apply]
   refine h.unique ?_
-  have hb : ∀ m, innerSL ℂ (fourierBasis (T := 2 * Real.pi) n)
-      (ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ (a.toRealSeq m • fourier m)) =
+  have hb : ∀ m, innerSL ℂ (AddCircle.fourierBasis (T := 2 * Real.pi) n)
+      (ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ
+        (a.toRealSeq m • AddCircle.fourier m)) =
         if m = n then a.toRealSeq n else 0 := fun m => by
-    rw [innerSL_apply_apply, ← HilbertBasis.repr_apply_apply, fourierBasis_repr, fourierCoeff_toLp,
-      ContinuousMap.coe_smul, fourierCoeff.const_smul, fourierCoeff_fourier, Pi.single_apply]
+    rw [innerSL_apply_apply, ← HilbertBasis.repr_apply_apply, AddCircle.fourierBasis_repr,
+      AddCircle.fourierCoeff_toLp, FunLike.coe_smul, AddCircle.fourierCoeff_const_smul,
+      AddCircle.fourierCoeff_fourier, Pi.single_apply]
     split_ifs with h1 h2 h2
     · subst h1; rw [smul_eq_mul, mul_one]
     · exact absurd h1.symm h2
@@ -586,9 +590,10 @@ theorem integral_realization {c : ℤ → ℂ} (hc : Summable fun n => ‖c n‖
     (∫ t in (0 : ℝ)..(2 * Real.pi), realization c t) = (2 * Real.pi : ℝ) • c 0 := by
   let _ : Fact (1 ≤ ((1 : PosReal) : ℝ)) := ⟨le_rfl⟩
   let a : lpOneAlg ℤ (geomFiberZ ℂ 1) := ofRaw c (memL1v_one hc)
-  have hcoeff : fourierCoeff (circleLift 1 a) 0 = c 0 := fourierCoeff_circleLift 1 a 0
-  rw [fourierCoeff_eq_intervalIntegral _ _ 0] at hcoeff
-  simp only [zero_add, neg_zero, fourier_zero, one_smul] at hcoeff
+  have hcoeff : AddCircle.fourierCoeff (circleLift 1 a) 0 = c 0 :=
+    fourierCoeff_circleLift 1 a 0
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral _ _ 0] at hcoeff
+  simp only [zero_add, neg_zero, AddCircle.fourier_zero, one_smul] at hcoeff
   have hi : (∫ t in (0 : ℝ)..(2 * Real.pi), circleLift 1 a (t : AddCircle (2 * Real.pi))) =
       (2 * Real.pi : ℝ) • c 0 :=
     (inv_smul_eq_iff₀ Real.two_pi_pos.ne').1 (by simpa only [one_div] using hcoeff)

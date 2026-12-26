@@ -34,8 +34,8 @@ private theorem shift_exp_abs (a c : ℝ) (ha : 0 < a) :
     (∫ x : ℝ, Real.exp (-a*|x+c|)) = 2/a := by
   have h := measurePreserving_add_right (volume : Measure ℝ) c
   have hh := exp_abs_integrals ha
-  exact ⟨h.integrable_comp_of_integrable hh.1,
-    (h.integral_comp (Homeomorph.addRight c).measurableEmbedding _).trans hh.2⟩
+  exact ⟨hh.1.comp_add_right c,
+    (h.integral_comp (Homeomorph.addRight c).measurableEmbedding fun x => Real.exp (-a*|x|)).trans hh.2⟩
 
 /-- Squared localization norm. The overlap of the exponentials over the
 two ends is exponentially small, so the estimate retains two edge masses. -/

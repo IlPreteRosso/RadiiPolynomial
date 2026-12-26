@@ -266,7 +266,7 @@ variable (ν) [Fact (1 ≤ (ν : ℝ))]
 
 private lemma exp_zpow_add_exp_zpow_neg (θ : ℝ) (k : ℤ) :
     exp (θ * I) ^ k + exp (θ * I) ^ (-k) = 2 * ((Real.cos (k * θ) : ℝ) : ℂ) := by
-  rw [← Complex.exp_int_mul, ← Complex.exp_int_mul, Complex.ofReal_cos, Complex.two_cos]
+  rw [← Complex.exp_intCast_mul, ← Complex.exp_intCast_mul, Complex.ofReal_cos, Complex.two_cos]
   congr 2 <;> push_cast <;> ring
 
 private lemma summable_circle (θ : ℝ) (a : l1Chebyshev ν) :

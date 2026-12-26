@@ -47,7 +47,8 @@ private theorem hasDerivWithinAt_u {x : ℝ} (hx : x ∈ I) (i : Fin 3) :
   exact ((hasDerivWithinAt_eval_of_F_zero (banachField field) (fun l => (initial l : ℝ))
     (oneSidedEmbed root.val) (IVP.vectorField field)
     (fun l t ht => CompPoly.Chebyshev.eval_eval (field l) _ (abs_le.mpr ht)) root.property.2 i
-    (time_mem hx)).comp x ht fun _ hy => time_mem hy).congr_deriv (mul_comm _ _)
+    (time_mem hx)).comp (h := fun x : ℝ => 4 / 5 * x - 1) x ht
+    fun _ hy => time_mem hy).congr_deriv (mul_comm _ _)
 
 private theorem u_zero (i : Fin 3) : u 0 i = initial i := by
   simpa [u, x_sol] using eval_neg_one_of_F_zero (banachField field) (fun l => (initial l : ℝ))

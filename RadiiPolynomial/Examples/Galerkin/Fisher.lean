@@ -134,9 +134,9 @@ theorem norm_DFisher_sub_le (lam : ℝ) (c x : FνN ν₁ N) :
     (fun _ => by
       show ‖(ιN c : l1Chebyshev.symmetricSubalgebra ν₁) - ιN x‖ ≤ ‖c - x‖
       rw [← map_sub, norm_ιN])
-  exact H.trans ((mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul hΛ norm_Pi'_le
-    (norm_nonneg _) (abs_nonneg _)) (by positivity)) hι (norm_nonneg _)
-    (by positivity)).trans_eq (by ring))
+  exact H.trans ((mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul hΛ (norm_Pi'_le (ν := ν₁))
+    (ContinuousLinearMap.opNorm_nonneg _) (abs_nonneg _)) (by positivity)) hι
+    (ContinuousLinearMap.opNorm_nonneg _) (by positivity)).trans_eq (by ring))
 
 /-- The carrier form of the `Z₂` bound of Example 2.4.15: with `A` an operator on the carrier,
 `‖A((DF(c) − DF(x̄))h)‖ ≤ 2|λ| ‖A‖ r ‖h‖` on `‖c − x̄‖ ≤ r`; the book's `Anorm` is `‖A‖` here. -/

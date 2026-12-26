@@ -6,9 +6,9 @@ The fixed target is Takayasu, Lessard, Jaquette and Okamoto, §7.1, Eq. (7.2), w
 
 ## Verification and trust
 
-The candidate uses Lean 4.34.1. The four reader modules were compiled from this directory against the prebuilt library, each in a separate invocation. Independent imports reproduced the same expanded goal in the challenge and solution environments. The solution uses the standard three axioms and ten named native checks for the numerical data. [Statement and axiom readback](solution-types-and-axioms.log)
+The candidate uses Lean 4.37.1. The four reader modules were type-checked against the prebuilt library, each in a separate invocation, as copies in which the import names of the reader modules differ and the readback commands are appended. Independent imports reproduced the same expanded goal in the challenge and solution environments. The solution uses the standard three axioms and ten named native checks for the numerical data. [Statement and axiom readback](solution-types-and-axioms.log)
 
-[The strict profile](config.json) permits the standard three axioms. The maintained proof uses the ten additional checks recorded in [the numerical profile](config-v4.34.1-native-opt-in.json). In that profile, [ChallengeNative.lean](ChallengeNative.lean) also imports the numerical modules that declare those axioms. The placed module replay confirmed that all ten declarations are available in that environment. The formal goal and initial data are in [Paper.lean](Paper.lean). The trusted scope of the numerical profile includes its additional imports.
+[The strict profile](config.json) permits the standard three axioms. The maintained proof uses the ten additional checks recorded in [the numerical profile](config-v4.37.1-native-opt-in.json). In that profile, [ChallengeNative.lean](ChallengeNative.lean) also imports the numerical modules that declare those axioms. The replay confirmed that all ten declarations are available in that environment. The formal goal and initial data are in [Paper.lean](Paper.lean). The trusted scope of the numerical profile includes its additional imports.
 
 Comparator itself has not been run on this setup. To reproduce the Lean module checks, start at the repository root with the example built and run:
 

@@ -42,7 +42,7 @@ theorem summable_periodize_inside {a d Q : ℝ} (hd : 0 < d)
       nlinarith [mul_nonneg hd.le hn, hx.1])
     have he : -a*(x+(2*d)*((n : ℝ)+1)-d) =
         -a*(x+d)+(n : ℝ)*(-a*(2*d)) := by ring
-    rw [he, Real.exp_add, Real.exp_nat_mul, ← mul_assoc] at hp
+    rw [he, Real.exp_add, Real.exp_natCast_mul, ← mul_assoc] at hp
     simpa only [u, Int.cast_add, Int.cast_natCast, Int.cast_one, q] using hp
   have hN (n : ℕ) : ‖u (-((n : ℤ)+1))‖ ≤ (Q*Real.exp (-a*(d-x)))*q^n := by
     have hp := hL (x-(2*d)*(n+1)) (by
@@ -50,7 +50,7 @@ theorem summable_periodize_inside {a d Q : ℝ} (hd : 0 < d)
       nlinarith [mul_nonneg hd.le hn, hx.2])
     have he : -a*(-d-(x-(2*d)*((n : ℝ)+1))) =
         -a*(d-x)+(n : ℝ)*(-a*(2*d)) := by ring
-    rw [he, Real.exp_add, Real.exp_nat_mul, ← mul_assoc] at hp
+    rw [he, Real.exp_add, Real.exp_natCast_mul, ← mul_assoc] at hp
     simpa only [u, Int.cast_neg, Int.cast_add, Int.cast_natCast, Int.cast_one, mul_neg,
       ← sub_eq_add_neg, q] using hp
   obtain ⟨hp,_⟩ := sum_geometric_norm_le hq.le hgeo hP
@@ -76,7 +76,7 @@ theorem periodError_pointwise {a d Q : ℝ} (hd : 0 < d) (hQ : 0 ≤ Q)
         nlinarith [mul_nonneg hd.le hn, hx.1])
       have he : -a*(x+(2*d)*((n : ℝ)+1)-d) =
           -a*(x+d)+(n : ℝ)*(-a*(2*d)) := by ring
-      rw [he, Real.exp_add, Real.exp_nat_mul, ← mul_assoc] at hp
+      rw [he, Real.exp_add, Real.exp_natCast_mul, ← mul_assoc] at hp
       simpa only [u, Int.cast_add, Int.cast_natCast, Int.cast_one, q] using hp
     have hN (n : ℕ) : ‖u (-((n : ℤ)+1))‖ ≤ (Q*Real.exp (-a*(d-x)))*q^n := by
       have hp := hL (x-(2*d)*(n+1)) (by
@@ -84,7 +84,7 @@ theorem periodError_pointwise {a d Q : ℝ} (hd : 0 < d) (hQ : 0 ≤ Q)
         nlinarith [mul_nonneg hd.le hn, hx.2])
       have he : -a*(-d-(x-(2*d)*((n : ℝ)+1))) =
           -a*(d-x)+(n : ℝ)*(-a*(2*d)) := by ring
-      rw [he, Real.exp_add, Real.exp_nat_mul, ← mul_assoc] at hp
+      rw [he, Real.exp_add, Real.exp_natCast_mul, ← mul_assoc] at hp
       simpa only [u, Int.cast_neg, Int.cast_add, Int.cast_natCast, Int.cast_one, mul_neg,
         ← sub_eq_add_neg, q] using hp
     obtain ⟨hp,hp'⟩ := sum_geometric_norm_le hq.le hq' hP

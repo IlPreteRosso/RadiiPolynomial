@@ -132,7 +132,6 @@ theorem normed_near_principal (q : Fin nearColumnCount) :
         (realHeadWeight i:ℂ) • expandCol i (1:Parameters) := by
       rw [expand,sum_apply,Finset.sum_eq_single i]
       · simp
-        rfl
       · intro l _ hl
         simp [injectL_apply,hl]
       · simp

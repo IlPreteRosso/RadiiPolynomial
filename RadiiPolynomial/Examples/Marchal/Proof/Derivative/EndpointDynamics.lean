@@ -39,13 +39,13 @@ theorem exactEndpoint_boundedRaw :
       (-2*(triangleRadius:ℂ)) • endpointSin 2
     rw [map_smul,endpoint_fibreDeriv_cos _ (by decide),smul_smul]
     norm_num
-    all_goals ring
+    ring_nf
   have h4 : fibreFiniteDeriv (x 4)=x 7 := by
     change fibreFiniteDeriv ((triangleRadius:ℂ) • endpointSin 2)=
       (2*(triangleRadius:ℂ)) • endpointCos 2
     rw [map_smul,endpoint_fibreDeriv_sin _ (by decide),smul_smul]
     norm_num
-    all_goals ring
+    ring_nf
   have h5 : fibreFiniteDeriv (x 5)=x 8 := by
     change fibreFiniteDeriv (endpointCos 1)=-endpointSin 1
     rw [endpoint_fibreDeriv_cos _ (by decide)]

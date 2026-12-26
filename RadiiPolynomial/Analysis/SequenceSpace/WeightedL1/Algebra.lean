@@ -56,6 +56,9 @@ namespace RadiiPolynomial
 
 open _root_.DiscreteConvolution RadiiPolynomial.DiscreteConvolution
 
+-- `*` and `1` on the carrier stay `*` and `1` when `to_additive` translates the index monoid.
+attribute [to_additive_dont_translate] lpOneAlg
+
 /-! ### Convolution compatibility: abstraction over summability path -/
 
 /-- Provides the convolution primitives needed for Ring on `lpOneAlg M E` (additive).
