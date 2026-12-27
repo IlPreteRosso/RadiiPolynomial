@@ -1,0 +1,22 @@
+{
+  "challenge_module": "ChallengeNative",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "WincklerLorenz.lorenz_renormalization_identities"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_A._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_Y._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_dist._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_f0._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_head._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_inf._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_lam._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_ok._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_ok0._native.native_decide.ax_1_1",
+    "RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_tail._native.native_decide.ax_1_1"
+  ]
+}

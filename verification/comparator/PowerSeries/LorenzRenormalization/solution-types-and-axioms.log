@@ -1,0 +1,39 @@
+Lean 4.37.1. Three separate imports of Challenge, ChallengeNative and Solution.
+The stored type of the target has the same hash in all three environments. The ten native axioms
+have the same type hashes in ChallengeNative and Solution. The strict policy rejects the supplied
+proof. This records Lean readback and transitive axiom checks. Comparator was not run.
+
+WincklerLorenz.lorenz_renormalization_identities : ∃ lam a b,
+  (Summable fun k => |a k|) ∧
+    (Summable fun k => |b k|) ∧
+      WincklerLorenz.IsScale lam a ∧
+        WincklerLorenz.FixedLeft lam a b ∧
+          WincklerLorenz.FixedRight lam a b ∧
+            0 < lam ∧
+              lam < 1 ∧
+                ∑' (k : ℕ), |a k - ↑(WincklerLorenz.a0 k)| + ∑' (k : ℕ), |b k - ↑(WincklerLorenz.b0 k)| ≤
+                  ↑WincklerLorenz.err
+'WincklerLorenz.lorenz_renormalization_identities' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_A._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_Y._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_dist._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_f0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_head._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_inf._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_lam._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_ok._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_ok0._native.native_decide.ax_1_1,
+ RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_tail._native.native_decide.ax_1_1]
+WincklerLorenz.lorenz_renormalization_identities type hash 3323160214
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_A._native.native_decide.ax_1_1 type hash 2158823071
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_Y._native.native_decide.ax_1_1 type hash 1794100297
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_dist._native.native_decide.ax_1_1 type hash 198803929
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_f0._native.native_decide.ax_1_1 type hash 264747897
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_head._native.native_decide.ax_1_1 type hash 1081430794
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_inf._native.native_decide.ax_1_1 type hash 4288687418
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_lam._native.native_decide.ax_1_1 type hash 3266114554
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_ok._native.native_decide.ax_1_1 type hash 804601978
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_ok0._native.native_decide.ax_1_1 type hash 120175816
+RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.c_tail._native.native_decide.ax_1_1 type hash 2398957417

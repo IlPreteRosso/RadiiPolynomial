@@ -6482,3 +6482,11 @@ example : ‖symbolSeries (p := p) a ha hC‖ ≤ C * normL1v v a :=
 ## Toolchain: Mathlib and Lean at v4.37.1 (2026-12-26)
 
 The pins moved from Mathlib v4.34.1 and Lean v4.34.1 to Mathlib v4.37.1 and Lean v4.37.1 (LeanCert 66fb266a). No public declaration of the library is renamed or retired by this change; the proofs of 147 files were repaired. Earlier sections of this file that name Mathlib v4.34.1 describe the pin at their own date.
+
+## The change of a power series under substitution, and the Lorenz renormalization example (2026-12-26)
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `RadiiPolynomial.{powSecant, powSecant_zero, powSecant_succ_apply, powSecant_apply_sub, powSecant_apply_eq_mul, norm_powSecant_le}` | `Analysis/SequenceSpace/Geometric/Substitution` | Added: the ordered secant of a power, `h ↦ ∑ xⁱ h yʲ` over `i + j + 1 = n`, in a normed algebra that need not be commutative, with its weight bound. |
+| — | `RadiiPolynomial.l1Weighted.{secant, secant_single, norm_secant_le, aeval_sub_eq_secant, secant_gen_mul, secant_apply_eq_mul}` | `Analysis/SequenceSpace/Geometric/Substitution` | Added: the bounded linear map from the coefficients of a power series to the operator that gives the change of its value, `E_x f - E_y f = secant f (x - y)`, for `‖x‖ ≤ ν` and `‖y‖ < ν`. |
+| — | `RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.lorenz_renormalization_identities` | `Examples/PowerSeries/LorenzRenormalization` | Added: two functional identities for the operator of arXiv:0908.0723v2, page 10, near twenty stated decimals. |
