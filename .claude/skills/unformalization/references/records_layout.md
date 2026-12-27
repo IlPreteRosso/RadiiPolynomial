@@ -20,7 +20,7 @@ per-unit drafting records), `_records/finalize_<C7>_*` (plans, layout pre-passes
   `span` (`start-end` lines, or `-`) · `authored|generated` (authored = the last name component matches a declaration line of
   the source) · `FQN` (private names in user form) · elaborated signature (`ppSignature`, one line). Filtered out: internal names,
   `_proof_`, `match_`, `sizeOf`, `noConfusion`, `below`, `brecOn`, `recOn`, `casesOn`, `injEq`, recursors, equation lemmas
-  (`eq_<digits>`, `eq_def`, `eq_unfold`). Example row (Core/Bounds):
+  (`eq_<digits>`, `eq_def`, `eq_unfold`). Example row (Core/Bounds, 2026-10-11; `RadiiPolynomial.X` was replaced since by its finite-Pi type, `RENAMES.md`):
   `public	def	35-37	authored	RadiiPolynomial.X	RadiiPolynomial.X.{u_2} (Seq : RadiiPolynomial.PosReal → Type u_2) (ν : RadiiPolynomial.PosReal) (L : ℕ) : Type u_2`
 - `ALL_FQNS.txt` — every FQN of every sidecar of the LIVE set `_sidecar/**/*.sig.tsv` (3311 lines on 2026-10-11); names
   only in `_sidecar_prev/` never enter it.

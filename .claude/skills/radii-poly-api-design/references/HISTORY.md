@@ -151,3 +151,24 @@ derive the defect bound below one.
   (2026-10-19): the library class `lpOneAlgWeightMul` bundled v(0) = 1 with submultiplicativity although only its `NormOneClass`
   instance used v(0) = 1; four review passes missed it: all checked fidelity to the source, none asked whether the source asks
   for more than the proof uses.
+
+# Part 3. Moved out 2026-12-27 (verbatim)
+
+## ν-free ℚ records
+
+  The earlier generated-only `TaylorCertQ`/`ChecksBy` contract and
+  `certified_of_bounds`/`certified_of_checksBy` are staged (not in the library) in
+  `exterior/api_v2/probes/records/B4_weight_and_generated_services/staged/U42bGeneratedContract.lean`.
+
+## Two layers
+
+(library) / `lpConvCompat` (scratch WeightedLp prototype)
+
+## Preserve Core Boundaries
+
+Use the shared split-boundary mechanism for return to the IVP.
+
+## Landing protocol
+
+a CLONED generation (an APFS
+  clone, `cp -c -R`, of the sources and the build tree, with a manifest of pins and olean hashes; never the live tree)

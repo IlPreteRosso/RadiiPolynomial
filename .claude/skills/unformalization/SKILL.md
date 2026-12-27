@@ -82,13 +82,12 @@ attribution only), `\unfheader{5 args}`, `\unftitle{A.B.C}` (title path breakabl
 
 ## 2. Pipeline per unit (who does what, in order)
 
-Roles (CONTRACT §5 + HANDOFF §4; tier rule of record = `~/.claude/CLAUDE.md` "Subagent hierarchy", newest
-amendment 2026-11-15, and memory `feedback_subagent_model.md`): **Fable = the coordinator** (main session:
-rulings, briefs, hand-checks, small residual edits); **Opus 5.5 at effort high** = drafters, checkers, fixers,
+Roles (CONTRACT §5 + HANDOFF §4; tier rule of record = `~/.claude/CLAUDE.md` "Subagent hierarchy" (with its later amendments), and memory `feedback_subagent_model.md`): **Fable = the coordinator** (main session:
+rulings, briefs, hand-checks, small residual edits); **Opus at effort high** (the version that the owner's own instructions name) = drafters, checkers, fixers,
 re-pin drafters/checkers (judgment units; Opus at high effort is the default subagent tier); a Fable subagent
 only when necessary (final faithfulness or judgment pass, adjudication, a hard unit after an Opus attempt
 stalled) and only while the Fable window is not ahead of the all-models window (CLAUDE.md 2026-11-15);
-**Haiku 5.5, effort medium** = recipe-plus-script steps (`freeze.py`, `repin_finalize.py`), with
+**Haiku, effort medium** (version per the same owner instructions) = recipe-plus-script steps (`freeze.py`, `repin_finalize.py`), with
 the coordinator hand-checking the first MANIFEST; **Codex** (peer on the agents bus) = audit of the
 sampled units. Pin the model on every Agent call; size the fan-out by the work (the cohort ceiling of five
 was relaxed by the user on 2026-11-26: "relax this rule. THis was from earlier quota shortage times");
@@ -408,7 +407,7 @@ Specific — change these to point the skill at another library:
 - Terminology authority `UBIQUITOUS_LANGUAGE.md`, roles from `ARCHITECTURE.md`, house exemplar voice
   `exterior/tmp/foundation_note/ch1.tex`, `ch2.tex` (moved 2026-10-22 to `exterior/archive/notes_2026/foundation_note/`,
   see the `REDIRECT.md` left in the old folder); the rulings that name library objects (§7.8 `ν`,
-  `gateQ`; §7.24 LeanCert revision `7f91b6eb`; §7.43 `l1Weighted`).
+  `gateQ`, retired since, `RENAMES.md`; §7.24 LeanCert revision `7f91b6eb`; §7.43 `l1Weighted`).
 - The Codex peer on the agents bus (`/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/tmp/agents_bus`) and its sample
   set E1/B9/D2/E4 (2026-10-10; E4 retired since).
 - Toolchain at the last re-pin: Lean v4.34.1 + LeanCert 7f91b6eb (recorded per MANIFEST `dependencies`; unchanged at the 3dc787e freezes).

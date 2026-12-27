@@ -25,3 +25,9 @@ Never copy a `lake-manifest.json` between packages (2026-09-14 incident: a copie
 
 - If CPU is pegged by Lean and no build was requested: `scripts/lean_watchdog.sh --once` lists and kills stray
   dependency compiles; report what was killed and why it started (usually a bad `packagesDir`/manifest path).
+
+# Part 3. Superseded text, replaced on 2026-12-27 (verbatim)
+
+## Rules (the reason why Lake commands run alone; the dev worktree got its own packages store on 2026-12-26)
+
+  (`check`, `build`; the two roots share one packages store)

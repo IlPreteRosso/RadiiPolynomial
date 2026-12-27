@@ -7,7 +7,8 @@ description: >-
 # lean-build-guard
 
 Mathlib is NEVER compiled from source on this machine: every package consumes the prebuilt oleans in the main
-library's `.lake/packages` (shared via `packagesDir`) or the Mathlib cache. A `lean` process compiling a file under
+library's `.lake/packages` (shared via `packagesDir`), a checkout's own copy of that store (the dev worktree since
+2026-12-26, user) or the Mathlib cache. A `lean` process compiling a file under
 `.lake/packages/mathlib/Mathlib/…` is a fault, not progress. History and evidence of the rules below:
 `references/HISTORY.md`.
 
@@ -43,6 +44,9 @@ library's `.lake/packages` (shared via `packagesDir`) or the Mathlib cache. A `l
    you started (by its pid) when your build ends.
    A correct setup rebuilds nothing of the dependencies (a link check finishes in seconds with
    "Built … (N jobs)" where N ≈ the number of library modules already present).
+   After an authorized change of the LeanCert pin, missing imported LeanCert modules may need a source
+   build in each checkout. Leave the watchdog off for that build, since it would also stop this legitimate
+   work. Compiling Mathlib from source is still a fault.
 3. Fresh checkout of the library itself: `lake exe cache get` BEFORE `lake build` (cache first, never a cold compile).
 
 ## Rules
@@ -54,15 +58,16 @@ library's `.lake/packages` (shared via `packagesDir`) or the Mathlib cache. A `l
   the same order (`TWO_BASIS_RUN12/lean_tools/checkout_lock.py`). While the switch file `PARALLEL_CHECKOUTS_ON` of
   the lock directory `/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/tmp/lean_locks/` is absent, one Lean process
   runs on the machine. While it exists, one process per checkout may run in the two roots listed in the lock
-  directory's `SHARED_ROOTS` (the main checkout `/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/RadiiPolynomial` and
-  the dev worktree `/Users/ilpreterosso/VSCode/Lean/RadiiPolynomial/exterior/wt_r12_candidates_20261117`), for DIRECT
-  checks (`direct`: `lean` with the environment captured from `lake env`, no Lake process) and PROBE runs (`probe`: a
-  direct check of a file of a probe tree). Builds and heavy checks run alone on the machine: every Lake command
-  (`check`, `build`; the two roots share one packages store), a root build, a heavy certificate check (`--heavy`;
+  directory's `SHARED_ROOTS`. Eligible `direct` and `probe` runs start Lean from a captured
+  environment. A light `check` starts Lake and can take the shared machine lock only when the runner
+  verifies separate writable package stores for the two roots (D1). Keep to the authorized schedule.
+  Where a Lake run must be alone, request the exclusive lock (`--heavy` for a runner check).
+  A root build and any build with a target absent from `MEASURED_TARGETS` are exclusive (D8).
+  With no targets listed, this includes all builds. Also exclusive are a heavy check (`--heavy`,
   when in doubt, `--heavy`), a run with `--watchdog`, and every run in another root. A third shared root needs its
-  own trial (user 2026-12-12; protocol agreed with the second seat; trials T1b, T3, T3b). A run that would make Lake
-  fetch, check out or recompile a dependency is refused (exit 3; coordinator 2026-12-12, from the user's rule never
-  to rebuild Mathlib): report it to the user, whose pins they are. A command that can write a packages store (`lake
+  own trial (user 2026-12-12; protocol agreed with the second seat; trials T1b, T3, T3b). The runner refuses dependency-state mismatches (exit 3), including a missing requirement,
+  a different Mathlib toolchain or a package HEAD off its manifest pin. Report refusals. A passed check does
+  not guarantee every dependency artifact exists. A dedicated materialization or capture command (`lake
   exe cache get`, the preflight on the locked root, `lake env` to capture the environment) runs alone:
   `TWO_BASIS_RUN12/lean_tools/checkout_lock.py exclusive <Lake root> -- <command>`. The runners hold the locks until
   the command's whole process group has ended; if it has not ended within the drain time, the run ends with exit 4,

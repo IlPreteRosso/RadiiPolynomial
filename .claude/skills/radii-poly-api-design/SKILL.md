@@ -13,7 +13,8 @@ Codex and Antigravity mirrors byte-identical to it (symlinks under `~/.claude/sk
 ## Establish Live Context
 
 - Work in the nested Git/Lake checkout. Read its `ARCHITECTURE.md` for current
-  module boundaries, import rules, and public facades; avoid duplicating that inventory here.
+  module boundaries, import rules, and public facades. Keep the inventory of
+  families, routes and example endpoints in `docs/library-guide.md`.
 - Read the curated project-memory index identified by `AGENTS.md`, then only relevant notes.
   Verify dated status and declaration names against the live source and pinned Mathlib.
 - Inspect Git state and preserve concurrent edits. Keep feasibility investigations in the
@@ -97,7 +98,32 @@ Keep incidental finite/numeric cleanup in examples; extract reusable mathematics
 layer. Proof ugliness alone does not justify an abstraction. Treat repeated consumer dependence on an internal representation as possible
 structural friction: name the stable property needed and its owning layer before proposing an
 interface lemma; distinguish this from intended public computation and witness use. Preserve intended mathematics and soundness while adapting essential consumers to the canonical API; existing public names and
-representations have no backwards-compatibility veto. Record authorized renames and retirements in `RENAMES.md`.
+representations have no backwards-compatibility veto. Record authorized renames, retirements and added public declarations in `RENAMES.md`.
+
+## What a proof needs before the estimates
+
+Start with the equation, approximation and intended physical conclusion.
+
+- **Frame.** `exists_solution_of_mapsTo` in `Core/FixedPoint` separates the complete invariant set from the
+  comparison set. The ball forms are `exists_solution_of_closedBall` and `exists_solution_of_ball_contraction`.
+  Record the reported error separately (`dist_center_le_of_fixedPoint`).
+- **Selection.** `LocalBranch.select` needs compatible overlapping regions, local room and a locally finite
+  closed cover of the parameter set being treated. It selects an isolated graph. For smoothness on a chain of
+  panels, `LocalBranch.polygon` needs local solution curves, including at panel endpoints.
+- **Detection.** For a bounded injective return use `fixedPoint_injective_iff_zero`. For a square head
+  and diagonal tail try `lpOneAlg.BlockReturn.blockCLM_injective_of_defect`. With raw rows, check the coefficient law,
+  head defect and off-head symbol required by `WeightedLp.eq_zero_iff_of_coeff_eq_headBlock`.
+  Identify which direction is needed on each set.
+- **Return.** Carry the same witness through `Fourier.hasDerivAt_realization`,
+  `IVP.x_analytic_isBallSolution_of_rows` or `ChebyshevData.physical_of_certified` as applicable.
+  For a constant rate `l` and an integrable drive continuous in the interior, `eqOn_duhamel_iff`
+  relates the integral formula to the initial value, continuity on the closed interval and
+  `x' = f - l • x` in the interior.
+- **Uniqueness.** In the autonomous case `eqOn_Icc_of_lipschitzOnWith_nhds` needs local Lipschitz control
+  near one solution. It imposes no trajectory ball on the other.
+
+Derive the signed operator to be estimated. A bound can motivate a different operator or representation.
+Choose polynomialization, diagonal tails and algebra structure on the state only where justified.
 
 ## Preserve Core Boundaries
 
@@ -119,7 +145,9 @@ representations have no backwards-compatibility veto. Record authorized renames 
 - Keep `CompPoly.evalBanach` as the public completed evaluator. Treat lower construction stages
   such as `evalAlg` as implementation bridges unless a genuine consumer requires them.
 - Use the `evalBanach`/`toMvPoly` bridge and the universal property of `MvPolynomial` for
-  equational statements such as substitution and composition.
+  equational statements such as substitution and composition. For a real power series in `l1Weighted ν` and
+  a complete normed real algebra with `‖1‖ = 1`, use `l1Weighted.aeval_sub_eq_secant` at `‖x‖ ≤ ν`,
+  `‖y‖ < ν`. The order of factors is retained even if `x` and `y` do not commute.
 - For regularity statements, induct at the most algebraic suitable layer, normally
   `MvPolynomial.induction_on`, rather than over the larger `CompPoly` syntax.
 - Keep power-series evaluation and termwise differentiation in separate modules.
@@ -136,11 +164,14 @@ representations have no backwards-compatibility veto. Record authorized renames 
 - Use `SystemBlockDiagData.composedApprox` as shared Taylor/Chebyshev operator
   infrastructure.
 - Reuse the Chebyshev `G = constG + TA(a) + TC(φ(a))` decomposition and derivative bridge.
-  Use the shared split-boundary mechanism for return to the IVP.
+  Return to the IVP by each family's `solves_ODE_of_F_zero` (`Applications/IVP/{Taylor,Chebyshev}/Trajectory`); the
+  shared `IVP.SplitBoundary` is staged.
 - Residual correction is staged (not in the library; formerly `Certification/Residual`; staged records: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP1.lean`, `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5RecordResidualP2.lean`): a residual norm bound below one
   gives the matching one-sided inverse, including in noncommutative rings. Finite-support completeness
   does not by itself provide rational candidates or an effective search. Spectral
-  classification is separate from these certificate consumers.
+  classification is separate from these certificate consumers. In `Core/Theorem`, `‖I - A D‖ ≤ q` implies
+  `(1 - q) ‖v‖ ≤ ‖A (D v)‖` (`one_sub_mul_norm_le_of_norm_id_sub_comp_le`). With `D` invertible,
+  `q < 1` and `‖A‖ ≤ a`, `norm_inverse_le_of_norm_id_sub_comp_le` gives `‖D⁻¹‖ ≤ a / (1 - q)`.
 - The shared character topology `Gelfand.pointwiseTopology` and the spectrum modules that specialized it through local
   instances are staged (not in the library; staged record: `exterior/api_v2/probes/records/B5_universal_api_retirement/staged/B5Records/Spectra/CharacterTopology.lean`);
   do not install a global topology on the character types.
@@ -195,7 +226,8 @@ bound below one), or the coefficient faces `TaylorData.existsUnique_of_compPoly`
 `ChebyshevData.existsUnique_of_compPoly`. Function-space results: Taylor
 `IVP.x_analytic_isBallSolution_of_rows` with `IsBallSolution.eqOn` (Examples 8.1, 8.3), a returned
 zero giving the rows by `TaylorData.ivpCoeffs_zero_of_G_zero`; Chebyshev `ChebyshevData.physical_of_certified`
-(Example 14.2.1). Coefficient faces derive differentiability; function-space faces also derive
+(Example 14.2.1). Both compare with every solution of the same initial value on the interval;
+the competitor needs no trajectory ball. Coefficient faces derive differentiability; function-space faces also derive
 evaluation compatibility and the vector-field Lipschitz witness.
 
 Both geometries use `IVP.vectorField f_cpoly` for the real vector field and their respective
@@ -234,9 +266,6 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   (`TaylorData ν L N`) or `ChebyshevIVP.ofHeadData q ν hν` (`ChebyshevData ν L N`). Production retains
   the per-bound predicates and soundness (`ChecksY₀`/`Y₀_sound`, `ChecksZ₀By`, `ChecksZ₁ker`/`Z₁ker_sound`,
   `ChecksZ₂`/`Z₂_sound`) and the checked plan `IVP.TaylorCertQ` (`TaylorCertQ.Checks`, `TaylorCertQ.certify`).
-  The earlier generated-only `TaylorCertQ`/`ChecksBy` contract and
-  `certified_of_bounds`/`certified_of_checksBy` are staged (not in the library) in
-  `exterior/api_v2/probes/records/B4_weight_and_generated_services/staged/U42bGeneratedContract.lean`.
 - **Radii-polynomial faces**: `_of_le` override slot per bound; `anchoredBound c ρ p` (product rule
   Aₚ|q(c)| + |p(c)|A_q + AₚA_qρ) for Z₂;
   three-layer local theorem (local fixed point → single-Z zero theorem → four-bound corollary; the
@@ -279,7 +308,7 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
 - Toolchain-specific measurements and troubleshooting notes live in
   `FILTER-20260924/LEAN_PRACTICE_DISTILLED.md` §7–§8 (folder under `ReferenceBook/ledger/bus/claude_units/`,
   the ReferenceBook package beside the outer project) with their evidence class; quote them with
-  the class, never as laws.
+  the class and the pin of their date, never as laws.
 
 ### Generality and placement (user rulings 2026-09-25, D145/D146)
 
@@ -314,7 +343,9 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
 - **Prospective guard for a new layer** (class, structure, wrapper, categorical packaging): name the independently specified consumer endpoint it supplies; the actual map,
   identity or hypothesis its boundary hides; what the existing simpler route fails to provide or makes the caller repeat; the bounded experiment that would show or falsify
   the benefit. Without an endpoint and a bounded experiment, keep the work exploratory in scratch or a probe, make no utility or promotion claim,
-  and do not ship it in the API.
+  and do not ship it in the API. Compare the existing route before proposing an abstraction. Give the source or
+  inspiration for substantial definitions and lemmas, with the hypotheses, conventions and any local changes.
+  Distinguish a space from its generators. Check preservation and norm on a fixed subspace.
 - **Module placement and consumption.** Consumption is reach from a named production certification pipeline or book chapter,
   directly or transitively, including actual instance use and simp lemmas that fire; imports and file proximity alone do not count.
   Create shipped API modules only where those consumers need them; each shipped declaration passes the ship gate (§The one goal
@@ -325,7 +356,7 @@ compass, proportional re-entry check, scoped readback, PROPOSAL labels): `lean-a
   aliases. Work with only a prospective consumer remains exploratory outside the shipped API.
 - **Two layers for membership and operators.** Separate the admissibility predicate a construction consumes from the sufficient
   ways of proving it, and keep ambient structures (field, frame, normed-space data) and completeness/range hypotheses explicit.
-  Algebras: `lpOneAlgConvCompat` (library) / `lpConvCompat` (scratch WeightedLp prototype) is the additional admissibility premise behind one ring instance, not a
+  Algebras: `lpOneAlgConvCompat` is the additional admissibility premise behind one ring instance, not a
   replacement for the algebraic data. Framed ℓ^p operators with 1 ≤ p < ∞ and a complete target: a nonnegative finite-synthesis
   bound on the span of the atoms characterizes the unique bounded extension. At p = ∞ the atoms determine only their closed span;
   the absolute-row realization is a separate interface. Producers may combine finite numerical witnesses (row bounds, rational
@@ -388,7 +419,10 @@ The user's governing statement, which followed them (2026-10-19), verbatim: "Thi
   Reach ≠ necessity (2026-11-04; flagged important by the user; memory
   `feedback_user_top_priority_20261018`): the gate also asks for a hypothesis-free control at the endpoint —
   drop the hypothesis and see whether the endpoint survives (decisive-hypothesis control, P6's weakening test).
-- **Unit briefs open with "EFFECTIVE or DECORATIVE?".** Every brief for a unit that touches production (the API-v2 copy) opens
+- **Evidence for a proposal.** Give the statement as a formula with hypotheses. Explain how the compiled result removes recurring
+  proof work, makes a proof possible or decides how a proof is chosen. Keep adverse results. The production gate and
+  separate release instructions still apply.
+- **Unit briefs open with "EFFECTIVE or DECORATIVE?".** Every brief for a unit that touches production (the library) opens
   with this section, listing each shipped declaration, instance and hypothesis with (a) the endpoints that reach it (trail census)
   and (b) the hypotheses its proof uses (field-use census), plus the hypothesis-free control above. Anything
   without these answers is PROBE.
@@ -412,10 +446,12 @@ The user's governing statement, which followed them (2026-10-19), verbatim: "Thi
   those objects, through the prospective guard and the six-field card. SHIP: the ship gate (§The one goal and the production gate),
   landed by the protocol below.
 - **h replaces reading counts.** A comparison reports h before/after at the same endpoint; a new endpoint has before = N/A.
-  Reading counts and source-signal counts are a comparison column, never the number. Access: Claude reads `~/.claude/skills/lean-hint-count/`; a
-  harness without that skill (Codex `~/.agents/skills` and Antigravity have no copy) asks the coordinator for the h row.
-- **Landing protocol, per batch.** Freeze (a MANIFEST of every pin) → ONE bounded readback against a CLONED generation (an APFS
-  clone, `cp -c -R`, of the sources and the build tree, with a manifest of pins and olean hashes; never the live tree) → every
+  Reading counts and source-signal counts are a comparison column, never the number. Match versions and controls.
+  Charge specialized helpers by content wherever placed. List shared support separately. Mark unavailable h as unmeasured.
+  A zero can miss local work. For Mathlib-only comparisons count both sources under one rule, common lemmas once.
+- **Landing protocol, per batch.** Freeze (a MANIFEST of every pin) → ONE independent review at the manifest hash
+  (isolated copy if required, source and log review distinguished from independent replay) → every
   preserved endpoint's full type and axioms identical BEFORE/AFTER → the endpoint census preserved (no root lost; a rename has
   its `RENAMES.md` row). For an explicitly authorized new or changed endpoint, record the intended delta and verify its full type
-  and axioms; a new endpoint has before = N/A.
+  and axioms. A new endpoint has before = N/A. If staging is authorized after acceptance, stage only the
+  reviewed paths and check that their contents still match. Verify the landed result and rebuild main after landing.

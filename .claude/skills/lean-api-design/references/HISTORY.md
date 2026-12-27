@@ -77,130 +77,44 @@ kept from Gemini CLI, which it replaced on 2026-06-18.
 Why: on 2026-10-18 a successor session re-entered a research campaign from a handoff that carried the execution gates but not the research picture, and within an hour reopened a settled design, re-committed a correction the peer had already made, re-proved faces the record already had, and drifted on symbols and labels. RECOVERY A covers identity, inbox and locks; it does not cover the mathematics.
 ```
 
-## Escalation To Aristotle, stage 1, the probe record
-
-```text
-Probe 2026-09-19: a Mathlib-only tsum lemma round-tripped in ~10 min and compiled on
-   v4.33.0 with standard axioms.
-```
-
 ## Aristotle (deprecated 2026-12-12)
 
-The user, 2026-12-12, verbatim: "Deprecate Aristotle entirely, its api is not longer free". The passages below left SKILL.md that day. Each is copied verbatim from SKILL.md as it stood before the change, in its original order. Nothing here is an instruction; no submission is made.
+The user, 2026-12-12, verbatim: "Deprecate Aristotle entirely, its api is not longer free". The procedure and the passages that left SKILL.md that day are in this file at commit 954ae8d. No submission is made.
 
-### Frontmatter description, the words removed (the only frontmatter change)
+The passages below left SKILL.md on 2026-12-27, copied verbatim from commit 954ae8d. The dated D102 map left it the same day; it is not copied here.
+
+## Unit Pipeline, edition application waves, the full recipe
 
 ```text
-the escalation ladder to Aristotle, 
+Edition application waves (book gap fill-in, 2026-09-24; user rule: every repeated ledger/edition
+operation is a Python QC-gate script, improved after its shortcomings surface with Codex, never a
+hand edit — memory `feedback_script_qc_gates`): drafting workflow per chapter (Opus drafter →
+adversarial critic → fix → re-critic → minors; ORIGINAL blocks byte-identical to the live chapter,
+Lean route per item, deviations declared) → coordinator gate (ORIGINAL blocks by script, Lean
+headers re-read for every declared deviation) → ONE COV fidelity packet to Codex (manifest of
+packet shas as input-sha256; verdicts ACCEPT/CHANGES per unit, deviations ratified) → packaging
+workflow (packager + validator per chapter; exact-bytes offers for `apply_errata_offer.py`,
+sequenced offers validated in a sandbox after the previous offer + skeleton regeneration;
+numbered pairs only over proof_only/accepted records under D-i, applied records take the
+contextual proof-insertion shape of D132) → ONE exact-bytes approval packet per wave (manifest of
+OFFER.json shas) → `ledger/bus/claude_tools/apply_wave.py <plan> --apply` (plan = decisions +
+per-entry approval ids + mirror entries; `precheck_plan.py` and `--mirror-test` first; the tool
+writes decision lines, applies with the PROMOTED applier, regenerates the census between
+sequenced offers, operation-4 rebinds, ONE per-chapter EDITORIAL_NOTES mirror pass on the FINAL
+chapter (anchors tokenised first, stale anchors resolved by paragraph body, same-text gaps
+monotonic, multi-line macros), ONE status, latexmk) → render read (pdftotext) → DONE with hashes
+and the full-paragraph mirror diff → Codex's C1 report offer mirrored byte-exact → ONE status.
+Applier changes are staged rounds (fixer → adversarial critic on copies with live defaults
+redirected → Codex bounded read → byte-copy promotion with PROMOTION.json + backup); a wave is
+applied under the tool its approval packet names.
 ```
 
-### Opening paragraph, the clause removed
+## Autonomy Pacing, the JSON helper
 
 ```text
-which category of task; how a research-level gap is attacked; how Aristotle is used. Project API
-```
-
-### Worker Assignment, research-level gap row, as it stood
-
-```text
-- Research-level gap: the ladder of "Research-Level Gaps" (route note → skeleton →
-  opus/Fable/Aristotle grind → golf → canonical install → book fill-in on the user's call).
-```
-
-### Peer Harnesses, opening paragraph, the sentence removed
-
-```text
-Aristotle is
-neither; it is a dedicated prover, not a general model, and has its own course below.
-```
-
-### Peer Harnesses, adapter item 4, as it stood (the rule is kept in SKILL.md without the name)
-
-```text
-4. **What leaves the machine.** For a cloud model everything it reads is uploaded: the
-   Aristotle data rule applies verbatim (library source yes; `docs/reference_book/`, the
-   rewrite-edition `.tex`, `tmp/` and any text derived from the book no, unless the user
-   has set the consent variable for that run). Launch from a shell that has not sourced
-   `~/.zshrc`, so `ARISTOTLE_API_KEY` and other secrets are not in its environment; check
-```
-
-### Peer Harnesses, adapter item 6, as it stood (the gate and the golf pass are kept in SKILL.md without the name)
-
-```text
-   skill's Verification section and the Aristotle stage-2 gate: rebuild, per-declaration
-   `#print axioms`, byte-identical statement, no upward imports, provenance under
-   `tmp/<task>/checks/`. Then the stage-3 golf pass, since general models also produce
-   search-shaped proofs.
-```
-
-### Antigravity entry, prose-math consults, the line as it stood
-
-```text
-   note, and hand that consolidated note (never the two raw scratches) to the Aristotle grind.
-```
-
-### Section "Escalation To Aristotle", whole, as it stood
-
-```text
-## Escalation To Aristotle
-
-Aristotle (Harmonic's cloud prover, `aristotlelib` in `exterior/archive/legacy/data_pipeline`,
-moved there 2026-10-22; run it as `source ~/.zshrc && cd exterior/archive/legacy/data_pipeline &&
-uv run aristotle …`, memory `feedback_aristotle_env`) is a bounded
-worker for a single extra-hard `sorry`, not a default step. Use it only after the local ladder
-is exhausted: `exact?`/`aesop` (and `grobner` for polynomial equations: `polyrith` only throws
-at the pinned Mathlib, whose `Mathlib/Tactic/Polyrith.lean` names `grobner` instead), then one sorry-closing pass (an Opus unit; a Fable
-pass only after an Opus attempt stalled, under the Fable rule of Worker Assignment). Submit one
-lemma with its dependency chain, never a whole file. Three stages, each gated on the last.
-
-1. **Grind.** `source ~/.zshrc &&` before any command; the key is not loaded in tool shells,
-   and never dump the environment afterwards. Submit through
-   `generate_proofs.py aristotle --input <stmts.jsonl>` (async) or
-   `aristotle submit "<prompt>" --project-dir <dir>`; record the project id in the ledger.
-   Two things leave the machine: the whole `--project-dir` tree (tarred with no extension
-   filter, minus that directory's own `.gitignore`) and the prompt string itself. Library
-   source is fine in either. The reference-book PDFs under `docs/reference_book/` (untracked:
-   `git ls-files docs/reference_book` lists nothing on 2026-12-12; the `.gitignore` entry also
-   keeps the client's walker out),
-   the rewrite-edition `.tex`, the `tmp/` experiment tree and any text derived from the book
-   are not, in the tree or in the prompt. So never pass the checkout root as `--project-dir`:
-   stage a scratch directory holding only `lakefile.toml`, `lean-toolchain`,
-   `RadiiPolynomial/`, `RadiiPolynomial.lean` and the statement file, the layout
-   `create_lean_project` in `generate_proofs.py` builds, and before submitting confirm that
-   `find <dir> -type f ! -name '*.lean' ! -name lakefile.toml ! -name lean-toolchain`
-   prints nothing. `book_to_proofs.py` puts book prose in the prompt by construction and is
-   gated behind `ARISTOTLE_ALLOW_BOOK_TEXT=1`; do not invoke it from this skill.
-   Aristotle resolves Mathlib on its side and runs its own toolchain (v4.28.0 as of
-   2026-09-19, behind the library's pinned toolchain in `lean-toolchain`; the CLI warns on submit), so a returned proof
-   is a candidate, not a result, until it compiles against the pinned toolchain in the nested
-   checkout. Expect renamed Mathlib lemmas and `simp` set drift across that gap. Collect
-   with `aristotle tasks <id>` (status) and `aristotle download <id> --destination <tar.gz>`.
-   The archive is Aristotle's copy of everything uploaded, possibly edited, plus its own
-   `lean-toolchain` and `lake-manifest.json`: take only the statement file out of it, diff
-   it against the one submitted, and accept only the proof-body hunk. Keep `aristotlelib`
-   current in the pipeline's `pyproject.toml`; a stale client 404s on the API.
-2. **Trust surface.** Apply the project skill's Verification gate to the returned proof: rebuild,
-   `#print axioms` for the target and for every declaration the diff touched (Aristotle may
-   reach for `native_decide` or leave `sorryAx`), no upward imports, and a statement
-   byte-identical to the one submitted. Keep the returned statement file under the task's
-   `tmp/<task>/checks/` as provenance only, never the prompt or the uploaded tree. An
-   escalated proof is a cloud result: it does not enter the EI training data or count toward
-   the local prove rate unless its statement is first removed from the evaluation pool.
-3. **Golf.** Aristotle proofs are search-shaped: long `have` chains, redundant rewrites,
-   brute `nlinarith`/`simp` calls, and no use of the library's own API. Run the `lean-golfing`
-   skill on the accepted proof on `opus` (golfing is judgment, user 2026-10-10) with the bounded
-   goal: same statement, axiom set no larger, unfolding replaced by existing API lemmas, any
-   generic sublemma the proof surfaces extracted into the right module. Re-run the trust gate
-   after golfing, since golfing can pull in `decide` on large terms or `native_decide`.
-
-The golfed proof is what gets committed. If Aristotle had to reprove something the library
-should already offer, record it in the API insights ledger.
-```
-
-### Research-Level Gaps, step (3), as it stood
-
-```text
-opus units per sub-lemma, Fable on a reported obstacle (under the Fable rule of Worker
-Assignment), Aristotle (the ladder above) on what
-still resists — the sub-lemma's statement and its dependency chain only.
+- A JSON record with a generated rendering and a small helper (validated atomic writes with a
+  generation, evidence required for terminal transitions, drift refusal pending reconciliation,
+  advisory stop-certification) was trialled in an isolated prototype and promoted 2026-09-24
+  (user approval that day): `ReferenceBook/ledger/bus/claude_tools/frontier.py` ("frontier/1
+  prototype r2"), schema `FRONTIER_SCHEMA.md`, known limits in `PROMOTION_frontier.json` there.
 ```
