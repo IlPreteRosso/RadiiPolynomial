@@ -43,6 +43,7 @@ import RadiiPolynomial.Examples.Fourier.Exponential.Analytic
 import RadiiPolynomial.Examples.Fourier.GrayScott.Analytic
 import RadiiPolynomial.Examples.Fourier.FitzHughNagumo
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Classical
+import RadiiPolynomial.Examples.Fourier.EpitaxialGrowth.Analytic
 import RadiiPolynomial.Examples.Characters.DiskAnnulus
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Examples.BBM.Dilation

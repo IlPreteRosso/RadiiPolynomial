@@ -6490,3 +6490,14 @@ The pins moved from Mathlib v4.34.1 and Lean v4.34.1 to Mathlib v4.37.1 and Lean
 | — | `RadiiPolynomial.{powSecant, powSecant_zero, powSecant_succ_apply, powSecant_apply_sub, powSecant_apply_eq_mul, norm_powSecant_le}` | `Analysis/SequenceSpace/Geometric/Substitution` | Added: the ordered secant of a power, `h ↦ ∑ xⁱ h yʲ` over `i + j + 1 = n`, in a normed algebra that need not be commutative, with its weight bound. |
 | — | `RadiiPolynomial.l1Weighted.{secant, secant_single, norm_secant_le, aeval_sub_eq_secant, secant_gen_mul, secant_apply_eq_mul}` | `Analysis/SequenceSpace/Geometric/Substitution` | Added: the bounded linear map from the coefficients of a power series to the operator that gives the change of its value, `E_x f - E_y f = secant f (x - y)`, for `‖x‖ ≤ ν` and `‖y‖ < ν`. |
 | — | `RadiiPolynomial.Examples.PowerSeries.LorenzRenormalization.lorenz_renormalization_identities` | `Examples/PowerSeries/LorenzRenormalization` | Added: two functional identities for the operator of arXiv:0908.0723v2, page 10, near twenty stated decimals. |
+
+## One linear equation in time, a bound of a product of coefficient families, and the epitaxial growth example (2026-12-27)
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `RadiiPolynomial.{duhamel, duhamel_apply_zero, duhamel_sub, continuous_duhamel, hasDerivAt_duhamel, eqOn_duhamel, eqOn_duhamel_iff}` | `Analysis/Calculus/Duhamel` | Added: the Duhamel formula of `x' = f - l x`, `x 0 = b`, with a constant real or complex rate, and the equivalence of the formula and the equation on `[0, T]`, and two separate results under other hypotheses. |
+| — | `RadiiPolynomial.{norm_duhamel_le, norm_duhamel_le_exp_mul}` | `Analysis/Calculus/Duhamel` | Added: the estimate, for a right side bounded by `(re l - m) K exp (-m s)`. |
+| — | `RadiiPolynomial.DiscreteConvolution.{norm_ringConvolution_le_of_norm_le_mul, norm_addRingConvolution_le_of_norm_le_mul}` | `Analysis/Norm/ConvolutionBound` | Added: majorants of a ring convolution with a weight outside. |
+| — | `RadiiPolynomial.Examples.Fourier.EpitaxialGrowth.epitaxial_global_solution` | `Examples/Fourier/EpitaxialGrowth` | Added: the existence sentence of Theorem 1, page 8, of arXiv:1807.01740v1 in dimension 2, for the Fourier coefficients. |
+
+`Examples/Fourier/ComplexHeat/Duhamel` uses the new module. Its three public theorems keep their names and statements.

@@ -1,6 +1,5 @@
+import RadiiPolynomial.Analysis.Calculus.Duhamel
 import RadiiPolynomial.Examples.Fourier.ComplexHeat.FourierMild
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
 The variation-of-constants formula is checked in each Fourier coordinate. Its
@@ -14,11 +13,6 @@ open Set MeasureTheory Filter
 open RadiiPolynomial.WeightedLp
 
 namespace RadiiPolynomial.Examples.Fourier.ComplexHeat
-
-private theorem hasDerivAt_cexp_times (c : ℂ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => Complex.exp (c * s)) (c * Complex.exp (c * t)) t := by
-  have hd := (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul c
-  simpa [Complex.ofRealCLM_apply, mul_comm] using hd.cexp
 
 private theorem continuous_coeff_path (u : Segment State) (k : ℤ) :
     Continuous (fun s : ℝ => coeff (segmentExtend u s) k) :=
@@ -45,20 +39,25 @@ theorem coeff_heatVolterra (z : ℂ) (hz : 0 ≤ z.re) (w : Segment State) (t : 
   push_cast
   ring
 
-private theorem coeff_mildMap_factor (z : ℂ) (hz : 0 ≤ z.re) (a : State)
+private theorem duhamel_neg (c b : ℂ) (f : ℝ → ℂ) (t : ℝ) : duhamel (-c) b f t =
+    Complex.exp (c * t) * (b + ∫ s in 0..t, Complex.exp (-c * s) * f s) := by
+  simp only [duhamel, neg_neg, ← Complex.exp_eq_exp_ℂ, Complex.real_smul, smul_eq_mul, mul_comm]
+
+private theorem coeff_heatVolterra_eq (z : ℂ) (hz : 0 ≤ z.re) (w : Segment State) (t : I) (k : ℤ) :
+    coeff (volterraMap (heatSemigroup z hz) (continuous_heatSemigroup z hz) w t) k =
+      duhamel (-(z * heatSymbol k)) 0 (fun s => coeff (segmentExtend w s) k) t := by
+  rw [coeff_heatVolterra, duhamel_neg, zero_add]
+
+private theorem coeff_mildMap_eq (z : ℂ) (hz : 0 ≤ z.re) (a : State)
     (u : Segment State) (t : I) (k : ℤ) :
-    let B := heatBilinear z
-    coeff (mildMap (heatSemigroup z hz) (continuous_heatSemigroup z hz) B a u t) k =
-      Complex.exp (z * heatSymbol k * (t : ℝ)) *
-        (coeff a k +
-          ∫ s in 0..(t : ℝ), Complex.exp (-(z * heatSymbol k) * s) *
-            coeff (segmentExtend (quadraticPath B u) s) k) := by
-  dsimp only
+    coeff (mildMap (heatSemigroup z hz) (continuous_heatSemigroup z hz) (heatBilinear z) a u t) k =
+      duhamel (-(z * heatSymbol k)) (coeff a k)
+        (fun s => coeff (segmentExtend (quadraticPath (heatBilinear z) u) s) k) t := by
   change coeff (heatSemigroup z hz t a +
     volterraMap (heatSemigroup z hz) (continuous_heatSemigroup z hz)
       (quadraticPath (heatBilinear z) u) t) k = _
   rw [coeff_add, Pi.add_apply, coeff_heatSemigroup, coeff_heatVolterra, heatMultiplier,
-    max_eq_right t.property.1, mul_add]
+    max_eq_right t.property.1, duhamel_neg, mul_add]
 
 /-- A fixed point of the mild map satisfies the normalized heat equation in each mode
 on the interior of the step. No derivative of the full state in its sum norm is assumed. -/
@@ -68,55 +67,19 @@ theorem heatMildStep_deriv (z : ℂ) (hz : 0 ≤ z.re) {a : State} {u : Segment 
     HasDerivAt (fun s : ℝ => coeff (segmentExtend u s) k)
       (z * (heatSymbol k * coeff (segmentExtend u t) k +
         ∑' m : ℤ, coeff (segmentExtend u t) (k - m) * coeff (segmentExtend u t) m)) t := by
-  let c : ℂ := z * heatSymbol k
-  let B := heatBilinear z
-  let q := quadraticPath B u
-  let f := fun s : ℝ => Complex.exp (-c * s) * coeff (segmentExtend q s) k
-  have hc : Continuous f := (by fun_prop : Continuous (fun s : ℝ => Complex.exp (-c * s))).mul
-    (continuous_coeff_path q k)
-  have hd := (hasDerivAt_cexp_times c t).mul
-    ((intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 t)
-      hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt).const_add (coeff a k))
-  have he (s : ℝ) (hs : s ∈ Ioo (0 : ℝ) 1) :
-      Complex.exp (c * s) * (coeff a k + ∫ y in 0..s, f y) = coeff (segmentExtend u s) k := by
-    let w : I := ⟨s, ⟨hs.1.le, hs.2.le⟩⟩
-    simpa [segmentExtend, projIcc_of_mem zero_le_one w.property, w, c, f, q, B, hfix] using
-      (coeff_mildMap_factor z hz a u w k).symm
-  have heq : (fun s : ℝ => Complex.exp (c * s) * (coeff a k + ∫ y in 0..s, f y))
-      =ᶠ[𝓝 t] (fun s : ℝ => coeff (segmentExtend u s) k) :=
-    Filter.Eventually.mono (IsOpen.mem_nhds isOpen_Ioo ht) fun s hs => he s hs
-  refine (hd.congr_of_eventuallyEq heq.symm).congr_deriv ?_
-  have hmul : Complex.exp (c * t) * Complex.exp (-c * t) = 1 := by
-    rw [neg_mul, Complex.exp_neg, mul_inv_cancel₀ (Complex.exp_ne_zero _)]
+  let q := quadraticPath (heatBilinear z) u
+  have hc := continuous_coeff_path q k
+  have h := (eqOn_duhamel_iff (-(z * heatSymbol k)) (b := coeff a k)
+    (g := fun s => coeff (segmentExtend u s) k) zero_le_one (hc.intervalIntegrable 0 1)
+    hc.continuousOn).1 fun s hs => by
+      simpa [segmentExtend, projIcc_of_mem zero_le_one hs, q, hfix] using
+        coeff_mildMap_eq z hz a u ⟨s, hs⟩ k
+  refine (h.2.2 t ht).congr_deriv ?_
   have hquad : coeff (segmentExtend q t) k = z *
       ∑' m : ℤ, coeff (segmentExtend u t) (k - m) * coeff (segmentExtend u t) m :=
     coeff_heatBilinear z _ _ _
-  change c * Complex.exp (c * t) * (coeff a k + ∫ y in 0..t, f y) +
-      Complex.exp (c * t) * f t = _
-  rw [mul_assoc c, he t ht, show f t = Complex.exp (-c * t) * coeff (segmentExtend q t) k by rfl,
-    ← mul_assoc, hmul, one_mul, hquad]
-  unfold c
+  rw [hquad, smul_eq_mul]
   ring
-
-private theorem linear_ode_integrating_factor
-    {g f : ℝ → ℂ} {c : ℂ} (hg : Continuous g) (hf : Continuous f)
-    (hderiv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g (c * g t + f t) t) (t : I) :
-    g t = Complex.exp (c * (t : ℝ)) *
-      (g 0 + ∫ s in 0..(t : ℝ), Complex.exp (-c * s) * f s) := by
-  have hD (s : ℝ) (hs : s ∈ Ioo (0 : ℝ) (t : ℝ)) :
-      HasDerivAt (fun s : ℝ => Complex.exp (-c * s) * g s) (Complex.exp (-c * s) * f s) s := by
-    refine ((hasDerivAt_cexp_times (-c) s).mul
-      (hderiv s ⟨hs.1, hs.2.trans_le t.property.2⟩)).congr_deriv ?_
-    ring
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le t.property.1
-    ((by fun_prop : Continuous (fun s : ℝ => Complex.exp (-c * s))).mul hg).continuousOn hD
-    (((by fun_prop : Continuous (fun s : ℝ => Complex.exp (-c * s))).mul hf).intervalIntegrable 0 t)
-  rw [hFTC]
-  simp only [Pi.mul_apply]
-  rw [show Complex.exp (-c * (0 : ℝ)) = 1 by simp, one_mul]
-  rw [show g 0 + (Complex.exp (-c * (t : ℝ)) * g t - g 0) =
-    Complex.exp (-c * (t : ℝ)) * g t by ring]
-  rw [neg_mul, Complex.exp_neg, ← mul_assoc, mul_inv_cancel₀ (Complex.exp_ne_zero _), one_mul]
 
 /-- A continuous defect with the exact residual identity bounds the mild-map
 displacement. The initial jump is kept separate from the polynomial defect. -/
@@ -138,31 +101,26 @@ theorem norm_heatMild_residual_le (z : ℂ) (hz : 0 ≤ z.re) (a : State)
     intro t
     apply WeightedLp.ext_coeff
     funext k
-    have h := linear_ode_integrating_factor (continuous_coeff_path p k)
-      ((continuous_coeff_path Q k).add (continuous_coeff_path d k)) (c := z * heatSymbol k)
-      (fun s hs => by
-        convert hDeriv s hs k using 1
-        change (z * heatSymbol k * coeff (segmentExtend p s) k +
-          (coeff (segmentExtend Q s) k + coeff (segmentExtend d s) k)) = _
-        rw [← add_assoc]
-        rfl) t
-    change coeff (p t) k =
-      coeff (mildMap S hS B (p 0) p t + volterraMap S hS d t) k
-    simp only [coeff_add, Pi.add_apply, S, B, coeff_mildMap_factor, coeff_heatVolterra]
-    have hinteg (w : Segment State) :
-        IntervalIntegrable (fun s : ℝ =>
-          Complex.exp (-(z * heatSymbol k) * s) * coeff (segmentExtend w s) k) volume 0 t :=
-      ((by fun_prop : Continuous fun s : ℝ => Complex.exp (-(z * heatSymbol k) * s)).mul
-        (continuous_coeff_path w k)).intervalIntegrable _ _
+    have hQ := continuous_coeff_path Q k
+    have hd := continuous_coeff_path d k
+    have h := (eqOn_duhamel_iff (-(z * heatSymbol k)) zero_le_one
+      ((hQ.add hd).intervalIntegrable 0 1) (hQ.add hd).continuousOn).2
+      ⟨rfl, (continuous_coeff_path p k).continuousOn, fun s hs => by
+        refine (hDeriv s hs k).congr_deriv ?_
+        change _ + coeff (segmentExtend Q s) k + _ = coeff (segmentExtend Q s) k + _ - _
+        rw [smul_eq_mul]
+        ring⟩ t.property
     have ht : segmentExtend p (t : ℝ) = p t := by
       rw [segmentExtend, projIcc_of_mem zero_le_one t.property]
     have h0 : segmentExtend p 0 = p 0 := by
       rw [segmentExtend, projIcc_of_le_left zero_le_one (le_refl (0 : ℝ))]
       rfl
-    rw [ht, h0] at h
-    simp only [Pi.add_apply, mul_add] at h ⊢
-    rw [intervalIntegral.integral_add (hinteg Q) (hinteg d), mul_add, ← add_assoc] at h
-    exact h
+    simp only [ht, h0] at h
+    change coeff (p t) k = coeff (mildMap S hS B (p 0) p t + volterraMap S hS d t) k
+    rw [coeff_add, Pi.add_apply, coeff_mildMap_eq, coeff_heatVolterra_eq, h, ← sub_eq_iff_eq_add,
+      duhamel_sub _ _ _ ((hQ.add hd).intervalIntegrable 0 t) (hd.intervalIntegrable 0 t)]
+    simp only [sub_zero, Pi.add_apply, add_sub_cancel_right]
+    rfl
   apply (ContinuousMap.norm_le _ (by positivity)).2
   intro t
   have hh := congrArg (fun f : Segment State => f t) hid

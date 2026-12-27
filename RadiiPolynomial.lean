@@ -23,10 +23,12 @@ import RadiiPolynomial.Analysis.Norm.Exponential
 import RadiiPolynomial.Analysis.Calculus.ScalarSeries
 import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Analysis.Calculus.LocalBranch
+import RadiiPolynomial.Analysis.Calculus.Duhamel
 import RadiiPolynomial.Analysis.NormedAlgebra.AnchoredPrimitive
 import RadiiPolynomial.Analysis.NormedAlgebra.ScalarCharacter
 import RadiiPolynomial.Analysis.Norm.InfiniteSum
 import RadiiPolynomial.Analysis.Norm.FibreSum
+import RadiiPolynomial.Analysis.Norm.ConvolutionBound
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.Realization
 import RadiiPolynomial.Core
 import RadiiPolynomial.Algebra.Polynomial

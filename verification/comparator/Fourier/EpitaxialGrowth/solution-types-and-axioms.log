@@ -1,0 +1,18 @@
+Lean 4.37.1. Separate imports of the challenge and of the solution, each with the
+definitions of Paper. The stored target types match (equal printed form and equal
+expression hash). The solution uses the three standard axioms and no native axiom.
+The modules were checked as copies in which the import name of Paper differs and
+the readback commands are appended.
+This records Lean readback and a transitive axiom check. Comparator was not run.
+
+Challenge and Solution
+AmbroseEpitaxialGrowth.epitaxial_global_solution : ∀ (α : ℝ),
+  0 < α →
+    α < 1 →
+      ∀ (h0 : ℤ × ℤ → ℂ),
+        AmbroseEpitaxialGrowth.IsData α h0 →
+          ∃ h, AmbroseEpitaxialGrowth.IsSolution h0 h ∧ AmbroseEpitaxialGrowth.HasFiniteNorm α h
+Solution
+'AmbroseEpitaxialGrowth.epitaxial_global_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Challenge, with its proof placeholder
+'AmbroseEpitaxialGrowth.epitaxial_global_solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
