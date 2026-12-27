@@ -24,6 +24,7 @@ import RadiiPolynomial.Analysis.Calculus.ScalarSeries
 import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Analysis.Calculus.LocalBranch
 import RadiiPolynomial.Analysis.Calculus.Duhamel
+import RadiiPolynomial.Analysis.Calculus.ExponentialSeries
 import RadiiPolynomial.Analysis.NormedAlgebra.AnchoredPrimitive
 import RadiiPolynomial.Analysis.NormedAlgebra.ScalarCharacter
 import RadiiPolynomial.Analysis.Norm.InfiniteSum

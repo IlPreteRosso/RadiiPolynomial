@@ -1,0 +1,29 @@
+Lean 4.37.1. Three separate imports of Challenge, ChallengeNative and Solution.
+The stored type of the target has the same hash in all three environments. The native axiom has the
+same type hash in ChallengeNative and Solution. The strict configuration does not permit the native
+axiom. This records Lean readback and transitive axiom checks. Comparator was not run.
+
+CadiotLessardNaveKawahara.kawahara_even_soliton :
+  ∃ u,
+    ContDiff ℝ 4 u ∧
+      Function.Even u ∧
+        u ≠ 0 ∧
+          (∀ k ≤ 3, CadiotLessardNaveKawahara.TendsToZero (iteratedDeriv k u)) ∧
+            (∀ (x : ℝ), CadiotLessardNaveKawahara.L u x + ↑CadiotLessardNaveKawahara.lam3 * u x ^ 2 = 0) ∧
+              (∀ (w : ℝ → ℝ),
+                  ContDiff ℝ 4 w →
+                    (∀ k ≤ 3, CadiotLessardNaveKawahara.TendsToZero (iteratedDeriv k w)) →
+                      (∀ (x : ℝ), CadiotLessardNaveKawahara.DF u w x = 0) → ∃ a, ∀ (x : ℝ), w x = a * deriv u x) ∧
+                ∃ nu v,
+                  |nu - ↑CadiotLessardNaveKawahara.nuCentre| ≤ ↑CadiotLessardNaveKawahara.nuTol ∧
+                    ContDiff ℝ 4 v ∧
+                      Function.Even v ∧
+                        v ≠ 0 ∧
+                          CadiotLessardNaveKawahara.TendsToZero v ∧
+                            ∀ (x : ℝ), CadiotLessardNaveKawahara.DF u v x = nu * v x
+'CadiotLessardNaveKawahara.kawahara_even_soliton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.checks._native.native_decide.ax_1_1]
+CadiotLessardNaveKawahara.kawahara_even_soliton type hash 3958442015
+RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.checks._native.native_decide.ax_1_1 type hash 2522952668

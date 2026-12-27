@@ -1,0 +1,13 @@
+{
+  "challenge_module": "ChallengeNative",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CadiotLessardNaveKawahara.kawahara_even_soliton"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.checks._native.native_decide.ax_1_1"
+  ]
+}

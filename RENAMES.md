@@ -6501,3 +6501,13 @@ The pins moved from Mathlib v4.34.1 and Lean v4.34.1 to Mathlib v4.37.1 and Lean
 | — | `RadiiPolynomial.Examples.Fourier.EpitaxialGrowth.epitaxial_global_solution` | `Examples/Fourier/EpitaxialGrowth` | Added: the existence sentence of Theorem 1, page 8, of arXiv:1807.01740v1 in dimension 2, for the Fourier coefficients. |
 
 `Examples/Fourier/ComplexHeat/Duhamel` uses the new module. Its three public theorems keep their names and statements.
+
+## Series of exponentials with complex exponents, the sum of a ring convolution, and the Kawahara example (2026-12-27)
+
+| Old | New | File | Change |
+| --- | --- | --- | --- |
+| — | `RadiiPolynomial.{hasDerivAt_tsum_exp, hasDerivAt_tsum_exp_of_re_nonpos, summable_norm_mul_exp_of_le}` | `Analysis/Calculus/ExponentialSeries` | Added: the termwise derivative of `∑ h_p z_p^k exp (z_p x)` from weighted sums at one or two points, and the transport of a weighted sum to the right. |
+| — | `RadiiPolynomial.tendsto_tsum_exp_atTop` | `Analysis/Calculus/ExponentialSeries` | Added: convergence on `[a, ∞)` and the limit `0` at `+∞`, without a rate. |
+| — | `RadiiPolynomial.hasSum_addRingConvolution_mul_exp` | `Analysis/Calculus/ExponentialSeries` | Added: the product of two series under `z (p + q) = y p + z q`. |
+| — | `RadiiPolynomial.DiscreteConvolution.{hasSum_ringConvolution, hasSum_addRingConvolution}` | `Analysis/Norm/ConvolutionBound` | Added: the sum of a ring convolution is the product of the sums, over a complete nonunital normed ring. |
+| — | `RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.kawahara_even_soliton` | `Examples/Parameterization/KawaharaSoliton` | Added: an even solitary wave of the Kawahara equation at `T = 0.35`, `c = 0.9` of arXiv:2302.12877v3, and one eigenvalue of its linearization. Every element of the kernel of the linearization that is of class `C^4` and tends to 0 at both ends with its derivatives through order 3 is a real multiple of the derivative of the wave. |

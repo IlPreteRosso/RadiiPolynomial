@@ -48,6 +48,7 @@ import RadiiPolynomial.Examples.Characters.DiskAnnulus
 import RadiiPolynomial.Examples.BBM.TaylorSource
 import RadiiPolynomial.Examples.BBM.Dilation
 import RadiiPolynomial.Examples.Parameterization.HomologicalInverse
+import RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.Analytic
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Analytic
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Legendre.Analytic
 
