@@ -43,8 +43,8 @@ example {d : ℝ} (hd : 0 ≤ d) {w : ℕ → ℝ} [PosWeight w]
     (hB.ultraspherical_division_iff hd (by norm_num) hw (by norm_num)).mpr (by norm_num)⟩
 ```
 
-Use $B$ explicitly. The carrier may also support ordinary convolution, which
-is generally a different product. To use the solver, unpack the last fact
+Pass $B$ explicitly to the division and coordinate-square theorems. To use
+the solver, unpack the last fact
 as `⟨F, Q, hF, hQ, solve, mul, rule⟩`. It gives the equivalence
 
 $$
@@ -56,6 +56,50 @@ the coefficient at index zero. For instance $T_2(0)=-1$. The operator $Q$
 annihilates constants and satisfies $Q(fg)=F(f)Q(g)+Q(f)g$.
 The [division argument](../RadiiPolynomial/Analysis/SequenceSpace/Recurrence/Splitting.lean)
 obtains these identities by checking the coordinate columns.
+
+## Keep the selected product through polynomial evaluation
+
+Use [`Model.ofRow` or `Model.geometric`](../RadiiPolynomial/Analysis/SequenceSpace/Recurrence/Algebra.lean)
+when the next operation expects a normed algebra. Either constructor derives
+the product. If a proof already supplies $B$, its row, commutativity and
+the norm bound, use `Model.mk`. The elements of `M.Series` carry exactly
+that multiplication. Pass them to `CompPoly.evalBanach` before taking
+`.raw`. The linear isometry `M.rawEquiv` forgets the chosen product.
+
+For example, the Legendre product of the first mode with itself is
+$2P_2/3+P_0/3$. On the same raw sequences at geometric weight,
+Cauchy multiplication gives the second atom alone. Both expressions are
+well typed. The [regression test](../RadiiPolynomial/Examples/tests/RecurrenceIntegration.lean)
+checks that their constant entries are different.
+
+```lean
+import RadiiPolynomial.Analysis.SequenceSpace.Recurrence
+import RadiiPolynomial.Algebra.Polynomial.CompPoly.Core
+
+open RadiiPolynomial RadiiPolynomial.Recurrence MvPolyBridge
+
+example {c w : ℕ → ℝ} [PosWeight w] (M : Model c w)
+    (h0 : c 0 = 0) (hc : ∀ n, c n ≤ 1/2) (hw : ∀ n, 1 ≤ w n)
+    (p : CompPoly 2) (a : Fin 2 → M.Series) :
+    let E := M.realize h0 hc hw
+    E (p.evalBanach a) = p.evalBanach (fun i => E (a i)) :=
+  CompPoly.map_evalBanach (M.realize h0 hc hw).toAlgHom p a
+```
+
+The [realization](../RadiiPolynomial/Analysis/SequenceSpace/Recurrence/Realization.lean)
+is a contractive unital algebra map to continuous functions on $[-1,1]$.
+Use `M.eval` for one point and `M.hasSum_eval` for the infinite series.
+The raw series and all these readings use the same coefficients.
+The norm of the unit equals $w_0$. The norm-one instance requires normalization.
+Neither injectivity of realization nor a finite multiplication algorithm
+follows from this interface.
+
+The [two-basis example](../verification/comparator/CertificationRoutes/UltrasphericalRoot)
+uses $g(t)=1+(4t^2-1)/16$. With $P_n=U_n/(n+1)$ the signed subtraction
+gives $g-1=3P_2/16$. At weight $2^n$, this has norm $3/4$. The algebra
+square-root theorem supplies a series for the positive branch. No Taylor
+expansion with that weight can even agree with the branch on the real
+interval. The Taylor disc contains a simple complex zero of $g$.
 
 ## Choose the entry by the data
 

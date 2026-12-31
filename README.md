@@ -66,13 +66,16 @@ From the package root, `lake build` builds the library and essential examples (`
 [Building a product from a recurrence](docs/recurrence.md) starts with one generator
 row. The [square equation](verification/comparator/CertificationRoutes/RecurrenceSquare)
 shows how the same modes admit a solution in two norms while only the stronger
-norm admits the specified correction.
+norm admits the specified correction. The [positive square root](verification/comparator/CertificationRoutes/UltrasphericalRoot)
+keeps the weight fixed and changes the basis. Normalized second-kind coefficients
+give an expansion on the whole interval where powers with that weight cannot.
 
 For a signed expansion with a finite head and an absolute tail budget, see
 [Integrating a series](docs/series-observations.md). The
 [Chebyshev load example](verification/comparator/CertificationRoutes/ChebyshevLoad)
 proves an optimal interval for the ordinary integral, including the two tails that
-attain its endpoints. The same guide covers changes of representation from Legendre
+attain its endpoints. A separate weighted budget shows how keeping the weights
+can halve the radius compared with discarding them first. The same guide covers changes of representation from Legendre
 series and the correction required by a missing Fourier mode.
 
 To certify a problem of your own, start with the [new-problem guide](docs/new-problem.md): it goes from the equation to the finite data, the inequalities to check, and the return to the original problem. The [library guide](docs/library-guide.md) gives theorem names, families, and proof details; [`ARCHITECTURE.md`](ARCHITECTURE.md) records module layers and import rules.

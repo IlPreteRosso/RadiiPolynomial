@@ -23,4 +23,9 @@ def loadDensity (a : ℕ → ℝ) (x : ℝ) : ℝ :=
 /-- Ordinary signed load with respect to length on the strip. -/
 def load (a : ℕ → ℝ) : ℝ := ∫ x in (-1 : ℝ)..1, loadDensity a x
 
+/-- A separate hypothesis on the same head. The powers use the absolute indices. -/
+def WeightedAdmissible (a : ℕ → ℝ) : Prop :=
+  a 0 = 1 / 2 ∧ a 1 = -1 / 4 ∧ a 2 = 3 / 4 ∧ a 3 = 1 / 8 ∧ a 4 = -1 / 2 ∧
+  ∃ m : ℝ, HasSum (fun n : ℕ => |a (n + 5)| * (2 : ℝ)^(n + 5)) m ∧ m ≤ 1 / 1000
+
 end ChebyshevLoadCheck

@@ -5,7 +5,10 @@
     "ChebyshevLoadCheck.regularity",
     "ChebyshevLoadCheck.enclosure",
     "ChebyshevLoadCheck.endpoints",
-    "ChebyshevLoadCheck.optimal_width"
+    "ChebyshevLoadCheck.optimal_width",
+    "ChebyshevLoadCheck.unweighted_relaxation",
+    "ChebyshevLoadCheck.weighted_enclosure",
+    "ChebyshevLoadCheck.weighted_endpoints"
   ],
   "permitted_axioms": [
     "propext",

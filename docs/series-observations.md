@@ -2,8 +2,10 @@
 
 Suppose the first $N$ coefficients are known and the remaining coefficients
 can have either sign. How accurately do these data determine an integral?
-The relevant quantity is the supremum of the absolute **integrals of omitted modes**.
-A mode can have unit sup norm and contribute exactly zero.
+The relevant quantity is the largest absolute **integral per unit of omitted mass**,
+taking a supremum if necessary. For ordinary absolute mass this is the supremum
+of the absolute integrals of the missing modes. With weights, divide each integral
+by the weight of its own mode. A mode can have unit sup norm and contribute zero.
 
 ## Ordinary Chebyshev coefficients
 
@@ -73,13 +75,48 @@ For scalar data, `error` applies directly to an existing sum of products.
 `price_iff` equates a uniform scalar error bound with the corresponding bound
 on every omitted moment. Testing one coefficient at a time proves necessity.
 
-These tail theorems use **unweighted absolute mass**. For a budget
-$\sum_{n\ge N}w_n|a_n|\le M$ with $w_n\ge1$, the same unweighted estimate
-still applies. The weighted refinement below is a mathematical consequence
-that has not been formalized here. Apply the scalar product estimate to
-$w_na_n$ and $\mu_n/w_n$ after justifying the sum. The resulting sharp
-constant is $\sup_{n\ge N}|\mu_n|/w_n$ by the same single-mode test.
-This supremum need not be attained for general modes.
+### What if the tail budget is weighted?
+
+For a bounded real linear observation $L$ on real $\ell^1_w$, fix a finite
+head $H$ and allow every remainder of norm at most $\varepsilon$. Let $Q_H$
+remove the head. The smallest guaranteed radius, even if the center can
+be chosen freely, is
+
+$
+\varepsilon\|L Q_H\|
+=\varepsilon\sup_{i\notin H}\frac{\|L e_i\|}{w_i}.
+$
+
+The known head gives a center by applying $L$. Perturb it by
+$\pm\varepsilon e_i/w_i$ for each omitted $i$. A ball covering both images
+must pay at least $\varepsilon\|Le_i\|/w_i$. The argument works for a
+normed real target and needs no maximizing atom. If all modes are stored,
+the price is zero. Any additional equation restricting the tails may
+exclude these perturbations.
+
+In [WeightedL1.Observation](../RadiiPolynomial/Analysis/SequenceSpace/WeightedL1/Observation.lean),
+use `WeightedBasis.observation_norm_le_iff` to test a proposed price,
+`observation_le_iff` for the explicit finite sum, and
+`observation_enclosure` and `observation_radius_le` for the matching
+upper and lower bounds. This part uses only positive weights.
+
+For weighted interval data import `RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.SeriesIntegral`,
+or `RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.WeightedIntegral` for the Chebyshev price.
+The [interval specialization](../RadiiPolynomial/Analysis/SequenceSpace/WeightedL1/SeriesIntegral.lean)
+accepts a raw weighted tail sum with $w_i\ge1$. For the continuous unit-bounded
+modes above, `SeriesIntegral.weighted_price_iff` tests all omitted moments.
+For the [Chebyshev integral](../RadiiPolynomial/Analysis/SequenceSpace/Chebyshev/WeightedIntegral.lean)
+with nondecreasing weights, `ChebyshevIntegral.weighted_error_le` uses the first
+omitted even index $k$. Its price is $|\mu_k|/w_k$.
+
+Keep the five coefficients above and **change the supplied budget** to
+$\sum_{i\ge5}2^i|a_i|\le 1/1000$. Degree five integrates to zero, so
+the price is $(2/35)/64=1/1120$. The sharp radius is $1/1120000$,
+attained with either sign of $a_6=1/64000$ and no other omitted term.
+First replacing all omitted weights by $2^5$ gives radius $1/560000$.
+Discarding the vanishing fifth moment before relaxing the weights also
+recovers the sharp bound. The original unweighted data still have radius
+$1/17500$.
 
 ## Changing coordinates before observation
 

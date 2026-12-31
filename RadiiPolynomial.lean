@@ -23,7 +23,7 @@ import RadiiPolynomial.Analysis.Norm.FiniteSum
 import RadiiPolynomial.Analysis.Norm.Exponential
 import RadiiPolynomial.Analysis.Calculus.ScalarSeries
 import RadiiPolynomial.Analysis.Calculus.SeriesIntegral
-import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Integral
+import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.WeightedIntegral
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.DerivativeRows
 import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Analysis.Calculus.LocalBranch

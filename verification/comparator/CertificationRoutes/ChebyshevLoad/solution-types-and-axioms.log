@@ -1,7 +1,6 @@
-Lean 4.37.1. Paper, Challenge and Solution compiled unchanged against the built library.
-Separate imports of Challenge and Solution gave matching stored types for all four
-targets. Each solution uses only propext, Classical.choice and Quot.sound.
-This is a Lean type and transitive axiom audit. Comparator was not run.
+Lean 4.37.1. Independent imports of Challenge and Solution gave identical stored theorem
+types for all seven targets. Each solution uses only propext, Classical.choice and Quot.sound.
+This is a Lean type and transitive axiom audit. The external Comparator was not run.
 
 ChebyshevLoadCheck.regularity {a : ℕ → ℝ} (ha : ChebyshevLoadCheck.Admissible a) :
   (∀ (x : ℝ),
@@ -28,3 +27,17 @@ ChebyshevLoadCheck.optimal_width :
             ChebyshevLoadCheck.Admissible a → Membership.mem.{0, 0} (Set.Icc.{0} lo hi) (ChebyshevLoadCheck.load a)) →
           LE.le.{0} (1 / 8750) (HSub.hSub.{0, 0, 0} hi lo)
 'ChebyshevLoadCheck.optimal_width' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+ChebyshevLoadCheck.unweighted_relaxation {a : ℕ → ℝ} (ha : ChebyshevLoadCheck.WeightedAdmissible a) :
+  LE.le.{0} (abs.{0} (HSub.hSub.{0, 0, 0} (ChebyshevLoadCheck.load a) (17 / 30))) (1 / 560000)
+'ChebyshevLoadCheck.unweighted_relaxation' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+ChebyshevLoadCheck.weighted_enclosure {a : ℕ → ℝ} (ha : ChebyshevLoadCheck.WeightedAdmissible a) :
+  LE.le.{0} (abs.{0} (HSub.hSub.{0, 0, 0} (ChebyshevLoadCheck.load a) (17 / 30))) (1 / 1120000)
+'ChebyshevLoadCheck.weighted_enclosure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+ChebyshevLoadCheck.weighted_endpoints :
+  (∃ a,
+      ChebyshevLoadCheck.WeightedAdmissible a ∧
+        Eq.{1} (ChebyshevLoadCheck.load a) (HSub.hSub.{0, 0, 0} (17 / 30) (1 / 1120000))) ∧
+    ∃ a,
+      ChebyshevLoadCheck.WeightedAdmissible a ∧
+        Eq.{1} (ChebyshevLoadCheck.load a) (HAdd.hAdd.{0, 0, 0} (17 / 30) (1 / 1120000))
+'ChebyshevLoadCheck.weighted_endpoints' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
