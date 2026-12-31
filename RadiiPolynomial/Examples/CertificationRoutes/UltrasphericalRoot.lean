@@ -71,7 +71,8 @@ theorem certificate :
 private theorem weight (n : ℕ) : 1 ≤ (radius : ℝ)^n :=
   one_le_pow₀ (show (1:ℝ) ≤ 2 by norm_num)
 
-/-- The same coefficients give the positive branch on the whole closed interval. -/
+/-- One coefficient sequence u with ∑ |uₙ| 2ⁿ ≤ 3/5, read in the normalized second-kind
+modes, sums to √(1 + (4t² − 1)/16) − 1 at every point of the closed interval. -/
 theorem positive_branch :
     ∃ u : ℕ → ℝ, (∃ m : ℝ, HasSum (fun n => |u n| * (2 : ℝ)^n) m ∧ m ≤ 3/5) ∧
       ∀ t : ℝ, |t| ≤ 1 → HasSum (fun n => u n * mode (ultraspherical 2) t n)

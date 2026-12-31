@@ -82,10 +82,10 @@ head $H$ and allow every remainder of norm at most $\varepsilon$. Let $Q_H$
 remove the head. The smallest guaranteed radius, even if the center can
 be chosen freely, is
 
-$
+$$
 \varepsilon\|L Q_H\|
 =\varepsilon\sup_{i\notin H}\frac{\|L e_i\|}{w_i}.
-$
+$$
 
 The known head gives a center by applying $L$. Perturb it by
 $\pm\varepsilon e_i/w_i$ for each omitted $i$. A ball covering both images
@@ -106,8 +106,8 @@ The [interval specialization](../RadiiPolynomial/Analysis/SequenceSpace/Weighted
 accepts a raw weighted tail sum with $w_i\ge1$. For the continuous unit-bounded
 modes above, `SeriesIntegral.weighted_price_iff` tests all omitted moments.
 For the [Chebyshev integral](../RadiiPolynomial/Analysis/SequenceSpace/Chebyshev/WeightedIntegral.lean)
-with nondecreasing weights, `ChebyshevIntegral.weighted_error_le` uses the first
-omitted even index $k$. Its price is $|\mu_k|/w_k$.
+with nondecreasing weights at least one, `ChebyshevIntegral.weighted_error_le`
+uses the first omitted even index $k$. Its price is $|\mu_k|/w_k$.
 
 Keep the five coefficients above and **change the supplied budget** to
 $\sum_{i\ge5}2^i|a_i|\le 1/1000$. Degree five integrates to zero, so

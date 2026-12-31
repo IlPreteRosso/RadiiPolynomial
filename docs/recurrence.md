@@ -61,8 +61,9 @@ obtains these identities by checking the coordinate columns.
 
 Use [`Model.ofRow` or `Model.geometric`](../RadiiPolynomial/Analysis/SequenceSpace/Recurrence/Algebra.lean)
 when the next operation expects a normed algebra. Either constructor derives
-the product. If a proof already supplies $B$, its row, commutativity and
-the norm bound, use `Model.mk`. The elements of `M.Series` carry exactly
+the product. If a proof already supplies $B$ with `IsProduct c B` (left unit,
+associativity and row), commutativity and $\|B\|\le 1$, use `Model.mk`.
+The elements of `M.Series` carry exactly
 that multiplication. Pass them to `CompPoly.evalBanach` before taking
 `.raw`. The linear isometry `M.rawEquiv` forgets the chosen product.
 
@@ -95,7 +96,7 @@ Neither injectivity of realization nor a finite multiplication algorithm
 follows from this interface.
 
 The [two-basis example](../verification/comparator/CertificationRoutes/UltrasphericalRoot)
-uses $g(t)=1+(4t^2-1)/16$. With $P_n=U_n/(n+1)$ the signed subtraction
+uses the synthetic input $g(t)=1+(4t^2-1)/16$. With $P_n=U_n/(n+1)$ the signed subtraction
 gives $g-1=3P_2/16$. At weight $2^n$, this has norm $3/4$. The algebra
 square-root theorem supplies a series for the positive branch. No Taylor
 expansion with that weight can even agree with the branch on the real

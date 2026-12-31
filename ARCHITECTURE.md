@@ -33,16 +33,18 @@ product, interval readings and a separate price for division by the coordinate.
 fixed-point argument. `Examples/CertificationRoutes/RecurrenceSquare` compares
 the same equation at two weights. For code that uses generic ring operations,
 `Recurrence.Model.Series` keeps the selected multiplication distinct from the
-raw carrier's convolution. Its continuous algebra map goes to functions on the
-closed interval. `Examples/CertificationRoutes/UltrasphericalRoot` feeds the
-same polynomial to this model and to Taylor, at the same geometric weight.
+raw carrier's convolution. With $c_0=0$, $c_n\le 1/2$ and $w_n\ge 1$, the
+model gives a continuous algebra map to functions on the closed interval.
+`Examples/CertificationRoutes/UltrasphericalRoot` interprets one synthetic
+polynomial in this model and in Taylor at the same geometric weight.
 The example uses `CompPoly` and the existing algebraic square-root solver.
 
 `WeightedL1/Observation` derives a least observation radius from a fixed finite
-head and a weighted tail ball. `WeightedL1/SeriesIntegral` uses the coefficient
-projection and the existing interval integration proof to carry this back to
-raw series. `Chebyshev/WeightedIntegral` then computes the sharp price from the
-first omitted even moment.
+head and a weighted tail ball. For continuous modes bounded by one on the
+interval and weights at least one, `WeightedL1/SeriesIntegral` gives the sharp
+error criterion for raw series with the signed head sum as center. For
+nondecreasing weights at least one, `Chebyshev/WeightedIntegral` computes
+the sharp price from the first omitted even moment and the weight of that mode.
 
 The [series observations guide](docs/series-observations.md) describes
 `Analysis/Calculus/SeriesIntegral`, the Chebyshev integral, the Legendre
