@@ -1,7 +1,14 @@
+import Mathlib.Analysis.Normed.Module.HahnBanach
 import RadiiPolynomial.Core.Theorem
 import RadiiPolynomial.Core.Quadratic
 
-/-! Radial certification of a square root in a real normed commutative algebra. -/
+/-!
+# Square roots in real normed algebras
+
+Squaring is injective on the closed ball of radius `t ≥ 0` about `t • 1`.
+The Hahn–Banach import supplies the real norming functional for the boundary
+argument. The radial existence and error estimates below use a commutative algebra.
+-/
 
 noncomputable section
 open ContinuousLinearMap Metric
@@ -47,6 +54,108 @@ private theorem quadratic_radial_closed
     fun z hz hz0 => hu z hz (hG z).continuousAt.continuousWithinAt ?_⟩
   change A (quadMap b L B z) = 0
   rw [hz0, A.map_zero]
+
+section Injectivity
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+
+/-- A norming functional for a fixed point of the average of left and right
+multiplication still attains the same value after either operation. -/
+private theorem norming_step {p q w : A} {D : ℝ} (f : A →L[ℝ] ℝ)
+    (hf : ‖f‖ = 1) (hp : ‖p‖ ≤ 1) (hq : ‖q‖ ≤ 1)
+    (hw : ‖w‖ ≤ D ∧ f w = D ∧ p * w + w * q = w + w) :
+    (‖p * w‖ ≤ D ∧ f (p * w) = D ∧ p * (p * w) + p * w * q = p * w + p * w) ∧
+    (‖w * q‖ ≤ D ∧ f (w * q) = D ∧ p * (w * q) + w * q * q = w * q + w * q) := by
+  obtain ⟨hw, he, ha⟩ := hw
+  have hl : ‖p * w‖ ≤ D := (norm_mul_le p w).trans
+    ((mul_le_of_le_one_left (norm_nonneg _) hp).trans hw)
+  have hr : ‖w * q‖ ≤ D := (norm_mul_le w q).trans
+    ((mul_le_of_le_one_right (norm_nonneg _) hq).trans hw)
+  have bound (v : A) (hv : ‖v‖ ≤ D) : f v ≤ D :=
+    (le_abs_self _).trans ((f.le_opNorm v).trans (by rwa [hf, one_mul]))
+  have hs := congrArg f ha
+  rw [map_add, map_add, he] at hs
+  refine ⟨⟨hl, by linarith [bound _ hl, bound _ hr], ?_⟩, ⟨hr, by linarith [bound _ hl, bound _ hr], ?_⟩⟩
+  · rw [mul_assoc p w q, ← mul_add, ha, mul_add]
+  · rw [← mul_assoc p w q, ← add_mul, ha, add_mul]
+
+private theorem eq_of_power_balance {p q : A} (hp : ‖p‖ ≤ 1) (hq : ‖q‖ ≤ 1)
+    (ha : p * (p - q) + (p - q) * q = (p - q) + (p - q)) : p = q := by
+  by_contra hne
+  have hd := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
+  obtain ⟨f, hf, he⟩ := exists_dual_vector ℝ (p - q) hd.ne'
+  let good (w : A) := ‖w‖ ≤ ‖p - q‖ ∧ f w = ‖p - q‖ ∧ p * w + w * q = w + w
+  have right (j : ℕ) : good ((p - q) * q ^ j) := by
+    induction j with
+    | zero => rw [pow_zero, mul_one]; exact ⟨le_rfl, he, ha⟩
+    | succ j ih => rw [pow_succ, ← mul_assoc]; exact (norming_step f hf hp hq ih).2
+  have both (i j : ℕ) : good (p ^ i * ((p - q) * q ^ j)) := by
+    induction i with
+    | zero => rw [pow_zero, one_mul]; exact right j
+    | succ i ih => rw [pow_succ', mul_assoc]; exact (norming_step f hf hp hq ih).1
+  have tel (n j : ℕ) : f ((p ^ n - q ^ n) * q ^ j) = n * ‖p - q‖ := by
+    induction n generalizing j with
+    | zero => simp
+    | succ n ih =>
+      have step : (p ^ (n+1) - q ^ (n+1)) * q ^ j =
+          p ^ n * ((p - q) * q ^ j) + (p ^ n - q ^ n) * q ^ (j+1) := by
+        rw [pow_succ p, pow_succ q, pow_succ' q j, ← mul_assoc (p ^ n - q ^ n),
+          ← mul_assoc, ← add_mul, mul_sub, sub_mul (p ^ n) (q ^ n) q, sub_add_sub_cancel]
+      rw [step, map_add, (both n j).2.1, ih, Nat.cast_succ, add_mul, one_mul, add_comm]
+  obtain ⟨n, hn⟩ := exists_nat_gt (2 / ‖p - q‖)
+  have hn' : 0 < n := by exact_mod_cast lt_trans (by positivity : 0 < 2 / ‖p - q‖) hn
+  have h := (le_abs_self _).trans (f.le_opNorm (p ^ n - q ^ n))
+  rw [hf, one_mul] at h
+  have ht := tel n 0
+  rw [pow_zero, mul_one] at ht
+  rw [ht] at h
+  have hb := add_le_add ((norm_pow_le' p hn').trans (pow_le_one₀ (norm_nonneg _) hp))
+    ((norm_pow_le' q hn').trans (pow_le_one₀ (norm_nonneg _) hq))
+  rw [one_add_one_eq_two] at hb
+  exact ((div_lt_iff₀ hd).mp hn).not_ge (h.trans ((norm_sub_le _ _).trans hb))
+
+/-- Squaring is injective on any ball contained by the displayed bound in the
+closed ball about `t • 1` of radius `t`. This includes the boundary. We need no
+commutativity, completeness or normalization of the unit. For commuting roots
+the strict inequality gives a short proof by factoring the difference of
+squares and using the norm bound. At equality this argument loses strictness.
+
+For contractions `p` and `q` with equal squares of `1 - p` and `1 - q`, the
+difference `d = p - q` satisfies `p * d + d * q = d + d`. A norming functional
+for `d` takes its maximum on the whole orbit `p^i * d * q^j`. Telescoping
+forces `d = 0`. -/
+theorem eq_of_center_gap (c y z : A) (r t : ℝ)
+    (gap : r + ‖c - t • (1 : A)‖ ≤ t)
+    (hy : y ∈ Metric.closedBall c r) (hz : z ∈ Metric.closedBall c r)
+    (he : y * y = z * z) : y = z := by
+  have near (x : A) (hx : x ∈ Metric.closedBall c r) : ‖t • (1 : A) - x‖ ≤ t := by
+    rw [norm_sub_rev]
+    rw [Metric.mem_closedBall, dist_eq_norm] at hx
+    exact (norm_sub_le_norm_sub_add_norm_sub x c _).trans ((add_le_add_left hx _).trans gap)
+  rcases ((norm_nonneg _).trans (near y hy)).eq_or_lt with ht | ht
+  · subst t
+    simp at near
+    exact (near y hy).trans (near z hz).symm
+  let u (x : A) := t⁻¹ • (t • (1 : A) - x)
+  have bound (x : A) (hx : x ∈ Metric.closedBall c r) : ‖u x‖ ≤ 1 := by
+    unfold u
+    rw [norm_smul, Real.norm_of_nonneg (inv_pos.mpr ht).le]
+    exact (inv_mul_le_iff₀ ht).mpr (by rw [mul_one]; exact near x hx)
+  have form (x : A) : t • (1 - u x) = x := by
+    simp only [u, smul_sub, smul_inv_smul₀ ht.ne', sub_sub_cancel]
+  have hh : (1 - u y) * (1 - u y) = (1 - u z) * (1 - u z) := by
+    apply (smul_right_injective A ht.ne')
+    apply (smul_right_injective A ht.ne')
+    dsimp only
+    rw [← smul_mul_assoc, ← smul_mul_assoc t (1 - u z), ← mul_smul_comm,
+      ← mul_smul_comm t (t • (1 - u z)), form, form, he]
+  have hu : u y = u z := by
+    apply eq_of_power_balance (bound y hy) (bound z hz)
+    simp only [sub_mul, mul_sub, one_mul, mul_one] at hh ⊢
+    linear_combination (norm := abel) hh
+  rw [← form y, hu, form]
+
+end Injectivity
 
 section SquareRoot
 

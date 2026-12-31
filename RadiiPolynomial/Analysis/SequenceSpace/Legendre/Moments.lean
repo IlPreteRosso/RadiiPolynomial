@@ -1,6 +1,6 @@
 import RadiiPolynomial.Analysis.SequenceSpace.Legendre.Carrier
 import RadiiPolynomial.Analysis.SequenceSpace.Legendre.Orthogonality
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import RadiiPolynomial.Analysis.Calculus.SeriesIntegral
 
 /-! Separation of summable Legendre series by orthogonality. -/
 
@@ -18,46 +18,26 @@ private theorem integral_moment {E : Type*} [NormedAddCommGroup E] [NormedSpace 
     [CompleteSpace E] (a : ℕ → E) (ha : Summable fun n => ‖a n‖) (m : ℕ) :
     (∫ s in (-1 : ℝ)..1, evalRecurrence s m • (∑' n, evalRecurrence s n • a n)) =
       (2 / (2 * (m : ℝ) + 1) : ℝ) • a m := by
-  let term (n : ℕ) (s : ℝ) : E := (evalRecurrence s n * evalRecurrence s m) • a n
-  have hterm (n : ℕ) : Continuous (term n) :=
-    ((evalRecurrence_continuous n).mul (evalRecurrence_continuous m)).smul continuous_const
-  have hs : Summable fun n => ∫ s in (-1 : ℝ)..1, ‖term n s‖ := by
-    apply (ha.mul_left 2).of_nonneg_of_le
-    · intro n
-      exact intervalIntegral.integral_nonneg_of_forall (by norm_num) (fun _ => norm_nonneg _)
-    · intro n
-      have h := intervalIntegral.norm_integral_le_of_norm_le_const
-        (a := (-1 : ℝ)) (b := (1 : ℝ)) (C := ‖a n‖)
-        (f := fun s => ‖term n s‖) fun s hs => by
-          have hmem := Set.uIoc_subset_uIcc hs
-          rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hmem
-          rw [norm_norm]
-          simp only [term, norm_smul, norm_mul, Real.norm_eq_abs]
-          have hbound (i : ℕ) := evalRecurrence_abs_le_one (abs_le.mpr hmem) i
-          exact mul_le_of_le_one_left (norm_nonneg _) <|
-            by simpa only [one_mul] using
-              mul_le_mul (hbound n) (hbound m) (abs_nonneg _) zero_le_one
-      rw [show |(1 : ℝ) - (-1)| = 2 by norm_num] at h
-      exact (Real.le_norm_self _).trans (h.trans_eq (mul_comm _ _))
-  have hsum : (∑' n, ∫ s in (-1 : ℝ)..1, term n s) =
-      ∫ s in (-1 : ℝ)..1, ∑' n, term n s := by
-    simp_rw [intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hs ⊢
-    exact integral_tsum_of_summable_integral_norm
-      (fun n => ((hterm n).intervalIntegrable (-1) 1).1) hs
-  have he (s : ℝ) : (∑' n, term n s) =
+  let φ (n : ℕ) (s : ℝ) := evalRecurrence s n * evalRecurrence s m
+  have hφ (n : ℕ) (s : ℝ) (hs : s ∈ Set.uIcc (-1 : ℝ) 1) : |φ n s| ≤ 1 := by
+    rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hs
+    have bound := evalRecurrence_abs_le_one (abs_le.mpr hs)
+    unfold φ
+    rw [abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg _) (bound m)).trans (bound n)
+  have hsum := (SeriesIntegral.analyze_smul (φ := φ)
+    (fun n => (evalRecurrence_continuous n).mul (evalRecurrence_continuous m)) hφ ha).2.2
+  have he (s : ℝ) : (∑' n, φ n s • a n) =
       evalRecurrence s m • (∑' n, evalRecurrence s n • a n) := by
     rw [← tsum_const_smul'']
-    exact tsum_congr fun n => by
-      change (evalRecurrence s n * evalRecurrence s m) • a n = _
-      rw [← mul_smul, mul_comm]
-  have hAtom (n : ℕ) : (∫ s in (-1 : ℝ)..1, term n s) =
-      if n = m then (2 / (2 * (m : ℝ) + 1) : ℝ) • a m else 0 := by
-    rw [show term n = fun s => (evalRecurrence s n * evalRecurrence s m) • a n from rfl,
-      intervalIntegral.integral_smul_const, evalRecurrence_integral_mul]
-    by_cases hn : n = m <;> simp [hn]
-  simp_rw [he] at hsum
-  rw [← hsum, tsum_eq_single m (fun n hn => by rw [hAtom n, ite_eq_right hn]), hAtom m,
-    ite_eq_left rfl]
+    exact tsum_congr fun n => by rw [← mul_smul, mul_comm]
+  simp_rw [← he]
+  rw [← hsum.tsum_eq]
+  simp only [SeriesIntegral.moment, φ, evalRecurrence_integral_mul, ite_smul, zero_smul]
+  rw [tsum_eq_single m]
+  · simp
+  · intro n hn
+    simp [hn]
 
 /-- Agreement at every point of the interval determines the entire coefficient sequence. -/
 theorem ext_of_tsum_eq {K : Type*} {w : ℕ → ℝ}
@@ -80,4 +60,12 @@ theorem ext_of_tsum_eq {K : Type*} {w : ℕ → ℝ}
   exact (smul_right_injective K (show (2 / (2 * (m : ℝ) + 1) : ℝ) ≠ 0 by positivity)) hm
 
 end Internal
+
+/-- Integration against the uniform law reads the degree-zero coefficient.
+The displayed integral uses Lebesgue measure of total mass two. -/
+theorem integral_eq_two_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] (a : ℕ → E) (ha : Summable fun n => ‖a n‖) :
+    (∫ s in (-1 : ℝ)..1, ∑' n, evalRecurrence s n • a n) = (2 : ℝ) • a 0 := by
+  simpa [evalRecurrence] using Internal.integral_moment a ha 0
+
 end RadiiPolynomial.Legendre

@@ -6529,3 +6529,23 @@ The pins moved from Mathlib v4.34.1 and Lean v4.34.1 to Mathlib v4.37.1 and Lean
 | `Example1421.{Y₀_bound, eps_bound, K_bound, Z₁_bound, Z₂_bound}`, `Example1421.Cert.E` | `Example1421.Cert.cert`, `leakageCap` | `Examples/IVP/Chebyshev/Example1421/{Numbers, Certificate}` | Retired: the numbers are computed from the head and `Z₀_bound`. `cert` keeps its name and type and has the computed value. |
 | `Example1421.DF_col` | Same name | `Examples/IVP/Chebyshev/Example1421/Algebra` | Moved from `Numbers`, same type: the comparison columns are computed from the field and the centre by `Cached.comparisonColumns`, and the stored table is retired. The return table `A_col` stays stored. |
 | `Example1421.Cert.checksK` | Same name | `Examples/IVP/Chebyshev/Example1421/Certificate` | The leakage argument is the computed `leakageCap` in place of `E`. `Example1421.Cert.accepted` is added: acceptance, `cert.r₀ ≤ r_minus` and `cert.centreCap ≤ 39/50`. The end theorems keep their statements, with the radius `r_minus`. |
+
+## Series integration and coefficient observations
+
+All public names, types and existing import routes are preserved.
+
+| Declaration | New module | Reason |
+|---|---|---|
+| `ChebyshevIVP.chebAntideriv` | `Analysis/SequenceSpace/Chebyshev/Integral` | Shared by the full interval integral and the IVP trajectory. |
+| `ChebyshevIVP.hasDerivAt_chebAntideriv` | `Analysis/SequenceSpace/Chebyshev/Integral` | Shared by the full interval integral and the IVP trajectory. |
+| `ChebyshevIVP.integral_T_succ` | `Analysis/SequenceSpace/Chebyshev/Integral` | Shared by the full interval integral and the IVP trajectory. |
+| `ChaosSquareRoot.factOneLeOne` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.Laurent` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.EvenLaurent` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.algebraRatLaurent` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.algebraRatEvenLaurent` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.evenGenerator` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.center` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.inverse` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.input` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+| `ChaosSquareRoot.completeSpaceEvenLaurent` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |

@@ -1,8 +1,7 @@
 import RadiiPolynomial.Applications.IVP.Chebyshev.Operator
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.EvaluationBounds
+import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.Integral
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.ProjIcc
 
@@ -14,14 +13,13 @@ A stored Chebyshev element `a : l1Chebyshev ν` is read as the function of book 
 zero-finding map `chebyshevIvpCoeffs φ p` (book (14.11)) was *derived* by integrating that
 series termwise, so its zeros are read back the same way — the **integral-equation route**:
 
-* `chebAntideriv`, `hasDerivAt_chebAntideriv` — book (14.3), the antiderivative of `T_{k+1}`
-  (absent from Mathlib);
+* The imported real antiderivative `chebAntideriv` from `Chebyshev.Integral` gives
+  book (14.3) for `T_{k+1}`.
 * `chebyshevIntegrate := -chebyshevShiftDiv` — the coefficient-level integration operator,
   `(∫c)_k = (c_{k-1} - c_{k+1}) / (2k)` for `k ≥ 1`, `(∫c)_0 = 0`;
 * `integral_eval` — **termwise integration**, `∫_{-1}^t u_c = u_{∫c}(t) - u_{∫c}(-1)`: the
   Σ/∫ interchange the book skips (p. 328), proved by dominated convergence under the
-  constant dominant `‖c_{k+1}‖ = |c_{k+1}| ν^{k+1}`
-  (`intervalIntegral.hasSum_integral_of_dominated_convergence`),
+  summable majorant `|c_{k+1}|` via `SeriesIntegral.analyze`,
   then one reindexing of the ℕ-sum;
 * `eval_eq_integral_of_F_zero` — `F(a) = 0 ⟹ u_{a_l}(t) = p_l + ∫_{-1}^t u_{φ(a)_l}`: rows
   `k ≥ 1` of `F` identify `a` with `∫φ(a)` on the positive modes, row 0 with
@@ -50,41 +48,6 @@ noncomputable section
 namespace ChebyshevIVP
 
 variable {ν : PosReal} {L : ℕ}
-
-/-! ### Antiderivatives of the Chebyshev polynomials (book (14.3)) -/
-
-/-- `A_k(t) := T_{k+2}(t) / (2(k+2)) - T_k(t) / (2k)`, an antiderivative of `T_{k+1}` — book
-(14.3) in ℕ-shifted form. Lean's `x / 0 = 0` kills the `T_0 / 0` term at `k = 0`, so the
-formula is uniform in `k`. -/
-def chebAntideriv (k : ℕ) (t : ℝ) : ℝ :=
-  (T ℝ ((k + 2 : ℕ) : ℤ)).eval t / (2 * ((k + 2 : ℕ) : ℝ)) -
-    (T ℝ (k : ℤ)).eval t / (2 * (k : ℝ))
-
-/-- `A_k' = T_{k+1}`, from `T_n' = n U_{n-1}` and `2 T_{n+2} = U_{n+2} - U_n`. -/
-theorem hasDerivAt_chebAntideriv (k : ℕ) (t : ℝ) :
-    HasDerivAt (chebAntideriv k) ((T ℝ ((k + 1 : ℕ) : ℤ)).eval t) t := by
-  have h1 := ((T ℝ ((k + 2 : ℕ) : ℤ)).hasDerivAt t).div_const (2 * ((k + 2 : ℕ) : ℝ))
-  have h2 := ((T ℝ (k : ℤ)).hasDerivAt t).div_const (2 * (k : ℝ))
-  rw [T_derivative_eq_U] at h1 h2
-  refine (h1.sub h2).congr_deriv ?_
-  have h3 := congrArg (Polynomial.eval t) (two_mul_T_eq_U_sub_U ℝ ((k : ℤ) - 1))
-  simp only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_sub, Int.cast_natCast,
-    Polynomial.eval_natCast] at h3 ⊢
-  rw [show (k : ℤ) - 1 + 2 = ((k + 1 : ℕ) : ℤ) by push_cast; ring] at h3
-  rw [show ((k + 2 : ℕ) : ℤ) - 1 = ((k + 1 : ℕ) : ℤ) by push_cast; ring]
-  cases k with
-  | zero => simp [U_neg_one] at h3 ⊢; linarith
-  | succ k =>
-    push_cast at h3 ⊢
-    field_simp
-    linear_combination -h3
-
-/-- `∫_{-1}^t T_{k+1} = A_k(t) - A_k(-1)`. -/
-theorem integral_T_succ (k : ℕ) (t : ℝ) :
-    ∫ s in (-1 : ℝ)..t, (T ℝ ((k + 1 : ℕ) : ℤ)).eval s
-      = chebAntideriv k t - chebAntideriv k (-1) :=
-  intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hasDerivAt_chebAntideriv k s)
-    ((Polynomial.continuous _).intervalIntegrable _ _)
 
 private lemma abs_T_div_two_mul_le {u : ℝ} (hu : |u| ≤ 1) (n : ℤ) (d : ℕ) :
     |(T ℝ n).eval u / (2 * (d : ℝ))| ≤ 1 / 2 := by
@@ -185,8 +148,7 @@ private lemma tsum_chebAntideriv (c : l1Chebyshev ν) {u : ℝ} (hu : |u| ≤ 1)
 /-- **Termwise integration** (the lemma the book skips, p. 328):
 `∫_{-1}^t u_c(s) ds = u_{∫c}(t) - u_{∫c}(-1)` for `t ∈ [-1, 1]`.
 
-Route: dominated convergence under the constant dominant `‖c_{k+1}‖` interchanges `∫` and
-`∑` (`intervalIntegral.hasSum_integral_of_dominated_convergence`), each term integrates by
+The bound `|Tₖ| ≤ 1` gives termwise integration by `SeriesIntegral.analyze`. Each term integrates by
 (14.3) (`integral_T_succ`), and the antiderivative series regroups to the T-series of
 `chebyshevIntegrate c` by one shift of the ℕ-sum (`tsum_chebAntideriv`). -/
 theorem integral_eval (c : l1Chebyshev ν) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
@@ -194,44 +156,23 @@ theorem integral_eval (c : l1Chebyshev ν) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 
       = l1Chebyshev.eval (chebyshevIntegrate c) t
         - l1Chebyshev.eval (chebyshevIntegrate c) (-1) := by
   have hle : (-1 : ℝ) ≤ t := ht.1
-  have hsn : Summable (fun k : ℕ => ‖c ((k + 1 : ℕ) : ℤ)‖) :=
-    (summable_norm_natCast c).comp_injective (add_left_injective 1)
-  have hbound : ∀ k : ℕ, ∀ s ∈ Icc (-1 : ℝ) 1,
-      ‖l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ) * (T ℝ ((k + 1 : ℕ) : ℤ)).eval s‖
-        ≤ ‖c ((k + 1 : ℕ) : ℤ)‖ :=
-    fun k s hs => l1Chebyshev.norm_toSeq_mul_le c (abs_eval_T_real_le_one _ (abs_le.mpr hs)) (k + 1)
-  -- (a) the interchange
-  have hsum : HasSum
-      (fun k : ℕ => ∫ s in (-1 : ℝ)..t,
-        l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ) * (T ℝ ((k + 1 : ℕ) : ℤ)).eval s)
-      (∫ s in (-1 : ℝ)..t, ∑' k : ℕ,
-        l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ) * (T ℝ ((k + 1 : ℕ) : ℤ)).eval s) := by
-    refine intervalIntegral.hasSum_integral_of_dominated_convergence
-      (fun k _ => ‖c ((k + 1 : ℕ) : ℤ)‖)
-      (fun k => (continuous_const.mul (Polynomial.continuous _)).aestronglyMeasurable)
-      (fun k => Filter.Eventually.of_forall fun s hs => ?_)
-      (Filter.Eventually.of_forall fun _ _ => hsn) intervalIntegrable_const
-      (Filter.Eventually.of_forall fun s hs => (l1Chebyshev.summable_eval c ?_).hasSum)
-    · rw [uIoc_of_le hle] at hs
-      exact hbound k s ⟨hs.1.le, hs.2.trans ht.2⟩
-    · rw [uIoc_of_le hle] at hs
-      exact abs_le.mpr ⟨hs.1.le, hs.2.trans ht.2⟩
-  -- (b) integrability of the tail and the split of the integral
-  have hcont : ContinuousOn (fun s => ∑' k : ℕ,
-      l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ) * (T ℝ ((k + 1 : ℕ) : ℤ)).eval s) (Icc (-1) 1) :=
-    continuousOn_tsum (fun k => continuousOn_const.mul (Polynomial.continuousOn _)) hsn
-      (fun k s hs => hbound k s hs)
-  have hint : IntervalIntegrable (fun s => 2 * ∑' k : ℕ,
-      l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ) * (T ℝ ((k + 1 : ℕ) : ℤ)).eval s)
-      MeasureTheory.volume (-1) t :=
-    (continuousOn_const.mul (hcont.mono (by
-      rw [uIcc_of_le hle]; exact Icc_subset_Icc le_rfl ht.2))).intervalIntegrable
+  have ha : Summable (fun k : ℕ => |l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ)|) := by
+    simpa only [mul_one, Real.norm_eq_abs] using
+      (l1Chebyshev.summable_toSeq_mul_of_abs_le_one c (fun _ => 1) (fun _ => by simp) 1).norm
+  have hbound (k : ℕ) (x : ℝ) (hx : x ∈ uIcc (-1 : ℝ) t) :
+      |(T ℝ ((k + 1 : ℕ) : ℤ)).eval x| ≤ 1 := by
+    rw [uIcc_of_le hle] at hx
+    exact abs_eval_T_real_le_one _ (abs_le.mpr ⟨hx.1, hx.2.trans ht.2⟩)
+  obtain ⟨_, hi, hs⟩ := SeriesIntegral.analyze (fun _ => Polynomial.continuous _) hbound ha
+  simp only [SeriesIntegral.moment, SeriesIntegral.read, ← intervalIntegral.integral_const_mul] at hs
+  have hint := hi.const_mul 2
+  simp only [SeriesIntegral.read] at hint
   have h1 : ∫ s in (-1 : ℝ)..t, l1Chebyshev.eval c s
       = l1Chebyshev.toSeq c 0 * (t + 1) + 2 * ∑' k : ℕ, ∫ s in (-1 : ℝ)..t,
           l1Chebyshev.toSeq c ((k + 1 : ℕ) : ℤ) * (T ℝ ((k + 1 : ℕ) : ℤ)).eval s := by
     simp only [l1Chebyshev.eval]
     rw [intervalIntegral.integral_add intervalIntegrable_const hint,
-      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, hsum.tsum_eq,
+      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, hs.tsum_eq,
       smul_eq_mul]
     ring
   -- (c) each term by (14.3)

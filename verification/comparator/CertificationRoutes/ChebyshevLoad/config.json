@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ChebyshevLoadCheck.regularity",
+    "ChebyshevLoadCheck.enclosure",
+    "ChebyshevLoadCheck.endpoints",
+    "ChebyshevLoadCheck.optimal_width"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

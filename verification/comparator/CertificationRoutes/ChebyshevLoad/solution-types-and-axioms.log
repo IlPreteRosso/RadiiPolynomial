@@ -1,0 +1,30 @@
+Lean 4.37.1. Paper, Challenge and Solution compiled unchanged against the built library.
+Separate imports of Challenge and Solution gave matching stored types for all four
+targets. Each solution uses only propext, Classical.choice and Quot.sound.
+This is a Lean type and transitive axiom audit. Comparator was not run.
+
+ChebyshevLoadCheck.regularity {a : ℕ → ℝ} (ha : ChebyshevLoadCheck.Admissible a) :
+  (∀ (x : ℝ),
+      Membership.mem.{0, 0} (Set.Icc.{0} (-1) 1) x →
+        Summable.{0, 0} fun n => HMul.hMul.{0, 0, 0} (a n) (Polynomial.eval.{0} x (Polynomial.Chebyshev.T.{0} ℝ ↑n))) ∧
+    IntervalIntegrable.{0} (ChebyshevLoadCheck.loadDensity a) MeasureTheory.MeasureSpace.volume.{0} (-1) 1
+'ChebyshevLoadCheck.regularity' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+ChebyshevLoadCheck.enclosure {a : ℕ → ℝ} (ha : ChebyshevLoadCheck.Admissible a) :
+  LE.le.{0} (abs.{0} (HSub.hSub.{0, 0, 0} (ChebyshevLoadCheck.load a) (17 / 30))) (1 / 17500)
+'ChebyshevLoadCheck.enclosure' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+ChebyshevLoadCheck.endpoints :
+  (∃ a,
+      ChebyshevLoadCheck.Admissible a ∧
+        Eq.{1} (ChebyshevLoadCheck.load a) (HSub.hSub.{0, 0, 0} (17 / 30) (1 / 17500))) ∧
+    ∃ a,
+      ChebyshevLoadCheck.Admissible a ∧ Eq.{1} (ChebyshevLoadCheck.load a) (HAdd.hAdd.{0, 0, 0} (17 / 30) (1 / 17500))
+'ChebyshevLoadCheck.endpoints' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+ChebyshevLoadCheck.optimal_width :
+  Eq.{1} (HSub.hSub.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (17 / 30) (1 / 17500)) (HSub.hSub.{0, 0, 0} (17 / 30) (1 / 17500)))
+      (1 / 8750) ∧
+    LE.le.{0} (1 / 8750) (1 / 5000) ∧
+      ∀ (lo hi : ℝ),
+        (∀ (a : ℕ → ℝ),
+            ChebyshevLoadCheck.Admissible a → Membership.mem.{0, 0} (Set.Icc.{0} lo hi) (ChebyshevLoadCheck.load a)) →
+          LE.le.{0} (1 / 8750) (HSub.hSub.{0, 0, 0} hi lo)
+'ChebyshevLoadCheck.optimal_width' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

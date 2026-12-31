@@ -26,6 +26,13 @@ Validation uses a complete invariant set and, separately, a comparison region. `
 
 The public root exposes the library. The separate default target `RadiiPolynomialExamples` builds the standard examples and the measurement, inverse power-series, marked-algebra, regional, coupled Chebyshev and Taylor/Chebyshev examples in `RadiiPolynomial.Examples.CertificationRoutes`. Use `lake build RadiiPolynomial.Examples.Literature` for the five data-backed literature examples. Use `lake build RadiiPolynomial.Examples.SupplementaryChecks` for the separate archived Lorenz matrix check and the hand-derived Example 7.7 estimates. See the [library guide](docs/library-guide.md) and [new-problem guide](docs/new-problem.md) for the active caller routes.
 
+The [series observations guide](docs/series-observations.md) describes
+`Analysis/Calculus/SeriesIntegral`, the Chebyshev integral, the Legendre
+generator and comparison map, and the Fourier derivative with a missing
+constant mode. The [signed load](RadiiPolynomial/Examples/CertificationRoutes/ChebyshevLoad.lean)
+uses synthetic data added here. The Legendre-to-Laurent map has one application in
+`Examples/PolynomialChaos/SquareRoot/Transfer`.
+
 ## Choosing a coefficient-space import
 
 | What the caller needs | Import |

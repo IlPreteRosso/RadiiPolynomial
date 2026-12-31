@@ -17,8 +17,8 @@ equation `ψ'' + a (e^ψ − 1) = 0` (PlasmaLean,
 Nothing structural is stated here: the exponential is realized by `Fourier.realization_exp`
 (`map_exp` through the algebra lift `circleLift`), the analysis by the inclusion
 `lpOneAlg.toLinf : ℓ¹_ν →L Y ℂ ν` (`Compatibility/WeightedL1Iso`) and the faces of
-`Analysis/SequenceSpace/Fourier/Realization.lean`: termwise derivatives from the moments of
-`Y ℂ ν` (`WeightedLp.Bilateral.summable_moment_Y`), real analyticity, the strip holomorphy on
+`Analysis/SequenceSpace/Fourier/Realization.lean`: the second derivative from the summable
+forcing via `Fourier.iteratedDeriv_realRealization`, real analyticity, the strip holomorphy on
 `|Im z| < log (6/5)` and the parity `realization_neg_of_even`.
 -/
 
@@ -68,53 +68,9 @@ theorem coeff_equation (n : ℤ) :
   have ha : aC = 51 / 50 := by rw [aC, aQ]; push_cast; ring
   rwa [ha] at h
 
-private theorem moments (j : ℕ) :
-    Summable fun n : ℤ => (n.natAbs : ℝ) ^ j * ‖toRealSeq uTilde n‖ :=
-  (Bilateral.summable_moment_Y (lpOneAlg.toLinf (𝕜 := ℂ) uTilde) zero_le_one one_lt_ν₆₅ j).congr
-    fun n => by rw [lpOneAlg.coeff_toLinf, one_pow, mul_one]
-
-private theorem summable_deriv1 :
-    Summable fun n => ‖Fourier.derivCoeff (toRealSeq uTilde) n‖ :=
-  (moments 1).congr fun n => by rw [Fourier.norm_derivCoeff, pow_one]
-
-private theorem summable_deriv2 :
-    Summable fun n => ‖Fourier.derivCoeff (Fourier.derivCoeff (toRealSeq uTilde)) n‖ :=
-  (moments 2).congr fun n => by
-    rw [Fourier.norm_derivCoeff, Fourier.norm_derivCoeff, ← mul_assoc, ← sq]
-
 private theorem solution_ofReal (t : ℝ) :
     (solution t : ℂ) = Fourier.realization (toRealSeq uTilde) t :=
   Fourier.ofReal_realRealization coeff_uTilde_conj t
-
-private theorem deriv2_conj (n : ℤ) :
-    Fourier.derivCoeff (Fourier.derivCoeff (toRealSeq uTilde)) (-n) =
-      conj (Fourier.derivCoeff (Fourier.derivCoeff (toRealSeq uTilde)) n) := by
-  simp only [Fourier.derivCoeff, map_mul, Complex.conj_I, map_intCast, coeff_uTilde_conj,
-    Int.cast_neg]
-  ring
-
-/-- The equation in coefficient-series form: `u_(D²ũ)(t) + a (u_(e^ũ)(t) − 1) = 0`. -/
-private theorem realization_equation (t : ℝ) :
-    Fourier.realization (Fourier.derivCoeff (Fourier.derivCoeff (toRealSeq uTilde))) t +
-      51 / 50 * (Fourier.realization (toRealSeq (NormedSpace.exp uTilde)) t - 1) = 0 := by
-  have h2 := Fourier.hasSum_realization summable_deriv2 t
-  have hE := Fourier.hasSum_realization
-    (Bilateral.summable_norm_toRealSeq ν₆₅ (NormedSpace.exp uTilde)) t
-  have h1 : HasSum (fun n : ℤ => (if n = 0 then (1 : ℂ) else 0) *
-      Complex.exp (n * t * Complex.I)) 1 := by
-    convert hasSum_ite_eq (0 : ℤ) (1 : ℂ) using 1
-    funext n
-    split_ifs with hn
-    · rw [hn]; simp
-    · rw [zero_mul]
-  have H := h2.add ((hE.sub h1).mul_left (51 / 50))
-  refine H.unique ?_
-  convert hasSum_zero using 1
-  funext n
-  have hc := coeff_equation n
-  simp only [Fourier.derivCoeff]
-  linear_combination Complex.exp (n * t * Complex.I) * hc +
-    (n : ℂ) ^ 2 * toRealSeq uTilde n * Complex.exp (n * t * Complex.I) * (Complex.I_sq)
 
 /-- **THE ANALYTIC ENDPOINT** (PlasmaLean's slab equation on the registered algebra): the certified
 zero `uTilde` of the symmetrized map `F̃` on `ℓ¹_{6/5}`, in the ball of radius `10⁻⁵` around `ū`,
@@ -158,20 +114,27 @@ theorem exponential_analytic_solution :
   · rw [extension, Fourier.complexRealization_ofReal, solution_ofReal]
   · rw [solution, solution, Fourier.realRealization, Fourier.realRealization,
       Fourier.realization_neg_of_even coeff_uTilde_even]
-  · have hd : deriv (deriv solution) t =
-        Fourier.realRealization (Fourier.derivCoeff (Fourier.derivCoeff (toRealSeq uTilde))) t := by
-      rw [show deriv solution = Fourier.realRealization (Fourier.derivCoeff (toRealSeq uTilde))
-          from funext fun s => (Fourier.hasDerivAt_realRealization summable_deriv1 s).deriv]
-      exact (Fourier.hasDerivAt_realRealization summable_deriv2 t).deriv
-    have he : Fourier.realization (toRealSeq (NormedSpace.exp uTilde)) t =
-        (Real.exp (solution t) : ℂ) := by
-      rw [Fourier.realization_exp, ← solution_ofReal, Complex.ofReal_exp]
-    have h := realization_equation t
-    rw [he, ← Fourier.ofReal_realRealization deriv2_conj t] at h
-    rw [hd]
-    apply Complex.ofReal_injective
-    push_cast at h ⊢
-    linear_combination h
+  · -- The raw equation identifies the second derivative with a forcing in the same algebra.
+    let b : X := (-(51 / 50) : ℂ) • (NormedSpace.exp uTilde - 1)
+    have rows : Fourier.derivCoeff^[2] (toRealSeq uTilde) = toRealSeq b := by
+      funext n
+      change Fourier.derivCoeff (Fourier.derivCoeff (toRealSeq uTilde)) n = _
+      simp only [Fourier.derivCoeff, b, toRealSeq_smul, toRealSeq_sub, toRealSeq_one_fun,
+        Pi.smul_apply, smul_eq_mul, Pi.sub_apply, DiscreteConvolution.addDelta, Pi.single_apply]
+      linear_combination coeff_equation n + (n : ℂ) ^ 2 * toRealSeq uTilde n * Complex.I_sq
+    have hs := Bilateral.summable_norm_toRealSeq ν₆₅ b
+    rw [← rows] at hs
+    have hd := Fourier.iteratedDeriv_realRealization (k := 2) hs
+    rw [rows, iteratedDeriv_succ, iteratedDeriv_one] at hd
+    have he : Fourier.realization (toRealSeq b) t = -(51 / 50) *
+        (Complex.exp (solution t) - 1) := by
+      unfold b
+      rw [← Fourier.circleLift_apply_coe, map_smul, map_sub, map_one,
+        smul_apply, smul_eq_mul, sub_apply, _root_.one_apply,
+        Fourier.circleLift_apply_coe, Fourier.realization_exp, ← solution_ofReal]
+    change deriv (deriv solution) = _ at hd
+    rw [hd, Fourier.realRealization, he, ← Complex.ofReal_exp]
+    simp [-Complex.ofReal_exp]
 
 end FourierExponential
 

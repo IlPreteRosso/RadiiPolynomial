@@ -1,3 +1,4 @@
+import RadiiPolynomial.Analysis.SequenceSpace.Fourier.DerivativeRows
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Problem
 import RadiiPolynomial.Analysis.Norm.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -171,10 +172,10 @@ not fixed: differentiating the potential removes this additive integration const
 private def chemical (a : X) : ℤ → ℂ :=
   cube a - coeff a - ((1 / 2 : ℝ) : ℂ) • derivCoeff (derivCoeff (coeff a))
 
-/-- Coefficients of the first integral `D/2 · (u² − (u²)₀) − ε sin x`.
-The constant `−D/2 · (u²)₀` makes its zero mode vanish, as required for a derivative. -/
+/-- The first integral before subtracting its mean. The differentiated cosine
+contributes no constant, so the correction comes entirely from the square. -/
 private def chemicalRhs (D ε : ℝ) (a : X) : ℤ → ℂ :=
-  ((D / 2 : ℝ) : ℂ) • (square a - Pi.single 0 (square a 0)) +
+  ((D / 2 : ℝ) : ℂ) • square a +
     (ε : ℂ) • derivCoeff cosCoeff
 
 private theorem cos_support_identity (n : ℤ) : (n : ℂ) ^ 2 * cosCoeff n = cosCoeff n := by
@@ -184,16 +185,13 @@ private theorem cos_support_identity (n : ℤ) : (n : ℂ) ^ 2 * cosCoeff n = co
   · simp
 
 private theorem chemical_deriv (D ε : ℝ) (a : X)
-    (he : NonzeroModeEquations D ε a) (n : ℤ) :
+    (he : NonzeroModeEquations D ε a) (n : ℤ) (hn : n ≠ 0) :
     derivCoeff (chemical a) n = chemicalRhs D ε a n := by
-  by_cases hn : n = 0
-  · subst n
-    simp [chemicalRhs, derivCoeff]
   have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn
   have hp : Complex.I * (n : ℂ) *
       (derivCoeff (chemical a) n - chemicalRhs D ε a n) = 0 := by
     simp only [chemical, chemicalRhs, derivCoeff, Pi.sub_apply, Pi.add_apply,
-      Pi.smul_apply, smul_eq_mul, Pi.single_apply, hn, ite_false, sub_zero]
+      Pi.smul_apply, smul_eq_mul]
     push_cast
     linear_combination (norm := ring_nf) (he n hn) + (ε : ℂ) * cos_support_identity n
     norm_num [Complex.I_sq, Complex.I_pow_four]
@@ -202,23 +200,16 @@ private theorem chemical_deriv (D ε : ℝ) (a : X)
 
 private theorem chemicalRhs_parts_summable (D ε : ℝ) (a : X) :
     (Summable fun n : ℤ =>
-      ‖((((D / 2 : ℝ) : ℂ) • (square a - Pi.single 0 (square a 0)) : ℤ → ℂ) n)‖) ∧
+      ‖((((D / 2 : ℝ) : ℂ) • square a : ℤ → ℂ) n)‖) ∧
       (Summable fun n : ℤ => ‖(((ε : ℂ) • derivCoeff cosCoeff : ℤ → ℂ) n)‖) := by
   constructor
-  · have hs := NormHelpers.summable_norm_sub (summable_square a)
-      (summable_norm_single 0 (square a 0))
-    simpa only [Pi.smul_apply, norm_smul] using (hs.mul_left (‖((D / 2 : ℝ) : ℂ)‖))
+  · simpa only [Pi.smul_apply, norm_smul] using ((summable_square a).mul_left (‖((D / 2 : ℝ) : ℂ)‖))
   · simpa only [Pi.smul_apply, norm_smul] using (cos_moment_one.mul_left (‖(ε : ℂ)‖))
 
 private theorem summable_chemicalRhs (D ε : ℝ) (a : X) :
     Summable fun n => ‖chemicalRhs D ε a n‖ :=
   NormHelpers.summable_norm_add (chemicalRhs_parts_summable D ε a).1
     (chemicalRhs_parts_summable D ε a).2
-
-private theorem summable_dchemical (D ε : ℝ) (a : X)
-    (he : NonzeroModeEquations D ε a) :
-    Summable fun n => ‖derivCoeff (chemical a) n‖ := by
-  simpa only [chemical_deriv D ε a he] using summable_chemicalRhs D ε a
 
 private theorem square_realization (a : X)
     (hs : ∀ n, coeff a (-n) = starRingEnd ℂ (coeff a n)) (t : ℝ) :
@@ -282,20 +273,17 @@ private theorem potential_deriv (D ε : ℝ) (a : X)
     (hs : ∀ n, coeff a (-n) = starRingEnd ℂ (coeff a n)) (t : ℝ) :
     HasDerivAt (potential a)
       ((D / 2) * ((profile a t) ^ 2 - (square a 0).re) - ε * Real.sin t) t := by
-  have hd := hasDerivAt_realRealization (summable_dchemical D ε a he) t
-  have hr : realRealization (derivCoeff (chemical a)) t =
+  have hd := hasDerivAt_realRealization_of_nonzero_modes (a := chemical a)
+    (summable_chemicalRhs D ε a) (chemical_deriv D ε a he) t
+  have hr : realRealization (chemicalRhs D ε a) t - (chemicalRhs D ε a 0).re =
       (D / 2) * ((profile a t) ^ 2 - (square a 0).re) - ε * Real.sin t := by
-    rw [show derivCoeff (chemical a) = chemicalRhs D ε a from funext (chemical_deriv D ε a he)]
-    change (realization (chemicalRhs D ε a) t).re = _
     obtain ⟨hfirst, hsecond⟩ := chemicalRhs_parts_summable D ε a
-    rw [chemicalRhs, realization_add hfirst hsecond,
-      realization_smul, realization_sub (summable_square a) (summable_norm_single _ _),
-      realization_single, realization_smul, square_realization a hs t]
-    simp only [Int.cast_zero, zero_mul, Complex.exp_zero, mul_one, Complex.add_re,
-      Complex.sub_re, Complex.re_ofReal_mul, Complex.ofReal_re]
-    change (D / 2) * ((profile a t) ^ 2 - (square a 0).re) +
-      ε * realRealization (derivCoeff cosCoeff) t = _
-    rw [real_dcos]
+    rw [realRealization, chemicalRhs, realization_add hfirst hsecond,
+      realization_smul, realization_smul, square_realization a hs t]
+    have hz : derivCoeff cosCoeff 0 = 0 := by simp [derivCoeff]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hz, mul_zero, add_zero,
+      Complex.add_re, Complex.re_ofReal_mul, Complex.ofReal_re]
+    rw [show (realization (derivCoeff cosCoeff) t).re = _ from real_dcos t]
     ring
   rw [hr] at hd
   exact hd

@@ -1,5 +1,5 @@
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Numbers
-import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry.Joukowski
+import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Model
 import RadiiPolynomial.Analysis.NormedAlgebra.FinCoeff
 import RadiiPolynomial.Certification.Algebra.SquareRootData
 
@@ -17,24 +17,9 @@ open scoped BigOperators
 
 noncomputable section
 
-open RadiiPolynomial.Legendre (evalRecurrence)
+open RadiiPolynomial.Legendre (evalRecurrence map_evalRecurrence)
 
 namespace ChaosSquareRoot
-
-/-- The radius one satisfies `1 ≤ ν`. -/
-scoped instance factOneLeOne : Fact (1 ≤ ((1 : PosReal) : ℝ)) := ⟨le_rfl⟩
-
-/-- The bilateral Chebyshev algebra at radius one. -/
-abbrev Laurent := l1Chebyshev (1 : PosReal)
-/-- Its even subalgebra. -/
-abbrev EvenLaurent := l1Chebyshev.symmetricSubalgebra (1 : PosReal)
-
-/-- Rational scalars act through `ℝ`. -/
-scoped instance algebraRatLaurent : Algebra ℚ Laurent :=
-  Algebra.compHom Laurent (algebraMap ℚ ℝ)
-/-- Rational scalars act through `ℝ`. -/
-scoped instance algebraRatEvenLaurent : Algebra ℚ EvenLaurent :=
-  Algebra.compHom EvenLaurent (algebraMap ℚ ℝ)
 
 /-- The index `k` goes to the unit atom at `k`. -/
 private def atomHom : Multiplicative ℤ →* Laurent where
@@ -66,36 +51,23 @@ private def includeEven : EvenLaurent →ₐ[ℚ] Laurent where
   toRingHom := (l1Chebyshev.symmetricSubalgebra (1 : PosReal)).val.toRingHom
   commutes' _ := rfl
 
-/-- A rational algebra map commutes with the Legendre recurrence. -/
-private theorem map_legendre {A B : Type*} [Ring A] [Ring B]
-    [Algebra ℚ A] [Algebra ℚ B] (f : A →ₐ[ℚ] B) (t : A) :
-    ∀ n, f (evalRecurrence t n) = evalRecurrence (f t) n
-  | 0 => by simp [evalRecurrence]
-  | 1 => rfl
-  | n + 2 => by
-    simp only [evalRecurrence, map_smul, map_sub, map_mul, map_legendre f t n,
-      map_legendre f t (n + 1)]
-
 /-- A rational algebra map commutes with the center of Table 1. -/
 theorem map_sourceCenter {A B : Type*} [Ring A] [Ring B]
     [Algebra ℚ A] [Algebra ℚ B] (f : A →ₐ[ℚ] B) (t : A) :
     f (sourceCenter t) = sourceCenter (f t) := by
-  simp only [sourceCenter, map_sub, map_smul, map_legendre]
+  simp only [sourceCenter, map_sub, map_smul, map_evalRecurrence]
 
 /-- A rational algebra map commutes with the approximate inverse of Table 1. -/
 private theorem map_sourceInverse {A B : Type*} [Ring A] [Ring B]
     [Algebra ℚ A] [Algebra ℚ B] (f : A →ₐ[ℚ] B) (t : A) :
     f (sourceInverse t) = sourceInverse (f t) := by
-  simp only [sourceInverse, map_add, map_smul, map_legendre]
+  simp only [sourceInverse, map_add, map_smul, map_evalRecurrence]
 
 /-- A rational algebra map commutes with the input of Table 1. -/
 theorem map_sourceInput {A B : Type*} [Ring A] [Ring B]
     [Algebra ℚ A] [Algebra ℚ B] (f : A →ₐ[ℚ] B) (t : A) :
     f (sourceInput t) = sourceInput (f t) := by
-  simp only [sourceInput, map_sub, map_smul, map_ofNat, map_legendre]
-
-/-- The even Laurent generator `(z + z⁻¹) / 2`. -/
-abbrev evenGenerator : EvenLaurent := CrossGeometry.joukowskiGenSymm 1
+  simp only [sourceInput, map_sub, map_smul, map_ofNat, map_evalRecurrence]
 
 /-- Decoding commutes with the Legendre recurrence at the finite generator. -/
 private theorem decode_legendre (a : FinCoeff ℤ ℚ) :
@@ -118,13 +90,6 @@ private theorem decode_generator : decode qGenerator = includeEven evenGenerator
     (2 : ℝ)⁻¹ • (l1Chebyshev.single (ν := (1 : PosReal)) 1 1 + l1Chebyshev.single (-1) 1)
   rw [smul_add]
   norm_num
-
-/-- The center of Table 1 at the even Laurent generator. -/
-def center : EvenLaurent := sourceCenter evenGenerator
-/-- The approximate inverse of Table 1 at the even Laurent generator. -/
-def inverse : EvenLaurent := sourceInverse evenGenerator
-/-- The input `2 − P₁ − P₅ / 2` at the even Laurent generator. -/
-def input : EvenLaurent := sourceInput evenGenerator
 
 /-- The center is the decoding of its finite Laurent data. -/
 private theorem center_eq : includeEven center = decode qCenter := by
@@ -200,20 +165,5 @@ theorem tailBound : ‖center - centerConstantEven‖ ≤ 0.6043 := by
   rw [map_sub, center_eq, ← hc, ← decode_sub]
   exact (norm_decode_le exact_table_checks.2.2.2.2.2.2.1).trans
     (by simpa only [Rat.cast_ofScientific] using Rat.cast_le.mpr exact_table_checks.2.2.2.2.2.2.2.1.le)
-
-/-- The even subalgebra is complete: it is the closed fixed set of the symmetrization. -/
-scoped instance completeSpaceEvenLaurent : CompleteSpace EvenLaurent := by
-  refine completeSpace_coe_iff_isComplete.mpr (IsClosed.isComplete ?_)
-  have hs : (l1Chebyshev.symmetricSubalgebra (1 : PosReal) : Set Laurent) =
-      {a | l1Chebyshev.symmetrize_CLM a = a} := by
-    ext a
-    constructor
-    · exact l1Chebyshev.symmetrize_eq_self_of_isSymmetric a
-    · intro h
-      change a.IsSymmetric
-      rw [← h]
-      exact l1Chebyshev.symmetrize_isSymmetric a
-  rw [hs]
-  exact isClosed_eq l1Chebyshev.symmetrize_CLM.continuous continuous_id
 
 end ChaosSquareRoot

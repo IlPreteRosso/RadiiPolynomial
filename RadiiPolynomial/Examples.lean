@@ -51,6 +51,7 @@ import RadiiPolynomial.Examples.Parameterization.HomologicalInverse
 import RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.Analytic
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Analytic
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Legendre.Analytic
+import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Transfer
 
 
 /-! Production examples included in the default project build. -/

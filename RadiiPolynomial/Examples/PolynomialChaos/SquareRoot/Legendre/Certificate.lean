@@ -1,4 +1,4 @@
-import RadiiPolynomial.Analysis.SequenceSpace.Legendre.FiniteData
+import RadiiPolynomial.Analysis.SequenceSpace.Legendre.Realization
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Legendre.Numbers
 import RadiiPolynomial.Certification.Algebra.SquareRootData
 
@@ -57,42 +57,73 @@ theorem actual_bounds :
   · rw [norm_decode_eq_mass]
     simpa only [Rat.cast_ofScientific] using (Rat.cast_le (K := ℝ)).2 numeric_caps.2.2.1
 
+section
+variable {A : Type*} [NormedCommRing A] [NormedAlgebra ℝ A] [Algebra ℚ A]
+  (f : CoeffSeries →A[ℝ] A)
+
+private theorem map_array {m : ℕ} (v : Fin m → ℚ) :
+    f (Series.decode ⟨m, v⟩) =
+      ∑ i : Fin m, v i • evalRecurrence (f (Series.atom 1)) i.val := by
+  rw [Series.map_row, DegreeRow.decode, FiniteSynthesis.eval, Finset.sum_range]
+  exact Finset.sum_congr rfl (fun i _ => by
+    simp only [DegreeRow.coeff, dite_eq_left i.isLt, Fin.eta, Rat.cast_smul_eq_qsmul ℝ])
+
+/-- Read the six signed center entries at the image of the degree-one atom. -/
+theorem map_printedCenter : f printedCenter = sourceCenter (f (Series.atom 1)) := by
+  change f (Series.decode centerData) = _
+  rw [centerData, map_array]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, Fin.val_zero,
+    Fin.val_succ, sourceCenter, neg_smul, sub_neg_eq_add, add_assoc]
+  rfl
+
+/-- Read the sparse input at the same generator. -/
+theorem map_input : f input = sourceInput (f (Series.atom 1)) := by
+  change f (Series.decode inputData) = _
+  rw [inputData, map_array]
+  have h : evalRecurrence (f (Series.atom 1)) 0 = 1 := rfl
+  norm_num [Fin.sum_univ_succ, printedInputCoeffs, sourceInput, h, Algebra.smul_def]
+  rw [map_ofNat]
+  ring
+
+end
+
+/-- The gap from the scalar center component is large enough for the closed ball.
+The remainder need not have zero constant coefficient after a change of basis. -/
+theorem center_remainder :
+    (0.074 : ℝ) + ‖printedCenter - (centerData.coeff 0 : ℝ) • (1 : CoeffSeries)‖ <
+      (centerData.coeff 0 : ℝ) := by
+  have he : Series.decode centerTailData =
+      printedCenter - (centerData.coeff 0 : ℝ) • (1 : CoeffSeries) := by
+    change DegreeRow.decode Series.atom
+      (centerData.subtract ((DegreeRow.const 1).scale (centerData.coeff 0))) = _
+    rw [DegreeRow.decode_subtract, DegreeRow.decode_scale, DegreeRow.decode_const,
+      Rat.cast_one, one_smul]
+    rfl
+  rw [← he]
+  change (0.074 : ℝ) + ‖decode centerTailData‖ < _
+  rw [norm_decode_eq_mass]
+  have h := (Rat.cast_lt (K := ℝ)).2 numeric_caps.2.2.2
+  push_cast at h
+  linarith
+
 /-- The center evaluates above the certification radius throughout the interval. -/
 theorem printedCenter_gap (s : ℝ) (hs : |s| ≤ 1) :
     (0.074 : ℝ) < Series.evaluate s hs printedCenter := by
-  have h := Series.norm_evaluate_apply_le s hs (fun _ => le_rfl) (decode centerTailData)
-  have hEval : Series.evaluate s hs (decode centerTailData) =
-      Series.evaluate s hs printedCenter - (centerData.coeff 0 : ℝ) := by
-    change Series.evaluate s hs (DegreeRow.decode
-      (Series.atom (w := unitWeight))
-      (centerData.subtract ((DegreeRow.const 1).scale (centerData.coeff 0)))) = _
-    rw [DegreeRow.decode_subtract, DegreeRow.decode_scale, DegreeRow.decode_const]
-    norm_num only [Rat.cast_one, one_smul]
-    change Series.evaluate s hs (printedCenter - (centerData.coeff 0 : ℝ) • 1) = _
-    rw [map_sub, map_smul, map_one, smul_eq_mul, mul_one]
-  have hMass : (0.074 : ℝ) < (centerData.coeff 0 : ℝ) - ‖decode centerTailData‖ := by
-    rw [norm_decode_eq_mass]
-    have hc := (Rat.cast_lt (K := ℝ)).2 numeric_caps.2.2.2
-    push_cast at hc
-    norm_num at hc ⊢
-    exact hc
-  rw [hEval, Real.norm_eq_abs] at h
-  linarith [(abs_le.mp h).1]
+  have h := Series.norm_evaluate_apply_le s hs (fun _ => le_rfl)
+    (printedCenter - (centerData.coeff 0 : ℝ) • 1)
+  rw [map_sub, map_smul, map_one, smul_eq_mul, mul_one, Real.norm_eq_abs] at h
+  linarith only [center_remainder, (abs_le.mp h).1]
 
 /-- Evaluating the marked Legendre input gives the polynomial under the square root. -/
 theorem evaluate_input (s : ℝ) (hs : |s| ≤ 1) :
     Series.evaluate s hs input = ChaosSquareRoot.sourceInput s := by
-  have hc (k : ℕ) : inputData.coeff k =
-      if k = 0 then 2 else if k = 1 then -1 else if k = 5 then -1/2 else 0 := by
-    by_cases hk : k < 6
-    · interval_cases k <;> rfl
-    · rw [DegreeRow.coeff_of_le _ (show inputData.size ≤ k from Nat.le_of_not_lt hk)]
-      simp [show k ≠ 0 by omega, show k ≠ 1 by omega, show k ≠ 5 by omega]
-  have hP0 : evalRecurrence s 0 = 1 := rfl
-  have hP1 : evalRecurrence s 1 = s := rfl
-  simp only [input, decode, Series.decode, DegreeRow.decode, FiniteSynthesis.eval, map_sum, map_smul, Series.evaluate_atom, Algebra.algebraMap_self_apply]
-  norm_num [show inputData.size = 6 from rfl, Finset.sum_range_succ, hc, hP0, hP1,
-    ChaosSquareRoot.sourceInput, Rat.smul_def, smul_eq_mul]
-  ring
+  rw [map_input, Series.evaluate_atom]
+  rfl
+
+/-- The same signed row gives the printed polynomial under real evaluation. -/
+theorem evaluate_printedCenter (s : ℝ) (hs : |s| ≤ 1) :
+    Series.evaluate s hs printedCenter = ChaosSquareRoot.sourceCenter s := by
+  rw [map_printedCenter, Series.evaluate_atom]
+  rfl
 
 end ChaosSquareRoot.Legendre

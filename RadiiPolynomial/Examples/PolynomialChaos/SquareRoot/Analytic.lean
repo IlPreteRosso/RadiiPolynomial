@@ -1,5 +1,5 @@
 import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Face
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import RadiiPolynomial.Examples.PolynomialChaos.SquareRoot.Legendre.Certificate
 
 /-!
 # Square root of a polynomial chaos input: pointwise error and mean
@@ -28,35 +28,10 @@ private def evaluation (t : ℝ) (ht : |t| ≤ 1) : EvenLaurent →ₐ[ℚ] ℝ 
   commutes' q :=
     (l1Chebyshev.symmetricEvalCharacter (1 : PosReal) t ht).toAlgHom.commutes (q : ℝ)
 
-/-- The atom at index `1` evaluates to `2 t`. -/
-private theorem eval_pos_atom (t : ℝ) : l1Chebyshev.eval
-    (l1Chebyshev.single (ν := (1 : PosReal)) 1 1) t = 2 * t := by
-  unfold l1Chebyshev.eval
-  rw [l1Chebyshev.toSeq_single, ite_eq_right (by norm_num : (0 : ℤ) ≠ 1), tsum_eq_single 0]
-  · norm_num [l1Chebyshev.toSeq_single, Polynomial.Chebyshev.T_one]
-  · intro n hn
-    rw [l1Chebyshev.toSeq_single, ite_eq_right (by omega), zero_mul]
-
-/-- The atom at index `-1` evaluates to `0`. -/
-private theorem eval_neg_atom (t : ℝ) : l1Chebyshev.eval
-    (l1Chebyshev.single (ν := (1 : PosReal)) (-1) 1) t = 0 := by
-  unfold l1Chebyshev.eval
-  rw [l1Chebyshev.toSeq_single, ite_eq_right (by norm_num : (0 : ℤ) ≠ -1)]
-  have h : (fun n : ℕ => l1Chebyshev.toSeq
-      (l1Chebyshev.single (ν := (1 : PosReal)) (-1) 1) ((n + 1 : ℕ) : ℤ) *
-        (Polynomial.Chebyshev.T ℝ ((n + 1 : ℕ) : ℤ)).eval t) = (fun _ => 0) := by
-    funext n
-    rw [l1Chebyshev.toSeq_single, ite_eq_right (by omega), zero_mul]
-  rw [h, tsum_zero]
-  ring
-
-/-- Evaluation at `t` sends the even Laurent generator to `t`. -/
+/-- The Joukowski generator represents the coordinate on the interval. -/
 private theorem eval_generator (t : ℝ) (ht : |t| ≤ 1) :
-    evaluation t ht evenGenerator = t := by
-  change l1Chebyshev.eval (CrossGeometry.joukowskiGen (1 : PosReal)) t = t
-  rw [CrossGeometry.joukowskiGen, l1Chebyshev.eval_smul, l1Chebyshev.eval_add _ _ ht,
-    eval_pos_atom, eval_neg_atom]
-  ring
+    evaluation t ht evenGenerator = t :=
+  CrossGeometry.symmetricEvalCharacter_joukowskiGenSymm 1 t ht
 
 /-- Evaluation at `t ∈ [-1, 1]` is bounded by the norm. -/
 private theorem eval_le (a : EvenLaurent) (t : ℝ) (ht : |t| ≤ 1) :
@@ -114,33 +89,25 @@ theorem table1_uniform_square_root_enclosure :
 /-- The mean of `f` for the uniform probability measure on `[-1, 1]`. -/
 def uniformMean (f : ℝ → ℝ) : ℝ := (1/2) * ∫ t in (-1 : ℝ)..1, f t
 
-/-- The monomial coefficients of the center polynomial. -/
-private def monomialCoeffs : Fin 6 → ℝ :=
-  ![11241206458007647/8000000000000000, -5538961854130187/8000000000000000,
-    34948162359537/800000000000000, 1270319244247431/800000000000000,
-    -177971192669109/1600000000000000, -11616941055298131/8000000000000000]
-
-/-- The center polynomial in the monomial basis. -/
-private theorem center_as_monomials (t : ℝ) :
-    sourceCenter t = ∑ i : Fin 6, monomialCoeffs i * t ^ (i : ℕ) := by
-  norm_num [sourceCenter, printedCenterCoeffs, evalRecurrence, ← Rat.cast_smul_eq_qsmul ℝ,
-    smul_eq_mul, Fin.sum_univ_succ, monomialCoeffs]
-  ring
-
-/-- The uniform mean of the center of Table 1 is its constant Legendre coefficient. -/
+/-- Orthogonality reads the mean directly from the printed Legendre row.
+This differs from the constant of the same center in the Laurent basis. -/
 theorem table1_center_mean : uniformMean sourceCenter = 1.397466142483791 := by
-  have hEq : (sourceCenter : ℝ → ℝ) = fun t => ∑ i : Fin 6, monomialCoeffs i * t ^ (i : ℕ) :=
-    funext center_as_monomials
-  rw [uniformMean, hEq, intervalIntegral.integral_finsetSum]
-  · simp only [intervalIntegral.integral_const_mul, integral_pow]
-    norm_num [Fin.sum_univ_succ, monomialCoeffs]
-  · intro i _
-    exact (show Continuous (fun t : ℝ => monomialCoeffs i * t ^ (i : ℕ)) by
-      fun_prop).intervalIntegrable _ _
+  let c := ChaosSquareRoot.Legendre.printedCenter
+  have he : (∫ t in (-1 : ℝ)..1, sourceCenter t) =
+      ∫ t in (-1 : ℝ)..1, ∑' n, evalRecurrence t n • c.coeff n := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at ht
+    rw [← ChaosSquareRoot.Legendre.evaluate_printedCenter t (abs_le.mpr ht),
+      RadiiPolynomial.Legendre.Series.evaluate_apply]
+    simp only [c, Algebra.algebraMap_self_apply, smul_eq_mul, mul_comm]
+  rw [uniformMean, he, RadiiPolynomial.Legendre.integral_eq_two_smul _ c.summable_norm_coeff,
+    smul_eq_mul, show c.coeff 0 = _ from ChaosSquareRoot.Legendre.printedCenter_coeff 0]
+  norm_num [printedCenterCoeffs]
 
-/-- The center polynomial is continuous. -/
 private theorem continuous_center : Continuous (sourceCenter : ℝ → ℝ) := by
-  simp only [show (sourceCenter : ℝ → ℝ) = _ from funext center_as_monomials]
+  unfold sourceCenter
+  simp only [evalRecurrence, ← Rat.cast_smul_eq_qsmul ℝ, smul_eq_mul]
   fun_prop
 
 /-- The input polynomial is continuous. -/

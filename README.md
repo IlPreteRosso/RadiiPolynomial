@@ -63,4 +63,11 @@ From the package root, `lake build` builds the library and essential examples (`
 
 ## Where next
 
+For a signed expansion with a finite head and an absolute tail budget, see
+[Integrating a series](docs/series-observations.md). The
+[Chebyshev load example](verification/comparator/CertificationRoutes/ChebyshevLoad)
+proves an optimal interval for the ordinary integral, including the two tails that
+attain its endpoints. The same guide covers changes of representation from Legendre
+series and the correction required by a missing Fourier mode.
+
 To certify a problem of your own, start with the [new-problem guide](docs/new-problem.md): it goes from the equation to the finite data, the inequalities to check, and the return to the original problem. The [library guide](docs/library-guide.md) gives theorem names, families, and proof details; [`ARCHITECTURE.md`](ARCHITECTURE.md) records module layers and import rules.
