@@ -6,17 +6,20 @@ import RadiiPolynomial.Certification.IVP.Chebyshev.Z1
 import RadiiPolynomial.Certification.IVP.Chebyshev.Face
 import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.QLayer
 import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.Face
-
 import RadiiPolynomial.Certification.IVP.Chebyshev.Proposal
+import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.Cached
+import RadiiPolynomial.Certification.IVP.Chebyshev.Generated
+import RadiiPolynomial.Certification.IVP.Chebyshev.Physical
 
 /-!
 # Chebyshev certification adapter
 
 Exact-ℚ clauses for the standard Chebyshev IVP bundle `ChebyshevIVP.ChebyshevData` and a
 `CompPoly` system, with their soundness at every real realization. This facade imports the
-nine modules of `Certification/IVP/Chebyshev/`; they import the Chebyshev discretization
-through its narrow owner `Applications/IVP/Chebyshev/Polynomial` and the exact-rational
-certification layer; no reusable module below `Certification` imports them.
+twelve modules of `Certification/IVP/Chebyshev/`; they import the Chebyshev discretization
+through its narrow owner `Applications/IVP/Chebyshev/Polynomial` (`Physical` also imports the
+analytic modules beside it) and the exact-rational certification layer; no reusable module below
+`Certification` imports them.
 
 ## Modules
 
@@ -42,7 +45,17 @@ certification layer; no reusable module below `Certification` imports them.
 9. `Proposal`: `comparisonColumns` generates the coupled comparison head in the
    checked orientation. `proposeInverse` and `columnsOfArray` produce return
    columns for the same defect and leakage checks used with imported data.
+10. `Kernel/Cached`: the residual, the comparison and the leakage columns read from one table of the
+   field and its first partial derivatives at the centre (`Cached.rows`), equal to the uncached
+   quantities.
+11. `Generated`: the head from the field, the centre and the weight (`IVP.HeadData.forChebyshev`),
+   the certificate numbers and the radius of any head (`ChebCertQ.ofHead`), and `checksK_ofHead`:
+   for a positive weight and a `Z₀` that satisfies the defect clause, an accepted record satisfies
+   `ChebCertQ.ChecksK`.
+12. `Physical`: from a ball and the raw rows to the trajectory, its computed bound, its uniqueness
+   and the error against the centre polynomial (`d.physical_of_rows`).
 
 Imports: `QLayer → Y0Z0 → {TC, Z1} → Face → Kernel/Face`, `Common → {TC, Z1}`,
-`{TC, Z1} → Kernel/QLayer → {Kernel/Face, Proposal}`; `TC` and `Z1` are independent.
+`{TC, Z1} → Kernel/QLayer → {Kernel/Face, Proposal}`, `Proposal → Kernel/Cached → Generated`,
+`Kernel/Face → Generated`; `TC` and `Z1` are independent, and `Physical` imports none of the others.
 -/

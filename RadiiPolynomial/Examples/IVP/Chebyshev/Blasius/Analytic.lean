@@ -81,17 +81,23 @@ theorem abs_u_sub_le (i : Fin 3) {x : ℝ} (hx : x ∈ I) :
     |u x i - (F0Jet i).evalBanach fun _ => x| ≤ 33 / 10 ^ 7 := by
   have ht := abs_le.mpr (time_mem hx)
   have h1 : |u x i - chebSum (fun k => (centre i).getD k 0) N (4 / 5 * x - 1)| ≤
-      2 * (budget.r₀ : ℝ) := by
+      2 * (record.r₀ : ℝ) := by
+    have hp (k : ℕ) : (head.abar_Q i).getD k 0 = (centre i).getD k 0 :=
+      IVP.HeadData.forChebyshev_abar_Q_getD field centre _ _ _ _ i k
     have hc : x_sol data.abar (4 / 5 * x - 1) i =
-        chebSum (fun k => (centre i).getD k 0) N (4 / 5 * x - 1) := data.eval_abar_eq_sum i _
+        chebSum (fun k => (centre i).getD k 0) N (4 / 5 * x - 1) := by
+      simp only [chebSum, ← hp]
+      exact data.eval_abar_eq_sum i _
     rw [← hc]
     exact data.abs_x_sol_sub_centre_le_of_certified (banachField field) _ cert ht
       (l1Chebyshev.norm_evalAtCLM_le _ ht) i
   have h2 := (abs_chebSum_sub_evalBanach_le (fun k => (centre i).getD k 0) N (F0Jet i)
     (fun _ => timeRow) (fun _ => 1) ht).trans (Rat.cast_le.2 (centre_check i))
   rw [show chebSum timeRow 1 (4 / 5 * x - 1) = x by norm_num [chebSum, timeRow]; ring] at h2
+  have h3 : (record.r₀ : ℝ) ≤ ((15 / 10 ^ 7 : ℚ) : ℝ) := Rat.cast_le.2 checks.2
   refine (abs_sub_le _ _ _).trans ((add_le_add h1 h2).trans ?_)
-  norm_num [budget]
+  norm_num at h3 ⊢
+  linarith
 
 /-- **Proposition 2 of the paper (arXiv:1303.1416v1) on `[0, 5/2]`, existence included.** A solution
 of `F''' + F F'' = 0`, `F(0) = F'(0) = 0`, `F''(0) = 1` exists on `[0, 5/2]`, and the printed

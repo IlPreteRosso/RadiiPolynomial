@@ -28,7 +28,7 @@ line, which at the ends equal the one-sided ones.
 | Part of the proof | File |
 |---|---|
 | The printed numbers, with the page of each, and the centre. The centre is not in the paper. | [Numbers](../../../../RadiiPolynomial/Examples/IVP/Chebyshev/Blasius/Numbers.lean) |
-| One zero of the Chebyshev coefficient map in a ball of radius $15 \cdot 10^{-7}$ about the centre, from one compiled check; and the centre against $F_0$, $F_0'$, $F_0''$, in the kernel. | [Certificate](../../../../RadiiPolynomial/Examples/IVP/Chebyshev/Blasius/Certificate.lean) |
+| One zero of the Chebyshev coefficient map in a ball about the centre, of computed radius at most $15 \cdot 10^{-7}$, from one compiled check; and the centre against $F_0$, $F_0'$, $F_0''$, in the kernel. | [Certificate](../../../../RadiiPolynomial/Examples/IVP/Chebyshev/Blasius/Certificate.lean) |
 | The solution in the variable $x$, the bounds, and every solution. | [Analytic](../../../../RadiiPolynomial/Examples/IVP/Chebyshev/Blasius/Analytic.lean) |
 
 ## The numerical input
@@ -52,10 +52,11 @@ python3 -I -B verification/comparator/IVP/Blasius/verify_data.py
 The repeated floating-point computation can differ in the last digits on another machine; the script
 prints the number of equal integers and does not require all of them.
 
-The error of the claim has two parts. The coefficient ball gives $2 \cdot 15 \cdot 10^{-7}$: at the
-weight $13/10$ the evaluation at a time in $[-1, 1]$ has norm at most 2, and the bound 1 of the
-library needs a weight of at least 2. The centre differs from the polynomial by at most
-$3 \cdot 10^{-7}$. The sum is $3.3 \cdot 10^{-6}$ for each of the three functions.
+The error of the claim has two parts. The radius of the coefficient ball is at most
+$15 \cdot 10^{-7}$, and this gives $2 \cdot 15 \cdot 10^{-7}$: at the weight $13/10$ the evaluation
+at a time in $[-1, 1]$ has norm at most 2, and the bound 1 of the library needs a weight of at least
+2. The centre differs from the polynomial by at most $3 \cdot 10^{-7}$. The sum is
+$3.3 \cdot 10^{-6}$ for each of the three functions.
 
 ## Verification and trust
 

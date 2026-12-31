@@ -1,5 +1,5 @@
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.FiniteRow
-import RadiiPolynomial.Certification.IVP.Chebyshev
+import RadiiPolynomial.Certification.IVP.Chebyshev.Generated
 import RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.Numbers
 
 /-!
@@ -7,12 +7,12 @@ import RadiiPolynomial.Examples.IVP.Chebyshev.Blasius.Numbers
 
 The state is `u = (F, F', F'')` in the time `t ∈ [-1, 1]`, `x = 5/4 (t + 1)`. The equation is
 `u' = 5/4 (u₁, u₂, -u₀ u₂)` with `u(-1) = (0, 0, 1)`. The space is the product of three weighted
-`ℓ¹` Chebyshev algebras of weight `13/10`. The comparison columns are computed from the field and
-the centre, and the return matrix is the rounded inverse that the library proposes for them.
+`ℓ¹` Chebyshev algebras of weight `13/10`. The finite matrices, all bounds and the radius `r₀` are
+computed by the library from the field, the initial value, the centre and the weight.
 
-* `checks`: the bounds of the radii polynomial at the centre, tails included. One finite
-  proposition on the generated matrix, by compiled evaluation.
-* `cert`: one zero of the returned map in the ball of radius `r₀ = 15/10^7` about the centre.
+* `checks`: the computed certificate is accepted, tails included, and `r₀ ≤ 15/10^7`. One finite
+  proposition, by compiled evaluation.
+* `cert`: one zero of the returned map in the ball of radius `r₀` about the centre.
 * `centre_check`: the centre against the printed polynomial and its two derivatives, in the kernel.
 -/
 
@@ -43,51 +43,18 @@ private def centre₂ : Array ℚ := row centreNum₂
 /-- The centre: three rows of 21 undoubled Chebyshev coefficients. -/
 def centre : Fin 3 → Array ℚ := ![centre₀, centre₁, centre₂]
 
-/-- The comparison columns of the field at the centre. -/
-private def comparison : Array (Array ℚ) :=
-  Array.ofFn fun j : Fin (3 * (N + 1)) =>
-    let (m, mn) := finProdFinEquiv.symm j
-    (List.finRange 3).foldl (fun r l => r ++ comparisonColumns N field centre l m mn) #[]
-
-private def roundEntry (D : ℕ) (x : ℚ) : ℚ := (((D : ℚ) * x + 1 / 2).floor : ℚ) / D
-
-/-- The return matrix, proposed by the library from the comparison columns and rounded to
-denominator `2 ^ 30`. -/
-private def packed : Array (Array ℚ) :=
-  (proposeInverse N (columnsOfArray (L := 3) N comparison) (roundEntry (2 ^ 30))).getD #[]
-
-/-- The finite input of the certificate, at the weight `13/10`. -/
-def head : IVP.HeadData 3 N where
-  A_col := columnsOfArray N packed
-  DF_col := columnsOfArray N comparison
-  abar_Q := centre
-  ν_q := 13 / 10
-  habar_size l := by fin_cases l <;> exact Array.size_map.trans (by decide)
+/-- The finite input of the certificate at the weight `13/10`: the comparison columns of the field at
+the centre, and the rounded inverse that the library proposes for them. -/
+def head : IVP.HeadData 3 N := .forChebyshev N field centre (13 / 10)
 
 /-! ## The certificate of the solution -/
 
-/-- The bounds and the radius of the radii polynomial. -/
-def budget : ChebCertQ 3 where
-  Y₀ := 2 / 10 ^ 7
-  Z₀ := 1 / 1000
-  Z₁ := 8465 / 10000
-  Z₂ := 45
-  r₀ := 15 / 10 ^ 7
-  R := ![331 / 100, 244 / 100, 161 / 100]
-  K := 123 / 10
-  ε := 85 / 1000
-  C := 9 / 2
-  B := 10
+/-- The bounds and the radius of the radii polynomial, computed from the finite input. -/
+def record : ChebCertQ 3 :=
+  .ofHead head field initial (defectCap (defectGrid N head.ν_q) head)
 
-/-- The leakage caps of the nine blocks. -/
-def leakage : Fin 3 → Fin 3 → ℚ :=
-  ![![10 / 1000, 38 / 1000, 17 / 1000], ![12 / 1000, 10 / 1000, 36 / 1000],
-    ![30 / 1000, 8 / 1000, 47 / 1000]]
-
-/-- All finite checks of the certificate. -/
-theorem checks : budget.ChecksK .exactCols (10 ^ 12) leakage head field initial := by
-  change head.ChecksZ₀ExactCols (10 ^ 12) budget.Z₀ ∧ _
-  native_decide
+/-- All finite checks of the certificate, and the size of its radius. -/
+theorem checks : record.Accepts ∧ record.r₀ ≤ 15 / 10 ^ 7 := by native_decide
 
 /-- The weight `13/10`. -/
 noncomputable def ν : PosReal := ⟨13 / 10, by norm_num⟩
@@ -101,10 +68,12 @@ noncomputable def data : ChebyshevData ν 3 N :=
 /-- One zero of the returned map in the ball of radius `r₀` about the centre, and the finite defect
 below one. -/
 theorem cert :
-    (∃! a ∈ Metric.closedBall data.abar (budget.r₀ : ℝ),
+    (∃! a ∈ Metric.closedBall data.abar (record.r₀ : ℝ),
       data.G (banachField field) (fun l => (initial l : ℝ)) a = 0) ∧
       finiteBlockMatrixNorm ν data.defect.finBlock < 1 :=
-  data.certifyK field initial budget leakage .exactCols (10 ^ 12) checks
+  have hν := data.toAtWeight.ν_q_pos
+  data.certifyK field initial record _ .exactCols _ (checksK_ofHead head field initial hν
+    (checksZ₀By_defectCap (defectGrid_pos hν) head hν.le) checks.1)
 
 /-! ## The centre and the printed polynomial -/
 

@@ -21,7 +21,7 @@ The generic local radii-polynomial theorem remains `RadiiPolynomial.general_radi
 | Series of exponentials $\sum h_p e^{z_p x}$ on a half line or an interval | The coefficients and exponents, a sign of $\operatorname{Re} z_p$ where it is needed, weighted absolute sums at one or two points, and for a product the law $z_{p+q} = y_p + z_q$ | `Analysis.Calculus.ExponentialSeries`; `hasDerivAt_tsum_exp_of_re_nonpos`, `tendsto_tsum_exp_atTop`, `hasSum_addRingConvolution_mul_exp` |
 | Natural-index power series | Polynomial/forcing and `SeriesNewton`, weight, head support, nonzero tail symbol and computed bound | `Certification.PowerSeries.PolynomialZero`; `SeriesPolynomialTest.existsUnique`, `.root_spec`, `.observe` |
 | Taylor IVP | Polynomial vector field, anchor, weight, finite return/comparison and checks; raw rows and physical trajectory class | `Certification.IVP.Taylor`; `IVP.TaylorCertQ.certify` and Taylor analytic module |
-| Chebyshev IVP | The same finite data format but Chebyshev rows, boundary at −1, comparison/leakage and evaluation bounds | `Certification.IVP.Chebyshev`; `data.certifyK`, `data.oneSidedRootEquiv` and Chebyshev analytic module |
+| Chebyshev IVP | The same finite data format but Chebyshev rows, boundary at −1, comparison/leakage and evaluation bounds | `Certification.IVP.Chebyshev`; `ChebCertQ.ofHead` for the numbers and the radius, `data.certifyK`, `data.oneSidedRootEquiv` and Chebyshev analytic module |
 | Stored Chebyshev row against a given polynomial on $[-1, 1]$ | The rational row (undoubled: $a_0 + 2\sum a_k T_k$), the polynomial as a `CompPoly` in stored rows, and one exact rational inequality for the mass of the difference | `Analysis.SequenceSpace.Chebyshev.FiniteRow`; `abs_chebSum_sub_evalBanach_le`; used in `Examples/IVP/Chebyshev/Blasius` |
 | Quadratic Fourier Hilbert state | Symbol and forcing, head operator, tail, signed residual/derivative and curvature bounds; detection and realization | `Applications.Fourier.Quadratic`; `Fourier.Quadratic.exists_rawF_enclosure` |
 | Finite marked tables | Unit and atom-product columns, interpretation, norm and actual numerical bounds | `Analysis.NormedAlgebra.FiniteTable`; `RadiiPolynomial.FiniteTable.exactDecoder` |
@@ -50,7 +50,7 @@ The library proves $\dot u = u^2 - u$ with value $\tfrac12$ twice. These are dif
 |---|---|---|
 | Anchor | $u(0) = \tfrac12$ | $u(-1) = \tfrac12$ |
 | Row 0 of $F$ | $a_0 - \tfrac12$: value at $0$ minus initial value | $\tfrac12 - a_0 - 2\sum_{n \ge 1} (-1)^n a_n$: initial value minus value at $-1$ |
-| Space, $\nu$, $N$, $r_0$ | $\ell^1_{\nu^n}(\mathbb N)$, $1$, $10$, $1/10$ | $\ell^1_{\nu^{\lvert k\rvert}}(\mathbb Z)$, $2$, $40$, $10^{-6}$ |
+| Space, $\nu$, $N$, $r_0$ | $\ell^1_{\nu^n}(\mathbb N)$, $1$, $10$, $1/10$ | $\ell^1_{\nu^{\lvert k\rvert}}(\mathbb Z)$, $2$, $40$, $10^{-6}$ (the radius of `main_theorem`; the computed radius `cert.r₀` is smaller) |
 | Interval and class of the certified solution | open $(-1, 1) = (-\nu, \nu)$; `IVP.IsBallSolution` | closed $[-1, 1]$, whatever $\nu$; `ChebyshevIVP.IsSolution` |
 | Trajectory radius | $\lVert\bar a\rVert + r_0$ | $1$ |
 | Coefficient call | `IVP.TaylorCertQ.certify`, given checked data | `data.certifyK`, given its kernel-scale checks |

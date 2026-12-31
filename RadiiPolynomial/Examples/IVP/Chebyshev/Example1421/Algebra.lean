@@ -1,4 +1,5 @@
 import RadiiPolynomial.Applications.IVP.Chebyshev.Polynomial
+import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.Cached
 import RadiiPolynomial.Examples.IVP.Chebyshev.Example1421.Numbers
 
 /-!
@@ -68,7 +69,12 @@ def f_cpoly (l : Fin L) : CompPoly L := .X l * .X l - .X l
 
 /-! ## 3. Data bundle -/
 
-/-- The bundled numerical data for the standard Chebyshev IVP pipeline. -/
+/-- The comparison columns: the exact finite Jacobian at the centre, computed from the field. -/
+def DF_col : Fin 1 → Fin 1 → ℕ → Array ℚ :=
+  Cached.comparisonColumns (Cached.rows f_cpoly fun _ => abar_0) N
+
+/-- The bundled numerical data for the standard Chebyshev IVP pipeline: the stored centre and
+return columns, and the computed comparison columns. -/
 def numerics : IVP.HeadData L N where
   A_col := A_col
   DF_col := DF_col

@@ -16,5 +16,6 @@ import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry.Joukowski
 import RadiiPolynomial.Applications.IVP.Chebyshev.Analytic
 import RadiiPolynomial.Applications.IVP.Chebyshev.Analyticity
 import RadiiPolynomial.Applications.IVP.Chebyshev.AnalyticPolynomial
+import RadiiPolynomial.Applications.IVP.Chebyshev.Uniqueness
 
 /-! Public API for Chebyshev-coefficient IVPs. -/

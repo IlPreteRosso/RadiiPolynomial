@@ -1,7 +1,6 @@
 import RadiiPolynomial.Certification.IVP.Chebyshev.Proposal
-import RadiiPolynomial.Certification.IVP.Chebyshev.Kernel.Face
-import RadiiPolynomial.Applications.IVP.Chebyshev.AnalyticPolynomial
-import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.EvaluationBounds
+import RadiiPolynomial.Certification.IVP.Chebyshev.Generated
+import RadiiPolynomial.Certification.IVP.Chebyshev.Physical
 
 /-!
 # A coupled nonlinear Chebyshev IVP from proposed columns
@@ -12,7 +11,8 @@ The field is
 with `(u,v)(-1) = (1/2, 1/4)`.
 The centre is the first-order curve from the initial value, in the convention
 `a₀ + 2∑ aₙ Tₙ`. The comparison and inverse columns are rounded separately.
-The certificate checks the resulting finite defect and actual derivative leakage.
+The bounds and the radius are computed from these data. The kernel checks that the computed
+certificate is accepted and that its trajectory stays in the ball of radius `61/100`.
 -/
 
 open scoped NNReal
@@ -75,38 +75,14 @@ theorem narrow_offdiag_rejected :
     (1/250 : ℚ) * 2^3 < colNormS 2 numerics.A_col comparison centre 2 field 1 0 3 := by
   decide +kernel
 
-/-- Leakage bounds per pair of components: `13/50` on the diagonal, `3/250` off it. -/
-def E (l j : Fin 2) : ℚ := if l = j then 13/50 else 3/250
+/-- The certificate of the stored head. The finite defect, the leakage of the rounded comparison and
+the radius are computed. -/
+def cert : ChebCertQ 2 :=
+  .ofHead numerics field initial (defectCap (defectGrid 2 numerics.ν_q) numerics)
 
-def cert : ChebCertQ 2 where
-  Y₀ := 1/1000
-  Z₀ := 1/10000
-  Z₁ := 161/500
-  Z₂ := 3/4
-  r₀ := 1/100
-  R := fun _ => 3/5
-  K := 3/40
-  ε := 34/125
-  C := 3
-  B := 1/4
-
-private theorem finiteDefect : numerics.ChecksZ₀ExactCols (10^12) cert.Z₀ := by decide +kernel
-
-private theorem colChecksFin : ∀ l j (m : Fin 7),
-    colNormS 2 numerics.A_col comparison centre 2 field l j m ≤ E l j * 2^(m : ℕ) := by
-  intro l j m
-  fin_cases l <;> fin_cases j <;> fin_cases m <;> decide +kernel
-
-private theorem colChecks : ∀ l j, ∀ m < Mfar 2 field centre + 1,
-    colNormS 2 numerics.A_col comparison centre 2 field l j m ≤ E l j * 2^m := by
-  intro l j m hm
-  have hcut : Mfar 2 field centre + 1 = 7 := by decide +kernel
-  exact colChecksFin l j ⟨m, hcut ▸ hm⟩
-
-/-- The stored record `cert` passes the kernel checks of `ChebCertQ.ChecksK`. -/
-theorem solutionChecks : cert.ChecksK .exactCols (10^12) E numerics field initial := by
-  refine ⟨finiteDefect, ?_, ?_, ?_, colChecks,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+/-- The computed certificate is accepted, and the computed bound of its trajectory is at most
+`61/100`. -/
+theorem accepted : cert.Accepts ∧ trajectoryCapQ 2 centre 2 cert.r₀ ≤ 61/100 := by decide +kernel
 
 noncomputable section
 
@@ -121,7 +97,9 @@ def anchor (l : Fin 2) : ℝ := (initial l : ℝ)
 private theorem certified :
     (∃! a ∈ closedBall data.abar (cert.r₀ : ℝ), data.G (banachField field) anchor a = 0) ∧
       finiteBlockMatrixNorm ν data.defect.finBlock < 1 :=
-  data.certifyK field initial cert E .exactCols (10^12) solutionChecks
+  have hν := data.toAtWeight.ν_q_pos
+  data.certifyK field initial cert _ .exactCols _ (checksK_ofHead numerics field initial hν
+    (checksZ₀By_defectCap (defectGrid_pos hν) numerics hν.le) accepted.1)
 
 /-- Realize the same coefficient witness that the checked inequalities select. -/
 def trajectory : ℝ → Fin 2 → ℝ :=
@@ -134,15 +112,11 @@ theorem physical_solution :
       ∀ g : ℝ → Fin 2 → ℝ, g (-1) = anchor → ContinuousOn g (Icc (-1 : ℝ) 1) →
         (∀ t ∈ Ico (-1 : ℝ) 1, HasDerivWithinAt g (IVP.vectorField field (g t)) (Ici t) t) →
         EqOn g trajectory (Icc (-1 : ℝ) 1) := by
-  apply data.physical_of_certified field anchor certified 1
-    (fun t ht => l1Chebyshev.norm_evalAtCLM_le_of_two_le (by change (2 : ℝ) ≤ 2; exact le_rfl) t ht)
-  have hc := data.norm_abar_le_of_checksCentre cert solutionChecks.centre
-  have hcap : cert.centreCap = 3/5 := by decide +kernel
-  rw [hcap] at hc
-  calc
-    (1 : ℝ) * (‖data.abar‖ + (cert.r₀ : ℝ)) ≤ 1 * ((↑(3/5 : ℚ) : ℝ) + (cert.r₀ : ℝ)) :=
-      by gcongr
-    _ = 61/100 := by norm_num [cert]
+  let root := data.certifiedOneSidedRoot (banachField field) anchor certified
+  obtain ⟨h, -, unique, -⟩ := data.physical_of_rows field anchor root.property.1 root.property.2
+  have hcap : (trajectoryCapQ 2 centre 2 cert.r₀ : ℝ) ≤ 61/100 :=
+    (Rat.cast_le.2 accepted.2).trans_eq (by norm_num)
+  exact ⟨{ h with in_R := fun t ht => closedBall_subset_closedBall hcap (h.in_R t ht) }, unique⟩
 
 end
 
