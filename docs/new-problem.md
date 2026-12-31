@@ -4,6 +4,9 @@
 
 Choose the exact equation, coefficient or state space, numerical description and validation step separately. A finite centre and matrix can be combined with a finite formula and proved estimates for the infinite tail; neither the exact residual nor the solution is required to have finite support. A successful finite calculation is useful only through its sound interpretation in the exact model. Failure of one check is not nonexistence. The modules below are public library imports and do not require an `Examples` import.
 
+If a coordinate recurrence specifies the modes, see [the product and division tests](recurrence.md).
+One gives bounded multiplication. The other decides if a constant and a multiple of the coordinate can be recovered with a prescribed bound.
+
 For an integral from known coefficients and a bound on the rest, start with
 [series observations](series-observations.md). This also explains when a change
 of representation is justified and what to check at a missing Fourier mode.

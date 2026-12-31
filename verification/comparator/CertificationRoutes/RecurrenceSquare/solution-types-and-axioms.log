@@ -1,0 +1,21 @@
+Lean 4.37.1. Challenge and Solution have the same stored theorem type.
+The audit checks permitted transitive axioms. The external Comparator was not run.
+
+RecurrenceSquareCheck.interval_branch {d : ℝ} (hd : LE.le.{0} 0 d) :
+  ∃ a u,
+    Eq.{1} a 0 ∧
+      (∃ m,
+          HasSum.{0, 0} (fun n => HMul.hMul.{0, 0, 0} (abs.{0} (u n)) (HPow.hPow.{0, 0, 0} 2 n)) m ∧
+            LE.le.{0} m (1 / 100)) ∧
+        ∀ (t : ℝ),
+          LE.le.{0} (abs.{0} t) 1 →
+            ∃ z,
+              HasSum.{0, 0}
+                  (fun n => HMul.hMul.{0, 0, 0} (u n) (RecurrenceSquareCheck.mode (RecurrenceSquareCheck.ultra d) t n))
+                  z ∧
+                Eq.{1} (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} t z) 2) a)
+                    (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} t 2)
+                      (HMul.hMul.{0, 0, 0} (1 / 1000) (HPow.hPow.{0, 0, 0} t 3))) ∧
+                  Eq.{1} (HAdd.hAdd.{0, 0, 0} t z)
+                    (HMul.hMul.{0, 0, 0} t √(HAdd.hAdd.{0, 0, 0} 1 (HDiv.hDiv.{0, 0, 0} t 1000)))
+'RecurrenceSquareCheck.interval_branch' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]

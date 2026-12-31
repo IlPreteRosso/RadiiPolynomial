@@ -63,6 +63,11 @@ From the package root, `lake build` builds the library and essential examples (`
 
 ## Where next
 
+[Building a product from a recurrence](docs/recurrence.md) starts with one generator
+row. The [square equation](verification/comparator/CertificationRoutes/RecurrenceSquare)
+shows how the same modes admit a solution in two norms while only the stronger
+norm admits the specified correction.
+
 For a signed expansion with a finite head and an absolute tail budget, see
 [Integrating a series](docs/series-observations.md). The
 [Chebyshev load example](verification/comparator/CertificationRoutes/ChebyshevLoad)
