@@ -332,9 +332,6 @@ theorem check_Z2 : aQ * LC * eC ≤ Z2c := by decide +kernel
 /-- `‖ū‖ + r₁ ≤ 1`, so `e^(‖ū‖ + r) ≤ e` on both balls. -/
 theorem check_mr1 : mC + r1 ≤ 1 := by decide +kernel
 
-/-- The head defect is a contraction (head injectivity of `M`). -/
-theorem check_ZH : ZHC < 1 := by decide +kernel
-
 /-- The radii inequality at `r₀`. -/
 theorem check_radii_r0 : Z2c * r0 ^ 2 - (1 - Z0c - Z1c) * r0 + Y0c < 0 := by decide +kernel
 

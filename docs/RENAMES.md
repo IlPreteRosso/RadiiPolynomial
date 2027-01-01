@@ -5404,9 +5404,9 @@ renamed with them. No compatibility aliases.
 
 ## U-A exponential family (2026-11-04)
 
-Three head/tail faces retired to the staged record at B5 are revived because the exponential
-consumer `Examples/Fourier/Exponential` reaches them (endpoint
-`FourierExponential.exponential_analytic_solution`). Their statements are byte-identical to the
+Three head/tail faces retired to the staged record at B5 were revived for the exponential
+consumer `Examples/Fourier/Exponential`. The last column records the current uses after
+the finite-row revision. Their statements are byte-identical to the
 staged record. The DELETE row `headProj_comp_headProj` stays deleted (idempotence is consumed in
 the `IsIdempotentElem` form). New declarations of the unit need no row (precedent: "Fourier
 realization bridge"); the trial → library map is in the unit report
@@ -5415,9 +5415,9 @@ compatibility aliases.
 
 | FQN | B5 disposition | U-A disposition | endpoint trail |
 |---|---|---|---|
-| `RadiiPolynomial.lpOneAlg.headProj_single` | STAGED (B5RecordL1HeadTail.lean) | REVIVED (Analysis/SequenceSpace/WeightedL1/Diagonal.lean:162) | `exponential_analytic_solution` ← `exponential_l1_solution` ← `exponential_l1_enclosure` ← `exponential_radii` ← `Aop_injective` ← `norm_head_defect_le`; also the proof of `tailProj_single` |
+| `RadiiPolynomial.lpOneAlg.headProj_single` | STAGED (B5RecordL1HeadTail.lean) | REVIVED (Analysis/SequenceSpace/WeightedL1/Diagonal.lean:162) | `exponential_analytic_solution` ← `exponential_l1_solution` ← `exponential_l1_enclosure` ← `exponential_radii` ← `Y0_bound` ← `norm_Aop_Lam_le` ← `tailProj_single` |
 | `RadiiPolynomial.lpOneAlg.tailProj_single` | STAGED (B5RecordL1HeadTail.lean) | REVIVED (Analysis/SequenceSpace/WeightedL1/Diagonal.lean:175) | … ← `exponential_radii` ← `Y0_bound`, `Z1_bound`, `Z2_bound` ← `norm_Aop_Lam_le` |
-| `RadiiPolynomial.lpOneAlg.isIdempotentElem_headProj` | STAGED (B5RecordL1HeadTail.lean) | REVIVED (Analysis/SequenceSpace/WeightedL1/Diagonal.lean:184) | … ← `exponential_radii` ← `Aop_injective` |
+| `RadiiPolynomial.lpOneAlg.isIdempotentElem_headProj` | STAGED (B5RecordL1HeadTail.lean) | REVIVED (Analysis/SequenceSpace/WeightedL1/Diagonal.lean:184) | `RecurrenceIntegration.exact_head` ← `observation_enclosure` ← `tail_twice` via the complementary projection |
 
 ## U-B Duffing family (2026-11-04)
 
@@ -6549,3 +6549,29 @@ All public names, types and existing import routes are preserved.
 | `ChaosSquareRoot.inverse` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
 | `ChaosSquareRoot.input` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
 | `ChaosSquareRoot.completeSpaceEvenLaurent` | `Examples/PolynomialChaos/SquareRoot/Model` | The same data are available before either numerical check. |
+
+## Operator responses and path comparison
+
+The name of `RadiiPolynomial.Examples.Fourier.ComplexHeat.heat_contour_solution`
+is unchanged. After the two trajectories its conclusion now gives two
+`Follows` proofs, one uniqueness statement for each contour and the same
+endpoint bounds and physical separation. For a proof `h` of `Follows`,
+use `h.1` for the initial state, `h.2.1` for the joins and `h.2.2` for
+the interior rows. Uniqueness concerns only indices below 256.
+
+The [library guide](library-guide.md) describes the added linear response
+solver, the Volterra comparison and the Taylor-to-cosine transfer.
+The latter preserves the time of the prescribed datum. It leaves the
+existing Chebyshev problem at time −1 unchanged.
+
+## Finite changes to a return
+
+`FourierExponential.Aop_injective` now follows from the existing
+`FourierExponential.Z0_bound` and the tail rows of `FourierExponential.toRealSeq_Aop`.
+The duplicate head test and its example-specific lemmas
+`FourierExponential.Mop_headProj`, `FourierExponential.norm_head_defect_le` and
+`FourierExponential.Numbers.check_ZH` have been removed. For a new proof use
+`RadiiPolynomial.lpOneAlg.injective_of_tail_eq_of_norm_id_sub_comp_lt_one` when
+only finitely many output rows differ from an injection, or
+`RadiiPolynomial.injective_of_finiteRank_sub_of_norm_id_sub_comp_lt_one`
+when the difference has finite rank. See the [library guide](library-guide.md#when-does-the-defect-bound-also-prove-injectivity).

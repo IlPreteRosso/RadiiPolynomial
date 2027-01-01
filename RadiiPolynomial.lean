@@ -16,6 +16,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Pairing
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Bootstrap
 import RadiiPolynomial.Analysis.SequenceSpace.Geometric
 import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev
+import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.FromTaylor
 import RadiiPolynomial.Analysis.SequenceSpace.Recurrence
 import RadiiPolynomial.Analysis.SequenceSpace.Legendre
 import RadiiPolynomial.Analysis.SequenceSpace.CrossGeometry
@@ -27,6 +28,7 @@ import RadiiPolynomial.Analysis.SequenceSpace.Chebyshev.WeightedIntegral
 import RadiiPolynomial.Analysis.SequenceSpace.Fourier.DerivativeRows
 import RadiiPolynomial.Analysis.Calculus.ODEUniqueness
 import RadiiPolynomial.Analysis.Calculus.LocalBranch
+import RadiiPolynomial.Analysis.Calculus.Volterra
 import RadiiPolynomial.Analysis.Calculus.Duhamel
 import RadiiPolynomial.Analysis.Calculus.ExponentialSeries
 import RadiiPolynomial.Analysis.NormedAlgebra.AnchoredPrimitive
@@ -48,6 +50,7 @@ import RadiiPolynomial.Applications.IVP.Taylor.Analyticity
 import RadiiPolynomial.Applications.IVP.Taylor.ComplexTime
 import RadiiPolynomial.Certification.IVP.Taylor
 import RadiiPolynomial.Applications.IVP.Chebyshev
+import RadiiPolynomial.Applications.IVP.Chebyshev.FromTaylor
 import RadiiPolynomial.Certification.IVP.Chebyshev
 import RadiiPolynomial.Applications.Galerkin.Face
 import RadiiPolynomial.Applications.FiniteDimensional.Face

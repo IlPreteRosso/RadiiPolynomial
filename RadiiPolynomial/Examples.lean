@@ -6,6 +6,7 @@ import RadiiPolynomial.Examples.IVP.Taylor.Example81.Algebra
 import RadiiPolynomial.Examples.IVP.Taylor.Example81.Certificate
 import RadiiPolynomial.Examples.IVP.Taylor.Example81.Analytic
 import RadiiPolynomial.Examples.IVP.Taylor.Example81.Analyticity
+import RadiiPolynomial.Examples.IVP.Taylor.Example81.Cosine
 import RadiiPolynomial.Examples.IVP.Taylor.Example83.Numbers
 import RadiiPolynomial.Examples.IVP.Taylor.Example83.Algebra
 import RadiiPolynomial.Examples.IVP.Taylor.Example83.Certificate
@@ -39,7 +40,7 @@ import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Enclosure
 import RadiiPolynomial.Examples.Fourier.Duffing.Combined.Comparison
 import RadiiPolynomial.Examples.Fourier.Duffing.Even.Analytic
 import RadiiPolynomial.Examples.Fourier.Riccati.Analytic
-import RadiiPolynomial.Examples.Fourier.Exponential.Analytic
+import RadiiPolynomial.Examples.Fourier.Exponential.Response
 import RadiiPolynomial.Examples.Fourier.GrayScott.Analytic
 import RadiiPolynomial.Examples.Fourier.FitzHughNagumo
 import RadiiPolynomial.Examples.Fourier.ConvectiveCahnHilliard.Classical

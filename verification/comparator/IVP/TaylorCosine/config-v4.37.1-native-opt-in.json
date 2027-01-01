@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ChallengeNative",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TaylorCosine.original_weight_fails",
+    "TaylorCosine.enclosure"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "Example81.Cosine.residual._native.native_decide.ax_1_1"
+  ]
+}

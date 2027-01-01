@@ -33,9 +33,8 @@ theorem observation_norm_le_iff {C : ℝ} (hC : 0 ≤ C) :
   · exact h i ‹i ∉ H›
 
 private theorem tail_twice (x : Space w) :
-    tailProj (𝕜 := ℝ) H (tailProj (𝕜 := ℝ) H x) = tailProj (𝕜 := ℝ) H x := by
-  refine ext_toRealSeq (funext fun i => ?_)
-  by_cases hi : i ∈ H <;> simp only [toRealSeq_tailProj, hi, ite_true, ite_false]
+    tailProj (𝕜 := ℝ) H (tailProj (𝕜 := ℝ) H x) = tailProj (𝕜 := ℝ) H x :=
+  DFunLike.congr_fun (isIdempotentElem_headProj (𝕜 := ℝ) (G := WeightedScalar ℝ w) H).one_sub.eq x
 
 /-- A finite-head error estimate holds exactly when every omitted observation
 column meets the proposed weighted price. Testing on a single omitted atom

@@ -15,5 +15,6 @@ import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Diagonal
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.Bootstrap
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.PartialEvaluation
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.BlockReturn
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.FiniteRows
 
 /-! Public API for generic weighted `l1` sequence algebras. -/

@@ -42,16 +42,21 @@ def archivedCenter : State :=
 def profile (a : State) (x : ℝ) : ℂ :=
   RadiiPolynomial.Fourier.realization (coeff a) ((2 * Real.pi) * x)
 
-/-- The two contour IVPs, their exact joins, and their distinguishable endpoints. -/
+/-- A competing solution needs the prescribed initial state, exact joins and
+the interior equation at each mode. Entries from index 256 onward are free. -/
+def Follows (z : ℕ → ℂ) (u : ℕ → Path) : Prop :=
+  u 0 0 = initial ∧ (∀ i, i + 1 < 256 → u (i + 1) 0 = u i 1) ∧
+    ∀ i < 256, ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ k : ℤ,
+      HasDerivAt (fun s : ℝ => coeff (pathExtension (u i) s) k)
+        (rightHandSide (z i) (pathExtension (u i) t) k) t
+
+/-- Each contour determines its active segments uniquely. The two endpoint states
+are separated in coefficient norm and their physical profiles differ. -/
 def ContourGoal : Prop :=
   ∃ upper lower : ℕ → Path,
-    upper 0 0 = initial ∧ lower 0 0 = initial ∧
-    (∀ i, i+1 < 256 → upper (i+1) 0 = upper i 1 ∧ lower (i+1) 0 = lower i 1) ∧
-    (∀ i < 256, ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ k : ℤ,
-      HasDerivAt (fun s : ℝ => coeff (pathExtension (upper i) s) k)
-        (rightHandSide (stepIncrement i) (pathExtension (upper i) t) k) t ∧
-      HasDerivAt (fun s : ℝ => coeff (pathExtension (lower i) s) k)
-        (rightHandSide (conj (stepIncrement i)) (pathExtension (lower i) t) k) t) ∧
+    Follows stepIncrement upper ∧ Follows (fun i => conj (stepIncrement i)) lower ∧
+    (∀ w, Follows stepIncrement w → ∀ i < 256, w i = upper i) ∧
+    (∀ w, Follows (fun i => conj (stepIncrement i)) w → ∀ i < 256, w i = lower i) ∧
     ‖upper 255 1 - archivedCenter‖ < (22 / 1000 : ℝ) ∧
     (1320987 / 1000 : ℝ) ≤ ‖upper 255 1 - lower 255 1‖ ∧
     (1668 / 10 : ℝ) < (coeff (upper 255 1) 0).im ∧

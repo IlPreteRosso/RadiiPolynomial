@@ -11,6 +11,62 @@ For Example 8.1, `IVP.HeadData.forTaylor` constructs the finite comparison from 
 
 The generic local radii-polynomial theorem remains `RadiiPolynomial.general_radii_polynomial_theorem`. For a step with a complete nonempty invariant set and a separate comparison region, `RadiiPolynomial.exists_solution_of_mapsTo` consumes directional raw detection; `exists_solution_of_closedBall` and `exists_solution_of_ball_contraction` are ball constructors. A target solution is unique only with target competitor coverage, an inverse transport, or a separate physical uniqueness proof. See [validation and transport](new-problem.md#validation-and-physical-transport).
 
+## When does the defect bound also prove injectivity?
+
+Let $A,S:Y\to X$ and $L:X\to Y$ be bounded linear maps with $X$ complete.
+The bound $\|I-AL\|<1$ makes $A$ onto. Suppose $S$ is injective and
+$V=\operatorname{ran}(A-S)$ is finite-dimensional. Both $A$ and $S$ take
+$A^{-1}(V)$ into $V$. There $S$ is injective and $A$ is onto, so the
+dimensions agree. The restriction of $A$ is therefore injective. Its
+domain contains the whole kernel of $A$.
+
+Use [the finite-rank theorem](../RadiiPolynomial/Analysis/Norm/FiniteRankReturn.lean)
+or, for a weighted coefficient state, supply the exceptional rows to
+[`lpOneAlg.injective_of_tail_eq_of_norm_id_sub_comp_lt_one`](../RadiiPolynomial/Analysis/SequenceSpace/WeightedL1/FiniteRows.lean).
+The [exponential Fourier certificate](../RadiiPolynomial/Examples/Fourier/Exponential/Certificate.lean)
+takes $S=-I$, checks agreement off the 21 central modes and reuses its $Z_0$ estimate.
+This eliminates a separate head defect calculation. Without a comparison
+hypothesis the inference can fail. The left shift after the right shift
+on one-sided sequences gives the identity, yet the left shift kills the constant mode.
+
+## How accurately must a linear correction act?
+
+Let the state space be complete. Let $M$ be a bounded linear map on states and $B$
+a bounded linear map from loads to states. Suppose the original rows for a state $x$
+and a load $f$ are equivalent to $M x = B f$.
+Supply $\|I-M\|\le q<1$ and $\|B\|\le L$ to [Response.solve](../RadiiPolynomial/Core/Response.lean).
+It gives invertibility of $M$, the equivalence with $x=Gf$ for $G=M^{-1}B$,
+and $\|G\|\le L/(1-q)$. This retains the cost of the **combined** forcing map.
+The [Lorenz chart](../RadiiPolynomial/Examples/Parameterization/LorenzCycleConnection/Proof/Chart/ShiftedReturn.lean)
+uses it at sampled Taylor orders and after shifting order. The chart supplies the row identity.
+
+If $G$ has dense range, the relative test $\|(G-B)f\|\le q\|Gf\|$ for every $f$
+is precisely the state defect bound $\|I-M\|\le q$.
+Conversely, given linear maps $G$ and $B$ with $G$ of dense range in a complete
+state space, the relative bound with $0\le q<1$ holds exactly when a continuous
+linear automorphism $M$ satisfies $MG=B$ and $\|I-M\|\le q$. This $M$ is unique. The construction extends $Gf\mapsto Gf-Bf$
+by continuity and subtracts it from the identity. The load space in this direction
+only needs a vector space structure. For the classical factorization on the range see
+[Embry's theorem as stated by Moslehian, Kian and Xu, §2](https://arxiv.org/pdf/1904.08680#page=4).
+Density and the strict Neumann bound give the full-space conclusion.
+The solve itself requires no density. If responses stay in a proper closed
+subspace, as with fixed initial data, the relative statements do not apply
+on the ambient space. These linear results alone do not certify a nonlinear
+step or an enclosure about a nonzero centre.
+
+At the [exponential Fourier solution](../RadiiPolynomial/Examples/Fourier/Exponential/Response.lean),
+linearizing the **symmetrized coefficient equation** gives $D x=\Lambda f$
+with $\Lambda_k=1/(1+k^2)$. For an odd load the solution is $x=-\Lambda f$.
+Applying the injective approximate inverse $A$ gives $M=AD$ and $B=A\Lambda$.
+The exact response has norm at most $34$, and $B$ has relative error at most $13/500$.
+Keeping the 21 central modes of $Bf$ before solving gives absolute operator error
+at most $1/118$, yet every strict uniform relative bound fails. A direct check
+uses the load $e_{11}$. The projection kills $B e_{11}$ while $G e_{11}$ is
+nonzero since $DG=\Lambda$ and $\Lambda$ is injective. The same obstruction
+applies to any approximation with a nonzero kernel.
+See the [linear response challenge](../verification/comparator/Fourier/ExponentialResponse/README.md)
+for the order of operations and the competing error measures.
+
 ## Families and numerical routes
 
 | Family | Exact mathematical data and caller obligations | Public route |
@@ -22,10 +78,11 @@ The generic local radii-polynomial theorem remains `RadiiPolynomial.general_radi
 | Natural-index power series | Polynomial/forcing and `SeriesNewton`, weight, head support, nonzero tail symbol and computed bound | `Certification.PowerSeries.PolynomialZero`; `SeriesPolynomialTest.existsUnique`, `.root_spec`, `.observe` |
 | Taylor IVP | Polynomial vector field, anchor, weight, finite return/comparison and checks; raw rows and physical trajectory class | `Certification.IVP.Taylor`; `IVP.TaylorCertQ.certify` and Taylor analytic module |
 | Chebyshev IVP | The same finite data format but Chebyshev rows, boundary at −1, comparison/leakage and evaluation bounds | `Certification.IVP.Chebyshev`; `ChebCertQ.ofHead` for the numbers and the radius, `data.certifyK`, `data.oneSidedRootEquiv` and Chebyshev analytic module |
-| Real recurrence modes | Normalized row, weight and interval point | [Recurrence](recurrence.md), `Recurrence.exists_product` and `IsProduct.observe` |
-| Generic algebra operations on recurrence series | Chosen model and its elements, retained through evaluation. For interval realization also supply $c_0=0$, $c_n\le 1/2$ and $w_n\ge 1$ | [Model.Series](recurrence.md#keep-the-selected-product-through-polynomial-evaluation), `Model.realize` and `Model.eval` |
+| Finite polynomial product | Symmetric recurrence with $c_0=0$ and nonzero forward coefficients | [Recurrence](recurrence.md), `Recurrence.polyBasis` and `Linearization.coeff_eq_repr` |
+| Weighted recurrence products | $c_0=0$, nonzero forward steps, positive weights and an absolute column estimate, or a sign criterion with both weight laws | [Product construction](recurrence.md#the-exact-test-for-series), `Recurrence.product_bound_iff`, `Model.ofColumnBound`, `Model.ofNonnegative`, `Model.ofRow`, `Model.ofParity`, `Model.ofComparison` |
+| Generic algebra operations on recurrence series | Chosen model and its elements, retained through evaluation. For interval realization also supply $c_0=0$, $c_n\le 1/2$ and $w_n\ge 1$ | [Model.Series](recurrence.md#keep-the-selected-product-through-polynomial-evaluation), `Model.realize`, `Model.eval` and `IsProduct.observe` |
 | Weighted observation | Exact finite head and weighted tail budget. Positive weights for a bounded linear observation. Nondecreasing weights at least one for the Chebyshev integral | [Least radius](series-observations.md#what-if-the-tail-budget-is-weighted), `WeightedBasis.observation_enclosure` and `observation_radius_le`, `ChebyshevIntegral.weighted_error_le` |
-| Coordinate division | Geometric weight and limiting recurrence coefficient | [Sharp price](recurrence.md#why-the-operator-has-its-own-test), `IsProduct.hasBoundedDivision_iff` and `CoordinateSquare.exists_unique` |
+| Coordinate division | Given product, $c_0=0$, nondecreasing $c_n\le1/2$, $c_n\to b$, weight $\nu^n$ with $\nu\ge1$ and $K\ge0$ | [Sharp price](recurrence.md#why-the-operator-has-its-own-test), `IsProduct.hasBoundedDivision_iff` and `CoordinateSquare.exists_unique` |
 | Ordinary Chebyshev integral | Coefficients multiplying each $T_n$ once, a finite head and an absolute tail budget | [Series observations](series-observations.md), `ChebyshevIntegral.error_le` and `error_le_iff` |
 | Legendre to symmetric Laurent | A weight dominating the geometric column bound at the target radius | [Change of representation](series-observations.md#changing-coordinates-before-observation), `CrossGeometry.legendreToChebyshev` |
 | Stored Chebyshev row against a given polynomial on $[-1, 1]$ | The rational row (undoubled: $a_0 + 2\sum a_k T_k$), the polynomial as a `CompPoly` in stored rows, and one exact rational inequality for the mass of the difference | `Analysis.SequenceSpace.Chebyshev.FiniteRow`; `abs_chebSum_sub_evalBanach_le`; used in `Examples/IVP/Chebyshev/Blasius` |
@@ -50,7 +107,7 @@ For the BBM example the Fourier multiplier is $d_k=-ik/(1+k^2)$ and $K$ combines
 
 ## F. One equation, two expansions
 
-The library proves $\dot u = u^2 - u$ with value $\tfrac12$ twice. These are different initial value problems: the anchors differ, and neither theorem is transported into the other. The affine substitution transports a Taylor zero into Chebyshev zeros in the BBM example only (`BBMDilation.dilation_zero`, `BBMDilation.dilation_curve`).
+The two examples below solve $\dot u = u^2 - u$ with the same initial value $\tfrac12$ at different times. A change of basis alone keeps the time of the datum fixed.
 
 | | Example 8.1 (Taylor) | Example 14.2.1 (Chebyshev) |
 |---|---|---|
@@ -62,6 +119,52 @@ The library proves $\dot u = u^2 - u$ with value $\tfrac12$ twice. These are dif
 | Coefficient call | `IVP.TaylorCertQ.certify`, given checked data | `data.certifyK`, given its kernel-scale checks |
 | Function call | `IVP.x_analytic_isBallSolution_of_rows` plus `IVP.IsBallSolution.eqOn` | `data.x_sol_isSolution_of_compPoly_of_rows_of_evalBound` plus `ChebyshevIVP.IsSolution.eqOn_of_compPoly` |
 | Final theorem | `Example81.Cert.analytic_existsUnique` | `Example1421.Cert.analytic_solution_existsUnique_radius_one` |
+
+### Keeping the datum at zero
+
+Suppose a Taylor solution of a polynomial IVP lies within $r$ of a centre in
+Taylor weight $s$. To read the same solution in one-sided cosine storage at
+weight $\rho\ge 1$, check
+$s\ge (\rho+\rho^{-1})/2$.
+[The conversion theorem](../RadiiPolynomial/Analysis/SequenceSpace/Chebyshev/FromTaylor.lean)
+constructs a linear map of norm at most one. The condition is necessary
+even for a bounded linear conversion that may use the negative slots.
+It concerns conversion of the whole space. Each polynomial separately has
+a finite expansion at every weight.
+
+[ChebyshevIVP.transfer_enclosure](../RadiiPolynomial/Applications/IVP/Chebyshev/FromTaylor.lean)
+takes the weight inequality, the Taylor rows and the source ball membership.
+The converted centre works with the same radius. The positive rows follow
+from the realized derivative and the one-sided storage law. Every stored
+competitor with the same rows and datum agrees by IVP uniqueness and
+separation of coefficients. No inverse conversion is needed.
+
+At $\rho=2$ the least source weight is $5/4$. The weight-one certificate
+above therefore needs an additional estimate.
+[Example81.Cosine.enclosure](../verification/comparator/IVP/TaylorCosine/README.md)
+rechecks the same Taylor data at $5/4$ and transfers the $1/10$ enclosure
+to a six-term cosine centre. No cosine inverse is computed.
+The BBM example uses a different transformation, an affine substitution
+(`BBMDilation.dilation_zero`, `BBMDilation.dilation_curve`).
+
+### Comparing paths beyond the validation ball
+
+For two continuous paths on a compact time interval with a common initial
+term, first justify interval integrability of both integrands so the mild equations
+can be subtracted. Supply a bound on the propagator and a
+Lipschitz bound for the forcing difference along the paths to
+[eqOn_of_volterra_sub](../RadiiPolynomial/Analysis/Calculus/Volterra.lean).
+For a bounded bilinear action $B$, `eqOn_of_quadratic_volterra_sub` derives this
+bound by splitting $B(u,u)-B(v,v)=B(u-v,u)+B(v,u-v)$.
+Grönwall gives equality without a smallness test on the competitor.
+
+In [ComplexHeat](../verification/comparator/Fourier/ComplexHeat/README.md)
+the incoming value and interior Fourier equations recover the mild equation.
+The theorem `heat_contour_solution` compares all trajectories continuous in
+bilateral Fourier ℓ¹ with those data on the 256 active segments of a
+single contour. The two contours give different profiles at their common
+endpoint. See the [conclusion change](RENAMES.md#operator-responses-and-path-comparison)
+for the components of each `Follows` proof.
 
 ## What else the library holds, and what the examples prove
 
@@ -117,6 +220,7 @@ Further examples end in these statements.
 | [`Fourier/Duffing/Polynomial/Eigenpair`](../RadiiPolynomial/Examples/Fourier/Duffing/Polynomial/Eigenpair) | `FourierDuffing.Polynomial.Eigenpair.duffing_eigenfunction_analytic`: an eigenvalue $\lambda > 4$ with a real-analytic periodic eigenfunction |
 | [`Fourier/Duffing/Polynomial/Eigenpair`](../RadiiPolynomial/Examples/Fourier/Duffing/Polynomial/Eigenpair) | `FourierDuffing.Polynomial.Eigenpair.duffing_eigenpair_box` and `FourierDuffing.Polynomial.Eigenpair.duffing_eigenpair_box_remainder`: exactly one eigenpair $(v, \lambda)$ with $\langle v, v\rangle = 1$ in the box $\lVert v - \bar v\rVert \le 1/30$, $\lvert\lambda - \bar\lambda\rvert \le 13/100$, and in the box $\lVert v - \bar v\rVert \le 1/30$, $\lvert\lambda - \bar\lambda\rvert \le 1/5$; the one-radius inequality of the same bounds fails at every radius $r \ge 13/100$ |
 | [`Fourier/Riccati`](../RadiiPolynomial/Examples/Fourier/Riccati) | `FourierRiccati.coefficient_error`: $\lvert a_n - \bar a_n\rvert \le \tfrac1{100}\,\nu^{-\lvert n\rvert}$ |
+| [`Fourier/Exponential`](../RadiiPolynomial/Examples/Fourier/Exponential) | `FourierExponential.exponential_analytic_solution` gives the even periodic slab profile. `linearResponse_iff` and `truncation_contrast` describe the response of its symmetrized coefficient equation. |
 | [`Fourier/EpitaxialGrowth`](../RadiiPolynomial/Examples/Fourier/EpitaxialGrowth) | `RadiiPolynomial.Examples.Fourier.EpitaxialGrowth.epitaxial_global_solution`: for the Fourier coefficients of $h_t = \Delta e^{-\Delta h}$ on the two-dimensional torus, every $\alpha \in (0, 1)$ and all data of mean zero with $\sum_k \lvert k\rvert^2 \lvert h_{0,k}\rvert \le (1-\alpha)/(2(2-\alpha))$ have a solution for all $t \ge 0$ with $\sum_k \lvert k\rvert^2 \sup_{t \ge 0} e^{\alpha t\lvert k\rvert} \lvert h_k(t)\rvert$ finite. This is the existence sentence of Theorem 1 of David M. Ambrose (arXiv:1807.01740v1, page 8) in dimension 2. Uniqueness, the radius of analyticity and other dimensions are not treated. The [reader package](../verification/comparator/Fourier/EpitaxialGrowth/README.md) states the claim. |
 | [`Parameterization/KawaharaSoliton`](../RadiiPolynomial/Examples/Parameterization/KawaharaSoliton) | `RadiiPolynomial.Examples.Parameterization.KawaharaSoliton.kawahara_even_soliton`: the equation $u - \frac{1}{12}u'' + \frac{239}{2880}u'''' + \frac{15}{2}u^2 = 0$ on the line has an even nonzero solution $u$ of class $C^4$ that tends to 0 at both ends with $u'$, $u''$, $u'''$. Every element of the kernel of the linearization at $u$ that is of class $C^4$ and tends to 0 at both ends with its derivatives through order 3 is a real multiple of $u'$. The linearization has a real eigenvalue within $1/1000$ of $-1.145218$ with an even nonzero eigenfunction that tends to 0. This is the travelling-wave form of the Kawahara equation at $T = 0.35$, $c = 0.9$ of Matthieu Cadiot, Jean-Philippe Lessard and Jean-Christophe Nave (arXiv:2302.12877v3, pages 31, 35 and 37). The distance to an approximation, uniqueness, simplicity of that eigenvalue and stability in time are not treated. The [reader package](../verification/comparator/Parameterization/KawaharaSoliton/README.md) states the claim. |
 | [`Galerkin/Fisher`](../RadiiPolynomial/Examples/Galerkin/Fisher.lean) | `ExampleFisher.norm_A_fderiv_fisherGalerkin_sub_le`: a $Z_2$ bound alone |

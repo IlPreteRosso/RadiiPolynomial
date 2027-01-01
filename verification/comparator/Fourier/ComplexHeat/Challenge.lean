@@ -2,7 +2,8 @@ import Paper
 
 namespace ComplexHeatComparator
 
-/-- Construct both coefficient trajectories and certify the physical endpoint separation. -/
+/-- Construct both trajectories, prove uniqueness on each contour's active steps and
+certify the endpoint bounds and physical separation. -/
 theorem contour_endpoints : ContourGoal := by
   sorry
 

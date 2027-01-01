@@ -1,0 +1,39 @@
+Lean 4.37.1. Separate challenge and solution imports gave identical stored theorem types.
+The solution uses the nine native inputs listed below. The standalone Comparator was not run.
+
+SlabResponseCheck.linearized_slab :
+  ∃ G,
+    (∀ (x : FourierExponential.X) (f : FourierExponential.Family.X FourierExponential.ν₆₅),
+        Eq.{1} (SlabResponseCheck.D x) (SlabResponseCheck.Λ f) ↔ Eq.{1} x (G f)) ∧
+      LE.le.{0} (Norm.norm.{0} G) 34 ∧
+        (∀ (f : SlabResponseCheck.X),
+            LE.le.{0} (Norm.norm.{0} (HSub.hSub.{0, 0, 0} (G f) (SlabResponseCheck.B f)))
+              (HMul.hMul.{0, 0, 0} (13 / 500) (Norm.norm.{0} (G f)))) ∧
+          (∀ (q : ℝ),
+              LE.le.{0} 0 q →
+                ((∀ (f : SlabResponseCheck.X),
+                    LE.le.{0} (Norm.norm.{0} (HSub.hSub.{0, 0, 0} (G f) (SlabResponseCheck.B f)))
+                      (HMul.hMul.{0, 0, 0} q (Norm.norm.{0} (G f)))) ↔
+                  LE.le.{0}
+                    (Norm.norm.{0}
+                      (HSub.hSub.{0, 0, 0} (ContinuousLinearMap.id.{0, 0} ℂ SlabResponseCheck.X) SlabResponseCheck.M))
+                    q)) ∧
+            LE.le.{0} (Norm.norm.{0} (HSub.hSub.{0, 0, 0} G SlabResponseCheck.C)) (1 / 118) ∧
+              ∀ (q : ℝ),
+                LE.le.{0} 0 q →
+                  LT.lt.{0} q 1 →
+                    ¬∀ (f : SlabResponseCheck.X),
+                        LE.le.{0} (Norm.norm.{0} (HSub.hSub.{0, 0, 0} (G f) (SlabResponseCheck.C f)))
+                          (HMul.hMul.{0, 0, 0} q (Norm.norm.{0} (G f)))
+'SlabResponseCheck.linearized_slab' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u},
+ FourierExponential.Numbers.check_L_cols._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_Y._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_Z0_cols_0._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_Z0_cols_1._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_Z0_cols_2._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_normE._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_normU._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_rho_0._native.native_decide.ax_1_1,
+ FourierExponential.Numbers.check_rho_1._native.native_decide.ax_1_1]

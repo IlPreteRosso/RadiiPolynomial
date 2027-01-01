@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SlabResponseCheck.linearized_slab"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "FourierExponential.Numbers.check_L_cols._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_Y._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_Z0_cols_0._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_Z0_cols_1._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_Z0_cols_2._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_normE._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_normU._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_rho_0._native.native_decide.ax_1_1",
+    "FourierExponential.Numbers.check_rho_1._native.native_decide.ax_1_1"
+  ]
+}

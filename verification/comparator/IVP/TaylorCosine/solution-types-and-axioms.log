@@ -1,0 +1,45 @@
+TaylorCosine.original_weight_fails :
+  ¬∃ F,
+      ∀ (a : RadiiPolynomial.l1Weighted TaylorCosine.one) (t : ℝ),
+        LE.le.{0} (abs.{0} t) 1 → Eq.{1} ((F a).eval t) (a.eval t)
+'TaylorCosine.original_weight_fails' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
+TaylorCosine.enclosure :
+  ∃ b,
+    TaylorCosine.Rows b ∧
+      (∀ (c : TaylorCosine.State), TaylorCosine.Rows c → Eq.{1} c b) ∧
+        LE.le.{0} (Norm.norm.{0} (HSub.hSub.{0, 0, 0} (b 0) TaylorCosine.centre)) (1 / 10) ∧
+          AnalyticOnNhd.{0, 0, 0} ℝ (TaylorCosine.path b) (Set.Icc.{0} (-1) 1) ∧
+            (∀ (t : ℝ),
+                Membership.mem.{0, 0} (Set.Icc.{0} (-1) 1) t →
+                  LE.le.{0} (abs.{0} (HSub.hSub.{0, 0, 0} (TaylorCosine.path b t 0) (TaylorCosine.centre.eval t)))
+                    (1 / 10)) ∧
+              ∀ (t : ℝ),
+                Membership.mem.{0, 0} (Set.Ioo.{0} (-1) 1) t →
+                  HasDerivAt.{0, 0} (TaylorCosine.path b)
+                    (fun _i =>
+                      HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} (TaylorCosine.path b t 0) (TaylorCosine.path b t 0))
+                        (TaylorCosine.path b t 0))
+                    t
+'TaylorCosine.enclosure' depends on axioms: [propext,
+ Classical.choice.{u},
+ Quot.sound.{u},
+ Example81.Cosine.residual._native.native_decide.ax_1_1]
+
+def TaylorCosine.field : TaylorCosine.State → Fin 1 → RadiiPolynomial.l1Chebyshev TaylorCosine.two :=
+fun (b : TaylorCosine.State) (i : Fin 1) =>
+  have x := (b i).symmetrize;
+  x * x - x
+def TaylorCosine.Rows : TaylorCosine.State → Prop :=
+fun (b : TaylorCosine.State) =>
+  (∀ (i : Fin 1) (n : ℕ), (b i).toSeq (Int.negSucc n) = 0) ∧
+    (∀ (i : Fin 1), TaylorCosine.path b 0 i = 1 / 2) ∧
+      ∀ (i : Fin 1) (n : ℕ),
+        2 * (↑n + 1) * (b i).toSeq ↑(n + 1) + (TaylorCosine.field b i).toSeq ↑(n + 2) -
+            (TaylorCosine.field b i).toSeq ↑n =
+          0
+def TaylorCosine.centre : RadiiPolynomial.l1Chebyshev TaylorCosine.two :=
+RadiiPolynomial.l1Chebyshev.single 0 (1 / 2) + RadiiPolynomial.l1Chebyshev.single 1 (-231577 / 1966080) +
+        RadiiPolynomial.l1Chebyshev.single 3 (4087 / 1769472) +
+      RadiiPolynomial.l1Chebyshev.single 5 (-379 / 6881280) +
+    RadiiPolynomial.l1Chebyshev.single 7 (1 / 786432) +
+  RadiiPolynomial.l1Chebyshev.single 9 (-31 / 743178240)

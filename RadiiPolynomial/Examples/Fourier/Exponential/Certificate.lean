@@ -1,6 +1,7 @@
 import RadiiPolynomial.Examples.Fourier.Exponential.Numbers
 import RadiiPolynomial.Examples.Fourier.Exponential.Algebra
 import RadiiPolynomial.Core.Theorem
+import RadiiPolynomial.Analysis.SequenceSpace.WeightedL1.FiniteRows
 import RadiiPolynomial.Analysis.SequenceSpace.WeightedLp.Compatibility.FiniteBlockTransport
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -22,8 +23,7 @@ On it:
   head column sums of `I − A A†` (library `finsum_norm_le_of_cols`, `norm_headProj`) plus the tail
   `λ₁₁ (1 + a ‖Ē‖)` (`norm_tailProj_diagCLM_apply_le`); `Z₂ = a ‖A Λ‖ e` from the
   derivative-difference bound `norm_exp_sub_exp_le` (`‖ū‖ + r₁ ≤ 1`);
-* injectivity of `A` from the library head-injectivity service
-  `eq_zero_of_mem_of_norm_sub_comp_lt_one` on the finite-dimensional head range;
+* injectivity of `A` from the same `Z₀` bound and agreement with `−I` off the head;
 * the Core radii polynomial theorem `general_radii_polynomial_theorem_nondegenerate_local`, applied
   directly on `X` (real scalars by `restrictScalars`), at `r₀ = 10⁻⁵` and `r₁ = 1/100`;
 * evenness and reality of the zero from the family symmetries and uniqueness.
@@ -520,6 +520,14 @@ theorem headProj_add_tailProj_apply (y : X) :
     headProj (𝕜 := ℂ) H y + tailProj (𝕜 := ℂ) H y = y := by
   rw [tailProj_eq_one_sub, sub_apply, one_apply_eq_self, add_sub_cancel]
 
+/-- Smoothing outside the actual matrix head, where the smallest omitted frequency is 11. -/
+theorem norm_tail_Lam_le (w : X) : ‖tailProj (𝕜 := ℂ) H (Λ w)‖ ≤ (1 / 122 : ℝ) * ‖w‖ :=
+  norm_tailProj_diagCLM_apply_le H Family.lam 1 Family.norm_lam_le (by norm_num)
+    (fun k hk => by
+      rw [norm_lam]
+      exact (Rat.cast_le (K := ℝ).2 (lamQ_le_tail (fun hh => hk (mem_H.2 hh)))).trans_eq
+        (by norm_num)) w
+
 /-- **The `Z₀` bound** `‖I − A A†‖ ≤ Z_H + λ₁₁ (1 + a ‖Ē‖) ≤ Z₀`. -/
 theorem Z0_bound : ‖ContinuousLinearMap.id ℂ X - Aop ∘L Adag‖ ≤ (Z0c : ℝ) := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num [Z0c]) fun h => ?_
@@ -531,15 +539,9 @@ theorem Z0_bound : ‖ContinuousLinearMap.id ℂ X - Aop ∘L Adag‖ ≤ (Z0c :
     rw [sub_apply, ContinuousLinearMap.id_apply,
       ContinuousLinearMap.comp_apply, map_sub, tailProj_Aop, Adag_apply, map_add, map_neg]
     abel
-  have hlam : ∀ w : X, ‖tailProj (𝕜 := ℂ) H (Λ w)‖ ≤ (1 / 122 : ℝ) * ‖w‖ := fun w =>
-    norm_tailProj_diagCLM_apply_le H Family.lam 1 Family.norm_lam_le (by norm_num)
-      (fun k hk => by
-        rw [norm_lam]
-        exact (Rat.cast_le (K := ℝ).2 (lamQ_le_tail (fun hh => hk (mem_H.2 hh)))).trans_eq
-          (by norm_num)) w
   have ht : ‖tailProj (𝕜 := ℂ) H (T h)‖ ≤ (1 / 122 : ℝ) * ((1 + (aQ : ℝ) * EC) * ‖h‖) := by
     rw [htail]
-    exact (hlam _).trans (mul_le_mul_of_nonneg_left (norm_V_le h) (by norm_num))
+    exact (norm_tail_Lam_le _).trans (mul_le_mul_of_nonneg_left (norm_V_le h) (by norm_num))
   have hZ : (ZHC : ℝ) + 1 / 122 * (1 + (aQ : ℝ) * (EC : ℝ)) ≤ (Z0c : ℝ) := by
     have h := Rat.cast_le (K := ℝ).2 check_Z0
     push_cast at h
@@ -621,72 +623,16 @@ theorem Z2_bound {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ r1) {c : X} (hc : c ∈ c
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hZ hr0
   nlinarith [mul_le_mul_of_nonneg_right (h1.trans h2) hn]
 
-/-! ### I. Injectivity of `A` (the library head-injectivity service) -/
+/-! ### I. Injectivity of the approximate inverse -/
 
-theorem Mop_headProj (y : X) : Mop (headProj (𝕜 := ℂ) H y) = Mop y :=
-  ext_toRealSeq (funext fun k => by
-    rw [toRealSeq_Mop, toRealSeq_Mop]
-    split_ifs
-    · exact Finset.sum_congr rfl fun j hj => by rw [toRealSeq_headProj, ite_eq_left hj]
-    · rfl)
-
-/-- The head defect `P_H − M_H (P_H A† P_H)` has norm at most `Z_H` (the head columns of `Z₀`). -/
-theorem norm_head_defect_le :
-    ‖headProj (𝕜 := ℂ) H - Mop ∘L (headProj (𝕜 := ℂ) H ∘L Adag ∘L headProj (𝕜 := ℂ) H)‖ ≤
-      (ZHC : ℝ) := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by exact_mod_cast ZHC_nonneg) fun x => ?_
-  refine norm_le_of_cols _ (fun m => ?_) x
-  rw [sub_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, Mop_headProj, weight_eq,
-    headProj_single]
-  by_cases hm : m ∈ idxH
-  · rw [ite_eq_left (List.mem_toFinset.2 hm)]
-    have hcoef : ∀ k, toRealSeq (e m - Mop (Adag (e m))) k =
-        if k ∈ idxH then ((TQ m k : ℚ) : ℂ) else 0 := fun k => by
-      split_ifs with hk
-      · rw [← toRealSeq_T_single m k hk, sub_apply,
-          ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply, toRealSeq_sub,
-          toRealSeq_sub, Pi.sub_apply, Pi.sub_apply, toRealSeq_Mop, toRealSeq_Aop, ite_eq_left hk,
-          ite_eq_left hk]
-      · rw [toRealSeq_sub, Pi.sub_apply, toRealSeq_Mop, ite_eq_right hk, toRealSeq_single,
-          ite_eq_right (fun h => hk (by rw [h]; exact hm)), sub_zero]
-    rw [norm_eq_qsum nodup_idxH (f := TQ m) (fun k hk => by rw [hcoef, ite_eq_left hk])
-      fun k hk => by rw [hcoef, ite_eq_right hk]]
-    exact z0Col_le m
-  · rw [ite_eq_right (fun h => hm (List.mem_toFinset.1 h))]
-    simp only [map_zero, sub_zero, norm_zero]
-    exact mul_nonneg (by exact_mod_cast ZHC_nonneg) (by exact_mod_cast nuQ_pow_nonneg _)
-
-/-- **`A` is injective**: `A x = 0` kills the tail and leaves `M_H x = 0` on the finite head;
-the head defect `‖P_H − M_H K‖ ≤ Z_H < 1` and the library service
-`eq_zero_of_mem_of_norm_sub_comp_lt_one` give `x = 0`. -/
+/-- Outside the finite head, `A` agrees with minus identity. The full defect
+bound already proved for the radii test therefore gives injectivity. -/
 theorem Aop_injective : Function.Injective Aop := by
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  have htail : ∀ k ∉ idxH, toRealSeq x k = 0 := fun k hk => by
-    have h := congrArg (fun y => toRealSeq y k) hx
-    simp only [toRealSeq_Aop, ite_eq_right hk, toRealSeq_zero, Pi.zero_apply] at h
-    exact neg_eq_zero.1 h
-  have hPx : headProj (𝕜 := ℂ) H x = x := ext_toRealSeq (funext fun k => by
-    rw [toRealSeq_headProj]
-    split_ifs with hk
-    · rfl
-    · rw [htail k (by simpa using hk)])
-  have hQx : tailProj (𝕜 := ℂ) H x = 0 := by
-    rw [tailProj_eq_one_sub, sub_apply, one_apply_eq_self, hPx, sub_self]
-  have hMx : Mop x = 0 := by
-    have h : Aop x = Mop x - tailProj (𝕜 := ℂ) H x := rfl
-    rw [hQx, sub_zero] at h
-    rw [← h, hx]
-  have hlt : ‖headProj (𝕜 := ℂ) H - Mop ∘L (headProj (𝕜 := ℂ) H ∘L Adag ∘L
-      headProj (𝕜 := ℂ) H)‖ < 1 :=
-    norm_head_defect_le.trans_lt (by exact_mod_cast check_ZH)
-  exact WeightedLp.eq_zero_of_mem_of_norm_sub_comp_lt_one
-    (LinearMap.range (headProj (𝕜 := ℂ) (G := geomFiberZ ℂ ν₆₅) H).toLinearMap)
-    (fun v hv => by
-      obtain ⟨w, rfl⟩ := hv
-      exact DFunLike.congr_fun (isIdempotentElem_headProj (𝕜 := ℂ) (G := geomFiberZ ℂ ν₆₅) H).eq w)
-    (fun v _ => ⟨Adag (headProj (𝕜 := ℂ) H v), rfl⟩) hlt ⟨x, hPx⟩ hMx
+  refine injective_of_tail_eq_of_norm_id_sub_comp_lt_one
+    (S := -(ContinuousLinearMap.id ℂ X)) H (fun _ _ h => neg_injective h)
+    (fun k hk y => ?_) (Z0_bound.trans_lt (by norm_num [Z0c]))
+  rw [toRealSeq_Aop, ite_eq_right (fun he => hk (List.mem_toFinset.mpr he)),
+    _root_.neg_apply, ContinuousLinearMap.id_apply, toRealSeq_neg, Pi.neg_apply]
 
 /-! ### J. The Core radii polynomial theorem on `ℓ¹_{6/5}` -/
 

@@ -1,4 +1,5 @@
 import RadiiPolynomial.Examples.Parameterization.LorenzCycleConnection.Proof.Chart.HomologicalTail
+import RadiiPolynomial.Core.Response
 
 /-! Quantitative resolvent shift between two Taylor orders. -/
 noncomputable section
@@ -13,24 +14,8 @@ theorem return_of_small_defect {ν : PosReal} {ω ell : ℝ} {n : ℕ}
     (he : ∀ x f : Stage ν, HomologicalEq ω ell n B x f ↔ M x=A f) :
     ∃ T : Stage ν→L[ℂ] Stage ν, ‖T‖≤G/(1-q) ∧
       ∀ x f : Stage ν, HomologicalEq ω ell n B x f ↔ x=T f := by
-  let K := (1 : Stage ν→L[ℂ] Stage ν)-M
-  have hK : ‖K‖ < 1 := hq.trans_lt hq₁
-  obtain ⟨u,hu⟩ := isUnit_one_sub_of_norm_lt_one hK
-  have hu' : (u:Stage ν→L[ℂ] Stage ν)=M := by
-    change (u:Stage ν→L[ℂ] Stage ν)=1-K at hu
-    rw [hu]
-    dsimp only [K]
-    rw [sub_sub_cancel]
-  have hM : M.IsInvertible := ⟨ContinuousLinearEquiv.unitsEquiv ℂ (Stage ν) u, hu'⟩
-  have hinv : ‖M.inverse‖ ≤ 1 / (1 - q) :=
-    norm_inverse_le_of_norm_id_sub_comp_le (A := ContinuousLinearMap.id ℂ (Stage ν)) hM
-      (by rw [ContinuousLinearMap.id_comp]; exact hq) hq₁ ContinuousLinearMap.norm_id_le
-  refine ⟨M.inverse.comp A, ?_, fun x f => (he x f).trans
-    ⟨fun h => hM.injective (h.trans (hM.self_apply_inverse (A f)).symm),
-      fun h => by rw [h]; exact hM.self_apply_inverse (A f)⟩⟩
-  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    ((mul_le_mul hinv hA (norm_nonneg _) (div_nonneg zero_le_one (sub_pos.2 hq₁).le)).trans_eq
-      (by ring))
+  obtain ⟨-, hT, hsolve⟩ := Response.solve (M := M) hA hq hq₁
+  exact ⟨M.inverse.comp A, hT, fun x f => (he x f).trans (hsolve x f)⟩
 
 theorem return_shift {ν : PosReal} {ω ell : ℝ} {m n : ℕ}
     {B R : Stage ν→L[ℂ] Stage ν} {G : ℝ}

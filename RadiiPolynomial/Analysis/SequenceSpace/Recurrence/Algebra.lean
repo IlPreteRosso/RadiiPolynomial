@@ -25,6 +25,37 @@ namespace Model
 
 variable {w c : ℕ → ℝ} [PosWeight w]
 
+/-- An absolute estimate on the forced finite columns suffices at arbitrary
+positive weights. No sign test is required. -/
+def ofColumnBound (c : ℕ → ℝ) (h0 : c 0 = 0) (hc : ∀ i, 1 - c i ≠ 0)
+    (price : ColumnBound c w 1) : Model c w :=
+  Classical.choice (by
+    obtain ⟨B, ⟨hB, comm, bound⟩, _⟩ := (product_bound_iff h0 hc).mpr price
+    exact ⟨⟨B, hB, comm, bound⟩⟩)
+
+/-- A sign proof uses degree support and the two weight inequalities to bound all columns. -/
+def ofNonnegative (c : ℕ → ℝ) (h0 : c 0 = 0) (hc : ∀ i, 1 - c i ≠ 0)
+    (hn : Linearization.Nonnegative c)
+    (hw : Monotone w) (hm : ∀ i j, w (i+j) ≤ w i*w j) : Model c w :=
+  ofColumnBound c h0 hc (hn.columnBound hc hw hm)
+
+/-- At unit weight the signed mass of each column is one. Contractivity
+therefore prohibits any negative coefficient. -/
+theorem unit_iff_nonnegative (c : ℕ → ℝ) (h0 : c 0 = 0) (hc : ∀ i, 1 - c i ≠ 0) :
+    Nonempty (Model c unitWeight) ↔ Linearization.Nonnegative c := by
+  constructor
+  · rintro ⟨M⟩ i j k
+    have h := hasSum_abs_coeff (M.mul (atom unitWeight i) (atom unitWeight j))
+    simp only [M.isProduct.coeff_atom h0 hc, unitWeight, mul_one] at h
+    have hd := h.sub (Linearization.coeff_mass_support c hc i j).1
+    have hle := le_hasSum hd k (fun n _ => sub_nonneg.mpr (le_abs_self _))
+    change |Linearization.coeff c i j k| - Linearization.coeff c i j k ≤ _ at hle
+    have bound := M.mul.le_opNorm₂ (atom unitWeight i) (atom unitWeight j)
+    simp only [norm_atom, unitWeight, mul_one] at bound
+    linarith [M.norm_le, abs_nonneg (Linearization.coeff c i j k)]
+  · intro hn
+    exact ⟨ofNonnegative c h0 hc hn monotone_const (by intros; norm_num [unitWeight])⟩
+
 /-- Construct the algebra data from the row and two weight inequalities. -/
 def ofRow (c : ℕ → ℝ) (h0 : c 0 = 0) (mono : Monotone c) (hh : ∀ n, c n ≤ 1/2)
     (hw : Monotone w) (hm : ∀ i j, w (i+j) ≤ w i * w j) : Model c w :=
