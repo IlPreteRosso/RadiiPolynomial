@@ -79,3 +79,24 @@ can halve the radius compared with discarding them first. The same guide covers 
 series and the correction required by a missing Fourier mode.
 
 To certify a problem of your own, start with the [new-problem guide](docs/new-problem.md): it goes from the equation to the finite data, the inequalities to check, and the return to the original problem. The [library guide](docs/library-guide.md) gives theorem names, families, and proof details; [`ARCHITECTURE.md`](ARCHITECTURE.md) records module layers and import rules.
+
+## How to cite
+
+The mathematical framework and the design of this library are described in the paper
+
+> Fengyang Wang, Konstantin Mischaikow and Marcio Gameiro, *A Lean 4 Framework for the Radii Polynomial Method*, [arXiv:2610.02335](https://arxiv.org/abs/2610.02335) [math.DS], 2026.
+
+If you use the library, its examples or its design in your own work, please cite this paper. The current version of the paper (3 November 2026) describes the library as it was then; the Git history gives the date of each later addition. The same entry is in [`CITATION.cff`](CITATION.cff), which GitHub shows under "Cite this repository".
+
+```bibtex
+@misc{WangMischaikowGameiro2026,
+  author        = {Wang, Fengyang and Mischaikow, Konstantin and Gameiro, Marcio},
+  title         = {A {L}ean 4 Framework for the Radii Polynomial Method},
+  year          = {2026},
+  eprint        = {2610.02335},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.DS},
+  doi           = {10.48550/arXiv.2610.02335},
+  url           = {https://arxiv.org/abs/2610.02335}
+}
+```
