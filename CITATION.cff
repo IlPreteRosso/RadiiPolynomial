@@ -14,6 +14,7 @@ authors:
     given-names: Marcio
     affiliation: "Department of Mathematics, Rutgers University"
 repository-code: "https://github.com/IlPreteRosso/RadiiPolynomial"
+doi: "10.5281/zenodo.25886797"
 keywords:
   - Lean 4
   - Mathlib

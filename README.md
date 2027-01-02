@@ -88,6 +88,8 @@ The mathematical framework and the design of this library are described in the p
 
 If you use the library, its examples or its design in your own work, please cite this paper. The current version of the paper (3 November 2026) describes the library as it was then; the Git history gives the date of each later addition. The same entry is in [`CITATION.cff`](CITATION.cff), which GitHub shows under "Cite this repository".
 
+Releases of the library are archived on Zenodo with the DOI [10.5281/zenodo.25886797](https://doi.org/10.5281/zenodo.25886797), which resolves to the latest release.
+
 ```bibtex
 @misc{WangMischaikowGameiro2026,
   author        = {Wang, Fengyang and Mischaikow, Konstantin and Gameiro, Marcio},
